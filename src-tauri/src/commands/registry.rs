@@ -25,12 +25,7 @@ pub fn make_specta_builder() -> Builder<tauri::Wry> {
             crate::agent_runs::protocol::AgentDriverKind::WORKING,
         );
     builder.commands(tauri_specta::collect_commands![
-        crate::commands::write::update_task_field,
-        crate::commands::write::add_label,
-        crate::commands::write::remove_label,
         crate::commands::write::add_comment,
-        crate::commands::write::link_dependency,
-        crate::commands::write::unlink_dependency,
         crate::commands::issue_changes::change_issues,
         crate::commands::issue_changes::undo_issue_change,
         crate::commands::issue_changes::create_issue,

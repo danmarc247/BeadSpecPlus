@@ -14,7 +14,6 @@ import type {
   TaskSummariesResponse,
   WebCompanionStatus,
   WorkerFinding,
-  WriteResult,
 } from '../../bindings'
 import { commands, unwrap } from './core'
 import { isWebCompanionBrowser } from '../ipcTransport'
@@ -59,10 +58,6 @@ export function getEpicReadySnapshot(projectPath: string, epicId: string): Promi
 
 export function claimTask(projectPath: string, taskId: string): Promise<Task> {
   return unwrap(commands.claimTask(projectPath, taskId))
-}
-
-export function closeTask(projectPath: string, issueId: string): Promise<WriteResult> {
-  return unwrap(commands.updateTaskField(projectPath, issueId, 'status', 'closed'))
 }
 
 export function getProjectBackendStatus(projectPath: string): Promise<ProjectBackendStatus> {

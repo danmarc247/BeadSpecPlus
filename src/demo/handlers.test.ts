@@ -88,21 +88,21 @@ describe('listReadyIssues', () => {
 
 describe('writes', () => {
   it('shows a created and labelled issue in later reads', async () => {
-    const { handlers, create } = setup()
+    const { handlers, create, project } = setup()
     const id = await create('Paint the harbour office')
-    await handlers.addLabel(PATH, id, 'area:paint')
+    project.addLabel(id, 'area:paint')
 
     const { tasks } = await handlers.listTasks(PATH, null, null, ['area:paint'], null, null)
     expect(tasks.map(t => t.title)).toEqual(['Paint the harbour office'])
   })
 
   it('keeps both ends of a dependency in step', async () => {
-    const { handlers } = setup()
-    await handlers.linkDependency(PATH, 'harbor-e8m', 'harbor-b31')
+    const { handlers, project } = setup()
+    project.link('harbor-e8m', 'harbor-b31')
     expect((await handlers.getTask(PATH, 'harbor-b31')).dependents).toContain('harbor-e8m')
-    await handlers.unlinkDependency(PATH, 'harbor-e8m', 'harbor-b31')
+    project.unlink('harbor-e8m', 'harbor-b31')
     expect((await handlers.getTask(PATH, 'harbor-b31')).dependents).not.toContain('harbor-e8m')
-    await handlers.linkDependency(PATH, 'harbor-e8m', 'harbor-b31')
+    project.link('harbor-e8m', 'harbor-b31')
     await handlers.runAction(PATH, { action: 'beads.delete', issues: ['harbor-b31'], values: {} }, null)
     expect((await handlers.getTask(PATH, 'harbor-e8m')).dependencies).toEqual([])
   })

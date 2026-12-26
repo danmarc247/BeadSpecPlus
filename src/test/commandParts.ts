@@ -12,7 +12,7 @@ const all = <Name extends keyof typeof commands>(parts: readonly Part[], names: 
  */
 export const COMMAND_PARTS: Record<keyof typeof commands, readonly Part[]> = {
   ...all([], [
-    'updateTaskField', 'addLabel', 'removeLabel', 'addComment', 'linkDependency', 'unlinkDependency',
+    'addComment', 
     'changeIssues', 'undoIssueChange', 'createIssue', 'connectProject', 'detectProjectCapabilities',
     'getProjectBackendStatus', 'enableProjectJournal', 'disconnectProject', 'listProjects', 'pickFolder',
     'checkProjectLocation', 'lookAtEnvironment', 'listSshHosts', 'listWslDistributions', 'listEnvironments',

@@ -58,7 +58,7 @@ describe('ipcTransport', () => {
   it('does not send unsupported commands or their arguments', async () => {
     const request = browser(null)
     await expect(commands.findEditors()).rejects.toBe(NOT_IN_WEB_VIEW)
-    expect(await commands.updateTaskField('/harbor', 'h-1', 'notes', 'private'))
+    expect(await commands.disconnectProject('/private'))
       .toEqual({ status: 'error', error: NOT_IN_WEB_VIEW })
     expect(request).not.toHaveBeenCalled()
   })

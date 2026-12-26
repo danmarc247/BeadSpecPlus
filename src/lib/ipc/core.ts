@@ -39,7 +39,7 @@ const ISSUE = 'An issue is being changed.'
 const PLAN = 'An OpenSpec change is being changed.'
 const CITY = 'A Gas City is being changed.'
 export const commands: typeof transportCommands = countRunning(noted, {
-  updateTaskField: ISSUE, addLabel: ISSUE, removeLabel: ISSUE, addComment: ISSUE, linkDependency: ISSUE, unlinkDependency: ISSUE,
+  addComment: ISSUE, 
   changeIssues: ISSUE, undoIssueChange: ISSUE, createIssue: ISSUE, claimTask: ISSUE, runAction: ISSUE, undoAction: ISSUE,
   answerQuestion: ISSUE, closeQuestion: ISSUE, sendComment: ISSUE,
   startFormula: 'A formula is being started.',

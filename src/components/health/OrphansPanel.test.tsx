@@ -27,62 +27,39 @@ const sampleOrphans = [
   },
 ]
 
+const dialog = () => document.querySelector<HTMLElement>('[role=dialog][data-state=open]')
+
 describe('OrphansPanel', () => {
-  it('lists merged orphans, opens issue links, and closes selected orphans after confirmation', async () => {
-    let remaining = [...sampleOrphans]
-    const app = await renderApp({
-      hash: { view: 'health' },
-      handlers: {
-        ...baseHealthHandlers,
-        list_merged_orphans: () => remaining,
-        update_task_field: ({ issueId, field, value }) => {
-          if (field === 'status' && value === 'closed') {
-            remaining = remaining.filter(item => item.id !== issueId)
-          }
-          return { output: '' }
-        },
-      },
-    })
+  const open = async (handlers: Handlers = {}) => {
+    const app = await renderApp({ hash: { view: 'health' }, handlers: { ...baseHealthHandlers, list_merged_orphans: () => sampleOrphans, ...handlers } })
     await settle(5)
+    return { app, panel: document.querySelector<HTMLElement>('[data-testid="orphans-panel"]')! }
+  }
 
-    const panel = document.querySelector<HTMLElement>('[data-testid="orphans-panel"]')
-    expect(panel).not.toBeNull()
-    expect(panel!.textContent).toContain(sampleOrphans[0].title)
-    expect(panel!.textContent).toContain('4c1f0aa')
+  it('lists merged orphans, opens them, and shows the selected ones before they are closed', async () => {
+    const { app, panel } = await open()
+    expect(panel.textContent).toContain(sampleOrphans[0].title)
+    expect(panel.textContent).toContain('4c1f0aa')
+    expect((find('button', 'Close…', panel) as HTMLButtonElement).disabled).toBe(true)
 
-    // Close button starts disabled until an orphan is selected.
-    const closeBtn = find('button', /Close selected orphans/, panel!) as HTMLButtonElement
-    expect(closeBtn.disabled).toBe(true)
-
-    // Select the first orphan.
-    const checkbox = panel!.querySelector<HTMLInputElement>(`input[aria-label="Select ${sampleOrphans[0].id}"]`)!
-    await click(checkbox)
-    expect(checkbox.checked).toBe(true)
-
-    // First click opens inline confirmation without closing yet.
-    await click(find('button', /Close selected orphans \(1\)/, panel!))
-    expect(app.calls.some(call => call.command === 'update_task_field')).toBe(false)
-    expect(document.querySelector('[data-testid="orphans-close-confirm"]')).not.toBeNull()
-
-    // Confirm closes the selected orphan and refreshes project data.
-    const listTasksBefore = app.calls.filter(call => call.command === 'list_tasks').length
-    await click(find('button', 'Confirm close', panel!))
+    await click(panel.querySelector(`input[aria-label="Select ${sampleOrphans[0].id}"]`)!)
+    await click(find('button', 'Close 1 issue…', panel))
     await settle(5)
-
-    const closeCalls = app.calls.filter(call => call.command === 'update_task_field')
-    expect(closeCalls).toHaveLength(1)
-    expect(closeCalls[0].args).toMatchObject({
-      projectPath: PROJECT,
-      issueId: sampleOrphans[0].id,
-      field: 'status',
-      value: 'closed',
-    })
-    expect(app.calls.filter(call => call.command === 'list_tasks').length).toBeGreaterThan(listTasksBefore)
-    expect(panel!.textContent).toContain('Closed 1 orphan issue.')
-
-    // Clicking the remaining orphan's title opens that issue.
-    await click(find('button', sampleOrphans[1].title, panel!))
+    // The same dialog as everywhere, with progress and undo.
+    expect(dialog()?.textContent).toContain(`Close ${sampleOrphans[0].id}`)
+    expect(app.calls.some(call => call.command === 'change_issues')).toBe(false)
+    await click(find('button', 'Close 1 issue', dialog()!))
+    await settle(5)
+    expect(app.calls.find(call => call.command === 'change_issues')?.args).toMatchObject({ projectPath: PROJECT, issues: [{ id: sampleOrphans[0].id }], change: { kind: 'close' } })
+    await click(find('button', sampleOrphans[1].title, panel))
     expect(app.activeTab()).toBe(sampleOrphans[1].id)
+  })
+
+  it('leaves out issues that were closed after the search', async () => {
+    const tasks = HARBOR.tasks.map((task, i) => i === 0 ? { ...task, status: 'closed' } : task)
+    const { panel } = await open({ list_tasks: () => ({ tasks, total_count: tasks.length, revision: 1 }) })
+    expect(panel.textContent).not.toContain(sampleOrphans[0].title)
+    expect(panel.textContent).toContain(sampleOrphans[1].title)
   })
 
   it('disables selection and closing in view-only mode', async () => {

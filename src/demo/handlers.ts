@@ -219,18 +219,13 @@ export function createHandlers(
       const { id, title, priority, status, created_at, worker_provenance: provenance } = toTask(task)
       return provenance ? [{ issue_id: id, title, priority, status, created_at, ...provenance }] : []
     }),
-    updateTaskField: (path, id, field, value) => { requireWritable(path); project.setField(id, field, value); return written() },
     claimTask: (path, id) => {
       requireWritable(path)
       project.setField(id, 'status', 'in_progress')
       project.setField(id, 'assignee', options.actor)
       return toTask(project.get(id))
     },
-    addLabel: (path, id, label) => { requireWritable(path); project.addLabel(id, label); return written() },
-    removeLabel: (path, id, label) => { requireWritable(path); project.removeLabel(id, label); return written() },
     addComment: (path, id, body) => { requireWritable(path); project.comment(id, body); return written() },
-    linkDependency: (path, blocked, blocking) => { requireWritable(path); project.link(blocked, blocking); return written() },
-    unlinkDependency: (path, blocked, blocking) => { requireWritable(path); project.unlink(blocked, blocking); return written() },
 
     // bd command output is passed through as text
     bdPreflight: () => { needsBd(); return 'PR Readiness Checklist:\n\n[ ] Tests pass: run your project\'s test suite, linter, and formatter\n[ ] No beads pollution: check .beads/issues.jsonl diff\n\nRun \'bd preflight --check\' to validate automatically.' },

@@ -14,12 +14,7 @@ function __TAURI_INVOKE<T>(command: string, args?: Record<string, unknown>, opti
 
 /** Commands */
 export const commands = {
-	updateTaskField: (projectPath: string, issueId: string, field: string, value: string, options?: InvokeOptions) => typedError<WriteResult, string>(__TAURI_INVOKE("update_task_field", { projectPath, issueId, field, value }, options)),
-	addLabel: (projectPath: string, issueId: string, label: string, options?: InvokeOptions) => typedError<WriteResult, string>(__TAURI_INVOKE("add_label", { projectPath, issueId, label }, options)),
-	removeLabel: (projectPath: string, issueId: string, label: string, options?: InvokeOptions) => typedError<WriteResult, string>(__TAURI_INVOKE("remove_label", { projectPath, issueId, label }, options)),
 	addComment: (projectPath: string, issueId: string, body: string, options?: InvokeOptions) => typedError<WriteResult, string>(__TAURI_INVOKE("add_comment", { projectPath, issueId, body }, options)),
-	linkDependency: (projectPath: string, blockedId: string, blockingId: string, options?: InvokeOptions) => typedError<WriteResult, string>(__TAURI_INVOKE("link_dependency", { projectPath, blockedId, blockingId }, options)),
-	unlinkDependency: (projectPath: string, blockedId: string, blockingId: string, options?: InvokeOptions) => typedError<WriteResult, string>(__TAURI_INVOKE("unlink_dependency", { projectPath, blockedId, blockingId }, options)),
 	changeIssues: (projectPath: string, issues: SeenIssue_Deserialize[], change: IssueChange_Deserialize, options?: InvokeOptions) => typedError<ChangeResult[], string>(__TAURI_INVOKE("change_issues", { projectPath, issues, change }, options)),
 	undoIssueChange: (projectPath: string, change: IssueChange_Deserialize, before: IssueState_Deserialize, after: IssueState_Deserialize, options?: InvokeOptions) => typedError<UndoOutcome, string>(__TAURI_INVOKE("undo_issue_change", { projectPath, change, before, after }, options)),
 	createIssue: (projectPath: string, issue: NewIssue_Deserialize, options?: InvokeOptions) => typedError<string, string>(__TAURI_INVOKE("create_issue", { projectPath, issue }, options)),

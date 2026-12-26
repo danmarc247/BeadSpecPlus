@@ -29,6 +29,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - The command palette and issue picker clear previous matches immediately when the search text changes.
 - **Gas City:** tabs that do not fit in the window are listed under **More**, and **What is Gas City?** always stays in view
 - Web View shutdown waits for the listener task to finish.
+- **Merged orphans** closes issues in the same dialog as the other views: with a reason, the progress of several issues, and undo
 - **Needs you** and **Merged orphans** follow at once when an agent closes an issue that a commit mentions. Until now it could stay in the list for up to five minutes
 - The test coverage of specs and open OpenSpec documents follow edits made outside BeadSpec+
 - Two windows that save the same list of packs, tool versions or city files at the same time no longer write into one temporary file

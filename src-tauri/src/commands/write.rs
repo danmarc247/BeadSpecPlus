@@ -221,91 +221,6 @@ fn check_issue_id(id: &str) -> Result<(), String> {
     }
 }
 
-fn check_editable_field(field: &str) -> Result<(), String> {
-    const ALLOWED_FIELDS: &[&str] = &[
-        "title",
-        "description",
-        "design",
-        "acceptance",
-        "acceptance_criteria",
-        "notes",
-        "status",
-        "priority",
-        "type",
-        "issue_type",
-        "assignee",
-        "add-label",
-        "remove-label",
-        "defer",
-        "due",
-        "estimate",
-        "external-ref",
-    ];
-    if ALLOWED_FIELDS.contains(&field) {
-        Ok(())
-    } else {
-        Err(format!("Unsupported issue field: {field}"))
-    }
-}
-
-#[tauri::command]
-pub async fn update_task_field(
-    project_path: String,
-    issue_id: String,
-    field: String,
-    value: String,
-    registry: State<'_, Arc<ProjectRegistry>>,
-    settings: State<'_, Arc<Mutex<AppSettings>>>,
-) -> Result<WriteResult, String> {
-    check_issue_id(&issue_id)?;
-    check_editable_field(&field)?;
-    let flag = format!("--{}={}", field, value);
-    run_write(
-        &project_path,
-        &["update", &issue_id, &flag],
-        &registry,
-        &settings,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn add_label(
-    project_path: String,
-    issue_id: String,
-    label: String,
-    registry: State<'_, Arc<ProjectRegistry>>,
-    settings: State<'_, Arc<Mutex<AppSettings>>>,
-) -> Result<WriteResult, String> {
-    check_issue_id(&issue_id)?;
-    run_write(
-        &project_path,
-        &["tag", &issue_id, &label],
-        &registry,
-        &settings,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn remove_label(
-    project_path: String,
-    issue_id: String,
-    label: String,
-    registry: State<'_, Arc<ProjectRegistry>>,
-    settings: State<'_, Arc<Mutex<AppSettings>>>,
-) -> Result<WriteResult, String> {
-    check_issue_id(&issue_id)?;
-    let flag = format!("--remove-label={}", label);
-    run_write(
-        &project_path,
-        &["update", &issue_id, &flag],
-        &registry,
-        &settings,
-    )
-    .await
-}
-
 #[tauri::command]
 pub async fn add_comment(
     project_path: String,
@@ -318,44 +233,6 @@ pub async fn add_comment(
     run_write(
         &project_path,
         &["comment", &issue_id, "--", &body],
-        &registry,
-        &settings,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn link_dependency(
-    project_path: String,
-    blocked_id: String,
-    blocking_id: String,
-    registry: State<'_, Arc<ProjectRegistry>>,
-    settings: State<'_, Arc<Mutex<AppSettings>>>,
-) -> Result<WriteResult, String> {
-    check_issue_id(&blocked_id)?;
-    check_issue_id(&blocking_id)?;
-    run_write(
-        &project_path,
-        &["dep", "add", &blocked_id, &blocking_id],
-        &registry,
-        &settings,
-    )
-    .await
-}
-
-#[tauri::command]
-pub async fn unlink_dependency(
-    project_path: String,
-    blocked_id: String,
-    blocking_id: String,
-    registry: State<'_, Arc<ProjectRegistry>>,
-    settings: State<'_, Arc<Mutex<AppSettings>>>,
-) -> Result<WriteResult, String> {
-    check_issue_id(&blocked_id)?;
-    check_issue_id(&blocking_id)?;
-    run_write(
-        &project_path,
-        &["dep", "remove", &blocked_id, &blocking_id],
         &registry,
         &settings,
     )
@@ -531,12 +408,7 @@ mod tests {
     }
 
     #[test]
-    fn rejects_disallowed_fields_and_invalid_issue_ids() {
-        assert!(check_editable_field("title").is_ok());
-        assert!(check_editable_field("priority").is_ok());
-        assert!(check_editable_field("db").is_err());
-        assert!(check_editable_field("config").is_err());
-        assert!(check_editable_field("actor").is_err());
+    fn rejects_invalid_issue_ids() {
         assert!(check_issue_id("BEADSPEC-123").is_ok());
         assert!(check_issue_id("--db=/tmp/x").is_err());
         assert!(check_issue_id("../bad").is_err());
