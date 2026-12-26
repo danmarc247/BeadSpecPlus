@@ -3,6 +3,7 @@ pub mod agent_env;
 pub mod agent_runs;
 pub mod agents;
 pub mod app_log;
+mod atomic_file;
 pub mod bd;
 pub mod cass;
 pub mod cli;

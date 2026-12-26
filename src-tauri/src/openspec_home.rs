@@ -222,7 +222,7 @@ impl Homes {
         let text = serde_json::to_vec_pretty(&choices).map_err(|error| error.to_string())?;
         file.parent()
             .map_or(Ok(()), std::fs::create_dir_all)
-            .and_then(|()| crate::commands::spec_review::write_atomically(&file, &text))
+            .and_then(|()| crate::atomic_file::replace(&file, &text))
             .map_err(|error| format!("The store could not be saved: {error}"))
     }
 

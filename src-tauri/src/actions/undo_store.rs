@@ -106,8 +106,7 @@ impl UndoStore {
             ));
         }
         let path = self.path(&entry.project, &entry.id)?;
-        let folder = self.folder(&entry.project);
-        write_private(&folder, &path, &text).map_err(|error| error.to_string())?;
+        crate::atomic_file::save(&path, &text).map_err(|error| error.to_string())?;
         self.tidy(&path);
         Ok(())
     }
@@ -215,22 +214,6 @@ fn files_in(folder: &Path) -> Vec<Stored> {
 
 fn read<T: DeserializeOwned>(path: &Path) -> Option<T> {
     serde_json::from_slice(&std::fs::read(path).ok()?).ok()
-}
-
-/// Written next to its place and then moved there, so that there is never half a file.
-/// `NamedTempFile` creates files that only the user can read.
-pub(crate) fn write_private(folder: &Path, path: &Path, text: &[u8]) -> std::io::Result<()> {
-    use std::io::Write;
-    let mut builder = std::fs::DirBuilder::new();
-    builder.recursive(true);
-    #[cfg(unix)]
-    std::os::unix::fs::DirBuilderExt::mode(&mut builder, 0o700);
-    builder.create(folder)?;
-    let mut file = tempfile::NamedTempFile::new_in(folder)?;
-    file.write_all(text)?;
-    file.as_file().sync_all()?;
-    file.persist(path).map_err(|error| error.error)?;
-    Ok(())
 }
 
 #[cfg(test)]

@@ -5,7 +5,7 @@ use std::time::Duration;
 use super::{kind_of, LARGEST_FILE};
 use crate::commands::spec_review::files::{openspec_root, replace_there, SpecFile};
 use crate::commands::spec_review::remote::RemoteFolder;
-use crate::commands::spec_review::{blocking, write_atomically, GATE};
+use crate::commands::spec_review::{blocking, GATE};
 use crate::ssh::SshWorkspace;
 
 const CONFIG: &str = "openspec/config.yaml";
@@ -145,7 +145,7 @@ fn write_here(project: &Path, path: &str, hash: Option<&str>, text: &str) -> Res
     if let Some(folder) = target.parent() {
         std::fs::create_dir_all(folder).map_err(failed)?;
     }
-    write_atomically(&target, text.as_bytes()).map_err(failed)?;
+    crate::atomic_file::replace(&target, text.as_bytes()).map_err(failed)?;
     Ok(true)
 }
 

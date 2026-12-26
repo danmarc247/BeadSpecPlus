@@ -1,7 +1,7 @@
 //! Access to private repositories of packs. Gas City only stores where a token or key is found.
 //! A token that is typed in goes into a file for the user alone, never into an argument.
 use super::model::{PackAccess, PackAccessKind};
-use crate::actions::undo_store::{new_id, write_private};
+use crate::actions::undo_store::new_id;
 use crate::gascity::host::GcFailure;
 use crate::gascity::GasCity;
 use std::path::{Path, PathBuf};
@@ -41,7 +41,7 @@ impl GasCity {
         }
         let folder = self.token_folder()?;
         let file = folder.join(new_id());
-        write_private(&folder, &file, token.as_bytes())
+        crate::atomic_file::save(&file, token.as_bytes())
             .map_err(|error| format!("Could not save the token: {error}"))?;
         Ok(file.to_string_lossy().into_owned())
     }

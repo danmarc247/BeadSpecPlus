@@ -76,14 +76,9 @@ impl PackChanges {
 
     fn save(&self, saved: &Saved) -> Result<(), String> {
         let file = self.file(&saved.city)?;
-        let part = file.with_extension("part");
         serde_json::to_vec(saved)
             .map_err(io::Error::other)
-            .and_then(|text| {
-                std::fs::create_dir_all(file.parent().unwrap_or(&file))?;
-                std::fs::write(&part, text)?;
-                std::fs::rename(&part, &file)
-            })
+            .and_then(|text| crate::atomic_file::save(&file, &text))
             .map_err(|error| format!("Could not save the files of the city: {error}"))
     }
 

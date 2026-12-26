@@ -150,14 +150,9 @@ impl Packs {
     fn save(&self, answer: &PackLookup) {
         let file = self.file(&answer.source, &answer.commit);
         if let (Some(contents), Some(file)) = (&answer.contents, file) {
-            let part = file.with_extension("part");
             let _ = serde_json::to_vec(contents)
                 .map_err(std::io::Error::other)
-                .and_then(|text| {
-                    std::fs::create_dir_all(file.parent().unwrap_or(&file))?;
-                    std::fs::write(&part, text)?;
-                    std::fs::rename(&part, &file)
-                });
+                .and_then(|text| crate::atomic_file::save_copy(&file, &text));
         }
     }
 }

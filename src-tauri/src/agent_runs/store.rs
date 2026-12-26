@@ -78,13 +78,8 @@ impl RunStore {
         let json = serde_json::to_vec_pretty(summary)
             .map_err(|error| format!("Could not serialize run summary: {error}"))?;
         let target = dir.join("run.json");
-        let tmp = dir.join(format!(".run.{}.tmp", std::process::id()));
-        write_private_file(&tmp, &json)?;
-        fs::rename(&tmp, &target).map_err(|error| {
-            let _ = fs::remove_file(&tmp);
-            format!("Could not save run summary: {error}")
-        })?;
-        Ok(())
+        crate::atomic_file::save(&target, &json)
+            .map_err(|error| format!("Could not save run summary: {error}"))
     }
 
     /// Appends a sanitized event envelope to `log.jsonl`, respecting `MAX_LOG_BYTES`.
@@ -302,27 +297,6 @@ fn ensure_private_dir(path: &Path) -> Result<(), String> {
     {
         use std::os::unix::fs::PermissionsExt;
         let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o700));
-    }
-    Ok(())
-}
-
-fn write_private_file(path: &Path, bytes: &[u8]) -> Result<(), String> {
-    let mut options = OpenOptions::new();
-    options.write(true).create(true).truncate(true);
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::OpenOptionsExt;
-        options.mode(0o600);
-    }
-    let mut file = options
-        .open(path)
-        .map_err(|error| format!("Could not open {}: {error}", path.display()))?;
-    file.write_all(bytes)
-        .map_err(|error| format!("Could not write {}: {error}", path.display()))?;
-    #[cfg(unix)]
-    {
-        use std::os::unix::fs::PermissionsExt;
-        let _ = fs::set_permissions(path, fs::Permissions::from_mode(0o600));
     }
     Ok(())
 }

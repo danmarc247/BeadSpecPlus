@@ -12,15 +12,13 @@
 //! A number is never enough: inserting a task renumbers all that follow. What
 //! cannot be decided is reported as a [`TaskDifference`] and left alone.
 use std::collections::{BTreeMap, HashMap, HashSet};
-use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
 use sha2::{Digest, Sha256};
 
+use crate::atomic_file::NewFile;
 use crate::commands::read::{issue_labels, string_field};
 use files::TaskText;
 
@@ -95,16 +93,6 @@ pub enum WriteOutcome {
     ChangedSinceRead,
 }
 
-struct TempFileGuard(Option<PathBuf>);
-
-impl Drop for TempFileGuard {
-    fn drop(&mut self) {
-        if let Some(path) = self.0.take() {
-            let _ = std::fs::remove_file(path);
-        }
-    }
-}
-
 /// Resolve `path` and verify that it stays inside `project_root`.
 /// Returns `Ok(None)` when `path` does not exist at all.
 pub fn resolve_inside_project(project_root: &Path, path: &Path) -> Result<Option<PathBuf>, String> {
@@ -142,7 +130,6 @@ pub fn replace_if_unchanged(
     updated: &[u8],
 ) -> Result<WriteOutcome, String> {
     static WRITE_LOCK: Mutex<()> = Mutex::new(());
-    static TEMP_SEQ: AtomicU64 = AtomicU64::new(0);
 
     let _guard = WRITE_LOCK
         .lock()
@@ -155,49 +142,8 @@ pub fn replace_if_unchanged(
         return Ok(WriteOutcome::ChangedSinceRead);
     }
 
-    let parent = resolved
-        .parent()
-        .ok_or_else(|| "path has no parent directory".to_string())?;
-    let stem = resolved
-        .file_name()
-        .and_then(|name| name.to_str())
-        .unwrap_or("tasks.md");
-    let pid = std::process::id();
-    let nanos = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .unwrap_or_default()
-        .as_nanos();
-
-    let mut created = None;
-    for _ in 0..32 {
-        let seq = TEMP_SEQ.fetch_add(1, Ordering::Relaxed);
-        let candidate = parent.join(format!(".{stem}.{pid}.{nanos}.{seq}.tmp"));
-        match std::fs::OpenOptions::new()
-            .write(true)
-            .create_new(true)
-            .open(&candidate)
-        {
-            Ok(file) => {
-                created = Some((candidate, file));
-                break;
-            }
-            Err(error) if error.kind() == std::io::ErrorKind::AlreadyExists => continue,
-            Err(error) => return Err(format!("temp file create failed: {error}")),
-        }
-    }
-    let (tmp_path, mut file) = created
-        .ok_or_else(|| "temp file create failed: could not allocate unique name".to_string())?;
-    let mut cleanup = TempFileGuard(Some(tmp_path.clone()));
-
-    #[cfg(unix)]
-    if let Ok(meta) = std::fs::metadata(&resolved) {
-        let _ = file.set_permissions(meta.permissions());
-    }
-    file.write_all(updated)
-        .map_err(|error| format!("write failed: {error}"))?;
-    file.flush()
-        .map_err(|error| format!("flush failed: {error}"))?;
-    drop(file);
+    let new =
+        NewFile::beside(&resolved, updated).map_err(|error| format!("write failed: {error}"))?;
 
     // Re-check right before renaming to narrow any concurrent edit or symlink swap.
     let rechecked = resolve_inside_project(project_root, path)?
@@ -210,8 +156,8 @@ pub fn replace_if_unchanged(
         return Ok(WriteOutcome::ChangedSinceRead);
     }
 
-    std::fs::rename(&tmp_path, &rechecked).map_err(|error| format!("rename failed: {error}"))?;
-    cleanup.0 = None;
+    new.move_to(&rechecked)
+        .map_err(|error| format!("rename failed: {error}"))?;
     Ok(WriteOutcome::Written)
 }
 

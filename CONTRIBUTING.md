@@ -101,6 +101,7 @@ Key layers:
 **Import rule**: `src/lib`, `src/stores`, `src/hooks`, `src/contexts` and `src/utils` do not import from `src/components`. Move what both need into one of these folders. `src/test/layers.test.ts` checks this.
 
 **Reload rule**: a query with data of one project starts with its name and the project path. `src/hooks/projectInvalidation.ts` lists the names to reload after an issue changed, `src/hooks/useSpecReview.ts` those to reload after a spec file changed. `src/test/queryFamilies.test.ts` fails for a new name until you add it to one of these lists or give the reason why it needs no reload.
+**Saving files (Rust)**: a file that is written again and again goes through `src-tauri/src/atomic_file.rs`: `replace` for files of a project, `save` for BeadSpec+'s own files, `save_copy` for what can be loaded again. Nobody then reads half a file, and two windows do not write into the same temporary file.
 
 **Multi-project**: each project path has its own Beads connection. There is no global one.
 

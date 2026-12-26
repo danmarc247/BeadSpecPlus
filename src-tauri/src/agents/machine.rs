@@ -268,12 +268,7 @@ impl Local {
             let private = std::fs::Permissions::from_mode(0o700);
             std::fs::set_permissions(&self.copies, private).map_err(failed)?;
         }
-        // A temporary file is readable only for its owner, and stays so.
-        let mut file = tempfile::NamedTempFile::new_in(&self.copies).map_err(failed)?;
-        file.write_all(text.as_bytes()).map_err(failed)?;
-        file.as_file().sync_all().map_err(failed)?;
-        file.persist(self.copies.join(copy))
-            .map_err(|error| failed(error.error))?;
+        crate::atomic_file::save(&self.copies.join(copy), text.as_bytes()).map_err(failed)?;
         self.forget_old_copies(copy);
         Ok(())
     }

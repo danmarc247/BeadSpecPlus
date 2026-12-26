@@ -9,7 +9,7 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 use tauri::{AppHandle, Emitter, Manager};
 
-use super::{blocking, check_change_name, hex_hash, write_atomically};
+use super::{blocking, check_change_name, hex_hash};
 use crate::openspec_home;
 
 /// The text of a requirement at the moment someone accepted it.
@@ -297,7 +297,7 @@ impl ReviewStore {
             review,
         };
         let json = serde_json::to_vec_pretty(&file).map_err(|error| error.to_string())?;
-        write_atomically(&self.path(change), &json)
+        crate::atomic_file::replace(&self.path(change), &json)
             .map_err(|error| format!("Cannot store the review: {error}"))
     }
 

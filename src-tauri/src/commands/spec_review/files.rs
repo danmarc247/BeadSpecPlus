@@ -3,7 +3,7 @@ use std::collections::BTreeMap;
 use std::io::Read;
 use std::path::{Path, PathBuf};
 
-use super::{blocking, check_change_name, hex_hash, write_atomically, GATE};
+use super::{blocking, check_change_name, hex_hash, GATE};
 use crate::commands::spec_review::remote::{RemoteError, RemoteFolder};
 use crate::openspec_home;
 use crate::ssh::SshWorkspace;
@@ -453,7 +453,7 @@ fn save_edit(project: &Path, change: &str, edit: &RequirementEdit) -> Result<Sav
         )
     })?;
     let updated = edited(&original, edit)?;
-    write_atomically(&target, updated.as_bytes())
+    crate::atomic_file::replace(&target, updated.as_bytes())
         .map_err(|error| format!("Cannot save {}: {error}", edit.path))?;
     Ok(SaveOutcome::Saved {
         file: SpecFile::new(edit.path.clone(), updated.into_bytes()),

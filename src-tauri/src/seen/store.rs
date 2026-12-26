@@ -3,7 +3,6 @@
 use super::{Mark, OwnChange, PlanMark};
 use crate::bd::snapshot::stable_hash;
 use std::collections::{BTreeMap, HashMap};
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 use std::time::SystemTime;
@@ -85,12 +84,7 @@ fn current<T: Default + Clone + serde::de::DeserializeOwned>(
 }
 
 fn save<T: serde::Serialize>(file: &Path, value: &T) -> std::io::Result<()> {
-    let folder = file.parent().unwrap_or(Path::new("."));
-    std::fs::create_dir_all(folder)?;
-    let mut new = tempfile::NamedTempFile::new_in(folder)?;
-    new.write_all(&serde_json::to_vec(value)?)?;
-    new.persist(file).map_err(|error| error.error)?;
-    Ok(())
+    crate::atomic_file::save(file, &serde_json::to_vec(value)?)
 }
 
 fn store<T: serde::Serialize>(file: Option<&Path>, value: T) -> Known<T> {

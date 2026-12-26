@@ -10,7 +10,6 @@ use crate::bd::snapshot::IssueSnapshot;
 use crate::commands::issue_changes::{ChangeOutcome, ChangeResult, IssueChange, UndoOutcome};
 use crate::progress::parse_ts_ms;
 use std::collections::BTreeMap;
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
 
@@ -179,12 +178,7 @@ impl Reminders {
         let Some(file) = &self.file else {
             return Ok(());
         };
-        let folder = file.parent().unwrap_or(Path::new("."));
-        std::fs::create_dir_all(folder)?;
-        let mut new = tempfile::NamedTempFile::new_in(folder)?;
-        new.write_all(&serde_json::to_vec_pretty(stored)?)?;
-        new.persist(file).map_err(|error| error.error)?;
-        Ok(())
+        crate::atomic_file::save(file, &serde_json::to_vec_pretty(stored)?)
     }
 }
 

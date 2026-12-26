@@ -132,10 +132,7 @@ impl Catalogue {
         let packs = parse(&text)?;
         if let Some(folder) = &self.folder {
             // Without the copy the next start only asks again.
-            let part = folder.join("registry.toml.part");
-            let _ = std::fs::create_dir_all(folder)
-                .and_then(|()| std::fs::write(&part, text))
-                .and_then(|()| std::fs::rename(&part, folder.join(FILE_NAME)));
+            let _ = crate::atomic_file::save_copy(&folder.join(FILE_NAME), text.as_bytes());
         }
         Ok(packs)
     }

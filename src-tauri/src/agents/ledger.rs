@@ -1,7 +1,6 @@
 //! What BeadSpec+ wrote for coding agents, on which computer. Only this makes something ours:
 //! a file or entry that is not in here, or differs from what is, belongs to the person.
 use std::collections::{BTreeMap, BTreeSet};
-use std::io::Write as _;
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
@@ -85,16 +84,9 @@ impl Store {
         ledger
             .computers
             .insert(self.computer.clone(), records.clone());
-        let write = || -> std::io::Result<()> {
-            let folder = self.file.parent().unwrap_or(Path::new("."));
-            std::fs::create_dir_all(folder)?;
-            let mut file = tempfile::NamedTempFile::new_in(folder)?;
-            file.write_all(&serde_json::to_vec_pretty(&ledger)?)?;
-            file.as_file().sync_all()?;
-            file.persist(&self.file).map_err(|error| error.error)?;
-            Ok(())
-        };
-        write().map_err(|_| {
+        let text = serde_json::to_vec_pretty(&ledger).map_err(std::io::Error::other);
+        let saved = text.and_then(|text| crate::atomic_file::save(&self.file, &text));
+        saved.map_err(|_| {
             format!(
                 "BeadSpec+ could not record what it changed in {}.",
                 self.file.display()

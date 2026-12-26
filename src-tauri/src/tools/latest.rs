@@ -205,10 +205,7 @@ impl VersionBook {
         let result = change(&mut stored);
         if let (Some(file), Ok(text)) = (&self.file, serde_json::to_vec_pretty(&*stored)) {
             // Without the file the next start only asks again.
-            let part = file.with_extension("json.part");
-            if std::fs::write(&part, text).is_ok() {
-                let _ = std::fs::rename(&part, file);
-            }
+            let _ = crate::atomic_file::save_copy(file, &text);
         }
         result
     }
