@@ -243,7 +243,7 @@ pub fn make_specta_builder() -> Builder<tauri::Wry> {
         crate::commands::openspec::import::preview_import,
         crate::commands::openspec::import::run_import,
         crate::commands::openspec::import::undo_import,
-        crate::commands::openspec::list_plan_differences,
+        crate::commands::openspec::sync::list_plan_differences,
         crate::commands::openspec_validate_history::record_openspec_validation,
         crate::commands::openspec_validate_history::list_openspec_validations,
         crate::commands::progress::get_progress_overview,

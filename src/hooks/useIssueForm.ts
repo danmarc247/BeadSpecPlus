@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import type { WorkspaceContext } from '../bindings'
 import { commands, unwrap } from '../ipc'
-import { errorMessage } from '../lib/errorMessage'
+import { errorMessage, isAnswerLost } from '../lib/errorMessage'
 import { titleProblem, toNewIssue, type IssueDraft } from '../stores/newIssue'
 
 /** Labels that say in which branch, worktree and repository an issue was written. */
@@ -27,9 +27,6 @@ export function describeSaveProblem({ message, mayExist }: SaveProblem): string 
     ? `No answer came back (${message}). The issue may have been created. Look for it before you try again. Your text is kept.`
     : `Not created: ${message} Your text is kept.`
 }
-
-/** Whether bd may have done its work although its answer did not arrive. */
-export const isAnswerLost = (message: string) => /uncertain|timed? ?out|connection|error sending request|failed to fetch|networkerror|load failed|unexpected end of json/i.test(message)
 
 /**
  * What every form for new issues shares: checking the title and creating the issue once.

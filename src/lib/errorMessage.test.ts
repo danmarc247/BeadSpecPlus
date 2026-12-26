@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { errorMessage, failureText } from './errorMessage'
+import { errorMessage, failureText, isAnswerLost } from './errorMessage'
 
 it('reads an Error and the plain string of a Tauri command, and uses the fallback for anything else', () => {
   expect(errorMessage(new Error('gone'), 'Unknown')).toBe('gone')
@@ -14,3 +14,6 @@ it('does not call a change failed when its result is unknown', () => {
   const lost = 'openspec timed out. It gave no answer within 120 seconds. The result is unknown.'
   expect(failureText('Not archived.', lost)).toBe(lost)
 })
+
+it.each(['Failed to fetch', 'Unexpected end of JSON input', 'The server did not answer within 30 seconds', 'outcome is uncertain'])(
+  'knows that the work may be done after “%s”', message => expect(isAnswerLost(message)).toBe(true))

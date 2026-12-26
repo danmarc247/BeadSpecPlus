@@ -8,7 +8,7 @@ export function errorMessage(error: unknown, fallback?: string): string {
 }
 
 /** Whether a command may have done its work although its answer did not arrive. */
-export const isAnswerLost = (message: string) => /uncertain|result is unknown|timed? ?out|connection|error sending request/i.test(message)
+export const isAnswerLost = (message: string) => /uncertain|result is unknown|timed? ?out|connection|did not answer within|error sending request|failed to fetch|networkerror|load failed|unexpected end of json/i.test(message)
 
 /** What to show about a change that failed. `lead`, such as "Not archived.", is left out when the result is unknown. */
 export const failureText = (lead: string, message: string) => (isAnswerLost(message) ? message : `${lead} ${message}`)
