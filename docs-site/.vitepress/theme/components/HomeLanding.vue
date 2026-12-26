@@ -105,7 +105,7 @@ const GALLERY = [
     title: 'Answer a waiting agent',
     desc: 'Review questions in Needs you. An editor can answer for an approved project. A city decision requires its own grant.',
     shot: '/screenshots/web-editor.webp',
-    alt: 'Needs you showing an issue question and a Gas City decision with editor access',
+    alt: 'An editor selects 90 days and explains the choice in Needs you',
     link: '/guide/features/web-companion#editor-access',
   },
   {
@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
               Run BeadSpec+ in WSL and open its private link in your Windows browser. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
             </p>
             <p class="ds-lead">
-              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work and answer questions in selected projects. On a phone, open an issue and use Back to return to your place in the list. Forward reopens the issue.
+              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work and answer questions in selected projects. On a phone, use Back to return to your place in the list and Forward to reopen an issue. Refresh checks for changes and skips downloading an unchanged issue list.
             </p>
 
             <div class="ds-remote-cmds">

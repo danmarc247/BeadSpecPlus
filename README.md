@@ -91,6 +91,8 @@ The browser can also show [Git checkout details and saved run costs](./docs-site
 |---|---|
 | ![Tools & Updates with pinned versions](docs-site/public/screenshots/tools-updates.webp) | ![Environments & Web View companion server](docs-site/public/screenshots/environments-web.webp) |
 
+**Large projects.** In the 0.7 preview, desktop and Web View check the issue revision when you choose **Refresh**. If the list is current, it stays in memory while other data updates. [How refresh works](./docs-site/guide/large-projects.md#refreshing-a-large-issue-list)
+
 #### Web View in portrait
 
 In the 0.7 preview, tap **More → Search issues and actions** to find an issue by title or ID. Open an issue from **All**, then use your browser’s **Back** button to return to the same place in the filtered list. **Forward** reopens the issue. Editors can tap **+** in **All** to create an issue.

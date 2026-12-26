@@ -20,7 +20,9 @@ If someone else runs the server, ask them for a private link. Keep it out of cha
 
 ## What it shows
 
-Choose **No project** or the current project name to switch folders. **All projects** opens `/observer`, where you can compare projects and check which tools and versions the host has installed. **Refresh** reloads data.
+Choose **No project** or the current project name to switch folders. **All projects** opens `/observer`, where you can compare projects and check which tools and versions the host has installed. In the 0.7 preview, **Refresh** checks the active Beads project for changes. The button shows a spinner while the check runs. You can also use **Refresh** in the command palette.
+
+If the host confirms the issue list is current, the browser keeps it and checks other data, including your editing permissions. A change in another project can trigger the same check. After a reconnect, the browser reloads active data because a restarted host can reuse a revision number.
 
 The workspace opens after the server accepts your token. If your private link has expired, use a fresh link from the host. A temporary network outage leaves the workspace open while the tab reconnects.
 
@@ -122,7 +124,7 @@ You can also change the title or description, close and reopen an issue, add com
 
 To approve Gas City sessions, grant access to the city root. If a worktree redirects Beads to another workspace, grant access to that workspace. The server checks desktop project permissions on each request. Discovery alone never enables editing.
 
-![Editor access in Needs you with an issue question and a Gas City decision](../../public/screenshots/web-editor.webp)
+![An editor chooses a retention period and adds a reason in Needs you](../../public/screenshots/web-editor.webp)
 
 An ordinary update keeps both links. Supplying `--write-project` replaces the entire list of writable folders and invalidates the old editor link, even when you repeat the same folders. Run `"$installer" update --read-only` to revoke all editor access. The `link` command continues to print the reader link.
 

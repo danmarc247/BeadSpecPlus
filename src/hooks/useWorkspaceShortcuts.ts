@@ -1,3 +1,4 @@
+import { refreshWorkspace } from './refreshWorkspace'
 // Keyboard shortcuts for tabs and panes. Mounted once by the app layout.
 import { useQueryClient } from '@tanstack/react-query'
 import { useFeatureFlag } from '../contexts/SettingsContext'
@@ -46,7 +47,7 @@ export function useWorkspaceShortcuts() {
     if (cameFromIssue || !tabsAlone) goBack()
     else workspace.showList()
   }, canGoBack || tabsAlone)
-  useShortcut('refresh', () => { void queryClient.invalidateQueries() })
+  useShortcut('refresh', () => { void refreshWorkspace(queryClient) })
   useShortcut('closeTab', () => {
     const leaf = activeLeaf(openspecEnabled)
     const tab = leaf?.tabs.find(t => t.id === leaf.activeTabId)

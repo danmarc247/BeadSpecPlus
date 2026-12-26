@@ -9,7 +9,9 @@ import {
   subscribeWebCompanionEvents,
 } from '../lib/ipcTransport'
 import type { StreamState } from '../lib/webTransport'
+import { forgetRefresh, refreshWorkspace } from '../hooks/refreshWorkspace'
 import { useCheckWebEditor } from '../hooks/useWebEditor'
+import { BrowserRefreshButton } from './layout/RefreshButton'
 import { Button } from './ui/Button'
 import { Icon } from './ui/Icon'
 
@@ -41,6 +43,7 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
     setToken('')
     setVerified(false)
     setState('connecting')
+    forgetRefresh(queryClient)
     queryClient.clear()
   }, [queryClient])
 
@@ -74,8 +77,10 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
     setState('connecting')
     return subscribeWebCompanionEvents(
       evt => {
-        // `ready` also comes after each new connection, when changes can have been missed.
-        if (evt.event === 'projects-updated' || evt.event === 'ready') {
+        if (evt.event === 'projects-updated') void refreshWorkspace(queryClient, 'event')
+        // Revisions can repeat after a server restart. Never reuse lists across connections.
+        if (evt.event === 'ready') {
+          forgetRefresh(queryClient)
           void queryClient.invalidateQueries()
         }
       },
@@ -134,13 +139,7 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
         </span>
         <div className="flex items-center @lg:gap-2 @max-lg:[&>button]:min-h-11 @max-lg:[&>button]:px-1.5">
           <Button size="xs" variant="ghost" onClick={() => window.location.assign('/observer')}>All projects</Button>
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={() => void queryClient.invalidateQueries()}
-          >
-            Refresh
-          </Button>
+          <BrowserRefreshButton />
           <Button
             size="xs"
             variant="ghost"

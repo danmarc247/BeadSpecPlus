@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
+import { isRefreshingWorkspace } from './refreshWorkspace'
 import { getIssueRevision } from '../ipc'
 import { isProjectDataQuery, refreshProjectData } from './projectInvalidation'
 import { useLiveModeStore } from '../stores/liveModeStore'
@@ -40,7 +41,7 @@ export function useLiveRefresh(activeProject?: string) {
       }) > 0
 
     const triggerRefresh = () => {
-      if (disposed || refreshInFlight || isProjectFetching()) return
+      if (disposed || refreshInFlight || isRefreshingWorkspace(queryClient, activeProject) || isProjectFetching()) return
       refreshInFlight = true
       void getIssueRevision(activeProject)
         .catch(() => 0)

@@ -18,3 +18,4 @@
 - [x] 2.12 Restore list and issue navigation with browser history on narrow screens and test project isolation.
 - [x] 2.13 Prevent selecting stale results while issue searches are pending.
 - [x] 2.14 Hide unavailable issue tabs while preserving scoped browser Git summaries.
+- [x] 2.15 Share manual refresh, retain verified lists, coalesce requests and test reconnect, permissions and external edits.

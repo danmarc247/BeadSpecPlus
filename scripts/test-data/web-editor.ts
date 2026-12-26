@@ -80,6 +80,17 @@ async function exercise(url: string, editor: string, reader: string, project: st
     await page.goto(url + '/index.html')
     await page.getByRole('button', { name: 'Project: harbor' }).waitFor()
     await expect(page.getByTestId('project-permission-pill')).toHaveText('Editor', { timeout: 30_000 })
+    if (process.env.BEADSPEC_ANSWER_SCREENSHOT) {
+      await page.getByRole('button', { name: /^Needs you/ }).first().click()
+      await page.getByRole('button', { name: /Decide the retention period/ }).first().click()
+      const choices = page.getByRole('group', { name: 'Your choice' })
+      await choices.getByText('90 days', { exact: true }).click()
+      await page.getByLabel('Add a reason (optional)').fill('Keep a full season for the harbor report.')
+      await page.locator('[data-theme="oled"]').first().waitFor({ state: 'attached' })
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: process.env.BEADSPEC_ANSWER_SCREENSHOT, animations: 'disabled' })
+      await page.getByLabel('Add a reason (optional)').clear()
+    }
     await page.goto(url + '/index.html#' + encodeURIComponent(JSON.stringify({ view: 'gascity' })))
     await page.getByRole('heading', { name: 'Gas City · Harbor' }).waitFor()
     await expect(page.getByRole('region', { name: 'Agents', exact: true })).toContainText('pilot')

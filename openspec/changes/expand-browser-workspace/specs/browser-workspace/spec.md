@@ -88,3 +88,18 @@ The issue panel SHALL offer only available tabs. The browser SHALL preserve the 
 #### Scenario: An editor inspects an issue on a phone
 - **WHEN** a project has Git and GitNexus enabled
 - **THEN** the browser shows Details, Dependencies and Activity by default and omits Code changes and Impact
+
+### Requirement: Refresh a large workspace
+Desktop and Web View SHALL check the active Beads project revision on manual refresh. They SHALL reuse valid issue lists only when the server confirms the same positive revision. Refresh SHALL still recheck other data, including project permissions, and coalesce concurrent manual requests.
+
+#### Scenario: Another project changes
+- **WHEN** a connected browser receives a project update and the active project's issue revision has not changed
+- **THEN** its current issue list stays in memory while the project overview and other active data refresh
+
+#### Scenario: The connection resumes
+- **WHEN** an event stream connects again or the revision is unknown
+- **THEN** the browser refreshes all active queries, even if a restarted server reuses a previous revision number
+
+#### Scenario: An operator waits for refresh
+- **WHEN** a refresh starts from the Web View bar
+- **THEN** a single Refresh button shows progress without shifting nearby controls and accepts another tap after completion

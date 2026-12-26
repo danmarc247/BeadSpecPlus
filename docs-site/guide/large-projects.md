@@ -10,7 +10,7 @@ How the snapshot updates depends on the project configuration:
 
 - **With the Beads event journal enabled** (**Health → Checks → Turn on live updates**): incoming journal records patch the snapshot incrementally and renew its 15-second lease, avoiding full reloads on every edit.
 - **Without the journal:** a snapshot is reused across requests within a 5-second read window. After that window, BeadSpec+ checks a database fingerprint (`dolt_hashof_db()` on a Dolt server, or the latest Dolt commit hash in embedded mode) and reloads all issues only when the fingerprint changed.
-- **Full reconciliation:** a full reload runs at least once every 5 minutes (300 seconds) and after writes that bypass the journal, so changes from `bd dolt pull`, merges, or direct database edits are picked up.
+- **Full reconciliation:** after five minutes, the next snapshot check reads the full data again. Writes that bypass the journal can also trigger a full read. This catches changes that a journal or database fingerprint might miss.
 
 When a project has hundreds of imported OpenSpec changes, opening **OpenSpec** or **Progress** reads the shared issue snapshot once instead of running separate Beads queries for each change.
 
@@ -47,13 +47,19 @@ Several defaults further reduce render cost on large repositories:
 | Dependency graph auto-list | 50 issues | Defaults to list view above 50 issues until switched manually |
 | GitNexus indexing | 30-minute timeout; files over 512 KB skipped | Symbol page lists up to 30 callers and 30 callees; Impact shows up to 100 symbols per depth |
 
+## Refreshing a large issue list
+
+In the 0.7 preview, **Refresh** checks the active Beads project before asking for the list. The toolbar, keyboard shortcut, command palette and Web View use the same check. Repeated clicks share a request. If another project update arrives during the check, Web View checks again afterward.
+
+A matching revision lets the app keep a valid issue list in memory. An unknown revision, a failed check or an outdated list triggers a reload. Open views still check time-sensitive data, plans and permissions. Reconnecting to a browser server also reloads the list. The first load and the first refresh after an edit can still transfer the entire list.
+
 ## Live Mode and refresh intervals
 
 **Live Mode** refreshes active project data every 5, 15, or 30 seconds (default: 5 seconds).
 
 Three safeguards prevent runaway background load:
 
-- The issue list is loaded only when an issue changed since the last refresh.
+- The app reuses a current issue list when it can verify the revision.
 - Live Mode pauses automatically while the application window is hidden and refreshes once when the window becomes visible again.
 - A scheduled tick is skipped if a refresh for the active project is already in flight, preventing overlapping requests on embedded databases, slow disks, or SSH links.
 

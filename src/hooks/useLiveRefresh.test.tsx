@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLiveModeStore } from '../stores/liveModeStore'
 import { showValues } from '../lib/changeRunner'
 import { cleanUp, mockBackend, render, unmount } from '../test/render'
+import { useProjectStore } from './useProject'
+import { refreshWorkspace } from './refreshWorkspace'
 import { useLiveRefresh } from './useLiveRefresh'
 
 const PROJECT = '/projects/harbor'
@@ -308,6 +310,23 @@ describe('useLiveRefresh', () => {
       await Promise.resolve()
     })
     expect(useLiveModeStore.getState().lastSyncedAt).toBe(syncedAtNew)
+  })
+
+  it('skips scheduled checks during a manual revision check', async () => {
+    let finish!: (revision: number) => void
+    const pending = new Promise<number>(resolve => { finish = resolve })
+    const check = vi.fn(() => pending)
+    mockBackend({ handlers: { get_issue_revision: check } })
+    useProjectStore.setState({ activeProject: PROJECT })
+    useLiveModeStore.getState().setEnabled(true)
+    await renderWithClient(client, <Harness project={PROJECT} />)
+    const manual = refreshWorkspace(client)
+    await act(async () => { await vi.advanceTimersByTimeAsync(10_000) })
+    expect(check).toHaveBeenCalledTimes(1)
+    finish(3)
+    await manual
+    await act(async () => { await vi.advanceTimersByTimeAsync(5_000) })
+    expect(check).toHaveBeenCalledTimes(2)
   })
 
   it('does not skip ticks when an unrelated non-project query is fetching', async () => {

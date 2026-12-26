@@ -21,13 +21,57 @@ function profileCli({ project, env }: TestData) {
   }
 }
 
+/** Measure actual requests from a reader in the built Web View, including a change made outside the app. */
+async function browserRefresh(url: string, token: string, project: string, env: TestData['env'], run: number) {
+  const { chromium } = await import('playwright')
+  const browser = await chromium.launch()
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, serviceWorkers: 'block' })
+    page.setDefaultTimeout(120_000)
+    await page.route(request => request.origin !== url, route => route.abort())
+    await page.addInitScript(({ url, token }) => {
+      if (location.origin === url) sessionStorage.setItem('beadspec:companion-token', token)
+    }, { url, token })
+    let lists = 0
+    page.on('request', request => { if (request.url().endsWith('/api/invoke/list_tasks')) lists++ })
+    const first = page.waitForResponse('**/api/invoke/list_tasks')
+    await page.goto(url)
+    await page.getByRole('navigation', { name: 'Mobile views' }).getByRole('button', { name: 'All', exact: true }).tap()
+    await page.locator('[data-issue-row]').first().waitFor()
+    const bytes = (await (await first).body()).length
+    const refresh = page.getByTestId('web-companion-bar').getByRole('button', { name: 'Refresh' })
+    const before = lists
+    const start = performance.now()
+    const [check] = await Promise.all([
+      page.waitForResponse('**/api/invoke/get_issue_revision'),
+      page.waitForResponse('**/api/invoke/web_project_permission'),
+      refresh.tap(),
+    ])
+    if (!(await check.json()).data || lists !== before) throw new Error('Unchanged issue list was downloaded again')
+    console.log('Browser refresh to permission response', Math.round(performance.now() - start), 'ms, revision response',
+      (await check.body()).length, 'bytes, skipped list', bytes, 'bytes')
+    const title = `Changed outside the browser ${run}`
+    execFileSync('bd', ['update', issueId, '--title', title], { cwd: project, env, timeout: 120_000 })
+    const changed = performance.now()
+    const [response] = await Promise.all([page.waitForResponse('**/api/invoke/list_tasks'), refresh.tap()])
+    const { data } = await response.json()
+    if (data.tasks.length < 100_000 || !data.tasks.some((task: { id: string, title: string }) => task.id === issueId && task.title === title)) {
+      throw new Error('Browser refresh missed an external edit')
+    }
+    console.log('Browser refresh to updated list', Math.round(performance.now() - changed), 'ms')
+  } finally {
+    await browser.close()
+  }
+}
+
 async function benchmark(program: string, { project, home, env }: TestData, run: number) {
   for (let i = 0; i < 3000; i++) {
     const dir = join(project, 'openspec', 'specs', `sample-${i}`)
     mkdirSync(dir, { recursive: true })
     writeFileSync(join(dir, 'spec.md'), `# Sample ${i}\n\n## Purpose\nExercise spec discovery.\n`)
   }
-  const server = spawn(program, ['--project', project, '--port', '0'], {
+  const web = process.env.BEADSPEC_SCALE_BROWSER === '1'
+  const server = spawn(program, ['--project', project, '--port', '0', ...(web ? ['--dist', resolve('dist')] : [])], {
     env, cwd: home, stdio: ['ignore', 'pipe', 'inherit'], timeout: 300_000,
   })
   const exit = once(server, 'exit')
@@ -63,6 +107,10 @@ async function benchmark(program: string, { project, home, env }: TestData, run:
     const summaries = await read('get_task_summaries', { ids: [issueId, issueId, 'harbor-missing'] })
     if (summaries.tasks.length !== 1 || summaries.tasks[0].id !== issueId || summaries.missing[0] !== 'harbor-missing') {
       throw new Error('Incorrect issue summaries')
+    }
+    if (web) {
+      await browserRefresh(url, token, project, env, run)
+      return
     }
     const title = `Updated during benchmark run ${run}`
     const start = performance.now()

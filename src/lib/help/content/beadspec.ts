@@ -287,7 +287,7 @@ On a narrow screen, **Back** returns to the filtered issue list and **Forward** 
       id: 'beadspec.live',
       kind: 'explain',
       title: 'Live mode',
-      text: 'With Live mode on, BeadSpec+ looks for changes automatically, so you do not have to press Refresh. You choose how often in the small menu next to the switch. It pauses while the window is hidden and catches up when you come back.',
+      text: 'Press **Refresh** to check for changes now. BeadSpec+ keeps the issue list when the project confirms it is current. Live mode runs checks automatically at the interval you choose. It pauses while the window is hidden and catches up when you return.',
       keywords: ['refresh', 'auto', 'automatic', 'update', 'sync', 'interval'],
       related: ['beadspec.not-updating', 'beadspec.notifications'],
       shortcuts: ['refresh'],
@@ -566,7 +566,7 @@ In Windows, BeadSpec+ uses the OpenSSH of Windows, not the one inside WSL.`,
       title: 'Changes do not appear',
       text: {
         manager: 'Press Refresh at the top, or switch on Live mode. If something still looks old, the change may have been made on another computer and not shared yet.',
-        developer: `1. Refresh, or switch on Live mode.
+        developer: `1. Choose **Refresh** to check the project now. Repeated clicks share one check. For regular checks, switch on Live mode.
 2. Look at Health: if it offers **Turn on live updates**, the project has no event journal yet. Switching it on changes the project settings.
 3. Changes from another computer arrive only after \`bd dolt pull\`.`,
       },

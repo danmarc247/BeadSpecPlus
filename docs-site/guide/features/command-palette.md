@@ -14,6 +14,7 @@ Changing your search clears previous issue matches while the new results load. T
 
 - **Change the current issue**, or all selected ones: status, priority, assignee, labels, put it off, close it with a reason. Actions that need a value show the values next.
 - **Create an issue.**
+- **Refresh** the workspace. In the 0.7 preview, this checks the active project and keeps an unchanged issue list.
 - **Go to any view**, its pages, and any single setting.
 - **Find an issue** by its ID or title. Beads does the search, so this also works in projects with thousands of issues.
 

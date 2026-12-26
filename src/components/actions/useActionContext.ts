@@ -1,3 +1,4 @@
+import { refreshWorkspace } from '../../hooks/refreshWorkspace'
 import { useCallback, useEffect, useRef } from 'react'
 import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
 import type { TaskDetail } from '../../bindings'
@@ -205,7 +206,7 @@ export function useActionContext(): (issues?: readonly IssueInfo[]) => ActionCon
       // The palette gives the focus back when it closes, so the dialog comes after that.
       addProject: () => setTimeout(openAddProject),
       openSetup: () => setTimeout(openSetup),
-      refresh: () => void client.invalidateQueries(),
+      refresh: () => void refreshWorkspace(client),
     }
 
     return {

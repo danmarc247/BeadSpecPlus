@@ -89,6 +89,7 @@ test('starts without Tauri, asks for the token and connects again', async ({ pag
   await page.getByRole('button', { name: /^No project/ }).click()
   await page.getByText('harbor', { exact: true }).first().click()
 
+  await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toHaveCount(1)
   // A reader cannot grant access. Desktop links fall back to a usable view.
   await page.getByTestId('project-permission-pill').click()
   await expect(page.getByTestId('project-permission-locked')).toHaveText(/^This link does not allow this action/)
@@ -295,7 +296,7 @@ test('editor access follows the granted project and session, including stale dec
 test.describe('portrait Web View', () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
 
-  test('browser Back preserves the list and Forward restores the issue', async ({ page }) => {
+  test('Refresh keeps the current list and browser navigation restores the issue', async ({ page }) => {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
     const since = '2026-01-02T03:04:05Z'
     const tasks = Array.from({ length: 100 }, (_, i) => ({
@@ -303,16 +304,23 @@ test.describe('portrait Web View', () => {
       run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: null,
       created_at: since, updated_at: since, labels: [], dependencies: [], dependents: [], links: [], description: 'Check the dock',
     }))
-    await page.route('**/api/**', route => {
+    let pauseReconnect = false
+    let lists = 0
+    let finishCheck!: () => void
+    const check = new Promise<void>(resolve => { finishCheck = resolve })
+    await page.route('**/api/**', async route => {
       const request = route.request()
       const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
       switch (new URL(request.url()).pathname.split('/').pop()) {
-        case 'events': return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+        case 'events':
+          if (pauseReconnect) return route.abort()
+          return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
         case 'list_projects': return ok([project])
         case 'connect_project': return ok(project)
         case 'detect_project_capabilities': return ok({ has_beads: true })
         case 'web_project_permission': return ok('view_only')
-        case 'list_tasks': return ok({ tasks, total_count: tasks.length, revision: 1 })
+        case 'get_issue_revision': await check; return ok(1)
+        case 'list_tasks': lists++; return ok({ tasks, total_count: tasks.length, revision: 1 })
         case 'get_task': return ok(tasks.find(t => t.id === request.postDataJSON().issueId))
         case 'get_task_history': return ok([])
         default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
@@ -322,6 +330,24 @@ test.describe('portrait Web View', () => {
     await page.getByRole('navigation', { name: 'Mobile views' }).getByRole('button', { name: 'All', exact: true }).tap()
     const rows = page.locator('[data-issue-row]')
     await expect(rows.first()).toBeVisible()
+    const refresh = page.getByRole('button', { name: 'Refresh', exact: true })
+    pauseReconnect = true
+    const before = lists
+    const bar = page.getByTestId('web-companion-bar')
+    const width = await refresh.evaluate(el => el.getBoundingClientRect().width)
+    const probe = page.waitForRequest('**/api/invoke/get_issue_revision')
+    await refresh.tap()
+    await probe
+    await expect(refresh).toBeDisabled()
+    await expect(refresh).toHaveAttribute('aria-busy', 'true')
+    expect(await refresh.evaluate(el => el.getBoundingClientRect().width)).toBe(width)
+    expect(await bar.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const permission = page.waitForResponse('**/api/invoke/web_project_permission')
+    finishCheck()
+    await permission
+    await expect(refresh).toBeEnabled()
+    expect(lists).toBe(before)
+    pauseReconnect = false
     const list = rows.first().locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]')
     await list.evaluate(el => { el.scrollTop = 850 })
     const id = await list.evaluate(async el => {
@@ -389,6 +415,7 @@ test.describe('portrait Web View', () => {
     await page.getByText('harbor', { exact: true }).first().tap()
     const nav = page.getByRole('navigation', { name: 'Mobile views' })
     await nav.getByRole('button', { name: 'More views' }).tap()
+    await expect(page.getByRole('button', { name: 'Refresh', exact: true })).toHaveCount(1)
     await page.getByText('Search issues and actions', { exact: true }).tap()
     const search = page.getByLabel('Search actions, views, settings and issues')
     await search.fill('berth')

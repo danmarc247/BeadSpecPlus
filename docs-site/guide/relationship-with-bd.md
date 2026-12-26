@@ -10,7 +10,7 @@ Beads 1.3 or newer is required. For supported projects, BeadSpec+ starts its own
 
 **Live updates** use the Beads journal, which is optional. **Health → Checks** shows the connection and the state of the journal. **Turn on live updates** enables it for the project. This changes the journal configuration of the project and restarts its Beads connection. BeadSpec+ never enables the journal automatically.
 
-Journal events refresh the affected views. All data is also refreshed every 30 seconds, when the window gets the focus, and on a manual refresh. This includes changes made by a pull, a merge or direct database operations. For embedded projects, the journal is read with a `bd` command every two seconds.
+Journal events refresh the affected views. The desktop also checks for changes about every 30 seconds and when the window regains focus. In the 0.7 preview, **Refresh** checks the revision on desktop and in Web View. A confirmed, current issue list stays in memory. See [Large Projects](./large-projects.md#refreshing-a-large-issue-list) for when the app reloads the list. For embedded projects, the journal is read with a `bd` command every two seconds.
 
 **Activity history** is kept per project for up to seven days or 5,000 events. Events from before live updates were enabled can be missing. The timeline of an issue uses the Beads history and comments. The activity feed is not a complete export of the database history.
 

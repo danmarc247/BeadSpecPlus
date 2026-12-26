@@ -45,7 +45,7 @@ These keys do nothing while you type in a field. In a field, `⌘Z` / `Ctrl+Z` u
 | `⌘=` / `Ctrl+=` | Zoom in |
 | `⌘-` / `Ctrl+-` | Zoom out |
 | `⌘0` / `Ctrl+0` | Reset zoom to 100% |
-| `⌘R` / `Ctrl+R` | Refresh all data |
+| `⌘R` / `Ctrl+R` | Check for changes and refresh the workspace |
 | `⌘,` / `Ctrl+,` | Open settings |
 
 ## Workspace & Tabs

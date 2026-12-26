@@ -11,6 +11,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Release drafts require current dependency audits. A lockfile check flags known telemetry SDKs. Automated checks watch for unexpected connections from the browser and the Linux server.
 
 ### Changed
+- Desktop and Web View share one revision check per manual refresh. An unchanged issue list stays in memory. The Web View bar shows progress while it checks.
 - Issue filters sort matching references before copying results. The web server writes the task response directly to JSON.
 - Browser navigation hides unsupported views and offers project discovery help.
 - Managed Linux upgrades prevent concurrent changes, verify the web bundle and restore the previous program, settings and service if the new version fails to start.
