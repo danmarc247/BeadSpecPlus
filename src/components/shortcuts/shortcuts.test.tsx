@@ -86,12 +86,20 @@ describe('app shortcuts', () => {
     expect(zoom()).toBe(1)
   })
 
-  it('refreshes instead of reloading the window', async () => {
-    const app = await renderApp()
+  it('checks for changes with the shortcut and reloads the list only when it changed', async () => {
+    let revision = 1
+    const check = vi.fn(() => revision)
+    const app = await renderApp({ handlers: { get_issue_revision: check } })
     const loads = () => app.calls.filter(c => c.command === 'list_tasks').length
     const before = loads()
     expect(await ctrl('r', 'KeyR')).toBe(true)
-    expect(loads()).toBeGreaterThan(before)
+    await settle()
+    expect(check).toHaveBeenCalledTimes(1)
+    expect(loads()).toBe(before)
+    revision++
+    expect(await ctrl('r', 'KeyR')).toBe(true)
+    await settle()
+    expect(loads()).toBe(before + 1)
   })
 })
 

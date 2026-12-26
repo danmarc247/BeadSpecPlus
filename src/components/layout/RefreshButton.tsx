@@ -1,8 +1,7 @@
 import { refreshWorkspace } from '../../hooks/refreshWorkspace'
-import { useQueryClient, useIsFetching, useMutation } from '@tanstack/react-query'
+import { useQueryClient, useIsFetching } from '@tanstack/react-query'
 import clsx from 'clsx'
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
-import { Button } from '../ui/Button'
 import { IconButton } from '../ui/IconButton'
 import { Icon } from '../ui/Icon'
 import { shortcutLabel } from '../../lib/shortcuts'
@@ -10,24 +9,6 @@ import { shortcutLabel } from '../../lib/shortcuts'
 // The browser already has a permanent button in its connection bar.
 export function RefreshButton() {
   return isWebCompanionBrowser() ? null : <RefreshIcon />
-}
-
-export function BrowserRefreshButton() {
-  const client = useQueryClient()
-  const refresh = useMutation({ mutationFn: () => refreshWorkspace(client), retry: false, networkMode: 'always' })
-  return (
-    <Button
-      size="xs"
-      variant="ghost"
-      className="relative"
-      disabled={refresh.isPending}
-      aria-busy={refresh.isPending}
-      onClick={() => refresh.mutate()}
-    >
-      <span className={refresh.isPending ? 'opacity-0' : undefined}>Refresh</span>
-      {refresh.isPending && <Icon name="Loader2" size="sm" className="absolute motion-safe:animate-spin" />}
-    </Button>
-  )
 }
 
 function RefreshIcon() {

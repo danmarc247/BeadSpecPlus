@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   webSession,
   clearWebCompanionToken,
@@ -11,9 +11,26 @@ import {
 import type { StreamState } from '../lib/webTransport'
 import { forgetRefresh, refreshWorkspace } from '../hooks/refreshWorkspace'
 import { useCheckWebEditor } from '../hooks/useWebEditor'
-import { BrowserRefreshButton } from './layout/RefreshButton'
 import { Button } from './ui/Button'
 import { Icon } from './ui/Icon'
+
+function BrowserRefreshButton() {
+  const client = useQueryClient()
+  const refresh = useMutation({ mutationFn: () => refreshWorkspace(client), retry: false, networkMode: 'always' })
+  return (
+    <Button
+      size="xs"
+      variant="ghost"
+      className="relative"
+      disabled={refresh.isPending}
+      aria-busy={refresh.isPending}
+      onClick={() => refresh.mutate()}
+    >
+      <span className={refresh.isPending ? 'opacity-0' : undefined}>Refresh</span>
+      {refresh.isPending && <Icon name="Loader2" size="sm" className="absolute motion-safe:animate-spin" />}
+    </Button>
+  )
+}
 
 const LABELS: Record<Exclude<StreamState, 'refused'> | 'connecting', string> = {
   connecting: 'Connecting…',

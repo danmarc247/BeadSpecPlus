@@ -95,16 +95,17 @@ function readAll(file: number): string {
 }
 
 interface RunOptions {
+  timeout?: number
   cwd: string
   env: NodeJS.ProcessEnv
   input?: string
 }
 
 /** Runs a program to the end and returns its output. Throws if it fails. */
-export function run(program: string, args: string[], { cwd, env, input }: RunOptions): string {
+export function run(program: string, args: string[], { cwd, env, input, timeout = 600_000 }: RunOptions): string {
   const files = openOutputFiles(input)
   try {
-    const result = spawnSync(program, args, { cwd, env, stdio: files.stdio, timeout: 600_000, windowsHide: true })
+    const result = spawnSync(program, args, { cwd, env, stdio: files.stdio, timeout, windowsHide: true })
     if (result.error) throw result.error
     const { stdout, stderr } = files.read()
     if (result.status !== 0) {

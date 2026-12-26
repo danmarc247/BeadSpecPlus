@@ -115,7 +115,7 @@ export function createTestData(options: TestDataOptions = {}): TestData {
     // The steps are explained in test-data/harbor/README.md.
     const seed: SeedProject = JSON.parse(readFileSync(join(SAMPLE, 'project.json'), 'utf8'))
     const now = Date.now()
-    const inProject = (program: string, args: string[], input?: string) => run(program, args, { cwd: project, env, input })
+    const inProject = (program: string, args: string[]) => run(program, args, { cwd: project, env })
 
     inProject(git, ['init', '--quiet', '--template=', '-b', seed.branch])
     for (const [key, value] of [
@@ -142,7 +142,11 @@ export function createTestData(options: TestDataOptions = {}): TestData {
       throw new Error(`bd chose the workspace ${beads_dir} instead of the new project. Nothing was imported.`)
     }
     const rows = loadIssues(readFileSync(join(SAMPLE, 'issues.jsonl'), 'utf8'), seed, { now, extra: issues, changes })
-    inProject(bd, ['import', '-'], rows.map(row => JSON.stringify(row)).join('\n') + '\n')
+    // Beads commits in small batches. A 100k fixture can take longer than the ordinary command limit.
+    run(bd, ['import', '-'], {
+      cwd: project, env, input: rows.map(row => JSON.stringify(row)).join('\n') + '\n',
+      timeout: issues >= 100_000 ? 30 * 60_000 : undefined,
+    })
   } catch (error) {
     removeTestData(folder)
     throw error

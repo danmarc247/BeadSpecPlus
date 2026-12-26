@@ -11,7 +11,6 @@ import { KpiBar } from '../filters/KpiBar'
 import { usePersistedGroupBy } from '../../hooks/usePersistedGroupBy'
 import { TaskListPanel } from '../task-list/TaskListPanel'
 import { RefreshButton } from './RefreshButton'
-import { LiveModeToggle } from './LiveModeToggle'
 import { onDemand } from '../onDemand'
 import { useViews } from './useViews'
 import { activeTabId, areTabsAlone, hasDocumentTab, isMobileWidth, isNarrowWidth, useWorkspaceStore } from '../../stores/workspace'
@@ -35,6 +34,7 @@ import { IconButton } from '../ui/IconButton'
 import { Logo } from '../ui/Logo'
 import { Tooltip } from '../ui/Tooltip'
 
+const LiveModeToggle = onDemand(async () => (await import('./LiveModeToggle')).LiveModeToggle)
 const NotificationBell = onDemand(async () => (await import('../notifications/NotificationBell')).NotificationBell)
 const MobileNavBar = onDemand(async () => (await import('./MobileNavBar')).MobileNavBar)
 const OutdatedToolsIndicator = onDemand(async () => (await import('./OutdatedToolsIndicator')).OutdatedToolsIndicator)

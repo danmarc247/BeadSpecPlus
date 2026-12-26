@@ -172,7 +172,7 @@ Integration tests that run `bd` commands should use a real `bd` environment if p
 
 ## Measure Web View refresh
 
-With the Linux server and Chromium available, run the following from the repository root. Allow several minutes and a few gigabytes of temporary space for the fixture.
+With the Linux server and Chromium available, run the following from the repository root. The 100,000-issue import can take more than ten minutes and several gigabytes of temporary space. The script allows up to 30 minutes for this step.
 
 ```bash
 bun run build:no-bindings
