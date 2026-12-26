@@ -7,19 +7,22 @@
 //! unmerged worktrees unless explicitly confirmed.
 
 use std::collections::HashSet;
-use std::ffi::OsStr;
 use std::io::ErrorKind;
 use std::path::{Path, PathBuf};
-use std::process::Command;
 use std::time::Duration;
 
 use serde::{Deserialize, Serialize};
 
-use crate::bd::runner::{spawn_managed, SpawnError};
+use crate::bd::runner::{spawn_managed_with_limit, ManagedOutput, SpawnError};
 use crate::paths::file_identity;
-use crate::process::HideConsole;
-use crate::tool_privacy::WithoutStatistics;
 use crate::tools::probe::TargetEnvironment;
+
+/// Git answers questions in this time, also in a large repository.
+const ASK: Duration = Duration::from_secs(60);
+/// Files are written or removed, and hooks of the project may run.
+const CHANGE: Duration = Duration::from_secs(10 * 60);
+/// Enough for the names of several hundred thousand files.
+const MAX_OUTPUT: usize = 64 * 1024 * 1024;
 
 /// One Git worktree linked to an OpenSpec change.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, specta::Type)]
@@ -126,46 +129,37 @@ fn ensure_local_project(project_path: &str) -> Result<PathBuf, String> {
     Ok(path)
 }
 
-fn git_cmd<I, S>(cwd: &Path, args: I) -> Command
-where
-    I: IntoIterator<Item = S>,
-    S: AsRef<OsStr>,
-{
-    let mut cmd = Command::new("git");
-    cmd.without_statistics()
-        .current_dir(cwd)
-        .env("GIT_TERMINAL_PROMPT", "0")
-        .args(["-c", "core.fsmonitor=false"])
-        .args(args);
-    cmd.hide_console();
-    cmd
+async fn git(
+    program: &str,
+    cwd: &Path,
+    args: &[&str],
+    limit: Duration,
+) -> Result<ManagedOutput, SpawnError> {
+    let args = [&["-c", "core.fsmonitor=false"], args].concat();
+    let env = [("GIT_TERMINAL_PROMPT", "0")];
+    spawn_managed_with_limit(program, &args, cwd, limit, &env, MAX_OUTPUT).await
 }
 
-fn run_git<I, S>(cwd: &Path, args: I) -> Result<String, String>
-where
-    I: IntoIterator<Item = S>,
-    S: AsRef<OsStr>,
-{
-    let output = git_cmd(cwd, args)
-        .output()
+async fn run_git(cwd: &Path, args: &[&str], limit: Duration) -> Result<String, String> {
+    let output = git("git", cwd, args, limit)
+        .await
         .map_err(|error| format!("Could not run git: {error}"))?;
-    if output.status.success() {
-        Ok(String::from_utf8_lossy(&output.stdout).into_owned())
-    } else {
-        let stderr = String::from_utf8_lossy(&output.stderr).trim().to_owned();
-        let stdout = String::from_utf8_lossy(&output.stdout).trim().to_owned();
-        let detail = if !stderr.is_empty() { stderr } else { stdout };
-        Err(if detail.is_empty() {
-            "git failed without an error message.".into()
-        } else {
-            detail
-        })
+    if output.truncated {
+        return Err("Git wrote more than 64 MB.".into());
     }
+    let text = |bytes: &[u8]| String::from_utf8_lossy(bytes).trim().to_owned();
+    if output.exit_code == Some(0) {
+        return Ok(String::from_utf8_lossy(&output.stdout).into_owned());
+    }
+    let said = [text(&output.stderr), text(&output.stdout)];
+    let detail = said.into_iter().find(|text| !text.is_empty());
+    Err(detail.unwrap_or_else(|| "git failed without an error message.".into()))
 }
 
 /// Finds the top-level root of the Git repository containing `project_path`.
-fn git_repo_root(project_path: &Path) -> Result<PathBuf, String> {
-    let raw = run_git(project_path, ["rev-parse", "--show-toplevel"])
+async fn git_repo_root(project_path: &Path) -> Result<PathBuf, String> {
+    let raw = run_git(project_path, &["rev-parse", "--show-toplevel"], ASK)
+        .await
         .map_err(|_| "This project is not inside a Git repository.".to_owned())?;
     let trimmed = raw.trim();
     if trimmed.is_empty() {
@@ -278,57 +272,33 @@ fn path_matches_change(entry_path: &Path, expected: &Path, slug: &str) -> bool {
     file_matches && in_worktrees_dir
 }
 
-fn inspect_dirty_files(worktree_path: &Path) -> Vec<String> {
-    match run_git(worktree_path, ["status", "--porcelain"]) {
-        Ok(output) => output
-            .lines()
-            .filter(|line| !line.trim().is_empty())
-            .map(str::to_owned)
-            .collect(),
-        Err(_) => Vec::new(),
-    }
+/// What would be lost with a worktree. An error means that it is unknown, never that it is nothing.
+async fn dirty_files(worktree_path: &Path) -> Result<Vec<String>, String> {
+    let output = run_git(worktree_path, &["status", "--porcelain"], ASK).await?;
+    let lines = output.lines().filter(|line| !line.trim().is_empty());
+    Ok(lines.map(str::to_owned).collect())
 }
 
-fn inspect_unpushed_commits(worktree_path: &Path, branch: Option<&str>) -> u32 {
-    let args: Vec<String> = match branch {
-        Some(name) => vec![
-            "rev-list".into(),
-            "--count".into(),
-            "HEAD".into(),
-            "--not".into(),
-            // `--branches` matches short branch names (without `refs/heads/`), and `--exclude`
-            // resets after `--branches`, so `--remotes` still counts pushed commits as safe.
-            format!("--exclude={name}"),
-            "--branches".into(),
-            "--remotes".into(),
-        ],
-        None => vec![
-            "rev-list".into(),
-            "--count".into(),
-            "HEAD".into(),
-            "--not".into(),
-            "--branches".into(),
-            "--remotes".into(),
-        ],
-    };
-    run_git(worktree_path, &args)
-        .ok()
-        .and_then(|raw| raw.trim().parse::<u32>().ok())
-        .unwrap_or(0)
+/// Commits that are on no other branch and on no server.
+async fn unpushed_commits(worktree_path: &Path, branch: Option<&str>) -> Result<u32, String> {
+    // `--branches` matches short branch names (without `refs/heads/`), and `--exclude`
+    // resets after `--branches`, so `--remotes` still counts pushed commits as safe.
+    let exclude = branch.map(|name| format!("--exclude={name}"));
+    let mut args = vec!["rev-list", "--count", "HEAD", "--not"];
+    args.extend(exclude.as_deref());
+    args.extend(["--branches", "--remotes"]);
+    let count = run_git(worktree_path, &args, ASK).await?;
+    let count = count.trim().parse();
+    count.map_err(|_| "Git did not count the commits.".into())
 }
 
-fn to_change_worktree(entry: RawWorktree) -> ChangeWorktree {
-    let dirty_files = if entry.path.is_dir() {
-        inspect_dirty_files(&entry.path)
-    } else {
-        Vec::new()
-    };
-    let unpushed_commits = if entry.path.is_dir() {
-        inspect_unpushed_commits(&entry.path, entry.branch.as_deref())
-    } else {
-        0
-    };
-    ChangeWorktree {
+async fn to_change_worktree(entry: RawWorktree) -> Result<ChangeWorktree, String> {
+    let (dirty_files, unpushed_commits) = tokio::try_join!(
+        dirty_files(&entry.path),
+        unpushed_commits(&entry.path, entry.branch.as_deref())
+    )
+    .map_err(|error| format!("Could not check {}: {error}", entry.path.display()))?;
+    Ok(ChangeWorktree {
         path: entry.path.to_string_lossy().into_owned(),
         branch: entry.branch,
         head: entry.head,
@@ -336,11 +306,11 @@ fn to_change_worktree(entry: RawWorktree) -> ChangeWorktree {
         is_dirty: !dirty_files.is_empty(),
         uncommitted_count: u32::try_from(dirty_files.len()).unwrap_or(u32::MAX),
         unpushed_commits,
-    }
+    })
 }
 
-fn raw_worktrees(repo_root: &Path) -> Result<(PathBuf, Vec<RawWorktree>), String> {
-    let porcelain = run_git(repo_root, ["worktree", "list", "--porcelain"])?;
+async fn raw_worktrees(repo_root: &Path) -> Result<(PathBuf, Vec<RawWorktree>), String> {
+    let porcelain = run_git(repo_root, &["worktree", "list", "--porcelain"], ASK).await?;
     let entries = parse_porcelain_worktrees(&porcelain);
     let main_root = entries
         .iter()
@@ -351,36 +321,31 @@ fn raw_worktrees(repo_root: &Path) -> Result<(PathBuf, Vec<RawWorktree>), String
 }
 
 /// Lists Git/Beads worktrees linked to `change_name` in `project_path`.
-pub fn list_change_worktrees(
+pub async fn list_change_worktrees(
     project_path: &str,
     change_name: &str,
 ) -> Result<Vec<ChangeWorktree>, String> {
     let slug = validate_change_slug(change_name)?;
     let local = ensure_local_project(project_path)?;
-    let repo_root = git_repo_root(&local)?;
-    let (main_root, entries) = raw_worktrees(&repo_root)?;
+    let repo_root = git_repo_root(&local).await?;
+    let (main_root, entries) = raw_worktrees(&repo_root).await?;
     let expected = expected_worktree_path(&main_root, &slug)?;
 
-    let matched = entries
-        .into_iter()
-        .filter(|entry| {
-            !entry.is_main
-                && !entry.prunable
-                && entry.path.is_dir()
-                && (entry
-                    .branch
-                    .as_deref()
-                    .is_some_and(|branch| branch_matches_change(branch, change_name, &slug))
-                    || path_matches_change(&entry.path, &expected, &slug))
-        })
-        .map(to_change_worktree)
-        .collect();
-    Ok(matched)
-}
-
-/// Returns true when the given change has an active worktree on disk.
-pub fn has_change_worktree(project_path: &str, change_name: &str) -> bool {
-    list_change_worktrees(project_path, change_name).is_ok_and(|list| !list.is_empty())
+    let matched = entries.into_iter().filter(|entry| {
+        !entry.is_main
+            && !entry.prunable
+            && entry.path.is_dir()
+            && (entry
+                .branch
+                .as_deref()
+                .is_some_and(|branch| branch_matches_change(branch, change_name, &slug))
+                || path_matches_change(&entry.path, &expected, &slug))
+    });
+    let mut worktrees = Vec::new();
+    for entry in matched {
+        worktrees.push(to_change_worktree(entry).await?);
+    }
+    Ok(worktrees)
 }
 
 /// Returns the set of active change slugs that currently have a dedicated worktree on disk.
@@ -391,20 +356,12 @@ pub async fn active_worktree_slugs(project_path: &str) -> Result<HashSet<String>
 }
 
 async fn worktree_slugs(
-    git: &str,
+    program: &str,
     project_path: &str,
     timeout: Duration,
 ) -> Result<HashSet<String>, String> {
-    let args = [
-        "-c",
-        "core.fsmonitor=false",
-        "worktree",
-        "list",
-        "--porcelain",
-    ];
-    let folder = Path::new(project_path);
-    let env = [("GIT_TERMINAL_PROMPT", "0")];
-    let output = match spawn_managed(git, &args, folder, timeout, &env).await {
+    let args = ["worktree", "list", "--porcelain"];
+    let output = match git(program, Path::new(project_path), &args, timeout).await {
         Ok(output) if output.truncated => return Err("Git lists too many worktrees".into()),
         Ok(output) if output.exit_code == Some(0) => output.stdout,
         Ok(_) => return Ok(HashSet::new()),
@@ -453,38 +410,28 @@ fn slugs_of(porcelain: &str) -> HashSet<String> {
     slugs
 }
 
-fn branch_exists(repo_root: &Path, branch: &str) -> bool {
-    git_cmd(
-        repo_root,
-        [
-            "show-ref",
-            "--verify",
-            "--quiet",
-            &format!("refs/heads/{branch}"),
-        ],
-    )
-    .status()
-    .is_ok_and(|status| status.success())
+async fn branch_exists(repo_root: &Path, branch: &str) -> bool {
+    let name = format!("refs/heads/{branch}");
+    let args = ["show-ref", "--verify", "--quiet", &name];
+    run_git(repo_root, &args, ASK).await.is_ok()
 }
 
-fn try_bd_worktree_create(main_root: &Path, target: &Path, branch: &str) -> bool {
-    if !main_root.join(".beads").is_dir() {
+/// Beads also connects the new folder to the issues. Without it, Git alone creates the worktree.
+async fn create_with_bd(bd: Option<&Path>, main_root: &Path, target: &str, branch: &str) -> bool {
+    let Some(bd) = bd.filter(|_| main_root.join(".beads").is_dir()) else {
         return false;
-    }
-    let mut cmd = Command::new("bd");
-    cmd.without_statistics()
-        .current_dir(main_root)
-        .args(["worktree", "create"])
-        .arg(target)
-        .args(["--branch", branch]);
-    cmd.hide_console();
-    matches!(cmd.output(), Ok(output) if output.status.success() && target.is_dir())
+    };
+    let args = ["worktree", "create", target, "--branch", branch];
+    let bd = bd.to_string_lossy();
+    let output = spawn_managed_with_limit(&bd, &args, main_root, CHANGE, &[], MAX_OUTPUT).await;
+    output.is_ok_and(|output| output.exit_code == Some(0)) && Path::new(target).is_dir()
 }
 
 /// Creates a Git/Beads worktree for `change_name` (or returns the existing one).
 ///
 /// Never overwrites an existing worktree or unrelated directory at the target path.
-pub fn create_change_worktree(
+pub async fn create_change_worktree(
+    bd: Option<&Path>,
     project_path: &str,
     change_name: &str,
     base_ref: Option<&str>,
@@ -496,17 +443,18 @@ pub fn create_change_worktree(
     };
 
     let local = ensure_local_project(project_path)?;
-    let repo_root = git_repo_root(&local)?;
+    let repo_root = git_repo_root(&local).await?;
 
     // Idempotent: if a worktree for this change already exists, return it instead of overwriting.
-    if let Some(existing) = list_change_worktrees(project_path, change_name)?
+    if let Some(existing) = list_change_worktrees(project_path, change_name)
+        .await?
         .into_iter()
         .next()
     {
         return Ok(existing);
     }
 
-    let (main_root, _) = raw_worktrees(&repo_root)?;
+    let (main_root, _) = raw_worktrees(&repo_root).await?;
     let target = expected_worktree_path(&main_root, &slug)?;
     if target.exists() {
         return Err(format!(
@@ -522,17 +470,24 @@ pub fn create_change_worktree(
     let branch = format!("change/{slug}");
     let target_str = target.to_string_lossy().into_owned();
 
-    if branch_exists(&main_root, &branch) {
-        run_git(&main_root, ["worktree", "add", &target_str, &branch])?;
+    if branch_exists(&main_root, &branch).await {
+        run_git(
+            &main_root,
+            &["worktree", "add", &target_str, &branch],
+            CHANGE,
+        )
+        .await?;
     } else {
         let base_commit = match base {
             Some(reference) => {
-                run_git(&main_root, ["rev-parse", "--verify", &format!("{reference}^{{commit}}")])
+                run_git(&main_root, &["rev-parse", "--verify", &format!("{reference}^{{commit}}")], ASK)
+                    .await
                     .map_err(|_| format!("Base ref “{reference}” was not found in this repository."))?
                     .trim()
                     .to_owned()
             }
-            None => run_git(&main_root, ["rev-parse", "--verify", "HEAD^{commit}"])
+            None => run_git(&main_root, &["rev-parse", "--verify", "HEAD^{commit}"], ASK)
+                .await
                 .map_err(|_| {
                     "This repository has no commits yet. Create an initial commit before adding a worktree."
                         .to_owned()
@@ -541,7 +496,8 @@ pub fn create_change_worktree(
                 .to_owned(),
         };
 
-        let created_by_bd = base.is_none() && try_bd_worktree_create(&main_root, &target, &branch);
+        let created_by_bd =
+            base.is_none() && create_with_bd(bd, &main_root, &target_str, &branch).await;
         if !created_by_bd {
             if target.exists() {
                 return Err(format!(
@@ -551,12 +507,15 @@ pub fn create_change_worktree(
             }
             run_git(
                 &main_root,
-                ["worktree", "add", "-b", &branch, &target_str, &base_commit],
-            )?;
+                &["worktree", "add", "-b", &branch, &target_str, &base_commit],
+                CHANGE,
+            )
+            .await?;
         }
     }
 
-    list_change_worktrees(project_path, change_name)?
+    list_change_worktrees(project_path, change_name)
+        .await?
         .into_iter()
         .next()
         .ok_or_else(|| "Worktree was created but could not be read back.".into())
@@ -566,7 +525,7 @@ pub fn create_change_worktree(
 ///
 /// Refuses removal when uncommitted changes or unmerged commits exist unless `confirmed` is true.
 /// Never passes `--force` silently.
-pub fn remove_change_worktree(
+pub async fn remove_change_worktree(
     project_path: &str,
     change_name: &str,
     worktree_path: &str,
@@ -574,8 +533,8 @@ pub fn remove_change_worktree(
 ) -> Result<WorktreeRemoveOutcome, String> {
     let _slug = validate_change_slug(change_name)?;
     let local = ensure_local_project(project_path)?;
-    let repo_root = git_repo_root(&local)?;
-    let (main_root, _) = raw_worktrees(&repo_root)?;
+    let repo_root = git_repo_root(&local).await?;
+    let (main_root, _) = raw_worktrees(&repo_root).await?;
 
     let requested = dunce::canonicalize(worktree_path)
         .map_err(|_| format!("Worktree folder not found: {worktree_path}"))?;
@@ -583,7 +542,8 @@ pub fn remove_change_worktree(
         return Err("Refused to remove the main checkout.".into());
     }
 
-    let matched = list_change_worktrees(project_path, change_name)?
+    let matched = list_change_worktrees(project_path, change_name)
+        .await?
         .into_iter()
         .find(|entry| {
             let entry_path = Path::new(&entry.path);
@@ -596,8 +556,8 @@ pub fn remove_change_worktree(
         })?;
 
     let matched_path = PathBuf::from(&matched.path);
-    let dirty_files = inspect_dirty_files(&matched_path);
-    let unpushed_commits = inspect_unpushed_commits(&matched_path, matched.branch.as_deref());
+    let dirty_files = dirty_files(&matched_path).await?;
+    let unpushed_commits = unpushed_commits(&matched_path, matched.branch.as_deref()).await?;
 
     if (!dirty_files.is_empty() || unpushed_commits > 0) && !confirmed {
         let mut reasons = Vec::new();
@@ -635,9 +595,14 @@ pub fn remove_change_worktree(
 
     let path_arg = matched.path.as_str();
     if confirmed && !dirty_files.is_empty() {
-        run_git(&main_root, ["worktree", "remove", "--force", path_arg])?;
+        run_git(
+            &main_root,
+            &["worktree", "remove", "--force", path_arg],
+            CHANGE,
+        )
+        .await?;
     } else {
-        run_git(&main_root, ["worktree", "remove", path_arg])?;
+        run_git(&main_root, &["worktree", "remove", path_arg], CHANGE).await?;
     }
 
     Ok(WorktreeRemoveOutcome::Removed { path: matched.path })
@@ -647,6 +612,7 @@ pub fn remove_change_worktree(
 mod tests {
     use super::*;
     use std::fs;
+    use std::process::Command;
 
     fn init_repo(dir: &Path) {
         let run = |args: &[&str]| {
@@ -700,8 +666,8 @@ mod tests {
         }
     }
 
-    #[test]
-    fn creates_lists_reuses_and_cleanly_removes_worktree() {
+    #[tokio::test]
+    async fn creates_lists_reuses_and_cleanly_removes_worktree() {
         let root = tempfile::tempdir().unwrap();
         let repo = root.path().join("harbor app");
         fs::create_dir_all(&repo).unwrap();
@@ -709,10 +675,13 @@ mod tests {
         let project = repo.to_string_lossy().into_owned();
 
         assert!(list_change_worktrees(&project, "cancel-berth")
+            .await
             .unwrap()
             .is_empty());
 
-        let created = create_change_worktree(&project, "cancel-berth", None).unwrap();
+        let created = create_change_worktree(None, &project, "cancel-berth", None)
+            .await
+            .unwrap();
         assert_eq!(created.branch.as_deref(), Some("change/cancel-berth"));
         assert!(!created.is_main);
         assert!(!created.is_dirty);
@@ -721,13 +690,16 @@ mod tests {
         // Second create returns the same worktree without overwriting.
         let marker = Path::new(&created.path).join("keep.txt");
         fs::write(&marker, "preserved").unwrap();
-        let reused = create_change_worktree(&project, "cancel-berth", None).unwrap();
+        let reused = create_change_worktree(None, &project, "cancel-berth", None)
+            .await
+            .unwrap();
         assert_eq!(reused.path, created.path);
         assert_eq!(fs::read_to_string(&marker).unwrap(), "preserved");
 
         // Dirty worktree refuses silent removal.
-        let refused =
-            remove_change_worktree(&project, "cancel-berth", &created.path, false).unwrap();
+        let refused = remove_change_worktree(&project, "cancel-berth", &created.path, false)
+            .await
+            .unwrap();
         match refused {
             WorktreeRemoveOutcome::NeedsConfirmation { dirty_files, .. } => {
                 assert!(!dirty_files.is_empty());
@@ -737,24 +709,28 @@ mod tests {
         assert!(Path::new(&created.path).is_dir());
 
         // Confirmed removal succeeds.
-        let removed =
-            remove_change_worktree(&project, "cancel-berth", &created.path, true).unwrap();
+        let removed = remove_change_worktree(&project, "cancel-berth", &created.path, true)
+            .await
+            .unwrap();
         assert!(matches!(removed, WorktreeRemoveOutcome::Removed { .. }));
         assert!(!Path::new(&created.path).exists());
         assert!(list_change_worktrees(&project, "cancel-berth")
+            .await
             .unwrap()
             .is_empty());
     }
 
-    #[test]
-    fn refuses_removing_worktree_with_unmerged_commits_without_confirmation() {
+    #[tokio::test]
+    async fn refuses_removing_worktree_with_unmerged_commits_without_confirmation() {
         let root = tempfile::tempdir().unwrap();
         let repo = root.path().join("harbor");
         fs::create_dir_all(&repo).unwrap();
         init_repo(&repo);
         let project = repo.to_string_lossy().into_owned();
 
-        let created = create_change_worktree(&project, "add-tide", Some("main")).unwrap();
+        let created = create_change_worktree(None, &project, "add-tide", Some("main"))
+            .await
+            .unwrap();
         let wt = Path::new(&created.path);
         fs::write(wt.join("tide.txt"), "high\n").unwrap();
         let out = Command::new("git")
@@ -778,7 +754,9 @@ mod tests {
             .unwrap();
         assert!(out.status.success());
 
-        let refused = remove_change_worktree(&project, "add-tide", &created.path, false).unwrap();
+        let refused = remove_change_worktree(&project, "add-tide", &created.path, false)
+            .await
+            .unwrap();
         match refused {
             WorktreeRemoveOutcome::NeedsConfirmation {
                 unpushed_commits, ..
@@ -790,12 +768,14 @@ mod tests {
             }
         }
 
-        let removed = remove_change_worktree(&project, "add-tide", &created.path, true).unwrap();
+        let removed = remove_change_worktree(&project, "add-tide", &created.path, true)
+            .await
+            .unwrap();
         assert!(matches!(removed, WorktreeRemoveOutcome::Removed { .. }));
     }
 
-    #[test]
-    fn refuses_to_overwrite_existing_unregistered_folder_or_remove_main_checkout() {
+    #[tokio::test]
+    async fn refuses_to_overwrite_existing_unregistered_folder_or_remove_main_checkout() {
         let root = tempfile::tempdir().unwrap();
         let repo = root.path().join("harbor");
         fs::create_dir_all(&repo).unwrap();
@@ -803,21 +783,27 @@ mod tests {
         let project = repo.to_string_lossy().into_owned();
 
         // Main checkout can never be removed.
-        assert!(remove_change_worktree(&project, "cancel-berth", &project, true).is_err());
+        assert!(
+            remove_change_worktree(&project, "cancel-berth", &project, true)
+                .await
+                .is_err()
+        );
 
         // Existing unrelated folder at target path is never overwritten.
         let target = root.path().join("harbor-worktrees").join("cancel-berth");
         fs::create_dir_all(&target).unwrap();
         fs::write(target.join("important.txt"), "keep").unwrap();
-        assert!(create_change_worktree(&project, "cancel-berth", None).is_err());
+        assert!(create_change_worktree(None, &project, "cancel-berth", None)
+            .await
+            .is_err());
         assert_eq!(
             fs::read_to_string(target.join("important.txt")).unwrap(),
             "keep"
         );
     }
 
-    #[test]
-    fn reuses_preexisting_change_branch_and_rejects_remote_paths() {
+    #[tokio::test]
+    async fn reuses_preexisting_change_branch_and_rejects_remote_paths() {
         let root = tempfile::tempdir().unwrap();
         let repo = root.path().join("harbor");
         fs::create_dir_all(&repo).unwrap();
@@ -831,16 +817,51 @@ mod tests {
             .unwrap();
         assert!(out.status.success());
 
-        let created = create_change_worktree(&project, "reuse-branch", None).unwrap();
+        let created = create_change_worktree(None, &project, "reuse-branch", None)
+            .await
+            .unwrap();
         assert_eq!(created.branch.as_deref(), Some("change/reuse-branch"));
 
         // Clean removal works without confirmation.
-        let removed =
-            remove_change_worktree(&project, "reuse-branch", &created.path, false).unwrap();
+        let removed = remove_change_worktree(&project, "reuse-branch", &created.path, false)
+            .await
+            .unwrap();
         assert!(matches!(removed, WorktreeRemoveOutcome::Removed { .. }));
 
         // Remote SSH project is rejected cleanly.
-        assert!(list_change_worktrees("ssh://host/srv/repo", "reuse-branch").is_err());
+        assert!(list_change_worktrees("ssh://host/srv/repo", "reuse-branch")
+            .await
+            .is_err());
+    }
+
+    /// "Unknown" once counted as "nothing to lose".
+    #[tokio::test]
+    async fn a_worktree_that_git_cannot_check_never_counts_as_clean() {
+        let folder = tempfile::tempdir().unwrap();
+        assert!(dirty_files(folder.path()).await.is_err());
+        assert!(unpushed_commits(folder.path(), None).await.is_err());
+    }
+
+    #[cfg(unix)]
+    #[tokio::test]
+    async fn uses_the_bd_from_the_settings_and_git_when_it_fails() {
+        let root = tempfile::tempdir().unwrap();
+        let repo = root.path().join("harbor");
+        fs::create_dir_all(repo.join(".beads")).unwrap();
+        init_repo(&repo);
+        let project = repo.to_string_lossy().into_owned();
+        let bd = root.path().join("my tools/bd");
+        let script = "#!/bin/sh\necho \"$@\" >> \"$0.log\"\n[ \"$5\" = change/refused ] && exit 1\nexec git worktree add -b \"$5\" \"$3\"\n";
+        crate::test_programs::write_program(&bd, script);
+
+        for change in ["with-bd", "refused"] {
+            let created = create_change_worktree(Some(&bd), &project, change, None);
+            let branch = created.await.unwrap().branch;
+            assert_eq!(branch.unwrap(), format!("change/{change}"));
+        }
+        let log = fs::read_to_string(root.path().join("my tools/bd.log")).unwrap();
+        assert_eq!(log.lines().count(), 2);
+        assert!(log.starts_with("worktree create "), "{log}");
     }
 
     #[tokio::test]
@@ -851,7 +872,9 @@ mod tests {
         let project = repo.to_string_lossy().into_owned();
         assert!(active_worktree_slugs(&project).await.unwrap().is_empty());
         init_repo(&repo);
-        create_change_worktree(&project, "add-tide", None).unwrap();
+        create_change_worktree(None, &project, "add-tide", None)
+            .await
+            .unwrap();
         let slugs = active_worktree_slugs(&project).await.unwrap();
         assert_eq!(slugs, HashSet::from(["add-tide".to_owned()]));
     }

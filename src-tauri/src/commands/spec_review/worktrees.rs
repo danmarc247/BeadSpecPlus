@@ -1,6 +1,5 @@
 //! Tauri commands for OpenSpec change worktrees.
 
-use super::blocking;
 use crate::db::pool::ProjectRegistry;
 use crate::openspec_worktrees::{self, ChangeWorktree, WorktreeRemoveOutcome};
 use crate::permissions::require_write_in_project;
@@ -14,7 +13,7 @@ pub async fn list_change_worktrees(
     project_path: String,
     change_name: String,
 ) -> Result<Vec<ChangeWorktree>, String> {
-    blocking(move || openspec_worktrees::list_change_worktrees(&project_path, &change_name)).await
+    openspec_worktrees::list_change_worktrees(&project_path, &change_name).await
 }
 
 /// Creates (or returns an existing) worktree for an OpenSpec change.
@@ -27,9 +26,19 @@ pub async fn create_change_worktree(
     registry: State<'_, Arc<ProjectRegistry>>,
 ) -> Result<ChangeWorktree, String> {
     require_write_in_project(&settings, &registry, &project_path).await?;
-    blocking(move || {
-        openspec_worktrees::create_change_worktree(&project_path, &change_name, base_ref.as_deref())
-    })
+    let chosen = settings
+        .lock()
+        .unwrap_or_else(|error| error.into_inner())
+        .binary_paths
+        .bd
+        .clone();
+    let bd = crate::bd::runner::find_bd(&chosen);
+    openspec_worktrees::create_change_worktree(
+        bd.as_deref(),
+        &project_path,
+        &change_name,
+        base_ref.as_deref(),
+    )
     .await
 }
 
@@ -46,13 +55,11 @@ pub async fn remove_change_worktree(
     registry: State<'_, Arc<ProjectRegistry>>,
 ) -> Result<WorktreeRemoveOutcome, String> {
     require_write_in_project(&settings, &registry, &project_path).await?;
-    blocking(move || {
-        openspec_worktrees::remove_change_worktree(
-            &project_path,
-            &change_name,
-            &worktree_path,
-            confirmed.unwrap_or(false),
-        )
-    })
+    openspec_worktrees::remove_change_worktree(
+        &project_path,
+        &change_name,
+        &worktree_path,
+        confirmed.unwrap_or(false),
+    )
     .await
 }

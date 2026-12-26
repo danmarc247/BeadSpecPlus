@@ -33,6 +33,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - **Needs you** and **Merged orphans** follow at once when an agent closes an issue that a commit mentions. Until now it could stay in the list for up to five minutes
 - The test coverage of specs and open OpenSpec documents follow edits made outside BeadSpec+
 - Two windows that save the same list of packs, tool versions or city files at the same time no longer write into one temporary file
+- **Worktrees of a change:** when Git cannot check a worktree, BeadSpec+ says so and does not remove it. Until now it counted as clean. Git commands that hang are ended, and **bd** is the one chosen in Settings
 - In the **Web View**, the page is no longer higher than the window, so the navigation at the bottom of a phone is always in view
 
 ## [0.6.1] - 2026-12-26

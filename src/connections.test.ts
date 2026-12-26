@@ -79,7 +79,6 @@ it('tools are started in the reviewed places only, with their usage statistics o
     'gascity/contexts/auth.rs: 3', // saved credential/grant helpers (unix/windows) and credential provider (`env_clear`)
     'gitnexus/runner.rs: 1', // gitnexus
     'launch.rs: 1', // programs that the user opens, which keep their own settings
-    'openspec_worktrees.rs: 2', // git and bd worktree management for OpenSpec changes
     'ssh.rs: 1', // explicit loopback-only SSH local port forward (SshForward)
     'tools/exec.rs: 1', // installers and All commands
     'wsl.rs: 2', // wsl.exe, where `wsl_exec_argv` passes the switches on
@@ -90,7 +89,6 @@ it('tools are started in the reviewed places only, with their usage statistics o
     'bd/runner.rs: 1',
     'gascity/contexts/auth.rs: 1',
     'gitnexus/runner.rs: 1',
-    'openspec_worktrees.rs: 2',
     'ssh.rs: 1',
     'tools/exec.rs: 1',
   ])
