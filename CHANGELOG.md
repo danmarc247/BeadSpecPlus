@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Web View editors can resume blocked or deferred work and close finished parents in Needs you. If another person reschedules an issue, both desktop and browser preserve the newer date.
 - Headless operators can issue a separate editor link for selected projects. Editors can create, assign, label, prioritize, close and reopen individual issues. The standard link stays read-only.
 - Developers and managers can open Ready or Progress from the Tools page and finish setup later.
 - The Linux container bundles Beads for embedded projects. Release builds check access and project discovery before publishing the image.

@@ -184,7 +184,7 @@ The test creates 100,000 generated issues, 3,000 changes and 3,000 main specs. I
 
 ## Refresh the Web View screenshots
 
-Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test uses a temporary Harbor project and a 390 × 844 viewport. Run it from the repository root after changing issue navigation or the creation form.
+Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test uses a temporary Harbor project and a 390 × 844 viewport. Run it from the repository root after changing issue navigation, Needs you or the creation form.
 
 ```bash
 bun run build:no-bindings
@@ -192,13 +192,14 @@ shots=$(mktemp -d)
 BEADSPEC_EDITOR_SCREENSHOT="$shots/web-create.png" \
 BEADSPEC_CITY_SCREENSHOT="$shots/web-city.png" \
 BEADSPEC_ANSWER_SCREENSHOT="$shots/web-editor.png" \
+BEADSPEC_TRIAGE_SCREENSHOT="$shots/web-triage.png" \
 BEADSPEC_LIST_SCREENSHOT="$shots/work.png" \
 BEADSPEC_DETAIL_SCREENSHOT="$shots/detail.png" \
 BEADSPEC_PHONE_SCREENSHOT="$shots/create.png" \
 node scripts/test-data/web-editor.ts /path/to/beadspec-server
 ```
 
-Inspect the six OLED images before converting them to WebP at quality 91. Save them under `docs-site/public/screenshots/` as `mobile-{work,detail,create}.webp` and `web-{create,city,editor}.webp`. Use these server captures after generating the demo screenshots. Check the README, the Web View guide and the homepage. Run `bun run docs:check-links` from the root and `bun run docs:build` in `docs-site`.
+Inspect the seven OLED images before converting them to WebP at quality 91. Save them under `docs-site/public/screenshots/` as `mobile-{work,detail,create}.webp` and `web-{create,city,editor,triage}.webp`. Use these server captures after generating the demo screenshots. Check the README, the Web View guide and the homepage. Run `bun run docs:check-links` from the root and `bun run docs:build` in `docs-site`.
 
 ## Code Style
 

@@ -40,7 +40,8 @@ function shownIn(item: NeedItem): Partial<IssueInfo> & Pick<IssueInfo, 'status'>
     const { title, status, priority, assignee, due_at, issue_type: task_type } = item.issue
     // On stuck work, any change means that somebody works on it after all.
     const updated_at = item.kind === 'quiet' || item.kind === 'blocked' ? item.since : null
-    return { title, status, priority, assignee, due_at, task_type, shown: { is_question: item.kind === 'question', updated_at } }
+    const value = item.kind === 'due' && status === 'deferred' ? item.since : null
+    return { title, status, priority, assignee, due_at, task_type, value, shown: { is_question: item.kind === 'question', updated_at } }
   }
   return { title: item.title, status: item.kind === 'reply' ? item.reply.status : 'open' }
 }
@@ -216,8 +217,8 @@ export function useNeedActions(project: string, all: readonly NeedItem[], { onDo
       moved(item, id)
     }),
 
-    bringBack: ({ id, title }) =>
-      run(`put-off:${id}`, 'bring-back', () => apply(project, [infoOf(id, { title, status: 'deferred' })], toOpen), onRowGone),
+    bringBack: ({ id, title, until }) =>
+      run(`put-off:${id}`, 'bring-back', () => apply(project, [infoOf(id, { title, status: 'deferred', value: until ?? '' })], toOpen), onRowGone),
 
     answerSession: (item, shown, allow) => run(item.key, allow ? 'allow' : 'refuse', async () => {
       const outcome = await unwrap(commands.answerCitySession(item.city.path, item.session.id, shown, allow))

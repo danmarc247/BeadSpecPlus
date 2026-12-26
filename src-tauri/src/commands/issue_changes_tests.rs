@@ -264,6 +264,30 @@ fn restoring_writes_only_what_the_change_touched() {
 }
 
 #[test]
+fn resuming_deferred_work_preserves_a_new_schedule() {
+    let mut seen = SeenIssue {
+        id: "B-1".into(),
+        status: "deferred".into(),
+        priority: 2,
+        assignee: None,
+        value: Some("2026-12-01T00:00:00Z".into()),
+        shown: None,
+    };
+    let scheduled = issue(json!({"status":"deferred","defer_until":"2026-12-01T01:00:00+01:00"}));
+    let undated = issue(json!({"status":"deferred"}));
+    let resume = status("open");
+    assert!(!resume.is_outdated(&seen, &scheduled));
+    assert!(resume.is_outdated(&seen, &undated));
+    seen.value = Some("2026-11-30T00:00:00Z".into());
+    assert!(resume.is_outdated(&seen, &scheduled));
+    seen.value = Some(String::new());
+    assert!(resume.is_outdated(&seen, &scheduled));
+    assert!(!resume.is_outdated(&seen, &undated));
+    seen.value = None;
+    assert!(!resume.is_outdated(&seen, &scheduled));
+}
+
+#[test]
 fn a_change_is_outdated_only_when_it_matters() {
     let seen = SeenIssue {
         id: "B-1".into(),

@@ -79,6 +79,8 @@ Keep your projects on the host. [Install the headless service](#in-the-browser-o
 
 **0.7 preview** — Give selected projects a [separate editor link](./docs-site/guide/features/web-companion.md#editor-access). Look for the **Editor** badge to create an issue, change its assignee, priority or labels, close or reopen it, and answer questions. Existing reader links stay read-only.
 
+In [Needs you](./docs-site/guide/features/needs-you.md#web-view), editors can resume blocked or deferred work and close a parent when its children are done. If someone reschedules work while you’re reading, the new date takes precedence. [See the editor view](./docs-site/public/screenshots/web-triage.webp).
+
 In a host-authorized project, search by title or ID and follow dependencies from the issue details. Editors can check for similar titles, choose a parent and link issues in Markdown. [Compare Web View and desktop features](./docs-site/guide/features/web-companion.md#what-it-shows).
 
 | Create an issue in the browser | Explore the project’s Gas City |

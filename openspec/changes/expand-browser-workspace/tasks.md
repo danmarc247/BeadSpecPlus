@@ -19,3 +19,4 @@
 - [x] 2.13 Prevent selecting stale results while issue searches are pending.
 - [x] 2.14 Hide unavailable issue tabs while preserving scoped browser Git summaries.
 - [x] 2.15 Share manual refresh, retain verified lists, coalesce requests and test reconnect, permissions and external edits.
+- [x] 2.16 Share safe single-issue Needs you actions and verify reader, editor and conflict behavior.

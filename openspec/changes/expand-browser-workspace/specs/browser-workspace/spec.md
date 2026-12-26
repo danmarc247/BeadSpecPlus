@@ -103,3 +103,18 @@ Desktop and Web View SHALL check the active Beads project revision on manual ref
 #### Scenario: An operator waits for refresh
 - **WHEN** a refresh starts from the Web View bar
 - **THEN** a single Refresh button shows progress without shifting nearby controls and accepts another tap after completion
+
+### Requirement: Browser triage in Needs you
+A granted editor SHALL be able to resume blocked or deferred issues, bring deferred issues back early and close finished work in Needs you. The shared single-issue checks SHALL apply. Readers SHALL have no project writes. Force, release, changing due dates, putting off and undo SHALL remain unavailable in Web View.
+
+#### Scenario: An editor sees stale work
+- **WHEN** another actor changes blocked work before the editor resumes it
+- **THEN** the browser reports the conflict without retrying or forcing the change
+
+#### Scenario: A reader opens an issue
+- **WHEN** a reader opens blocked or finished work
+- **THEN** the browser explains the item without offering a project write
+
+#### Scenario: Another person reschedules deferred work
+- **WHEN** a person tries to resume work in Needs you after its deferral date changed
+- **THEN** the server preserves the new date and reports a conflict

@@ -4,6 +4,25 @@
 
 ![Needs you with a decision open](../../public/screenshots/needs-you.webp)
 
+## Web View
+
+In the **0.7 preview**, a reader can review issues and replies. With an [editor link](./web-companion.md#editor-access), check that the project shows **Editor**. You can answer questions, comment on stalled work and take these actions directly from the list.
+
+| When | Action | Result |
+| --- | --- | --- |
+| An issue is marked blocked but has no open blockers in Beads | **Let work go on** | Sets the status to Open. Check for blockers outside Beads first. |
+| A deferred issue appears after its waiting period | **Take it up again** | Returns the issue to Open. |
+| Work can resume early | Expand **Put off** and choose **Bring back now** | Clears the deferral and opens the issue. |
+| A parent is still open after its children are closed | **Close issue** | Requests a normal close. Beads can refuse it. |
+
+If someone reschedules the issue before you act, refresh and check the new date. The server keeps their change.
+
+![A Web View editor reviews a blocked issue before choosing Let work go on](../../public/screenshots/web-triage.webp)
+
+Use the desktop to release an assignment, change a due date, put work off, undo a change or force a close. The browser reads deferrals from Beads. Reminders saved on another computer stay there. Gas City approvals require a separate grant on the city root.
+
+The rest of this guide describes the desktop app.
+
 ## What is listed
 
 | Group | Items |

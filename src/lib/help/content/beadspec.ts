@@ -108,12 +108,14 @@ BeadSpec+ stores these marks locally and shares them across worktrees. Open an i
 - **Repair**: something is stuck or failed.
 - **Close**: the work looks finished, but is still open.
 
-Items that block the most other work come first. **Put off until** hides an issue for everybody until a time or day you choose. After that, work on it can go on, and it is listed here again.`,
+Items that block the most other work come first. On desktop, **Put off until** defers work for everyone.
+
+In Web View, check for **Editor**. You can resume blocked work, bring back deferred issues from **Put off** or close a parent after its children are done. Use the desktop to change dates or undo an edit.`,
         developer: `**Needs you** collects questions (label \`human\`), replies to your comments, stuck and finished issues, finished plans, and what waits in Gas City. Only the modules that are switched on are asked.
 
-It is sorted by what to do, then by how many issues wait for it. **Put off until** defers an issue with \`bd\`, so it is not listed as ready work before that time. After it, \`bd\` opens the issue again. BeadSpec+ keeps the time on this computer and lists the issue here until you decide about it, or until it is started, blocked or closed.
+Within each group, issues that block more work come first. **Put off until** defers work in Beads. When Beads reopens the issue, a local reminder stays here until you act or its status changes.
 
-Closing, reopening and putting off can be undone like every other change. A sent answer, comment or permission cannot be taken back.`,
+On desktop you can undo a close, reopen or deferral. In Web View, editors can resume blocked or deferred work and close finished parents. If someone changed the deferral, refresh and check the new date. Use the desktop to release assignments, set dates or force a close. A sent answer, comment or permission cannot be taken back.`,
       },
       keywords: ['inbox', 'waiting', 'stuck', 'decisions', 'questions', 'put off', 'defer', 'later', 'replies', 'permission'],
       related: ['beadspec.answer-decision', 'beads.decision', 'beads.blocked', 'gas-city.mail'],
@@ -270,12 +272,12 @@ Compare cost per completed issue, spending on blocked work and prompt cache reus
       text: {
         manager: `Open the private link from the person running BeadSpec+ to view projects in your browser. A reader link lets you inspect issues. Keep the link private because it contains your access key.
 
-With an editor link you can create issues, change their status, priority, assignee or labels, edit text, comment and answer questions in **Needs you**. The host chooses which projects you can edit.
+With an editor link you can create issues, change their status, priority, assignee or labels, edit text, comment and answer questions in **Needs you**. You can also resume work and close finished parents. The host chooses which projects you can edit.
 
 On a phone, tap **More → Search issues and actions**. When you open an issue from a list, use your browser’s **Back** button to return to your place and **Forward** to reopen it.`,
         developer: `Start **Web View** in **Settings > Environments & Web View** or run \`beadspec --server --port 7788 --project /path/to/repo\`. Use \`--projects-in\` to discover projects in a directory. The server listens on \`127.0.0.1\`. For remote access, use SSH port forwarding or Tailscale Serve.
 
-Reader links are read-only. Pair \`--write-project\` with \`--write-token-file\` for a separate editor link. Editors can create and update individual issues, comment and answer questions in **Needs you**. Agent approvals require access to the city root. Keep both links private.
+Reader links are read-only. Pair \`--write-project\` with \`--write-token-file\` for a separate editor link. Editors can create and update individual issues, comment, answer questions and resume work in **Needs you**. Agent approvals require access to the city root. Keep both links private.
 
 On a narrow screen, **Back** returns to the filtered issue list and **Forward** reopens the detail in the same project. **Disconnect** clears the tab’s token and query cache. Drafts and preferences can remain on the device.`,
       },

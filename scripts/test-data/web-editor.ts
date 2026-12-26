@@ -162,6 +162,50 @@ async function exercise(url: string, editor: string, reader: string, project: st
     assert.equal(changed.status, 'ok', changed.error)
     assert.equal(changed.data[0].outcome.kind, 'changed')
     await expect(priority).toHaveAccessibleName('Priority: P1 High')
+    // Triage real blocked and deferred work using the same single-issue writes as desktop.
+    await page.getByRole('button', { name: /^Needs you/ }).first().click()
+    await page.getByRole('button', { name: /Upgrade to Postgres 18/ }).first().click()
+    const unblock = page.getByRole('button', { name: 'Let work go on' })
+    await expect(unblock).toBeVisible()
+    await expect(page.getByRole('button', { name: /Put off until/ })).toHaveCount(0)
+    if (process.env.BEADSPEC_TRIAGE_SCREENSHOT) {
+      await page.locator('[data-theme="oled"]').first().waitFor({ state: 'attached' })
+      await page.evaluate(() => document.fonts.ready)
+      await expect(page.getByText('The vendor expects a build in two weeks.')).toBeVisible({ timeout: 30_000 })
+      await expect(page.getByText(/priority is now P1/)).toHaveCount(0, { timeout: 15_000 })
+      await page.screenshot({ path: process.env.BEADSPEC_TRIAGE_SCREENSHOT, animations: 'disabled' })
+    }
+    await page.setViewportSize({ width: 390, height: 844 })
+    const sheet = page.getByRole('dialog')
+    await expect(sheet).toBeVisible()
+    await expect(unblock).toBeInViewport({ ratio: 0.99 })
+    assert(await sheet.evaluate(el => el.scrollWidth <= el.clientWidth))
+    async function resume(name: string | RegExp, expectedId: string) {
+      const [write] = await Promise.all([
+        page.waitForResponse('**/api/invoke/change_issues'),
+        page.getByRole('button', { name }).click(),
+      ])
+      const reply = await write.json()
+      assert.equal(reply.status, 'ok', reply.error)
+      assert.equal(reply.data[0].outcome.kind, 'changed')
+      assert.equal(reply.data[0].outcome.after.id, expectedId)
+      assert.equal(reply.data[0].outcome.after.status, 'open')
+    }
+    await resume('Let work go on', 'harbor-c0e')
+    await sheet.getByRole('button', { name: 'Back to the list' }).click()
+    await page.getByRole('button', { name: /^Put off/ }).first().click()
+    // A previous date must not override a newer deferral, even with an editor token.
+    const stale = await fetch(url + '/api/invoke/change_issues', {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: 'Bearer ' + editor, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        projectPath: project,
+        issues: [{ id: 'harbor-u5p', status: 'deferred', priority: 2, assignee: null, value: '2026-01-01T00:00:00Z' }],
+        change: { kind: 'status', status: 'open' },
+      }),
+    })
+    assert.equal((await stale.json()).data[0].outcome.kind, 'conflict')
+    await resume(/Bring back now: Show depth soundings/, 'harbor-u5p')
     // Replay the original creation with a reader token. It must not create another copy.
     const rejected = await fetch(url + '/api/invoke/create_issue', {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(10_000),
@@ -227,6 +271,12 @@ name = "reservations"
   assert.equal(issue.priority, 1)
   assert.equal(issue.assignee, 'Alex')
   assert(issue.labels.includes('arrivals'))
+  for (const resumed of ['harbor-c0e', 'harbor-u5p']) {
+    const [row] = JSON.parse(execFileSync('bd', ['show', resumed, '--json'], {
+      cwd: fixture.project, env: fixture.env, encoding: 'utf8', timeout: 30_000,
+    }))
+    assert.equal(row.status, 'open')
+  }
   console.log('Browser creation and triage persisted. Reader creation was denied.')
 } finally {
   removeTestData(fixture.folder)

@@ -40,7 +40,7 @@ The development build adds the features below. An editor link includes reader ac
 | Trace dependencies | Follow linked issues and expand the dependency graph or list | Same as reader | Also change dependency links |
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
-| Respond in **Needs you** | Read issue questions and replies | Answer issue questions and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
+| Respond in **Needs you** | Read issue questions and replies | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
 | Work with OpenSpec | Read plans, specifications and coverage | Same as reader | Also import and change plans |
 | Inspect a project | See Git, Gas City and saved costs as described below | Same as reader | Also inspect code changes, GitNexus code flows and live agent sessions |
 
@@ -118,7 +118,7 @@ installer="$HOME/.local/share/beadspec-server/current/headless.sh"
 
 Open the editor link and check for the **Editor** badge beside the project name. In **All**, select **New issue**. Set the priority, assignee and labels, then choose **Open it** to continue.
 
-You can also change the title or description, close and reopen an issue, add comments and answer supported questions. Use the desktop for bulk edits and forced closes.
+You can also change the title or description, close and reopen an issue, add comments and answer supported questions. In **Needs you**, expand **Put off** to bring a deferred issue back early. Use the desktop for bulk edits, scheduling, undo and forced closes.
 
 ![Creating a Beads issue in the browser](../../public/screenshots/web-create.webp)
 

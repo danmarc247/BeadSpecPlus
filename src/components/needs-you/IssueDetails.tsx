@@ -22,13 +22,21 @@ type IssueItem = Extract<NeedItem, { kind: 'reply' | 'quiet' | 'blocked' | 'circ
 /** What is going on, and what each button changes, in plain words. */
 const EXPLAIN: Record<IssueItem['kind'], string> = {
   reply: 'There is a new comment after your last one.',
-  quiet: 'This was started, but nothing has changed since. Ask how it is going, or open it for others.',
-  blocked: 'Work on this has stopped, and no other issue is named as the reason. Say what is missing, or let the work go on.',
-  circle: 'None of these can start, because each waits for another. Open one and remove the dependency that is not needed.',
-  due: 'You can take it up again, or put it off once more.',
-  overdue: 'The due date has passed. Choose a new one, or open the issue to see what is missing.',
-  finished: 'Everything inside is done. If nothing is missing, close it.',
-  mentioned: 'A commit names this issue. If that finished the work, close it.',
+  quiet: 'No one has updated this issue since work began.',
+  blocked: 'This issue is marked blocked, but it has no open blockers in Beads.',
+  circle: 'These issues form a cycle. Each waits for another issue in the group.',
+  due: 'The waiting period has ended.',
+  overdue: 'The due date has passed. Open the issue to check what remains.',
+  finished: 'All child issues are closed. The parent is still open.',
+  mentioned: 'A commit mentions this issue. Check whether it completes the work.',
+}
+
+const WEB_HINTS: Partial<Record<IssueItem['kind'], string>> = {
+  blocked: 'Beads lists no open blockers. If work can resume, choose Let work go on to set the status to Open.',
+  quiet: 'Work has gone quiet. Ask for an update here. Use the desktop to release the assignment.',
+  circle: 'These issues block one another. Open an issue to inspect the links. Use the desktop to remove a dependency.',
+  due: 'The waiting period has ended. Take the issue up again here or use the desktop to put it off.',
+  overdue: 'The due date has passed. Open the issue to check the work. Use the desktop to set a new date.',
 }
 
 export function IssueDetail({ item, project, actions }: DetailProps<IssueItem>) {
@@ -37,6 +45,8 @@ export function IssueDetail({ item, project, actions }: DetailProps<IssueItem>) 
   const isBusy = actions.running !== null
   const name = actions.running?.key === item.key ? actions.running.name : null
   const { isViewOnly, webEditor } = actions
+  const desktopWriter = !isViewOnly && !webEditor
+  const canTriage = !isViewOnly && (!webEditor || item.kind === 'blocked' || item.kind === 'due' || item.kind === 'finished')
   const canWrite = !isViewOnly && (item.kind === 'reply' || item.kind === 'quiet' || item.kind === 'blocked')
   const send = () => { if (text.trim() && !isBusy) void actions.comment(item, id, text.trim()) }
 
@@ -70,8 +80,8 @@ export function IssueDetail({ item, project, actions }: DetailProps<IssueItem>) 
         <div className="flex flex-wrap items-center gap-2">
           {canWrite && <Button variant="primary" disabled={!text.trim() || isBusy} loading={name === 'comment'} onClick={send}>{item.kind === 'reply' ? 'Send reply' : 'Add comment'}</Button>}
           {/* Marking a reply as read only changes this list. */}
-          {((!isViewOnly && !webEditor) || item.kind === 'reply') && own[item.kind]}
-          {!isViewOnly && !webEditor && item.kind !== 'reply' && item.kind !== 'circle' && item.kind !== 'mentioned' && (
+          {(canTriage || item.kind === 'reply') && own[item.kind]}
+          {desktopWriter && item.kind !== 'reply' && item.kind !== 'circle' && item.kind !== 'mentioned' && (
             <PutOffMenu disabled={isBusy} loading={name === 'put_off'} onChoose={until => change({ kind: 'put_off', until })()} />
           )}
           {(item.kind === 'finished' || item.kind === 'mentioned' || item.kind === 'circle') && (
@@ -80,7 +90,7 @@ export function IssueDetail({ item, project, actions }: DetailProps<IssueItem>) 
         </div>
       </>
     }>
-      <p>{EXPLAIN[item.kind]}</p>
+      <p>{webEditor ? WEB_HINTS[item.kind] ?? EXPLAIN[item.kind] : EXPLAIN[item.kind]}</p>
       {item.kind === 'circle' && <Circle item={item} />}
       <Description project={project} id={id} />
       <Conversation project={project} id={id} />

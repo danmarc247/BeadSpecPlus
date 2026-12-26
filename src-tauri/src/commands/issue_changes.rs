@@ -359,6 +359,17 @@ impl IssueChange {
             Self::Edit { field, .. } => {
                 return !field.is_same(seen.value.as_deref(), now.value.as_deref())
             }
+            // Needs you sends the displayed deferral in value. An empty string
+            // means no date, while older callers omit this precondition.
+            Self::Status { status } if status == "open" && seen.status == "deferred" => {
+                if let Some(until) = &seen.value {
+                    if until != now.defer_until.as_deref().unwrap_or_default()
+                        && !is_same_second(&seen.value, &now.defer_until)
+                    {
+                        return true;
+                    }
+                }
+            }
             // There is a link between the two already, of another kind.
             Self::AddLink { .. } => return now.value.is_some(),
             Self::RemoveLink { link } => return now.value.as_deref() != Some(&link.kind),
