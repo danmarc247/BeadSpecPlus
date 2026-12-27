@@ -274,7 +274,6 @@ impl GasCity {
 mod tests {
     use super::*;
     use crate::gascity::LocalTools;
-    use std::os::unix::fs::PermissionsExt;
 
     /// Answers of gc 1.5.3, shortened, and a log of what was asked.
     const GC: &str = r#"#!/bin/sh
@@ -295,8 +294,7 @@ esac
         std::fs::create_dir(at("home")).unwrap();
         std::fs::write(at("home/supervisor.toml"), "[supervisor]\nport = 1\n").unwrap();
         std::fs::write(at("city/city.toml"), "[workspace]\nname = \"c\"\n").unwrap();
-        std::fs::write(at("gc"), GC).unwrap();
-        std::fs::set_permissions(at("gc"), std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_program(&at("gc"), GC);
         let gas = GasCity::new(LocalTools {
             gc_home: Some(at("home")),
             gc: Some(at("gc")),

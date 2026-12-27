@@ -242,13 +242,16 @@ async fn journal_error_body_wait_is_bounded() {
 async fn native_single_anchor_keeps_raw_external_edges() {
     let (mut source, dir, request) = mock_source(json!({}), 200).await;
     Arc::get_mut(&mut source.inner).unwrap().context["dolt_mode"] = json!("embedded");
-    std::fs::write(dir.path().join("bd"),r#"#!/bin/sh
+    crate::test_programs::write_program(
+        &dir.path().join("bd"),
+        r#"#!/bin/sh
 if [ "$8" = "--json" ]; then
   echo '[{"id":"neighbor","title":"Related issue projection"}]'
 else
   echo '[{"issue_id":"T-1","depends_on_id":"external:missing","type":"blocks"},{"issue_id":"T-1","depends_on_id":"external:missing","type":"blocks"}]'
 fi
-"#).unwrap();
+"#,
+    );
     let edges = source.dependencies(&["T-1".into()]).await.unwrap();
     assert_eq!(
         edges.len(),

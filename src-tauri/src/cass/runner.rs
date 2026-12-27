@@ -255,9 +255,10 @@ mod tests {
         let bin = home.path().join(".local/bin");
         std::fs::create_dir_all(&bin).unwrap();
         let program = bin.join("cass");
-        std::fs::write(&program, "#!/bin/sh\necho \"$CASS_AUTO_REFRESH|$2|$3\"\n").unwrap();
-        use std::os::unix::fs::PermissionsExt;
-        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_program(
+            &program,
+            "#!/bin/sh\necho \"$CASS_AUTO_REFRESH|$2|$3\"\n",
+        );
         let command = remote_command(&["cass", "search", "it's $HOME; ls", "--robot"]);
         let command: Vec<&str> = command.iter().map(String::as_str).collect();
         let script = crate::ssh::remote_command("/", &command).unwrap();

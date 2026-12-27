@@ -177,7 +177,6 @@ mod tests {
 mod time_limit_tests {
     use super::time_limited;
     use std::io::Write;
-    use std::os::unix::fs::PermissionsExt;
     use std::process::{Command, Output, Stdio};
     use std::time::{Duration, Instant};
 
@@ -187,8 +186,7 @@ mod time_limit_tests {
         let mut path = std::env::var("PATH").unwrap();
         if !has_timeout {
             let fake = folder.path().join("timeout");
-            std::fs::write(&fake, "#!/bin/sh\nexit 127\n").unwrap();
-            std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
+            crate::test_programs::write_program(&fake, "#!/bin/sh\nexit 127\n");
             path = format!("{}:{path}", folder.path().display());
         }
         let command = time_limited(args, limit);

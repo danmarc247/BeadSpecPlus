@@ -3,7 +3,6 @@ use super::catalogue::CliFlagValue;
 use super::*;
 use crate::gascity::LocalTools;
 use crate::settings::BinaryPaths;
-use std::os::unix::fs::PermissionsExt;
 
 /// Prints where it runs and every argument on its own line.
 const ECHO: &str = "#!/bin/sh\n\
@@ -22,8 +21,7 @@ impl Setup {
     fn new() -> Self {
         let folder = tempfile::tempdir().unwrap();
         let program = folder.path().join("program");
-        std::fs::write(&program, ECHO).unwrap();
-        std::fs::set_permissions(&program, std::fs::Permissions::from_mode(0o755)).unwrap();
+        crate::test_programs::write_program(&program, ECHO);
         for place in ["project", "city", "home", "empty"] {
             std::fs::create_dir(folder.path().join(place)).unwrap();
         }
@@ -290,7 +288,7 @@ esac
 #[tokio::test]
 async fn commands_of_packs_are_listed_and_run_like_the_others() {
     let setup = Setup::new();
-    std::fs::write(&setup.program, WITH_PACKS).unwrap();
+    crate::test_programs::write_program(&setup.program, WITH_PACKS);
     let (cli, programs) = (Cli::default(), setup.programs());
     let city = setup.at("city");
     let list = packs::list(&programs, &city).await.unwrap();
@@ -376,7 +374,7 @@ async fn any_command_can_run_in_a_terminal_instead() {
 #[tokio::test]
 async fn a_pack_explains_its_own_command() {
     let setup = Setup::new();
-    std::fs::write(&setup.program, WITH_PACKS).unwrap();
+    crate::test_programs::write_program(&setup.program, WITH_PACKS);
     let programs = setup.programs();
     let command = ["tools".to_owned(), "greet".to_owned()];
     let city = setup.at("city");

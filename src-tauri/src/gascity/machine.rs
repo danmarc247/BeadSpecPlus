@@ -150,20 +150,15 @@ mod tests {
     #[tokio::test]
     async fn a_computer_shows_its_service_accounts_and_usage_reports() {
         use crate::gascity::LocalTools;
-        use std::os::unix::fs::PermissionsExt;
         let temp = tempfile::tempdir().unwrap();
         let at = |name: &str| temp.path().join(name);
         std::fs::create_dir_all(at(".gc")).unwrap();
         // Nothing answers on this port.
         std::fs::write(at(".gc/supervisor.toml"), "[supervisor]\nport = 1\n").unwrap();
-        std::fs::write(
-            at("gc"),
+        crate::test_programs::write_program(&at("gc"),
             "#!/bin/sh\ncase \"$*\" in version*) echo '{\"ok\":true,\"version\":\"1.5.3\"}';;\n\
              supervisor*) echo '{\"ok\":true,\"running\":false}';;\n\
-             metrics*) echo \"{\\\"ok\\\":true,\\\"state\\\":\\\"enabled${DO_NOT_TRACK:+-private}\\\",\\\"endpoint_hostname\\\":\\\"events.example\\\"}\";; esac\n",
-        )
-        .unwrap();
-        std::fs::set_permissions(at("gc"), std::fs::Permissions::from_mode(0o755)).unwrap();
+             metrics*) echo \"{\\\"ok\\\":true,\\\"state\\\":\\\"enabled${DO_NOT_TRACK:+-private}\\\",\\\"endpoint_hostname\\\":\\\"events.example\\\"}\";; esac\n");
         let gas = GasCity::new(LocalTools {
             gc_home: Some(at(".gc")),
             gc: Some(at("gc")),

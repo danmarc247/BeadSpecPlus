@@ -11,6 +11,10 @@
 //! Runs completely offline with local fake platform shims in `tempfile::tempdir()`:
 //! zero network traffic, zero real external tool installs, strict `DO_NOT_TRACK` privacy proof.
 
+#[cfg(unix)]
+#[path = "../src/test_programs.rs"]
+mod test_programs;
+
 use std::net::SocketAddr;
 use std::time::Duration;
 
@@ -30,8 +34,6 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
 #[cfg(unix)]
-use std::os::unix::fs::PermissionsExt;
-
 #[cfg(unix)]
 const FAKE_PLATFORM_SHIM: &str = "#!/bin/sh\n\
 for arg in \"$@\"; do\n\
@@ -287,8 +289,7 @@ async fn executes_previewed_commands_across_all_six_platforms_with_privacy_enfor
     std::fs::create_dir_all(&bin_dir).unwrap();
 
     let shim_path = bin_dir.join("platform-shim");
-    std::fs::write(&shim_path, FAKE_PLATFORM_SHIM).unwrap();
-    std::fs::set_permissions(&shim_path, std::fs::Permissions::from_mode(0o755)).unwrap();
+    test_programs::write_program(&shim_path, FAKE_PLATFORM_SHIM);
 
     let gc_home = tmp.path().join("gc-home");
     std::fs::create_dir_all(&gc_home).unwrap();
