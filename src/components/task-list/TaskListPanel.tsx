@@ -23,7 +23,8 @@ export function TaskListPanel() {
       <IssuesFrame view={view} label="Issues">
         <SelectableTaskList view={view} order={order} onSort={onSort} />
       </IssuesFrame>
-      <ClearSelectionOnEscape enabled={selectedIds.size > 0 && !isHidden} onClear={useSelection.getState().clear} />
+      {/* The list mounts after loading and after empty searches. Register its Escape handler first. */}
+      <ClearSelectionOnEscape key={view.listState} enabled={selectedIds.size > 0 && !isHidden} onClear={useSelection.getState().clear} />
     </>
   )
 }

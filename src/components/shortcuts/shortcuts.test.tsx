@@ -180,8 +180,14 @@ describe('list shortcuts', () => {
     expect(await press({ key: ' ', code: 'Space' })).toBe(false)
   })
 
-  it('closes the status menu before it clears the selection', async () => {
+  it.each(['initial load', 'empty search'])('closes the status menu before it clears the selection after %s', async state => {
     await renderApp()
+    if (state === 'empty search') {
+      const search = document.querySelector<HTMLInputElement>('#filter-search')!
+      await type(search, 'no such issue')
+      expect(rowIds()).toHaveLength(0)
+      await type(search, '')
+    }
     await click(row(FIRST))
     await click(row(SECOND), { shiftKey: true })
     expect(text()).toContain('2 selected')
