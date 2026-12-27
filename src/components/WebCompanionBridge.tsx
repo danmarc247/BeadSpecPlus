@@ -9,6 +9,7 @@ import {
   subscribeWebCompanionEvents,
 } from '../lib/ipcTransport'
 import type { StreamState } from '../lib/webTransport'
+import { useNavigationHistory } from '../hooks/useNavigationHistory'
 import { forgetRefresh, refreshWorkspace } from '../hooks/refreshWorkspace'
 import { useChangeDialog } from '../stores/changeDialog'
 import { useCheckWebEditor } from '../hooks/useWebEditor'
@@ -59,6 +60,7 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
   const [checking, setChecking] = useState(false)
   const disconnect = useCallback(() => {
     useChangeDialog.getState().close()
+    useNavigationHistory.getState().clear()
     clearWebCompanionToken()
     setToken('')
     setVerified(false)

@@ -1,4 +1,6 @@
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { useStore } from 'zustand'
+import { useReviewPosition } from './reviewPosition'
 import { ChangeLink, ReviewPage } from './ReviewPage'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -26,8 +28,13 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
   project: string; changes: readonly ChangeInfo[]; onNavigate: (state: OpenSpecState) => void
 }) {
   const browser = isWebCompanionBrowser()
-  const [age, setAge] = useState(0)
-  const [search, setSearch] = useState('')
+  const position = useReviewPosition()
+  const age = useStore(position, state => state.age)
+  const search = useStore(position, state => state.search)
+  function filter(patch: { age: number } | { search: string }) {
+    position.setState(({ pages }) => ({ ...patch, pages: { ...pages, archive: 0 } }))
+    setTicked(new Set())
+  }
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
   const [asking, setAsking] = useState(false)
   const eligible = useMemo(() => archivedBefore(changes, age, Date.now()), [changes, age])
@@ -52,11 +59,11 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
       <div className="mb-2 flex flex-wrap items-center gap-2">
         <TextInput
           type="search" aria-label="Search archived changes" placeholder="Search archived changes"
-          value={search} onChange={event => { setSearch(event.target.value); setTicked(new Set()) }}
+          value={search} onChange={event => filter({ search: event.target.value })}
           className="min-w-0 flex-auto basis-52 @max-2xl:h-11 @max-2xl:text-base"
         />
         <select
-          aria-label="Age of the archived changes" value={age} onChange={event => { setAge(Number(event.target.value)); setTicked(new Set()) }}
+          aria-label="Age of the archived changes" value={age} onChange={event => filter({ age: Number(event.target.value) })}
           className="h-7 max-w-full @max-2xl:min-h-11 @max-2xl:text-base rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg)"
         >
           {AGES.map(([days, label]) => <option key={days} value={days}>{label}</option>)}
@@ -77,7 +84,7 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
       {listed.length === 0 ? (
         <p className="text-(--color-fg-muted)">{eligible.length ? 'No archived changes match this search.' : 'No archived change is this old.'}</p>
       ) : (
-        <ReviewPage key={`${age}:${search}`} items={listed} render={({ name }) => (
+        <ReviewPage section="archive" items={listed} render={({ name }) => (
           <li key={name} className="flex items-center gap-3 px-3 py-1.5">
             {!browser && (
               <input

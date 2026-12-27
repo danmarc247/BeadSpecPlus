@@ -1491,8 +1491,12 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: 'Sam', created_at: since, updated_at: since,
         labels: ['openspec:repair-pier-lights'], dependencies: [], dependents: [], links: [], description: 'Check the south pier.',
       }
+      const tasks = [...Array.from({ length: 20 }, (_, i) => ({
+        ...issue, id: 'B-' + i, title: 'Review berth ' + i,
+      })), issue]
       const unsupported: string[] = []
       let lists = 0
+      let revision = 1
       await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
       await page.route('**/api/**', route => {
         const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
@@ -1505,7 +1509,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
           case 'web_project_permission': return ok(permission)
           case 'list_change_summaries': return ok({ changes, beads_error: null })
           case 'read_change_artifact': return ok('# Dock repairs')
-          case 'list_tasks': lists++; return ok({ tasks: [issue], total_count: 1, revision: 1 })
+          case 'get_issue_revision': return ok(revision)
+          case 'list_tasks': lists++; return ok({ tasks, total_count: tasks.length, revision })
           case 'get_task': return ok(issue)
           case 'get_task_history': return ok([])
           default:
@@ -1554,11 +1559,43 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       const load = review.getByRole('button', { name: 'Load issues for review' })
       await expect(load).toBeVisible()
       await load.tap()
+      const flaggedSection = review.locator('section').filter({ hasText: 'Issues that look forgotten' })
+      await flaggedSection.getByRole('button', { name: 'Next', exact: true }).tap()
       await expect(review.getByText('Its change repair-pier-lights is archived.')).toBeVisible()
       expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
       expect(lists).toBe(1)
       await review.getByRole('button', { name: 'H-9' }).tap()
-      await expect(page.getByRole('button', { name: 'Back to the list' })).toBeVisible()
+      await expect(page.locator('[data-issue-detail="H-9"]')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Back to the list' })).toHaveCount(0)
+      const back = page.getByRole('button', { name: 'Back to Clean up' })
+      await expect(back).toBeVisible()
+      expect(await back.evaluate(el => el.getBoundingClientRect().height >= 44)).toBe(true)
+      if (permission === 'view_only') {
+        await page.goBack()
+      } else {
+        // Another issue left the review, moving the open issue to the previous page.
+        tasks.shift()
+        revision++
+        const refresh = page.getByRole('button', { name: 'Refresh', exact: true })
+        await refresh.tap()
+        await expect.poll(() => lists).toBe(2)
+        await expect(refresh).toBeEnabled()
+        await back.tap()
+      }
+      const flagged = review.getByRole('button', { name: 'H-9' })
+      if (permission === 'view_only') await expect(flaggedSection.getByRole('status')).toHaveText('2 of 2')
+      else await expect(flaggedSection.getByRole('status')).toHaveCount(0)
+      await expect(flagged).toBeFocused()
+      await expect(flagged).toBeInViewport()
+      await expect(search).toHaveValue('dock')
+      await expect(age).toHaveValue('365')
+      await expect(link).toBeVisible()
+      await expect(load).toHaveCount(0)
+      expect(lists).toBe(revision)
+      await page.reload()
+      await expect(load).toBeVisible()
+      await expect(search).toHaveValue('')
+      expect(lists).toBe(revision)
       expect(unsupported).toEqual([])
     })
   }

@@ -1,3 +1,4 @@
+import type { ReviewPosition } from '../lib/openspec/cleanup'
 import { create } from 'zustand'
 
 const LIMIT = 20
@@ -5,6 +6,7 @@ const LIMIT = 20
 interface NavigationHistoryStore {
   /** Issues followed one from another; the last one is the issue on screen. */
   trail: string[]
+  review: { issue: string; position: ReviewPosition } | null
   /** Record a move to `id`. Without `from`, a new trail starts there. */
   visit: (id: string, from?: string) => void
   /** Drop everything after `index` and return the issue there. */
@@ -14,10 +16,11 @@ interface NavigationHistoryStore {
 
 export const useNavigationHistory = create<NavigationHistoryStore>((set, get) => ({
   trail: [],
+  review: null,
   visit: (id, from) => set(({ trail }) => {
-    if (!from || from === id) return { trail: [id] }
-    const base = trail[trail.length - 1] === from ? trail : [from]
-    return { trail: [...base, id].slice(-LIMIT) }
+    if (!from || from === id) return { trail: [id], review: null }
+    if (trail[trail.length - 1] !== from) return { trail: [from, id], review: null }
+    return { trail: [...trail, id].slice(-LIMIT) }
   }),
   returnTo: (index) => {
     const { trail } = get()
@@ -25,5 +28,5 @@ export const useNavigationHistory = create<NavigationHistoryStore>((set, get) =>
     set({ trail: trail.slice(0, index + 1) })
     return trail[index]
   },
-  clear: () => set({ trail: [] }),
+  clear: () => set({ trail: [], review: null }),
 }))

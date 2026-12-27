@@ -1,7 +1,10 @@
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
-import { ChangeLink, ReviewPage } from './ReviewPage'
+import { ChangeLink, ReviewPage, reviewPageFor } from './ReviewPage'
 import { useChangeSummaries } from '../../hooks/useChangeSummaries'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useStore } from 'zustand'
+import { useNavigationHistory } from '../../hooks/useNavigationHistory'
+import { ReviewContext, startReview, useReviewPosition } from './reviewPosition'
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { ValidationItem } from '../../bindings'
 import type { OpenSpecState } from '../../hooks/useHashState'
@@ -34,7 +37,11 @@ interface CleanUpProps { project: string; onNavigate: (state: OpenSpecState) => 
 export function CleanUp({ project, onNavigate }: CleanUpProps) {
   const hasBeads = useHasBeads()
   const browser = isWebCompanionBrowser()
-  const [reviewIssues, setReviewIssues] = useState(false)
+  const [{ position, returning }] = useState(() => startReview(project))
+  const [reviewIssues, setReviewIssues] = useState(Boolean(returning))
+  const container = useRef<HTMLDivElement>(null)
+  const pending = useRef(returning)
+  const issuePage = useStore(position, state => state.pages.issues)
   const { allTasks, hasData, error: issuesError, refetch: retryIssues } = useTasks(!browser || reviewIssues)
   const { data, error, refetch } = useChangeSummaries(project)
   const changes = data?.changes
@@ -44,49 +51,70 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
   const forgotten = useMemo(
     () => forgottenIssues(allTasks, changes ? infos : null, Date.now()), [allTasks, changes, infos])
 
+  useLayoutEffect(() => {
+    if (!pending.current || !changes || !hasData || !container.current) return
+    const saved = pending.current
+    // A live refresh may have moved the issue across a page boundary.
+    if (browser) {
+      const index = forgotten.findIndex(entry => entry.issue.id === saved.issue)
+      if (index >= 0 && reviewPageFor(index) !== issuePage) {
+        position.setState(({ pages }) => ({ pages: { ...pages, issues: reviewPageFor(index) } }))
+        return
+      }
+    }
+    pending.current = null
+    if (useNavigationHistory.getState().review === saved) useNavigationHistory.setState({ review: null })
+    const rows = container.current.querySelectorAll<HTMLButtonElement>('[data-review-issue]')
+    const target = Array.from(rows).find(button => button.dataset.reviewIssue === saved.issue)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView?.({ block: 'center' })
+  }, [browser, changes, forgotten, hasData, issuePage, position])
+
   return (
-    <div data-tour="openspec-clean-up" className="h-full overflow-y-auto">
-      <div className="mx-auto max-w-4xl space-y-8 px-4 py-5 text-sm @sm:px-6">
-        {error ? (
-          <Notice tone="danger" role="alert" action={<Button size="xs" onClick={() => void refetch()}>Try again</Button>}>Could not read the changes. {errorMessage(error)}</Notice>
-        ) : !changes ? <Skeleton className="h-24 w-full rounded-lg" /> : (
-          <>
-            {browser ? (
-              <Section title={`Finished changes (${finished.length})`}>
-                <p className="mb-2 text-(--color-fg-muted)">All tasks are ticked and linked issues are closed. Validate or archive plans in the desktop app.</p>
-                <ReviewPage items={finished} render={change => (
-                  <FinishedRow key={change.info.name} project={project} change={change} onNavigate={openPlan} />
-                )} />
-              </Section>
-            ) : <Finished project={project} changes={finished} onNavigate={onNavigate} />}
-            {nearly.length > 0 && (
-              <Section title={`Nearly finished changes (${nearly.length})`}>
-                <ReviewPage items={nearly} render={({ info, missing }) => (
-                  <li key={info.name} className="px-3 py-2">
-                    <ChangeLink name={info.name} onNavigate={openPlan} />
-                    <p className="text-(--color-fg-muted)">{missing}</p>
-                  </li>
-                )} />
-              </Section>
-            )}
-          </>
-        )}
-        {hasBeads && (browser && !reviewIssues ? (
-          <Section title="Review open issues">
-            <p className="mb-2 text-(--color-fg-muted)">Load all issues to find stalled work and issues linked to archived or missing plans.</p>
-            <Button className="min-h-11" onClick={() => setReviewIssues(true)}>Load issues for review</Button>
-          </Section>
-        ) : issuesError && !hasData ? (
-          <Notice tone="danger" role="alert" action={<Button onClick={() => void retryIssues()}>Retry</Button>}>Could not read the issues. {errorMessage(issuesError)}</Notice>
-        ) : !hasData ? <Skeleton className="h-24 w-full rounded-lg" /> : browser ? (
-          <Section title={`Issues that look forgotten (${forgotten.length})`}>
-            {forgotten.length === 0 && <p>No open issues match the review criteria.</p>}
-            <ReviewPage items={forgotten} render={entry => <IssueRow key={entry.issue.id} entry={entry} />} />
-          </Section>
-        ) : <Forgotten project={project} issues={forgotten} />)}
-        {changes && <ArchivedChanges project={project} changes={infos} onNavigate={openPlan} />}
+    <ReviewContext.Provider value={position}>
+      <div ref={container} data-tour="openspec-clean-up" className="h-full overflow-y-auto">
+        <div className="mx-auto max-w-4xl space-y-8 px-4 py-5 text-sm @sm:px-6">
+          {error ? (
+            <Notice tone="danger" role="alert" action={<Button size="xs" onClick={() => void refetch()}>Try again</Button>}>Could not read the changes. {errorMessage(error)}</Notice>
+          ) : !changes ? <Skeleton className="h-24 w-full rounded-lg" /> : (
+            <>
+              {browser ? (
+                <Section title={`Finished changes (${finished.length})`}>
+                  <p className="mb-2 text-(--color-fg-muted)">All tasks are ticked and linked issues are closed. Validate or archive plans in the desktop app.</p>
+                  <ReviewPage section="finished" items={finished} render={change => (
+                    <FinishedRow key={change.info.name} project={project} change={change} onNavigate={openPlan} />
+                  )} />
+                </Section>
+              ) : <Finished project={project} changes={finished} onNavigate={onNavigate} />}
+              {nearly.length > 0 && (
+                <Section title={`Nearly finished changes (${nearly.length})`}>
+                  <ReviewPage section="nearly" items={nearly} render={({ info, missing }) => (
+                    <li key={info.name} className="px-3 py-2">
+                      <ChangeLink name={info.name} onNavigate={openPlan} />
+                      <p className="text-(--color-fg-muted)">{missing}</p>
+                    </li>
+                  )} />
+                </Section>
+              )}
+            </>
+          )}
+          {hasBeads && (browser && !reviewIssues ? (
+            <Section title="Review open issues">
+              <p className="mb-2 text-(--color-fg-muted)">Load all issues to find stalled work and issues linked to archived or missing plans.</p>
+              <Button className="min-h-11" onClick={() => setReviewIssues(true)}>Load issues for review</Button>
+            </Section>
+          ) : issuesError && !hasData ? (
+            <Notice tone="danger" role="alert" action={<Button onClick={() => void retryIssues()}>Retry</Button>}>Could not read the issues. {errorMessage(issuesError)}</Notice>
+          ) : !hasData ? <Skeleton className="h-24 w-full rounded-lg" /> : browser ? (
+            <Section title={`Issues that look forgotten (${forgotten.length})`}>
+              {forgotten.length === 0 && <p>No open issues match the review criteria.</p>}
+              <ReviewPage section="issues" items={forgotten} render={entry => <IssueRow key={entry.issue.id} entry={entry} />} />
+            </Section>
+          ) : <Forgotten project={project} issues={forgotten} />)}
+          {changes && <ArchivedChanges project={project} changes={infos} onNavigate={openPlan} />}
+        </div>
       </div>
-    </div>
+    </ReviewContext.Provider>
   )
 }
 
@@ -229,7 +257,9 @@ function Forgotten({ project, issues }: { project: string; issues: readonly Forg
   const kept = useStillNeeded(state => state.projects[project])
   const { keep, askAgain } = useStillNeeded.getState()
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
-  const [showsAll, setShowsAll] = useState(false)
+  const position = useReviewPosition()
+  const showsAll = useStore(position, state => state.showAll)
+  const showKept = useStore(position, state => state.showKept)
   const isKept = ({ issue, stamp }: ForgottenIssue) => kept?.[issue.id] === stamp
   const asked = issues.filter(entry => !isKept(entry))
   const needed = issues.filter(isKept)
@@ -262,11 +292,11 @@ function Forgotten({ project, issues }: { project: string; issues: readonly Forg
               )} />
             ))}
           </Rows>
-          {shown.length < asked.length && <Button variant="ghost" size="xs" className="mt-1" onClick={() => setShowsAll(true)}>Show all {asked.length}</Button>}
+          {shown.length < asked.length && <Button variant="ghost" size="xs" className="mt-1" onClick={() => position.setState({ showAll: true })}>Show all {asked.length}</Button>}
         </>
       )}
       {needed.length > 0 && (
-        <details className="mt-3">
+        <details className="mt-3" open={showKept} onToggle={event => position.setState({ showKept: event.currentTarget.open })}>
           <summary className="cursor-pointer text-(--color-fg)">Still needed ({needed.length})</summary>
           <div className="mt-2">
             <Rows>
@@ -283,12 +313,17 @@ function Forgotten({ project, issues }: { project: string; issues: readonly Forg
 
 function IssueRow({ entry: { issue, reason }, checkbox, action }: { entry: ForgottenIssue; checkbox?: ReactNode; action?: ReactNode }) {
   const { openTask } = useOpenTask()
+  const position = useReviewPosition()
+  function openIssue() {
+    openTask(issue.id)
+    useNavigationHistory.setState({ review: { issue: issue.id, position: position.getState() } })
+  }
   return (
     <li className="flex items-start gap-3 px-3 py-2">
       {checkbox}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-          <Button variant="link" size="xs" className="h-auto min-h-6 px-0 font-mono whitespace-normal wrap-anywhere @max-2xl:min-h-11" onClick={() => openTask(issue.id)}>{issue.id}</Button>
+          <Button variant="link" size="xs" className="h-auto min-h-6 px-0 font-mono whitespace-normal wrap-anywhere @max-2xl:min-h-11" data-review-issue={issue.id} onClick={openIssue}>{issue.id}</Button>
           <span className="min-w-0 break-words text-(--color-fg)">{issue.title}</span>
           <StatusPill status={issue.status} />
         </div>

@@ -26,6 +26,24 @@ test.describe('Cleaning up finished plans', () => {
     await expect(view.getByRole('heading', { name: 'Finished changes (1)', exact: true })).toBeVisible()
   })
 
+  test('returning from an issue restores the review without bulk selections', async ({ page, openDemo }) => {
+    await openDemo({ leftovers: 'on' })
+    await openView(page, 'OpenSpec')
+    await openTab(page, 'Clean up')
+    const view = page.locator('[data-tour="openspec-clean-up"]')
+    const issue = view.getByRole('button', { name: 'harbor-qc6', exact: true })
+    const checked = view.getByRole('checkbox', { name: 'Select harbor-qc6' })
+    const search = view.getByRole('searchbox', { name: 'Search archived changes' })
+    await search.fill('vessel')
+    await checked.check()
+    await issue.click()
+    await page.getByRole('button', { name: 'Back to Clean up' }).click()
+    await expect(issue).toBeFocused()
+    await expect(issue).toBeInViewport()
+    await expect(checked).not.toBeChecked()
+    await expect(search).toHaveValue('vessel')
+  })
+
   test('lists forgotten issues, keeps one and closes another with undo', async ({ page, openDemo }) => {
     await openDemo({ leftovers: 'on' })
     await openView(page, 'OpenSpec')

@@ -1,12 +1,19 @@
 import type { OpenSpecState } from '../../hooks/useHashState'
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
+import { useStore } from 'zustand'
+import type { ReviewSection } from '../../lib/openspec/cleanup'
+import { useReviewPosition } from './reviewPosition'
 import { Button } from '../ui/Button'
 
 const PAGE_SIZE = 20
 
+export const reviewPageFor = (index: number) => Math.floor(index / PAGE_SIZE)
+
 /** Keep even very large review sections bounded. Navigation stays above the list. */
-export function ReviewPage<T>({ items, render }: { items: readonly T[]; render: (item: T) => ReactNode }) {
-  const [selected, setSelected] = useState(0)
+export function ReviewPage<T>({ section, items, render }: { section: ReviewSection; items: readonly T[]; render: (item: T) => ReactNode }) {
+  const position = useReviewPosition()
+  const selected = useStore(position, state => state.pages[section])
+  const setSelected = (next: number) => position.setState(({ pages }) => ({ pages: { ...pages, [section]: next } }))
   const pages = Math.ceil(items.length / PAGE_SIZE)
   const page = Math.min(selected, Math.max(0, pages - 1))
   const start = page * PAGE_SIZE

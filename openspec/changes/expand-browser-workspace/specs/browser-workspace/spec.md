@@ -637,3 +637,16 @@ Desktop and Web View SHALL filter archive names by search and age before paging 
 - **WHEN** a desktop user selects all matching archives
 - **THEN** the selection includes every matching page and excludes other plans
 - **AND** changing search or age clears that selection before the next deletion review
+
+### Requirement: Return to the Clean up review
+Opening a flagged issue SHALL offer a direct return to the same project’s Clean up view on desktop and in Web View. A return SHALL restore the previous search, age, section pages and issue review without restoring checked items or dialogs.
+
+#### Scenario: Continue a review
+- **WHEN** a reader or editor requests issue review, opens a flagged issue, and returns with the return button or browser Back
+- **THEN** the previously loaded review reappears with focus on the issue when still present
+- **AND** a shorter result set leaves the user on a valid page
+
+#### Scenario: Leave the project
+- **WHEN** the user switches projects, disconnects or starts a new issue trail
+- **THEN** the prior return action and review state are discarded
+- **AND** a fresh browser session still requires explicit issue loading

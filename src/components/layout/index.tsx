@@ -4,6 +4,8 @@ import { writeSidebarCollapsed } from '../../stores/layoutStore'
 import { ProjectSwitcher } from './ProjectSwitcher'
 import { ViewSwitcher } from './ViewSwitcher'
 import { WorkspaceRoot } from '../workspace/WorkspacePane'
+import { useNavigationHistory } from '../../hooks/useNavigationHistory'
+import { useSetAppState } from '../../contexts/HashStateContext'
 import { useWorkspaceShortcuts } from '../../hooks/useWorkspaceShortcuts'
 import { useFocusShownPart } from './useFocusShownPart'
 import { initWorkspacePersistence } from '../../stores/workspacePersist'
@@ -362,13 +364,7 @@ function WorkArea({ hasList, listWidth, onResize }: { hasList: boolean; listWidt
         inert={listAlone}
         className={cn('flex flex-col overflow-hidden outline-none', isNarrow ? 'absolute inset-0' : 'flex-1', listAlone && 'out-of-sight')}
       >
-        {tabsAlone && (
-          <div className="flex-shrink-0 border-b border-(--color-border) px-2 py-1">
-            <Button variant="ghost" size="xs" className="min-h-(--target-min)" leadingIcon={<Icon name="ArrowLeft" size="sm" />} onClick={() => useWorkspaceStore.getState().showList()}>
-              Back to the list
-            </Button>
-          </div>
-        )}
+        <IssueBackButton tabsAlone={tabsAlone} />
         <div className="min-h-0 flex-1"><DetailPanel /></div>
       </section>
       {/* Only the spot of the first click still belongs to the row. Other controls work immediately. */}
@@ -384,6 +380,25 @@ function WorkArea({ hasList, listWidth, onResize }: { hasList: boolean; listWidt
           }}
         />
       )}
+    </div>
+  )
+}
+
+function IssueBackButton({ tabsAlone }: { tabsAlone: boolean }) {
+  const review = useNavigationHistory(s => s.review)
+  const project = useActiveProject()
+  const fromReview = useWorkspaceStore(s => review?.position.project === project && review?.issue === activeTabId(s))
+  const setState = useSetAppState()
+  if (!tabsAlone && !fromReview) return null
+
+  return (
+    <div className="shrink-0 border-b border-(--color-border) px-2 py-1">
+      <Button variant="ghost" size="xs" className="min-h-11" leadingIcon={<Icon name="ArrowLeft" size="sm" />}
+        onClick={() => fromReview
+          ? setState({ view: 'changes', openspec: { tab: 'cleanup' } })
+          : useWorkspaceStore.getState().showList()}>
+        {fromReview ? 'Back to Clean up' : 'Back to the list'}
+      </Button>
     </div>
   )
 }

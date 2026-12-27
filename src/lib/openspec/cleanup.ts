@@ -113,3 +113,15 @@ export function explainForgotten(reason: ForgottenReason): string {
     case 'waiting': return `Not changed for ${reason.days} days, and it has no assignee.`
   }
 }
+
+export type ReviewSection = 'finished' | 'nearly' | 'issues' | 'archive'
+
+/** Only navigation belongs here. Bulk selections and pending confirmations stay in their components. */
+export interface ReviewPosition {
+  project: string
+  age: number
+  search: string
+  pages: Record<ReviewSection, number>
+  showAll: boolean
+  showKept: boolean
+}
