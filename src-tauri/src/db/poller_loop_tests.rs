@@ -103,6 +103,16 @@ impl Running {
     async fn mode(&self) -> LiveUpdateMode {
         self.source.status().await.live_update_mode
     }
+    /// The server sees a request before the app knows that it was answered.
+    async fn until_mode(&self, mode: LiveUpdateMode) {
+        let reached = async {
+            while self.mode().await != mode {
+                tokio::time::sleep(Duration::from_millis(20)).await;
+            }
+        };
+        let reached = tokio::time::timeout(WAIT, reached).await;
+        assert!(reached.is_ok(), "never: {mode:?}");
+    }
 }
 
 #[tokio::test(flavor = "multi_thread")]
@@ -294,8 +304,8 @@ async fn a_stream_follows_again_after_one_failed_read_of_the_journal() {
     let fake = Arc::new(project(3));
     let serve = FakeServe::new(&fake).await;
     let running = Running::start(fake.connect().await).await;
-    until("the stream is open", || serve.count("/events:watch") == 1).await;
-    assert_eq!(running.mode().await, LiveUpdateMode::Streaming);
+    running.until_mode(LiveUpdateMode::Streaming).await;
+    assert_eq!(serve.count("/events:watch"), 1);
 
     // A window asks for changes at the wrong moment.
     serve.refused.store(true, Ordering::SeqCst);
