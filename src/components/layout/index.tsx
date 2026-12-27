@@ -321,6 +321,7 @@ const DOUBLE_CLICK_MS = 500
  * its place and size, and with it the scroll position and texts that are not saved.
  */
 function WorkArea({ hasList, listWidth, onResize }: { hasList: boolean; listWidth: number; onResize: (width: number) => void }) {
+  const project = useActiveProject()
   const isNarrow = useWorkspaceStore(state => state.isNarrow) && hasList
   const tabsAlone = useWorkspaceStore(areTabsAlone) && hasList
   const listAlone = isNarrow && !tabsAlone
@@ -351,7 +352,7 @@ function WorkArea({ hasList, listWidth, onResize }: { hasList: boolean; listWidt
           className={cn('overflow-hidden', isNarrow ? 'absolute inset-0' : 'flex-shrink-0 border-r border-(--color-border)', tabsAlone && 'out-of-sight')}
           style={isNarrow ? undefined : { width: `${listWidth}%` }}
         >
-          <TaskListPanel />
+          <TaskListPanel key={project} />
         </div>
       )}
       {hasList && !isNarrow && <ListDivider width={listWidth} onResize={onResize} />}

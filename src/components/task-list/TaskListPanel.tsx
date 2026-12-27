@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react'
-import { useActiveProject } from '../../hooks/useProject'
 import type { IssueOrder } from './issueSort'
 import { useTaskView } from '../../hooks/useTasks'
 import { readyNote } from '../../lib/taskView'
@@ -12,16 +11,12 @@ import { TaskList } from './TaskList'
 
 const BulkActionToolbar = onDemand(async () => (await import('./BulkActionToolbar')).BulkActionToolbar)
 
-export function TaskListPanel() {
-  return <ProjectList key={useActiveProject()} />
-}
-
 interface OrderProps {
   order: IssueOrder
   onSort: (order: IssueOrder) => void
 }
 
-function ProjectList() {
+export function TaskListPanel() {
   const [order, onSort] = useState<IssueOrder>({ field: 'priority', descending: false })
   const view = useTaskView()
   return <IssuesFrame view={view} label="Issues"><SelectableTaskList view={view} order={order} onSort={onSort} /></IssuesFrame>
