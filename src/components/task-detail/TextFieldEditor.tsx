@@ -31,9 +31,9 @@ interface Props {
 
 /** Shows a text of an issue as markdown, and edits its source as plain text. An empty one is offered elsewhere, except for the description. */
 export function TextFieldEditor({ task, project, field, focusOnOpen = false, onOpenImpact }: Props) {
-  const editing = useFieldDraft(task, project, field)
   const editor = useWebEditor(project) && field === 'description'
   const isViewOnly = useIsViewOnly(project) && !editor
+  const editing = useFieldDraft(task, project, field, isViewOnly)
   const { draft, current } = editing
   const label = FIELD_LABELS[field]
   const editButton = useRef<HTMLButtonElement>(null)
@@ -118,14 +118,12 @@ function DraftEditor({ field, draft, editing, project, focusOnOpen, onOpenImpact
   const handleBlur = (event: FocusEvent<HTMLDivElement>) => {
     const next = event.relatedTarget
     if (event.currentTarget.contains(next) || isMentionPopover(next)) return
-    // A failed save, a conflict and a merge wait for the user.
-    if (draft.status === 'failed' || conflict || isMerging) return
     // When only the window lost focus, the field is still the active element: save, and keep editing.
-    void editing.save(document.activeElement !== event.target)
+    editing.saveOnLeave(document.activeElement !== event.target)
   }
 
   return (
-    <div onBlur={handleBlur}>
+    <div onBlur={handleBlur} className="max-sm:[&_button]:min-h-11">
       {draft.status === 'failed' && !conflict && (
         <FieldNotice message={`Could not save: ${draft.error}. Your text is kept here.`}>
           <Button variant="secondary" size="xs" onMouseDown={keepFocus} onClick={save}>Try again</Button>
@@ -148,8 +146,10 @@ function DraftEditor({ field, draft, editing, project, focusOnOpen, onOpenImpact
       </MarkdownField>
 
       <p className="mt-1.5 text-xs text-(--color-fg-muted)">
-        {isMerging
-          ? 'Take over what you need from the version above. Saving replaces it with your text.'
+        {conflict
+          ? 'Choose a version or merge by hand before saving.'
+          : isMerging
+          ? 'Save replaces the stored version. Leave this issue to finish the merge later.'
           : `Markdown. ${formatCombo('mod+enter', isMac())} saves, Esc cancels.`}
       </p>
     </div>

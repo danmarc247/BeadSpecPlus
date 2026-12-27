@@ -13,9 +13,9 @@ export const OtherVersion = onDemand(async () => (await import('./OtherVersion')
 /** A message about a field that needs a decision, with its buttons. */
 export function FieldNotice({ message, children }: { message: string; children: ReactNode }) {
   return (
-    <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-(--color-danger) px-3 py-2 text-sm text-(--color-fg)">
+    <div role="alert" className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-(--color-danger) px-3 py-2 text-sm text-(--color-fg) max-sm:[&>button]:min-h-11">
       <Icon name="TriangleAlert" size="sm" className="shrink-0 text-(--color-danger)" />
-      <span className="min-w-0 flex-1 basis-56">{message}</span>
+      <span className="min-w-0 flex-1 basis-56 [overflow-wrap:anywhere]">{message}</span>
       {children}
     </div>
   )

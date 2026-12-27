@@ -458,3 +458,22 @@ The shared issue review SHALL explain a refused single close in desktop and Web 
 - **WHEN** an editor retries the refused close
 - **THEN** the same project, single issue, seen values and reason are used without force
 - **AND** the review does not carry over to another project or browser session
+
+### Requirement: Safe issue draft recovery
+Desktop and Web View SHALL protect unfinished merges and restored drafts on navigation and keep local edits out of reader views.
+
+#### Scenario: An editor returns to a draft
+- **WHEN** an editor leaves a manual merge or visits a restored draft without editing it
+- **THEN** the draft remains local until explicitly saved or discarded, and unresolved conflicts block save shortcuts
+
+#### Scenario: A reader visits the same issue
+- **WHEN** a reader opens and leaves an issue with local editor drafts
+- **THEN** the reader sees stored values and causes no draft updates or writes
+
+#### Scenario: A phone editor changes a title
+- **WHEN** editing a title in portrait orientation
+- **THEN** the editor can save, retry or cancel by touch and read both sides of a conflict without horizontal page scrolling
+
+#### Scenario: An editor reviews a merge on a short phone
+- **WHEN** the issue header and comparison compete for space in portrait Details
+- **THEN** the header scrolls out of the way so the editor can see the comparison and reach the save controls

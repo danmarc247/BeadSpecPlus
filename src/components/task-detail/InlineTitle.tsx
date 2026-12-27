@@ -13,9 +13,9 @@ interface Props {
 }
 
 export function InlineTitle({ task, project }: Props) {
-  const editing = useFieldDraft(task, project, 'title')
   const editor = useWebEditor(project)
   const isViewOnly = useIsViewOnly(project) && !editor
+  const editing = useFieldDraft(task, project, 'title', isViewOnly)
 
   if (!isViewOnly && isTyping(editing)) return <LineInput field="title" editing={editing} className="grow basis-64 text-base font-semibold leading-snug" />
 

@@ -60,3 +60,4 @@
 - [x] 2.54 Share direct blocker and successor filters with dependency counts, keep filtering local and reject mixed revisions across graph reads.
 - [x] 2.55 Recover filtered exact IDs in shared issue search, explain exclusions and preserve the search through detail navigation on desktop and phone.
 - [x] 2.56 Explain refused closes, link and page blockers and children, and support ordinary checked retry for the active editor only.
+- [ ] 2.57 Protect restored drafts, reader views and manual merges, and support touch title editing.

@@ -1,6 +1,8 @@
 import { useEffect, useRef, type FocusEvent, type KeyboardEvent } from 'react'
 import { cn } from '../../lib/cn'
 import { FIELD_LABELS, type IssueField } from '../../lib/issueFields'
+import { Button } from '../ui/Button'
+import { keepFocus } from './MarkdownField'
 import { ValueConflict } from './FieldConflict'
 import type { FieldEditing } from './useFieldDraft'
 
@@ -39,14 +41,14 @@ export function LineInput({ field, editing, placeholder, className }: Props) {
       editing.discard()
     }
   }
-  const onBlur = (event: FocusEvent) => {
+  const onBlur = (event: FocusEvent<HTMLDivElement>) => {
     // The window lost the focus, and the field did not.
     if (document.activeElement === event.target) return
-    if (draft.status !== 'failed' && !conflict) void editing.save()
+    if (!event.currentTarget.contains(event.relatedTarget)) editing.saveOnLeave()
   }
 
   return (
-    <div className={cn('min-w-0', className)}>
+    <div onBlur={onBlur} className={cn('min-w-0', className)}>
       {conflict && <ValueConflict field={field} editing={editing} />}
       <input
         ref={input}
@@ -55,13 +57,21 @@ export function LineInput({ field, editing, placeholder, className }: Props) {
         value={draft.text}
         placeholder={placeholder}
         onChange={event => editing.change(event.target.value)}
-        onBlur={onBlur}
         onKeyDown={onKeyDown}
         className={cn(
           'w-full rounded border border-(--color-accent) bg-(--color-surface-hi) px-2 py-0.5 text-(--color-fg) outline-none placeholder:text-(--color-fg-subtle)',
           draft.status === 'failed' && 'border-(--color-danger)',
         )}
       />
+      {field === 'title' && !conflict && (
+        <div role="group" aria-label="Title actions" className="mt-1 flex flex-wrap items-center justify-end gap-2 text-xs font-normal">
+          <span role="status" className="mr-auto text-(--color-fg-muted)">{editing.statusText}</span>
+          <Button size="xs" variant="ghost" className="max-sm:min-h-11" onMouseDown={keepFocus} onClick={editing.discard}>Cancel</Button>
+          <Button size="xs" variant="primary" className="max-sm:min-h-11" onMouseDown={keepFocus} onClick={() => void editing.save()}>
+            {draft.status === 'failed' ? 'Try again' : 'Save'}
+          </Button>
+        </div>
+      )}
       {draft.status === 'failed' && <p role="alert" className="mt-1 text-xs text-(--color-danger-fg)">{draft.error}</p>}
     </div>
   )

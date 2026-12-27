@@ -362,6 +362,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
             if (label === 'retry' && writes.length === 1) return ok([{ id: before.id, outcome: { kind: 'failed', error: 'Try again', refusal: null } }])
             tasks[0].labels = [...before.labels, label]
           } else if (kind === 'remove_label') tasks[0].labels = before.labels.filter(value => value !== label)
+          else if (kind === 'edit' && args.change.field === 'description') tasks[0].description = args.change.value
+          else if (kind === 'edit' && args.change.field === 'title') tasks[0].title = args.change.value
           else tasks[0].status = status
           return ok([{ id: before.id, outcome: { kind: 'changed', before, after: tasks[0] } }])
         }
@@ -414,6 +416,64 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   })
 
   for (const editor of [false, true]) {
+    test(`Protect local issue drafts on navigation as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.addInitScript(project => {
+        const key = project + '\nH-1'
+        const drafts = {
+          [key]: { text: 'Check the dock before arrival.', base: 'Check the pier.', status: 'editing' },
+          [key + '\ntitle']: { text: 'Reserve a berth', base: 'Hold a berth during booking', status: 'editing' },
+        }
+        localStorage.setItem('beadspec-description-drafts', JSON.stringify({ state: { drafts }, version: 0 }))
+      }, PROJECT)
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      const row = page.locator('[data-issue-row="H-1"]')
+      const back = page.getByRole('button', { name: 'Back to the list' })
+      const title = page.getByRole('textbox', { name: 'Title', exact: true })
+      const description = page.getByRole('region', { name: 'Description', exact: true })
+      const source = page.getByLabel('Description, markdown source')
+      await row.tap()
+      if (editor) {
+        await expect(title).toHaveValue('Reserve a berth')
+        const merge = description.getByRole('button', { name: 'Merge by hand' })
+        await expect(merge).toBeVisible()
+        expect(await merge.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+        await description.evaluate(el => el.scrollIntoView({ block: 'start' }))
+        await expect(title).not.toBeInViewport()
+        await expect(merge).toBeInViewport()
+        await merge.tap()
+        await source.fill('Check the dock at low tide.')
+      } else {
+        await expect(description).toContainText('Check the dock.')
+        await expect(description).not.toContainText('Unsaved')
+        await expect(title).toHaveCount(0)
+        await expect(source).toHaveCount(0)
+      }
+      await back.tap()
+      await expect(row).toBeVisible()
+      expect(writes).toEqual([])
+      const persisted = await page.evaluate(() => localStorage.getItem('beadspec-description-drafts'))
+      expect(persisted).toContain('Reserve a berth')
+      expect(persisted).toContain(editor ? 'low tide' : 'before arrival')
+      if (!editor) return
+      await row.tap()
+      await expect(source).toHaveValue('Check the dock at low tide.')
+      const actions = page.getByRole('group', { name: 'Title actions' })
+      await title.fill('Do not publish this')
+      await actions.getByRole('button', { name: 'Cancel' }).tap()
+      await page.getByRole('heading', { name: 'Hold a berth during booking' }).getByRole('button').tap()
+      await title.fill('Confirm the berth')
+      await actions.getByRole('button', { name: 'Save' }).tap()
+      await expect(page.getByRole('heading', { name: 'Confirm the berth' })).toBeVisible()
+      await description.getByRole('button', { name: 'Save', exact: true }).tap()
+      await expect(description).toContainText('Check the dock at low tide.')
+      expect(writes).toMatchObject([
+        { change: { kind: 'edit', field: 'title', value: 'Confirm the berth' } },
+        { change: { kind: 'edit', field: 'description', value: 'Check the dock at low tide.' } },
+      ])
+    })
+
     test(`Open a filtered exact ID and return to search as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor, [], [], 'H-3')
       let lists = 0

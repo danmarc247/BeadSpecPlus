@@ -272,16 +272,20 @@ Compare cost per completed issue, spending on blocked work and prompt cache reus
       text: {
         manager: `Open the private link from the person running BeadSpec+ to view projects in your browser. A reader link lets you inspect issues. Keep the link private because it contains your access key.
 
-With an editor link you can create issues, change their status, priority, assignee or labels, edit text, comment and answer questions in **Needs you**. You can also resume work and close finished parents. The host chooses which projects you can edit.
+With an editor link you can create issues, change their status, priority, assignee or labels, edit titles and descriptions, comment and answer questions in **Needs you**. You can also resume work and close finished parents. The host chooses which projects you can edit.
+
+Tap the title to edit it. Choose **Save** or **Cancel**. If someone changed the description, **Merge by hand** lets you finish later. Leaving the issue keeps the merge on this device until you save it.
 
 On a phone, tap **More → Search issues and actions**. When you open an issue from a list, use your browser’s **Back** button to return to your place and **Forward** to reopen it.`,
         developer: `Start **Web View** in **Settings > Environments & Web View** or run \`beadspec --server --port 7788 --project /path/to/repo\`. Use \`--projects-in\` to discover projects in a directory. The server listens on \`127.0.0.1\`. For remote access, use SSH port forwarding or Tailscale Serve.
 
 Reader links are read-only. Pair \`--write-project\` with \`--write-token-file\` for a separate editor link. Editors can create and update individual issues, comment, answer questions and resume work in **Needs you**. Agent approvals require access to the city root. Keep both links private.
 
+A restored issue draft stays local until you edit or save it. A manual merge always requires an explicit save. Reader views show the stored title and description.
+
 On a narrow screen, **Back** returns to the filtered issue list and **Forward** reopens the detail in the same project. **Disconnect** clears the tab’s token and query cache. Drafts and preferences can remain on the device.`,
       },
-      keywords: ['web', 'companion', 'server', 'cli', 'headless', '--write-project', '--write-token-file', '--projects-in', 'editor link', 'reader link', 'tailscale', 'ssh', 'tunnel', 'multi-project', 'loopback', 'browser', 'phone', 'portrait', 'back', '--server'],
+      keywords: ['web', 'companion', 'server', 'cli', 'headless', '--write-project', '--write-token-file', '--projects-in', 'editor link', 'reader link', 'tailscale', 'ssh', 'tunnel', 'multi-project', 'loopback', 'browser', 'phone', 'portrait', 'back', 'restored draft', 'merge by hand', '--server'],
       related: ['beadspec.projects', 'beadspec.privacy'],
       source: { label: 'Web View & CLI Server', url: guideLink('features/web-companion') },
     },

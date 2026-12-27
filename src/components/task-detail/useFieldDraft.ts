@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { TaskDetail } from '../../bindings'
 import { UNDO_MS, useIssueChanges } from '../../hooks/useIssueChanges'
+import { currentWebGrant } from '../../hooks/useWebEditor'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { changedText } from '../../lib/issueChanges'
 import { FIELD_LABELS, storedValue, type IssueField } from '../../lib/issueFields'
 import {
@@ -25,6 +27,7 @@ export interface FieldEditing {
   change: (text: string) => void
   /** `close` leaves the editor when the text is saved. */
   save: (close?: boolean) => Promise<void>
+  saveOnLeave: (close?: boolean) => void
   discard: () => void
   /** Saves the typed text over the version from elsewhere. */
   keepMine: () => void
@@ -33,11 +36,11 @@ export interface FieldEditing {
 }
 
 /** Editing one field of an issue. The text is kept until it is saved or discarded, whatever happens to the editor. */
-export function useFieldDraft(task: TaskDetail, project: string, field: IssueField): FieldEditing {
+export function useFieldDraft(task: TaskDetail, project: string, field: IssueField, readOnly: boolean): FieldEditing {
   const key = draftKey(project, task.id, field)
   const current = storedValue(task, field)
-  const draft = useFieldDrafts(state => state.drafts[key]) ?? null
-  const justSaved = useFieldDrafts(state => state.justSaved === key)
+  const draft = useFieldDrafts(state => readOnly ? null : state.drafts[key]) ?? null
+  const justSaved = useFieldDrafts(state => !readOnly && state.justSaved === key)
   const client = useQueryClient()
   const { toast } = useToast()
   const { undo } = useIssueChanges()
@@ -46,7 +49,16 @@ export function useFieldDraft(task: TaskDetail, project: string, field: IssueFie
   const label = FIELD_LABELS[field]
   const dirty = draft !== null && isDirty(key, draft)
 
+  const grant = isWebCompanionBrowser() ? currentWebGrant() : null
+  const canEdit = () => !readOnly && (!grant || (grant.project === project && grant === currentWebGrant()))
+  const [lastEdit, setLastEdit] = useState<{ key: string; text: string } | null>(null)
+  // A completed save rebases any text typed while waiting, replacing the draft object.
+  const editedHere = (value: FieldDraft) => lastEdit?.key === key && lastEdit.text === value.text
+
   const save = async (close = true) => {
+    if (!canEdit()) return
+    const latest = getDraft(key)
+    if (!latest || isConflict(key, latest, current)) return
     const outcome = await saveDraft(client, project, task, field, { close })
     if (outcome.kind === 'saved') {
       const { entry, value } = outcome
@@ -69,18 +81,28 @@ export function useFieldDraft(task: TaskDetail, project: string, field: IssueFie
   const discard = () => {
     const discarded = getDraft(key)
     if (!discarded || discarded.status === 'saving') return
+    setLastEdit(null)
     setDraft(key, null)
     if (isDirty(key, discarded)) toast(`${label}: changes discarded`, { undoFn: () => void undoDiscard(discarded) })
   }
 
   // Leaving by keyboard or by closing the tab does not always blur the field first.
-  const latestSave = useRef(save)
-  useEffect(() => { latestSave.current = save })
+  // Only edits made in this instance can autosave. Reopening a draft or undoing
+  // a discard must never publish it. A manual merge always needs explicit Save.
+  const saveOnLeave = (close = true) => {
+    if (!canEdit()) return
+    const latest = getDraft(key)
+    if (!latest || latest.status === 'failed' || latest.other !== undefined) return
+    if (!editedHere(latest) && isDirty(key, latest)) return
+    void save(close)
+  }
+  const latestSave = useRef(saveOnLeave)
+  useEffect(() => { latestSave.current = saveOnLeave })
   useEffect(() => {
     mounted.current = true
     return () => {
       mounted.current = false
-      if (getDraft(key)?.status === 'editing') void latestSave.current()
+      if (getDraft(key)?.status === 'editing') latestSave.current()
     }
   }, [key])
 
@@ -98,6 +120,8 @@ export function useFieldDraft(task: TaskDetail, project: string, field: IssueFie
     conflict: draft !== null && isConflict(key, draft, current),
     statusText: draft?.status === 'saving' ? 'Saving…'
       : draft?.status === 'failed' ? 'Not saved'
+      : draft?.other !== undefined ? 'Manual merge'
+      : draft && dirty && !editedHere(draft) ? 'Restored draft'
       : dirty ? 'Unsaved changes'
       : !draft && justSaved ? 'Saved' : '',
     start: () => {
@@ -105,7 +129,11 @@ export function useFieldDraft(task: TaskDetail, project: string, field: IssueFie
       // Text that was being written is worth more than a fresh start.
       if (!getDraft(key)) startDraft(key, current)
     },
-    change: text => editDraft(key, text),
+    change: text => {
+      editDraft(key, text)
+      setLastEdit({ key, text })
+    },
+    saveOnLeave,
     save,
     discard,
     keepMine: () => {

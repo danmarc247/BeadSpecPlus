@@ -265,6 +265,41 @@ describe('changes made elsewhere', () => {
     expect(textarea().value).toBe('mine')
   })
 
+  it('blocks save shortcuts during a conflict and keeps a manual merge local across navigation', async () => {
+    const app = await openForEditing('before')
+    await type(textarea(), 'mine')
+    await changeElsewhere(app.client, 'from an agent')
+    await press(textarea(), 's', { ctrlKey: true })
+    await press(textarea(), 'Enter', { metaKey: true })
+    expect(writes()).toEqual([])
+    await click(button('Merge by hand'))
+    await type(textarea(), 'unfinished')
+    await app.unmount()
+    await settle()
+    expect(writes()).toEqual([])
+    expect(getDraft(draftKey(PROJECT, ID))).toMatchObject({ text: 'unfinished', other: 'from an agent' })
+    await renderApp(<Panel />, app.client)
+    await settle()
+    expect(textarea().value).toBe('unfinished')
+    await click(button('Save'))
+    expect(stored).toBe('unfinished')
+  })
+
+  it('does not publish an untouched restored draft on blur or unmount', async () => {
+    stored = 'before'
+    useFieldDrafts.setState({ drafts: {
+      [draftKey(PROJECT, ID)]: { text: 'halfway', base: stored, status: 'editing' },
+    } })
+    const app = await renderApp(<Panel />)
+    await settle()
+    expect(status(app.host)).toBe('Restored draft')
+    await blur(textarea())
+    await app.unmount()
+    await settle()
+    expect(writes()).toEqual([])
+    expect(getDraft(draftKey(PROJECT, ID))?.text).toBe('halfway')
+  })
+
   it('keeps the other version in sight while both are merged', async () => {
     const { client, host } = await openForEditing('before')
     await type(textarea(), 'mine')

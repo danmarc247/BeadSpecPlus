@@ -51,6 +51,21 @@ it('does not accept an empty title', async () => {
   expect(calls.filter(call => call.command === 'change_issues')).toEqual([])
 })
 
+it('retries a failed title save without a keyboard', async () => {
+  mockCommands(locked)
+  await renderApp(<InlineTitle task={task} project="/repo" />)
+  await edit('Another title')
+  await click(button('Save'))
+  await settle()
+  const calls = mockCommands(answer({ kind: 'changed', before: state(task.title), after: state('Another title') }))
+  await click(button('Try again'))
+  await settle()
+  expect(calls.find(call => call.command === 'change_issues')?.args).toMatchObject({
+    change: { kind: 'edit', field: 'title', value: 'Another title' },
+  })
+  expect(field()).toBeNull()
+})
+
 it('keeps the typed title when saving fails', async () => {
   mockCommands(locked)
   await renderApp(<InlineTitle task={task} project="/repo" />)

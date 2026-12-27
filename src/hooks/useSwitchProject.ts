@@ -6,6 +6,7 @@ import { useHashStore } from '../contexts/HashStateContext'
 import { whenProjectIsIdle } from '../lib/changeRunner'
 import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import { browserProjectState, NEW_PROJECT_STATE } from '../lib/hashState'
+import { currentWebGrant } from './useWebEditor'
 import { unsavedTaskIds } from '../stores/fieldDrafts'
 import { useSelection } from '../stores/selection'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -88,7 +89,7 @@ export function useSwitchProject() {
       setCapabilities,
       setWorkspaceContext,
     } = useProjectStore.getState()
-    const dirtyIds = unsavedTaskIds(previous)
+    const dirtyIds = isWebCompanionBrowser() && currentWebGrant().project !== previous ? [] : unsavedTaskIds(previous)
     if (dirtyIds.length > 0 && previous !== null) {
       const cachedTasks = queryClient && loadedIssueList(queryClient, previous)
       const byId = cachedTasks ? new Map(cachedTasks.map(task => [task.id, task])) : null
