@@ -28,7 +28,7 @@ If the host confirms the issue list is current, the browser keeps it and checks 
 
 The workspace opens after the server accepts your token. If your private link has expired, use a fresh link from the host. A temporary network outage leaves the workspace open while the tab reconnects.
 
-**Disconnect** closes the workspace, removes this tab’s token and clears cached queries. The same happens if the server rejects the token on reconnect. Drafts and preferences can remain on the device. On a shared computer, use a private window and close it when you finish.
+**Disconnect** closes the workspace, removes this tab’s token and clears cached queries. The same happens if the server rejects the token on reconnect. Drafts, preferences and named issue searches can remain on the device. On a shared computer, use a private window and close it when you finish.
 
 **Released version 0.6.1** lets you read issues in **All**, **Focus**, **Ready** and **Board**, review individual issue history, check **Progress** and browse **OpenSpec** changes and specifications. **Needs you** includes issue questions, replies and finished plans. It omits commit mentions and Gas City decisions. Items you put off on the desktop may still appear here.
 
@@ -281,6 +281,12 @@ The menus show counts for the current search and other filters. Search names or 
 <img src="../../public/screenshots/mobile-assignees.webp" alt="Assignee menu with two unassigned issues, search and 41 choices across four pages" width="300" />
 
 **Labels** and **Due** appear when the project has those values. Choose **Group** to organize a list or **Columns** to change the Board. Tap **Filters** again to make more room for issues. A dot marks active filters or list grouping.
+
+Tap **Filters → Saved views** to [save a search and its filters](./task-list.md#save-an-issue-search). Enter a name and tap **Save**. Tap that name in another work mode to restore the filters. Reuse the name to update it, or tap the trash icon to delete it.
+
+<img src="../../public/screenshots/mobile-saved-views.webp" alt="A reader opening the Saved views menu with a saved search named Free berths" width="300" />
+
+Readers and editors share saved searches for the same project in this browser profile. The names, search text and filters stay here after **Disconnect**. Use separate browser profiles on a shared device.
 
 To try a different search with the same filters, tap **×** inside search. To reset the search, filters and list grouping together, tap **Filters → Clear**.
 

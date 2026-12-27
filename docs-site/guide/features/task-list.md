@@ -34,6 +34,16 @@ On a phone, tap **Filters** beside search. A dot on the button means a filter or
 
 **Workspace scope** appears for projects in Git when **Git & PR / Code views** is on. It limits the list to issues with the `worktree:` and `repo:` labels of the open project, and can be switched off. [Quick Capture](./quick-capture.md) adds these labels to new issues. Issues created with `bd create` need them too to appear while the scope is on.
 
+### Save an issue search
+
+In the 0.7 preview, set a search or filters, open **Saved views**, enter a name and choose **Save**. On a phone, open **Filters → Saved views**. For example, save **Unassigned** and **bug** together as *Bugs to pick up*.
+
+Choose that name in **All**, **Focus**, **Ready** or **Board** to replace the current search and filter choices. The work mode, list grouping, Board columns and workspace scope stay as they are. Each mode still limits which issues appear. **Clear** leaves saved views intact.
+
+To replace a saved view, change your filters and enter the same name again. Capitalization makes no difference. Choose **Update**. The trash button deletes the saved view and leaves the current results in place.
+
+Desktop saves these preferences locally for each project. [Web View](./web-companion.md#using-beadspec-from-your-phone) keeps its own copy in the browser profile. If a storage warning appears, free up space and save again before reloading.
+
 ### Find work without an owner
 
 In the 0.7 preview, open **All** and choose **Assignee → Unassigned**. Open **Type** to see how many unassigned issues of each type match your search and other filters. Choose **bug** to narrow the list. Add an assignee to see both their bugs and unassigned bugs. The same filters work within **Focus**, **Ready** and **Board**.

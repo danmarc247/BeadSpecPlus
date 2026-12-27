@@ -1,6 +1,8 @@
 # Filters in views
 
-Every view that lists things uses the same filters: one matching module, one hook and one bar. A view only describes its filters as data.
+Most views describe their filters as data for the shared hook and toolbar. Issue lists and the Board use the issue-specific matching code in `src/lib/filterParser.ts` and keep active filters in hash state.
+
+Both toolbars use `SavedViewsMenu` and the named presets in `viewFilterStore.ts`. The issue adapter in `IssueViews.tsx` stores only the raw search and choices under `issue-filters` for the project. Preserve empty string choices for unassigned issues. Use the raw filters because some work modes temporarily suppress default statuses. The desktop store uses `layout.json` and Web View uses the browser profile’s local storage.
 
 | Part | Where |
 |---|---|
