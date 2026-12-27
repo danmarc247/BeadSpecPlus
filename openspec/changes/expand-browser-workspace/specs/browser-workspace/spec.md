@@ -564,3 +564,13 @@ Desktop and Web View SHALL allow combining saved counters by exact plan across d
 #### Scenario: No eligible saved counters
 - **WHEN** a browser receives no eligible usage
 - **THEN** it explains the test driver exclusion and where other sources are available
+
+### Requirement: Triage by issue fields
+Desktop and Web View SHALL filter all work modes by issue assignee and type independently of labels with similar names. Opening a field menu SHALL count only candidates matching other filters without requesting issues again.
+
+#### Scenario: Narrow work on a phone
+- **WHEN** a reader or editor combines multiple owners including unassigned work with an issue type
+- **THEN** the list accepts any selected owner and requires the selected type
+- **AND** active choices with no matches remain removable
+- **AND** long choice lists support local search and bounded pages
+- **AND** Clear resets these filters without changing issues

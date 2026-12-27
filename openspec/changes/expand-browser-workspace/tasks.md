@@ -71,3 +71,4 @@
 - [x] 2.65 Jump to checklist lines from desktop differences, document search and browser issue comparisons, including virtualized lists and browser history.
 - [x] 2.66 Share the Gas City task and tool guide, show scoped editor question status with retry, and verify portrait access for both roles.
 - [x] 2.67 Compare saved usage by exact plan and driver, link known progress, sort locally by tokens and test both roles on narrow phones.
+- [x] 2.68 Add lazy contextual issue field filters for assignee and type, searchable bounded choices and both-role phone tests.

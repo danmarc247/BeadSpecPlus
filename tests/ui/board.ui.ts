@@ -250,3 +250,16 @@ for (const theme of ['dark', 'oled', 'light', 'cream'] as const) {
     expect(await accessibilityProblems(page, board)).toEqual([])
   })
 }
+
+test('filtering by unassigned work hides assigned cards and Clear restores them', async ({ page, openDemo }) => {
+  await openBoard(page, openDemo)
+  await expect(card(page, HELD.id)).toBeVisible()
+  await page.getByRole('button', { name: 'Assignee', exact: true }).click()
+  const unassigned = page.getByRole('checkbox', { name: /^Unassigned [1-9]/ })
+  await unassigned.click()
+  await page.keyboard.press('Escape')
+  await expect(card(page, HELD.id)).toHaveCount(0)
+  await expect(page.locator('[data-board-card]').first()).toBeVisible()
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await expect(card(page, HELD.id)).toBeVisible()
+})

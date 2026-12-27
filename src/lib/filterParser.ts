@@ -265,10 +265,10 @@ export function detectDimensionGroups(dimensions: FilterDimension[]): DimensionG
  * based on the provided task set (use filteredTasks for contextual counts).
  */
 export function computeDimensionCounts(
-  tasks: Array<{ status: string; priority: number; labels: string[]; due_at?: string | null }>,
+  tasks: Array<Omit<Filterable, 'id' | 'title'>>,
   dimensionKey: string,
 ): Record<string, number> {
-  const counts: Record<string, number> = {}
+  const counts: Record<string, number> = Object.create(null)
   const now = new Date()
   for (const task of tasks) {
     if (dimensionKey === 'status') {
@@ -276,6 +276,10 @@ export function computeDimensionCounts(
     } else if (dimensionKey === 'priority') {
       const k = String(task.priority)
       counts[k] = (counts[k] ?? 0) + 1
+    } else if (dimensionKey === ASSIGNEE_FILTER || dimensionKey === TYPE_FILTER) {
+      const field = dimensionKey === ASSIGNEE_FILTER ? task.assignee : task.task_type
+      const key = field ?? ''
+      counts[key] = (counts[key] ?? 0) + 1
     } else if (dimensionKey === DUE_FILTER) {
       const group = dueGroup(task, now)
       if (group) counts[group] = (counts[group] ?? 0) + 1
@@ -304,8 +308,11 @@ export interface WorkspaceFilter {
 
 /** Not "due", which a label such as `due:friday` already uses. */
 export const DUE_FILTER = 'due_at'
+// Label dimensions stop at the first colon. Keep assignee:Sam distinct from the issue field.
+export const ASSIGNEE_FILTER = 'field:assignee'
+export const TYPE_FILTER = 'field:type'
 /** Filters with a menu of their own. All others are labels. */
-export const OWN_FILTERS: ReadonlySet<string> = new Set(['search', 'status', 'priority', DUE_FILTER])
+export const OWN_FILTERS: ReadonlySet<string> = new Set(['search', 'status', 'priority', DUE_FILTER, ASSIGNEE_FILTER, TYPE_FILTER])
 
 export type ActiveFilters = Record<string, string[] | string | undefined>
 
@@ -336,7 +343,7 @@ export function applyFilters<T extends Filterable>(
   return tests.length === 0 ? [...filtered] : filtered.filter(task => tests.every(test => test(task)))
 }
 
-type Filterable = { id: string; title: string; status: string; priority: number; labels: string[]; due_at?: string | null }
+type Filterable = { assignee?: string | null; task_type?: string; id: string; title: string; status: string; priority: number; labels: string[]; due_at?: string | null }
 
 /** Lower case title and id. Kept per issue, because each letter in the search compares every issue several times. */
 const searchTexts = new WeakMap<object, readonly [title: string, id: string]>()
@@ -357,6 +364,11 @@ function testFor(dimension: string, selected: string[] | string | undefined, now
   const values = selected as string[]
   if (dimension === 'status') return task => values.includes(task.status)
   if (dimension === 'priority') return task => values.includes(String(task.priority))
+  if (dimension === ASSIGNEE_FILTER || dimension === TYPE_FILTER) {
+    const wanted = new Set(values)
+    const field = dimension === ASSIGNEE_FILTER ? 'assignee' : 'task_type'
+    return task => wanted.has(task[field] ?? '')
+  }
   if (dimension === DUE_FILTER) {
     return task => values.includes(dueGroup(task, now) ?? '')
   }

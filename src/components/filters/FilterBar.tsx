@@ -10,6 +10,8 @@ import {
   detectDimensionGroups,
   hasActiveFilters,
   DUE_FILTER,
+  ASSIGNEE_FILTER,
+  TYPE_FILTER,
   OWN_FILTERS,
 } from '../../lib/filterParser'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -269,6 +271,15 @@ export function FilterBar({ view, columnsMenu }: FilterBarProps) {
           onToggle={v => toggle('priority', v)}
           counts={priorityCounts}
         />
+
+        {[ASSIGNEE_FILTER, TYPE_FILTER].map(field => {
+          const values = activeFilters[field]
+          return (
+            <FilterPill key={field} label={field === ASSIGNEE_FILTER ? 'Assignee' : 'Type'}
+              active={Array.isArray(values) ? values : []} onToggle={value => toggle(field, value)}
+              source={{ field, candidates, filters: activeFilters }} />
+          )
+        })}
 
         {(hasDueDates || activeDue.length > 0) && (
           <FilterPill label="Due" options={DUE_OPTIONS} active={activeDue} onToggle={v => toggle(DUE_FILTER, v)} counts={dueCounts} />

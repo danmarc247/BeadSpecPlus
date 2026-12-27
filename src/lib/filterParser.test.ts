@@ -7,6 +7,8 @@ import {
   countsExcludingDim,
   filterAndCountCoreFacets,
   DUE_FILTER,
+  ASSIGNEE_FILTER,
+  TYPE_FILTER,
   type ActiveFilters,
   type GroupConfig,
 } from './filterParser'
@@ -347,4 +349,19 @@ describe('filterAndCountCoreFacets single-pass parity', () => {
     expect(facets.due).toEqual(countsExcludingDim(sample, filters, DUE_FILTER))
     expect(facets.paused).toEqual(countsExcludingDim(sample, filters, 'openspec').paused ?? 0)
   })
+})
+
+it('keeps assignee and type independent from labels, with contextual counts for unnamed and unusual owners', () => {
+  const issues = [
+    { ...OPEN_TASK, task_type: 'bug', assignee: null, labels: ['assignee:Sam', 'type:task'] },
+    { ...IN_PROGRESS_TASK, task_type: 'bug', assignee: 'Sam' },
+    { ...BLOCKED_TASK, task_type: 'bug', assignee: '__proto__' },
+    { ...CLOSED_TASK, task_type: 'task', assignee: 'Sam' },
+  ]
+  const filters = { [ASSIGNEE_FILTER]: ['', 'Sam'], [TYPE_FILTER]: ['bug'] }
+  expect(applyFilters(issues, filters)).toEqual(issues.slice(0, 2))
+  expect(filterAndCountCoreFacets(issues, filters).visible).toEqual(issues.slice(0, 2))
+  expect(countsExcludingDim(issues, filters, ASSIGNEE_FILTER)).toEqual({ '': 1, Sam: 1, ['__proto__']: 1 })
+  expect(countsExcludingDim(issues, filters, TYPE_FILTER)).toEqual({ bug: 2, task: 1 })
+  expect(applyFilters(issues, { assignee: ['Sam'], type: ['task'] })).toEqual([issues[0]])
 })

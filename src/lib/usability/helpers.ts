@@ -1,4 +1,4 @@
-import type { ActiveFilters } from '../filterParser'
+import { ASSIGNEE_FILTER, TYPE_FILTER, type ActiveFilters } from '../filterParser'
 import { projectOriginTag } from '../projectPath'
 
 export interface SwitchableProject {
@@ -47,7 +47,7 @@ export function summarizeActiveFilters(filters: ActiveFilters): ActiveFilterSumm
     if (Array.isArray(value)) {
       if (value.length > 0) {
         count += value.length
-        dimensions.push(key)
+        dimensions.push(key === ASSIGNEE_FILTER ? 'Assignee' : key === TYPE_FILTER ? 'Type' : key)
       }
     } else if (typeof value === 'string' && value.trim().length > 0) {
       count += 1

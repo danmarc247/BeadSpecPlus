@@ -1039,6 +1039,56 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await expect(show).toBeVisible()
     })
 
+    test(`Filter issue owners and types as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      const tasks = Array.from({ length: 42 }, (_, i) => ({
+        id: 'H-' + (i + 1), title: i ? 'Review berth ' + i : 'Check the tide', run_id: null, status: 'open', priority: 2,
+        labels: [], task_type: i % 2 ? 'task' : 'bug', issue_type: i % 2 ? 'task' : 'bug',
+        assignee: i < 2 ? null : 'Agent ' + String(i).padStart(2, '0'),
+        created_at: '2026-01-02T03:04:05Z', updated_at: '2026-01-02T03:04:05Z',
+      }))
+      let reads = 0
+      await page.route('**/api/invoke/list_tasks', route => {
+        reads++
+        return route.fulfill({ json: { status: 'ok', data: { tasks, total_count: tasks.length, revision: 1 } } })
+      })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      const filters = page.getByRole('button', { name: /^Filters(, active)?$/ })
+      await filters.tap()
+      const owners = page.getByRole('button', { name: /^Assignee( |$)/ })
+      await owners.tap()
+      const menu = page.getByRole('dialog')
+      const choices = menu.getByRole('checkbox')
+      await expect(choices).toHaveCount(12)
+      await menu.getByRole('button', { name: 'Next' }).tap()
+      await expect(menu.getByRole('status')).toHaveText('13–24 of 41')
+      const search = menu.getByRole('searchbox')
+      await search.fill('aGENT 40')
+      await expect(choices).toHaveCount(1)
+      await choices.tap()
+      await search.clear()
+      await menu.getByRole('checkbox', { name: 'Unassigned 2' }).tap()
+      await page.keyboard.press('Escape')
+      const rows = page.locator('[data-issue-row]')
+      await expect(rows).toHaveCount(3)
+      await page.getByRole('button', { name: 'Type', exact: true }).tap()
+      await menu.getByRole('checkbox', { name: 'task 1' }).tap()
+      await page.keyboard.press('Escape')
+      await expect(rows).toHaveCount(1)
+      await expect(rows).toHaveAttribute('data-issue-row', 'H-2')
+      await owners.tap()
+      await search.fill('Agent 40')
+      const empty = menu.getByRole('checkbox', { name: 'Agent 40 0' })
+      await expect(empty).toBeChecked()
+      await empty.tap()
+      await page.keyboard.press('Escape')
+      await page.getByRole('button', { name: 'Clear', exact: true }).tap()
+      await expect(owners).toHaveAccessibleName('Assignee')
+      expect(reads).toBe(1)
+      expect(writes).toEqual([])
+    })
+
     test(`Phone filters survive clearing search as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor)
       await page.setViewportSize({ width: 320, height: 568 })
