@@ -27,13 +27,13 @@ type View = ReturnType<typeof useTaskView>
 interface IssuesFrameProps {
   view: View
   label: string
-  layout?: 'list' | 'board'
+  columnsMenu?: ReactNode
   /** What is shown while there are issues. */
   children: ReactNode
 }
 
 /** The filters above the issues, and what stands in their place while there are none. */
-export function IssuesFrame({ view, label, layout = 'list', children }: IssuesFrameProps) {
+export function IssuesFrame({ view, label, columnsMenu, children }: IssuesFrameProps) {
   useKeepChanged(view.changedOnly)
   const showFilters = !['no-project', 'loading', 'error'].includes(view.listState)
 
@@ -48,7 +48,7 @@ export function IssuesFrame({ view, label, layout = 'list', children }: IssuesFr
   return (
     <section aria-label={label} className="h-full flex flex-col overflow-hidden">
       {showFilters && <WorkModeBar />}
-      {showFilters && <FilterBar view={view} layout={layout} />}
+      {showFilters && <FilterBar view={view} columnsMenu={columnsMenu} />}
       {showFilters && view.error !== null && (
         <div role="alert" className="flex flex-shrink-0 items-center gap-2 border-b border-(--color-border) px-3 py-2 text-xs text-(--color-fg-muted)">
           <Icon name="CircleAlert" size="sm" className="flex-shrink-0 text-(--color-danger)" />

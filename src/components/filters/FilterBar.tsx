@@ -28,7 +28,7 @@ import { statusesInUse, statusLabel } from '../../lib/status'
 import { summarizeActiveFilters } from '../../lib/usability/helpers'
 import { openNewIssue } from '../../stores/newIssue'
 import type { useTaskView } from '../../hooks/useTasks'
-import { ColumnsMenu, FilterPill } from './FilterPill'
+import { FilterPill } from './FilterPill'
 import { GroupByDropdown } from './GroupByDropdown'
 
 const FiltersPopover = onDemand(async () => (await import('./FiltersPopover')).FiltersPopover)
@@ -42,7 +42,7 @@ const CLUSTER_CHIP_CLASS = 'bg-(--color-surface-hi) text-(--color-fg-muted) bord
 
 interface FilterBarProps {
   view: TaskView
-  layout?: 'list' | 'board'
+  columnsMenu?: ReactNode
 }
 
 /** Keeps fast local input state and defers heavy filter updates via useDeferredValue. */
@@ -101,7 +101,7 @@ function SearchInput({ mobile, value, onCommit }: { mobile: boolean; value: stri
   )
 }
 
-export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
+export function FilterBar({ view, columnsMenu }: FilterBarProps) {
   const project = useActiveProject()
   const { state, setState } = useAppState()
   const { filters: activeFilters, candidates, visible, facets } = view
@@ -154,9 +154,9 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
   }
 
   const removeChip = (dim: string, value: string) => toggle(dim, value)
-  const clearAll = () => setState({ filters: {}, changedOnly: undefined, ...(layout === 'list' && { groupBy: null }) })
+  const clearAll = () => setState({ filters: {}, changedOnly: undefined, ...(!columnsMenu && { groupBy: null }) })
   const groupByConfig = useGroupConfig()
-  const isGrouped = layout === 'list' && groupByConfig !== null
+  const isGrouped = !columnsMenu && groupByConfig !== null
   const filtered = isGrouped || state.changedOnly === 'on' ||
     Object.entries(activeFilters).some(([key, value]) => key !== 'search' && !!value?.length)
   const searchValue = typeof activeFilters.search === 'string' ? activeFilters.search : ''
@@ -315,7 +315,7 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
           </Popover.Root>
         )}
 
-        {layout === 'board' ? <ColumnsMenu /> : <GroupByDropdown allTasks={projectTasks} visibleTasks={visible} />}
+        {columnsMenu ?? <GroupByDropdown allTasks={projectTasks} visibleTasks={visible} />}
 
         {(hasActiveFilters(activeFilters) || isGrouped || state.changedOnly === 'on') && (() => {
           const filterSummary = summarizeActiveFilters(activeFilters)

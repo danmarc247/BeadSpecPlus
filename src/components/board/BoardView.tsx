@@ -14,6 +14,7 @@ import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { WorkspaceRoot } from '../workspace/WorkspacePane'
 import { Board } from './Board'
+import { ColumnsMenu } from './ColumnsMenu'
 
 function closePanel() {
   useBoard.getState().setPanelOpen(false)
@@ -41,7 +42,7 @@ export function BoardView() {
   return (
     <div data-tour="board" className="relative flex h-full overflow-hidden">
       <div ref={listRef} inert={panelAlone} onFocus={rememberFocus} className={cn('min-w-0 flex-1', panelAlone && 'out-of-sight')}>
-        <IssuesFrame view={view} label="Board" layout="board">
+        <IssuesFrame view={view} label="Board" columnsMenu={<ColumnsMenu />}>
           <BulkActionToolbar visible={view.visible} />
           <Board key={JSON.stringify([project, by])} tasks={view.visible} by={by} filters={view.filters} runs={view.runs} isSearching={Boolean(view.filters.search) || view.changedOnly} showsPanel={showsPanel} panelAlone={panelAlone} />
         </IssuesFrame>
