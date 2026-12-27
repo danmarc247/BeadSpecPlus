@@ -522,3 +522,8 @@ Desktop and Web View SHALL identify checklist entries by an explicit dotted task
 #### Scenario: No reliable match
 - **WHEN** the number or title is missing, duplicated or conflicting, or the document cannot be read
 - **THEN** Web View explains the uncertainty or offers a retry and makes no claim that the issue disagrees with the checklist
+
+#### Scenario: Look up a task manually
+- **WHEN** a reader or editor searches the checklist after a comparison
+- **THEN** Web View searches the loaded file locally by number or text and displays up to eight entries per page with line and checked state
+- **AND** search makes no requests or edits and does not change the automatic match

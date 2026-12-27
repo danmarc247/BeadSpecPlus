@@ -1,11 +1,23 @@
 import { fenceMask } from './parseSpec'
 
+export interface ChecklistEntry { line: number; text: string; checked: boolean }
+
 type Match =
   | { kind: 'missing' | 'ambiguous' }
-  | { kind: 'found'; line: number; text: string; checked: boolean }
+  | ({ kind: 'found' } & ChecklistEntry)
 
 const taskNumber = /^(\d+(?:\.\d+)+)(?:\s+|$)/
 const normalize = (text: string) => text.trim().replace(/\s+/g, ' ').toLowerCase()
+
+export function* checklistEntries(file: string): Generator<ChecklistEntry> {
+  const lines = file.split(/\r?\n/)
+  const fenced = fenceMask(lines)
+  for (const [index, line] of lines.entries()) {
+    if (fenced[index]) continue
+    const box = /^\s*-\s+\[([ xX])\]\s+(.+)$/.exec(line)
+    if (box) yield { line: index + 1, text: box[2].trim(), checked: box[1] !== ' ' }
+  }
+}
 
 /** Follow the importer’s task label and title precedence. Never guess from a partial title. */
 export function matchChecklist(files: readonly string[], title: string, labels: readonly string[]): Match {
@@ -17,17 +29,12 @@ export function matchChecklist(files: readonly string[], title: string, labels: 
 
   let found: Match | undefined
   for (const file of files) {
-    const lines = file.split(/\r?\n/)
-    const fenced = fenceMask(lines)
-    for (const [index, line] of lines.entries()) {
-      if (fenced[index]) continue
-      const box = /^\s*-\s+\[([ xX])\]\s+(.+)$/.exec(line)
-      if (!box) continue
-      const text = box[2].trim()
+    for (const entry of checklistEntries(file)) {
+      const { text } = entry
       const matches = number ? taskNumber.exec(text)?.[1] === number : normalize(text.replace(taskNumber, '')) === normalized
       if (!matches) continue
       if (found) return { kind: 'ambiguous' }
-      found = { kind: 'found', line: index + 1, text, checked: box[1] !== ' ' }
+      found = { kind: 'found', ...entry }
     }
   }
   return found ?? { kind: 'missing' }
