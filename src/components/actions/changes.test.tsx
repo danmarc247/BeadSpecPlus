@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { HARBOR, PROJECT, click, closeApp, find, press, renderApp, row, settle, text, type, type AppOptions } from '../../test/app'
+import { HARBOR, PROJECT, click, closeApp, find, press, renderApp, row, rowIds, settle, text, type, type AppOptions } from '../../test/app'
 import { changeableIssues, refusal } from '../../test/issues'
 
 afterEach(closeApp)
@@ -250,6 +250,36 @@ describe('several issues', () => {
     expect(dialog()!.textContent).toContain('5 changed')
     expect(dialog()!.textContent).toContain('7 not started')
     expect(inDialog('Retry 7')).toBeTruthy()
+  })
+
+  it('reviews a thousand checks locally and only applies confirmed removals', async () => {
+    const many = Array.from({ length: 1000 }, (_, i) => ({
+      ...HARBOR.tasks[0], id: `h-${i}`, title: `Issue ${i}`, status: 'open', priority: 2,
+      assignee: i === 999 ? 'Lee' : null,
+    }))
+    const { changes } = await start({}, changeableIssues(many))
+    await press({ key: 'a', code: 'KeyA', ctrlKey: true }, focusRow('h-0'))
+    const review = () => click(find('[role=toolbar] button', /^Review selection/))
+    await review()
+    expect(dialog()!.querySelectorAll('li')).toHaveLength(8)
+    await click(inDialog('Next'))
+    expect(dialog()!.textContent).toContain('9–16 of 1000')
+    const search = dialog()!.querySelector<HTMLInputElement>('input[type=search]')!
+    await type(search, 'lee')
+    expect(dialog()!.querySelectorAll('li')).toHaveLength(1)
+    await click(find('input', 'Keep h-999', dialog()!))
+    await type(search, 'Issue 800')
+    await click(find('input', 'Keep h-800', dialog()!))
+    await click(inDialog('Deselect 2'))
+    expect(find('[role=toolbar]', /selected issues/).textContent).toContain('998 selected')
+    await type(document.querySelector<HTMLInputElement>('#filter-search')!, 'no such issue')
+    expect(rowIds()).toHaveLength(0)
+    expect(document.querySelector('[role=toolbar] button[aria-label="Set priority"]')).toBeNull()
+    await review()
+    await click(inDialog('Hidden only (998)'))
+    expect(dialog()!.textContent).toContain('1–8 of 998')
+    await click(inDialog('Cancel'))
+    expect(changes()).toEqual([])
   })
 
   it('handles 1,000 selected issues without rendering them all', async () => {

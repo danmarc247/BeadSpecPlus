@@ -9,6 +9,7 @@ import { useActionContext } from '../actions/useActionContext'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
+import { SelectionReview } from './SelectionReview'
 
 /** Most used first. "More" has the rest of the action list. */
 const BUTTONS = ['issue.status', 'issue.priority', 'issue.assign'] as const
@@ -33,9 +34,10 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
   }, [issues, visible])
 
   const browser = isWebCompanionBrowser()
-  if (issues.length === 0 || (!browser && visible.length === 0)) return null
+  if (issues.length === 0) return null
   const context = getContext(issues)
   const { audience, project } = context
+  if (!project) return null
   const menu = (id: string) => ({ issues, open: open === id, onOpenChange: (next: boolean) => setOpen(next ? id : null) })
 
   return (
@@ -46,10 +48,8 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
       className="flex flex-shrink-0 items-center gap-1 border-b border-(--color-accent-border) bg-(--color-accent-subtle) px-2 py-1"
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
-        <span role="status" className="mr-0.5 whitespace-nowrap text-2xs font-medium text-(--color-fg)">
-          {issues.length.toLocaleString()} selected{outside.size > 0 && <span className="font-normal text-(--color-fg-muted)">, {outside.size.toLocaleString()} outside this list</span>}
-        </span>
-        {browser && outside.size > 0 && project && (
+        <SelectionReview key={project.path} project={project.path} issues={issues} outside={outside} browser={browser} />
+        {browser && outside.size > 0 && (
           <Button size="xs" className="min-h-11" onClick={() => useSelection.getState().drop(project.path, outside)}>
             Deselect hidden
           </Button>
@@ -63,7 +63,7 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
               {id === 'issue.copyId' ? 'Copy IDs' : 'Copy references'}
             </Button>
           )
-        }) : BUTTONS.map(id => {
+        }) : visible.length > 0 && BUTTONS.map(id => {
           const action = findAction(id)
           return (
             <ActionMenu
@@ -74,7 +74,7 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
             />
           )
         })}
-        {(!browser || issues.length === 1) && (
+        {(browser ? issues.length === 1 : visible.length > 0) && (
           <ActionMenu {...menu('more')} without={browser ? COPY : BUTTONS}
             trigger={<Button size="xs" className={browser ? 'min-h-11' : 'gap-0.5 px-1 text-2xs'} trailingIcon={<Icon name="ChevronDown" size="sm" />}>More</Button>} />
         )}

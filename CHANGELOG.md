@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Review checked issues in lists and Board on desktop and in Web View. Search by ID, title or assignee, show only hidden issues and confirm which checkmarks to remove.
 - Copy checked issue IDs or BeadSpec+ references from Web View lists and the Board. The toolbar counts hidden selections and lets you deselect them. Browser action menus show only available actions.
 - On narrow Web View screens, open the project picker and tap **Issue counts** to load totals. Tap a status or OpenSpec paused to see matching issues in All.
 - In a project of a Gas City, an open issue has **Send to agent…** beside **Claim**. An issue that an agent works on has **Look at the session**.

@@ -78,7 +78,7 @@ In the 0.7 preview, **Find column** appears above Boards with more than eight co
 
 On a phone, choose **Filters → Columns** to change how cards are grouped. Tap a column name to see its cards and **…** to act on one card. For [larger Boards](./web-companion.md#find-a-board-column), tap the name between the arrows to search. In the [0.7 Web View preview](./web-companion.md#use-the-board-on-a-phone), a reader can open an issue or [copy its ID or BeadSpec+ reference](./web-companion.md#copy-an-issue-reference). An editor can move one card at a time by status, assignee or priority in approved projects. Plan moves, deferral dates and undo require desktop access.
 
-In Web View, check cards to [copy their IDs or references](./web-companion.md#copy-checked-issues). The **…** menu acts on one card even with several checked.
+On desktop or in Web View, choose the selected count to [review checked issues](./task-list.md#review-a-selection). In Web View, check cards to [copy their IDs or references](./web-companion.md#copy-checked-issues). The **…** menu acts on one card even with several checked.
 
 On desktop, drag a card to another column, press `Shift` with `←` or `→`, or use the menu of the card. If several cards are selected, they move together after a preview. Every move can be undone.
 

@@ -1443,6 +1443,52 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       expect(writes).toEqual([])
     })
 
+    test(`review checked issues before copying as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      let reads = 0
+      page.on('request', request => { if (request.url().endsWith('/list_tasks')) reads++ })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: editor ? 'board' : 'all' })))
+      for (const id of ['H-1', 'H-2', 'H-3']) {
+        await page.getByRole('checkbox', { name: 'Select ' + id, exact: true }).check()
+      }
+      const baseline = reads
+      const bar = page.getByRole('toolbar', { name: 'Actions for the selected issues' })
+      const review = bar.getByRole('button', { name: /^Review selection/ })
+      const dialog = page.getByRole('dialog', { name: 'Review selection' })
+      const search = page.getByRole('textbox', { name: 'Search issues' })
+      await search.fill('during booking')
+      await expect(review).toContainText('2 outside this list')
+      await review.tap()
+      await expect(dialog.getByRole('searchbox')).not.toBeFocused()
+      await expect(dialog.getByRole('listitem')).toHaveCount(3)
+      expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await dialog.getByRole('button', { name: 'Hidden only (2)' }).tap()
+      await expect(dialog.getByRole('listitem')).toHaveCount(2)
+      const keep = dialog.getByRole('checkbox', { name: 'Keep H-2' })
+      await keep.uncheck()
+      await dialog.getByRole('button', { name: 'Cancel' }).tap()
+      await expect(review).toContainText('3 selected')
+      await review.tap()
+      await expect(keep).toBeChecked()
+      await dialog.getByRole('searchbox').fill('h-2')
+      await expect(dialog.getByRole('listitem')).toHaveCount(1)
+      await keep.uncheck()
+      await dialog.getByRole('button', { name: 'Deselect 1' }).tap()
+      await expect(review).toContainText('2 selected, 1 outside this list')
+      await expect(search).toHaveValue('during booking')
+      await search.fill('no-matching-issues')
+      await expect(review).toContainText('2 outside this list')
+      await review.tap()
+      await expect(keep).toHaveCount(0)
+      for (const id of ['H-1', 'H-3']) await dialog.getByRole('checkbox', { name: 'Keep ' + id }).uncheck()
+      await dialog.getByRole('button', { name: 'Deselect 2' }).tap()
+      await expect(bar).toHaveCount(0)
+      await expect(page.getByRole('group', { name: 'Work mode' }).locator('[aria-pressed=true]')).toBeFocused()
+      expect(reads).toBe(baseline)
+      expect(writes).toEqual([])
+    })
+
     test(`copy checked issues across filters as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor)
       const copied: string[] = []

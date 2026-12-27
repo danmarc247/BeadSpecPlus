@@ -39,7 +39,7 @@ The development build adds the features below. An editor link includes reader ac
 | Task | Reader | Editor in a granted project | Desktop |
 | --- | --- | --- | --- |
 | Find an issue | Search by title or ID in the command palette or [open a filtered issue](#open-a-filtered-issue) by ID | Same as reader | Same search |
-| [Copy checked issues](#copy-checked-issues) | Copy IDs or references from a list or Board | Same as reader | Also change several issues after a preview |
+| [Review and copy checked issues](#copy-checked-issues) | Search the selection, remove checks and copy IDs or references from a list or Board | Same as reader | Also change several issues after a preview |
 | Check [issue counts](#check-project-issue-counts) | Open counts on demand and jump to a status on a phone | Same as reader | Filter by status in the wide header |
 | Check [recent issues](#find-recent-issues) | Search recent issues and compare history | Same as reader | Also read workflow events |
 | Trace dependencies | Follow links, filter blockers and see what can start next | Same as reader | Also change dependency links |
@@ -353,6 +353,12 @@ Search and filters keep your checkmarks. The toolbar counts selected issues outs
 | Two issues checked | After filtering by title |
 |---|---|
 | ![Two checked issues with Copy IDs and Copy references](../../public/screenshots/mobile-issue-selection.webp) | ![One checked issue outside the filtered list with Deselect hidden available](../../public/screenshots/mobile-selection-filter.webp) |
+
+To leave out individual issues, tap the underlined count, such as **3 selected**. **Review selection** shows eight rows per page. Search all pages by ID, title or assignee. **Hidden only** shows checked issues excluded by the current list filters. The review uses data already on your device.
+
+Uncheck the rows to leave out. You can search again or turn off **Hidden only** without losing those choices. Tap **Deselect 1** to remove one check, or **Cancel** to keep the original selection. Neither option edits an issue.
+
+<img src="../../public/screenshots/mobile-selection-review.webp" alt="Review selection on a phone showing two hidden issues. H-2 is unchecked and Deselect 1 is ready." width="390" />
 
 With one issue checked, **More** shows its available actions. On a keyboard, pressing **Space** on a checked Board card with several cards selected opens copy actions. Changing several issues at once requires the desktop app.
 

@@ -108,7 +108,9 @@ In **All**, **Focus** or **Ready**, choose [**Updated**](./docs-site/guide/featu
 
 With more than 100 rows, [jump to a position](./docs-site/guide/features/task-list.md#jump-to-a-row) using **First**, **Last** or a row number and **Go**. Sorting returns to the top and keeps checked issues selected.
 
-In Web View, check several issues in a list or on the Board. [**Copy IDs** or **Copy references**](./docs-site/guide/features/web-companion.md#copy-checked-issues) puts one issue per line on the clipboard. If a filter hides some checked issues, choose **Deselect hidden** to leave them out.
+On desktop or in Web View, check issues in a list or on the Board. Choose the [selected count](./docs-site/guide/features/task-list.md#review-a-selection) to search your selection, inspect hidden issues and uncheck individual rows before copying or making a change.
+
+In Web View, [**Copy IDs** or **Copy references**](./docs-site/guide/features/web-companion.md#copy-checked-issues) puts one issue per line on the clipboard. If a filter hides some checked issues, choose **Deselect hidden** to leave them out.
 
 Tap **…** beside an issue in [**All**, **Focus** or **Ready**](./docs-site/guide/features/web-companion.md#using-beadspec-from-your-phone) or on a [**Board** card](./docs-site/guide/features/web-companion.md#use-the-board-on-a-phone). Copy the ID or a BeadSpec+ reference. Editors can also change status, priority or assignee. Only that issue changes, even when several are checked.
 

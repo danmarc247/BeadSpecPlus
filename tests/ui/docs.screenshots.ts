@@ -94,6 +94,18 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'selection-review',
+    prepare: async page => {
+      await issueRow(page, ISSUE.title).click({ modifiers: ['ControlOrMeta'] })
+      await page.keyboard.press('ControlOrMeta+a')
+      await page.getByRole('button', { name: /^Review selection/ }).click()
+      const review = page.getByRole('dialog', { name: 'Review selection' })
+      await expect(review.getByRole('listitem')).toHaveCount(8)
+      await review.getByRole('checkbox').nth(1).uncheck()
+      await expect(review.getByRole('button', { name: 'Deselect 1' })).toBeVisible()
+    },
+  },
+  {
     name: 'issue-rows', query: { issues: 10_000 },
     prepare: async page => {
       const nav = page.getByRole('form', { name: 'Issue rows' })

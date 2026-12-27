@@ -690,3 +690,12 @@ Readers and editors SHALL be able to copy checked issue IDs or BeadSpec+ referen
 - **THEN** the toolbar shows how many are outside and allows deselecting just those issues
 - **AND** copying includes all remaining checked issues without changing them
 - **AND** single-issue actions remain available according to permissions and multi-selection never offers browser writes
+
+### Requirement: Review checked issues before acting
+Desktop and Web View SHALL let users inspect checked issues across lists and Board without fetching issues or changing project data.
+
+#### Scenario: Refine a selection across filtered lists
+- **WHEN** a user opens the selected count
+- **THEN** the review shows up to eight rows at once and searches the entire selection by ID, title or assignee
+- **AND** the user can isolate issues outside the current list even when the list is empty
+- **AND** unchecked rows stay pending across pages and searches until confirmed, while cancel preserves all checks

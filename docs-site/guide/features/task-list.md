@@ -129,6 +129,14 @@ A finding that has an issue already is left out, also if that issue is closed, s
 
 Results that the scanner marks as passed, fixed or suppressed are not shown. A file can have up to 64 MB, and the first 5,000 findings are shown.
 
+## Review a selection
+
+On desktop or in Web View, choose the underlined count above the rows or Board cards. **Review selection** shows eight issues per page. Search by ID, title or assignee across all pages. Choose **Hidden only** to see checked issues outside the current list, even if the list has no matches.
+
+Uncheck the issues you want to leave out. The button shows how many checks you’ll remove across all pages. Choose **Deselect** to confirm or **Cancel** to keep the original selection. This changes only the checkmarks. If filters hide every row, desktop bulk edits stay unavailable until the list has matches.
+
+![Reviewing 21 checked issues on desktop with one check pending removal](../../public/screenshots/selection-review.webp)
+
 ## Copy several issues
 
 In [Web View](./web-companion.md#copy-checked-issues), check rows or Board cards and choose **Copy IDs** or **Copy references**. Each issue gets its own line. Selections survive searches. **Deselect hidden** removes checked issues outside the filtered list, and **×** clears all checkmarks.
