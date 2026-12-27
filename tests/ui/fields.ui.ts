@@ -53,6 +53,22 @@ test('texts have a section of their own as soon as there is something in them', 
   await expect(detail(page).getByRole('region', { name: 'Design' })).toHaveCount(0)
 })
 
+test('a slow menu close cannot take focus back from Design', async ({ page, openDemo }) => {
+  await openDemo()
+  await openBare(page)
+  // Keep the menu mounted long enough to expose a field opened on a fixed timer.
+  await page.addStyleTag({ content: `
+    @keyframes slowClose { from { opacity: 1 } to { opacity: 0 } }
+    [role="menu"][data-state="closed"] { animation: slowClose 250ms linear !important }
+  ` })
+  await add(page, 'Design')
+  await expect(page.locator('[role="menu"]')).toHaveCount(0)
+  const field = page.getByRole('textbox', { name: 'Design, markdown source' })
+  await expect(field).toBeFocused()
+  await field.press('Escape')
+  await expect(field).toHaveCount(0)
+})
+
 test('a due date is chosen, changed and removed', async ({ page, openDemo }) => {
   await openDemo()
   await openBare(page)

@@ -195,3 +195,10 @@ The promotional website SHALL keep the Web View screenshots and the copy control
 #### Scenario: Reading the Web View section on a small phone
 - **WHEN** a visitor opens the landing page at 320 or 390 CSS pixels
 - **THEN** the phone gallery and the command cards fit their container without clipping
+
+### Requirement: Reliable focus after choosing an issue field
+The shared issue form SHALL open the chosen field after the add menu finishes returning focus. Closing the menu without choosing a field SHALL leave the form unchanged.
+
+#### Scenario: Focus under load
+- **WHEN** a person chooses Design and the menu takes longer than usual to close
+- **THEN** the Design editor receives focus and Escape dismisses an empty field

@@ -9,6 +9,8 @@ import { Kbd } from './Kbd'
 interface MenuProps {
   open: boolean
   onOpenChange: (open: boolean) => void
+  /** Runs once Radix has finished restoring focus to the trigger. */
+  onAfterClose?: () => void
   label: string
   /** The button that opens the menu. */
   trigger?: ReactNode
@@ -29,7 +31,7 @@ const CloseMenu = createContext<() => void>(() => {})
 const itemsOf = (menu: HTMLElement) => [...menu.querySelectorAll<HTMLElement>('[role^=menuitem]')]
 
 /** A menu that opens from a button or at the pointer. Arrow keys, Home, End and first letters move in it. */
-export function Menu({ open, onOpenChange, label, trigger, point, align = 'start', isTall, page = '', onBack, children }: MenuProps) {
+export function Menu({ open, onOpenChange, onAfterClose, label, trigger, point, align = 'start', isTall, page = '', onBack, children }: MenuProps) {
   const menu = useRef<HTMLDivElement>(null)
   const typed = useRef({ text: '', at: 0 })
   const openedFrom = useRef<HTMLElement | null>(null)
@@ -90,6 +92,7 @@ export function Menu({ open, onOpenChange, label, trigger, point, align = 'start
             itemsOf(menu.current)[0]?.focus()
           }}
           onCloseAutoFocus={event => {
+            if (onAfterClose) queueMicrotask(onAfterClose)
             // Without a button Radix has nothing to go back to. A dialog opened from the menu keeps the focus.
             if (!trigger) {
               event.preventDefault()

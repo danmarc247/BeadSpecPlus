@@ -31,8 +31,6 @@ import { useFieldDraft } from './useFieldDraft'
 const MAX_LINKS = 4
 /** How long the focus is looked after when a choice was closed. */
 const ROW_GONE_MS = 3000
-/** The menu gives the focus back when it closes. What it opens has to come after that. */
-const AFTER_MENU_MS = 50
 
 type Day = 'due' | 'put_off'
 type LinkChoice = keyof typeof LINK_CHOICES
@@ -65,6 +63,7 @@ export function IssueFacts({ task, project, onWrite, onShowLinks }: Props) {
   const [openDay, setOpenDay] = useState<Day | null>(null)
   const [picking, setPicking] = useState<'parent' | LinkChoice | null>(null)
   const [menuOpen, setMenuOpen] = useState(false)
+  const pendingField = useRef<(() => void) | null>(null)
   const addButton = useRef<HTMLButtonElement>(null)
   const hadOverlay = useRef(false)
   const closedAt = useRef(-Infinity)
@@ -95,7 +94,12 @@ export function IssueFacts({ task, project, onWrite, onShowLinks }: Props) {
   const setDue = (value: string | null) => { setOpenDay(null); change({ kind: 'edit', field: 'due', value }) }
   const putOff = (until: string | null) => { setOpenDay(null); change({ kind: 'put_off', until }) }
   const setParent = (value: string | null) => change({ kind: 'edit', field: 'parent', value })
-  const fromMenu = (open: () => void) => () => setTimeout(open, AFTER_MENU_MS)
+  const fromMenu = (open: () => void) => () => { pendingField.current = open }
+  const openSelectedField = () => {
+    const open = pendingField.current
+    pendingField.current = null
+    if (addButton.current?.isConnected && !addButton.current.disabled) open?.()
+  }
   const startLine = (start: () => void) => fromMenu(() => {
     (document.activeElement as HTMLElement | null)?.blur()
     start()
@@ -190,6 +194,7 @@ export function IssueFacts({ task, project, onWrite, onShowLinks }: Props) {
       <Menu
         open={!isViewOnly && menuOpen}
         onOpenChange={next => { if (!isViewOnly) setMenuOpen(next) }}
+        onAfterClose={openSelectedField}
         label="Add to this issue"
         trigger={(
           <Button

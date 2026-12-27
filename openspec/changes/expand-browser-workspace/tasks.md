@@ -33,3 +33,4 @@
 - [x] 2.27 Check revisions on tab resume and avoid parallel automatic full downloads.
 - [x] 2.28 Serve bounded, scoped change documents and reuse the Markdown reader for browser plan navigation.
 - [x] 2.29 Check the landing page gallery and installation commands at phone widths.
+- [x] 2.30 Open issue fields after the menu finishes closing and verify editor focus and dismissal.
