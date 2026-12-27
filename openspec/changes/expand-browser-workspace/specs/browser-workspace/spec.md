@@ -234,3 +234,14 @@ Web View SHALL share an active successful issue list with later consumers withou
 #### Scenario: An issue panel mounts after the list has aged
 - **WHEN** another consumer mounts after 30 seconds while a browser list is still active
 - **THEN** it uses the visible data and the next revision change can still refresh the list
+
+### Requirement: Touch actions on the Board
+On phones the shared Board SHALL offer an explicit action menu for each individual issue. That button SHALL target only its own card, regardless of other selections. The column tabs, action buttons and return control SHALL provide 44-pixel touch targets. The phone Board SHALL omit inactive folding controls and show available issue costs.
+
+#### Scenario: An editor updates one card
+- **WHEN** a granted browser editor chooses a different status in a card's menu
+- **THEN** only that issue changes, the Board stays visible and the issue appears in its new column
+
+#### Scenario: Refuse unsupported edits before a write
+- **WHEN** a browser reader tries a direct status shortcut or a Board move, or an editor tries a bulk, plan or deferred move
+- **THEN** the app sends no mutation and makes no optimistic change

@@ -89,6 +89,8 @@ In a host-authorized project, search by title or ID and follow dependencies from
 |---|---|
 | [![Browser issue form with priority, labels and assignee](docs-site/public/screenshots/web-create.webp)](./docs-site/guide/features/web-companion.md#editor-access) | [![Harbor agents, rigs, providers and issue workflow](docs-site/public/screenshots/web-city.webp)](./docs-site/guide/features/web-companion.md#project-details) |
 
+On a phone, open [**Board**](./docs-site/guide/features/web-companion.md#use-the-board-on-a-phone) and tap **…** on a card. You can copy the issue ID or, with editor access, change that card’s status, priority or assignee without opening the issue.
+
 In the 0.7 preview, choose **OpenSpec → Changes → Read plan** to [read a proposal, design, tasks or spec changes](./docs-site/guide/features/web-companion.md#read-a-plan) on a PC or phone. The browser requests one document at a time. In projects with Beads, choose **Linked issues** to search the plan’s issues and preview descriptions without loading the whole project. To go the other way, expand **OpenSpec** in a linked issue and choose a file. On a phone, use browser Back to return to the issue. Review decisions and plan edits stay on desktop.
 
 In **OpenSpec → [Clean up](./docs-site/guide/features/web-companion.md#review-finished-work)**, check finished plans, see what remains and browse archives by age. Choose **Load issues for review** to check for stalled work. Archiving and bulk actions stay on desktop.

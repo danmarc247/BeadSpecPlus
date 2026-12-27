@@ -318,6 +318,92 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
+  for (const editor of [false, true]) {
+    test(`Board touch actions target one issue as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }
+      const since = '2026-01-02T03:04:05Z'
+      const tasks = ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'].map((title, i) => ({
+        id: 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
+        run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: i % 2 ? 'Sam' : 'Alex',
+        created_at: since, updated_at: since, labels: [], dependencies: [], dependents: [], links: [], description: 'Check the dock.',
+      }))
+      const writes: unknown[] = []
+      await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+      await page.route('**/api/**', route => {
+        const request = route.request()
+        const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+        switch (new URL(request.url()).pathname.split('/').pop()) {
+          case 'events': return route.continue()
+          case 'list_projects': return ok([project])
+          case 'connect_project': return ok(project)
+          case 'detect_project_capabilities': return ok({ has_beads: true })
+          case 'web_project_permission': return ok(editor ? 'normal' : 'view_only')
+          case 'list_tasks': return ok({ tasks, total_count: tasks.length, revision: 1 + writes.length })
+          case 'get_task': return ok(tasks.find(task => task.id === request.postDataJSON().issueId))
+          case 'get_task_history': return ok([])
+          case 'change_issues': {
+            const args = request.postDataJSON()
+            writes.push(args)
+            const before = { ...tasks[0] }
+            tasks[0].status = args.change.status
+            return ok([{ id: before.id, outcome: { kind: 'changed', before, after: tasks[0] } }])
+          }
+          default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+        }
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'board' })))
+      await expect(page.getByTestId('project-permission-pill')).toHaveText(editor ? 'Editor' : 'View only')
+      const board = page.locator('[data-mobile-board]')
+      const card = board.locator('[data-board-card="H-1"]')
+      const actions = card.getByRole('button', { name: 'Actions for H-1' })
+      const progress = board.getByRole('tab', { name: /^In Progress/ })
+      await expect(actions).toBeVisible()
+      await expect(board.getByRole('button', { name: /^Fold / })).toHaveCount(0)
+      for (const target of [actions, progress]) {
+        expect(await target.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
+      }
+      await page.setViewportSize({ width: 320, height: 568 })
+      if (editor) {
+        await card.getByRole('checkbox').check()
+        await board.getByRole('checkbox', { name: 'Select H-2' }).check()
+      }
+      await actions.tap()
+      const menu = page.getByRole('menu', { name: 'Actions for H-1' })
+      await expect(menu.getByText('Copy the issue ID')).toBeVisible()
+      expect(await menu.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        return rect.left >= 0 && rect.right <= innerWidth && rect.top >= 0 && rect.bottom <= innerHeight && el.scrollWidth <= el.clientWidth
+      })).toBe(true)
+      const status = menu.getByRole('menuitem', { name: /^Set status/ })
+      if (editor) {
+        await status.tap()
+        await menu.getByRole('menuitemradio', { name: 'In Progress' }).tap()
+        await expect(card).toHaveCount(0)
+        await expect(board.locator('[data-board-card="H-2"]')).toBeVisible()
+        await progress.tap()
+        await expect(card).toBeVisible()
+        expect(writes).toEqual([expect.objectContaining({ projectPath: PROJECT, issues: [expect.objectContaining({ id: 'H-1' })], change: { kind: 'status', status: 'in_progress' } })])
+      } else {
+        await expect(status).toHaveCount(0)
+        await page.keyboard.press('Escape')
+        await card.locator('[data-issue-row]').focus()
+        await page.keyboard.press('Shift+ArrowRight')
+        await expect(page.getByText('This project is view only.')).toBeVisible()
+        await page.keyboard.press('Space')
+        await expect(menu).toBeVisible()
+        await expect(menu.getByRole('menuitemradio')).toHaveCount(0)
+        await page.keyboard.press('Escape')
+        expect(writes).toEqual([])
+      }
+      await card.locator('[data-issue-row]').tap()
+      const back = page.getByRole('button', { name: 'Back to the board' })
+      await expect(back).toBeVisible()
+      expect(await back.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+      await back.tap()
+      await expect(card).toBeVisible()
+    })
+  }
+
   for (const permission of ['view_only', 'normal']) {
     test(`review Clean up as ${permission} and return to the same archive page`, async ({ page }) => {
       const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }

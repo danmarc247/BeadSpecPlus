@@ -143,6 +143,18 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 
 [Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
 
+### Use the Board on a phone
+
+In the 0.7 preview, tap **Board** in the bottom bar. Swipe across the column names to find one, then tap it to see its cards. Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
+
+Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or link. With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
+
+| Board | Editor actions |
+|---|---|
+| ![Open column with an actions button on each issue](../../public/screenshots/mobile-board.webp) | ![Menu for one booking issue showing status, priority and assignee actions](../../public/screenshots/mobile-board-menu.webp) |
+
+In a wide browser window, an editor can drag one card to change status, priority or assignee. Use the desktop app for bulk moves, moving between plans, setting a deferral date and undo.
+
 ### Connect your phone with Tailscale
 
 1. Start the server from **Settings → Environments & Web View** or run `beadspec --server`. Check the port it prints.

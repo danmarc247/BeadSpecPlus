@@ -20,7 +20,7 @@ interface ColumnProps {
   column: BoardColumn
   cards: readonly BoardCard[]
   isFolded: boolean
-  onFold: (key: string) => void
+  onFold?: (key: string) => void
   cardHeight: number
   activeId: string | null
   /** The highlighted card, when it is in this column. */
@@ -56,7 +56,7 @@ export const Column = memo(function Column(props: ColumnProps) {
         movingIds.size > 0 && refusal !== null && 'opacity-50',
       )}
     >
-      {isFolded ? (
+      {isFolded && onFold ? (
         <Button
           variant="ghost" size="md" aria-expanded={false} aria-label={`Unfold ${column.label}, ${issues}`}
           onClick={() => onFold(column.key)}
@@ -71,9 +71,9 @@ export const Column = memo(function Column(props: ColumnProps) {
             {by === 'status' && <StatusDot status={column.key} size="md" />}
             <h2 className="min-w-0 truncate text-xs font-semibold text-(--color-fg)" title={column.key || column.label}>{column.label}</h2>
             <span className="text-2xs tabular-nums text-(--color-fg-muted)">{column.tasks.length.toLocaleString()}</span>
-            <IconButton size="sm" label={`Fold ${column.label}`} aria-expanded onClick={() => onFold(column.key)} className="ml-auto">
+            {onFold && <IconButton size="sm" label={`Fold ${column.label}`} aria-expanded onClick={() => onFold(column.key)} className="ml-auto">
               <Icon name="ChevronsDownUp" size="sm" className="rotate-90" />
-            </IconButton>
+            </IconButton>}
           </div>
           <Cards {...props} />
         </>
@@ -82,7 +82,7 @@ export const Column = memo(function Column(props: ColumnProps) {
   )
 })
 
-function Cards({ by, column, cards, cardHeight, activeId, focusedKey, selectedIds, movingIds, unseen, costByIssue, actions }: ColumnProps) {
+function Cards({ by, onFold, column, cards, cardHeight, activeId, focusedKey, selectedIds, movingIds, unseen, costByIssue, actions }: ColumnProps) {
   const scroller = useRef<HTMLDivElement>(null)
   // A card that is dragged stays mounted, also when the column scrolls away from it.
   const movingRow = movingIds.size > 0 ? cards.findIndex(({ tasks }) => movingIds.has(tasks[0].id)) : -1
@@ -117,7 +117,7 @@ function Cards({ by, column, cards, cardHeight, activeId, focusedKey, selectedId
         {rows.getVirtualItems().map(({ key, index, start }) => {
           const card = cards[index]
           const [task] = card.tasks
-          const shared = { card, column: column.key, row: index, isFocused: focusedKey === card.key, isMoving: movingIds.has(task.id), actions }
+          const shared = { card, mobile: !onFold, column: column.key, row: index, isFocused: focusedKey === card.key, isMoving: movingIds.has(task.id), actions }
           return (
             <div key={key} className="absolute inset-x-0 top-0" style={{ height: cardHeight, transform: `translateY(${start}px)` }}>
               {card.run ? (

@@ -135,7 +135,7 @@ const GALLERY = [
   {
     tag: 'BOARD',
     title: 'Kanban Board',
-    desc: 'Group cards by status, assignee, priority, or OpenSpec plan with keyboard controls, undo, and dependency guardrails.',
+    desc: 'Group issues by status, assignee, priority or plan. In the 0.7 preview, tap a card’s menu on your phone to assign work or change its status with an editor link.',
     shot: '/screenshots/board.webp',
     alt: 'Kanban Board view showing issue cards organized by status, assignee, priority, or plan',
     link: '/guide/features/views',
@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
               Run BeadSpec+ in WSL and open its private link in your Windows browser. If you see a token prompt, <a class="ds-link" :href="withBase('/guide/features/web-companion#where-do-i-get-a-token')">follow the sign-in instructions</a>. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
             </p>
             <p class="ds-lead">
-              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, tap Ready for available work or use Back to return to your place in the list. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read a plan</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#review-finished-work')">review finished work</a> without downloading every issue.
+              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, tap Ready for available work or <a class="ds-link" :href="withBase('/guide/features/web-companion#use-the-board-on-a-phone')">update a Board card</a> in place. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read a plan</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#review-finished-work')">review finished work</a> without downloading every issue.
             </p>
 
             <div class="ds-remote-cmds">

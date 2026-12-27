@@ -19,7 +19,7 @@ export interface CardActions {
   click: (card: BoardCard, place: CardPlace, event: React.MouseEvent) => void
   open: (id: string, pin: boolean) => void
   highlight: (card: BoardCard, place: CardPlace) => void
-  openMenu: (card: BoardCard, point: { x: number; y: number }) => void
+  openMenu: (card: BoardCard, point: { x: number; y: number }, single?: boolean) => void
   toggleSelected: (card: BoardCard) => void
 }
 
@@ -73,6 +73,7 @@ export function CardFace({ task, by, news, cost }: CardFaceProps) {
 }
 
 interface SharedProps {
+  mobile: boolean
   card: BoardCard
   column: string
   row: number
@@ -92,7 +93,7 @@ interface CardFrameProps extends SharedProps {
 }
 
 /** What all cards have: they are dragged, ticked, highlighted and have a menu. */
-function CardFrame({ card, column, row, isActive, isFocused, isSelected, isMixed = false, isMoving, actions, selectLabel, button, children }: CardFrameProps) {
+function CardFrame({ card, mobile, column, row, isActive, isFocused, isSelected, isMixed = false, isMoving, actions, selectLabel, button, children }: CardFrameProps) {
   // An issue has one card. The column is part of the data, because the card can move while it is dragged.
   const { setNodeRef, listeners } = useDraggable({ id: card.key, data: { card, column } })
   const place = { column, row }
@@ -118,6 +119,7 @@ function CardFrame({ card, column, row, isActive, isFocused, isSelected, isMixed
         onFocus={() => actions.highlight(card, place)}
         className={cn(
           'h-full w-full items-stretch justify-start overflow-hidden rounded-md border bg-(--color-surface) px-2.5 py-2 text-left font-normal shadow-(--shadow-panel) transition-colors hover:bg-(--color-surface-hi)',
+          mobile && 'pr-11',
           isActive ? 'border-(--color-accent) bg-(--color-accent-subtle) hover:bg-(--color-accent-subtle)'
             : isSelected ? 'border-(--color-accent-border) bg-(--color-surface-active)'
               : isFocused ? 'border-(--color-border-control) bg-(--color-surface-hi)'
@@ -127,16 +129,30 @@ function CardFrame({ card, column, row, isActive, isFocused, isSelected, isMixed
       >
         {children}
       </Button>
-      <input
-        type="checkbox"
-        aria-label={selectLabel}
-        checked={isSelected}
-        ref={box => { if (box) box.indeterminate = isMixed }}
-        onChange={() => actions.toggleSelected(card)}
-        // The card and the X key reach it, as in the list.
-        tabIndex={-1}
-        className="absolute top-2.5 right-2.5 h-3.5 w-3.5 cursor-pointer"
-      />
+      {mobile && !card.run && (
+        <Button
+          variant="ghost" aria-label={`Actions for ${card.key}`} aria-haspopup="menu"
+          className="absolute right-0 top-0 h-11 w-11 px-0"
+          onClick={event => {
+            actions.highlight(card, place)
+            const { right, top } = event.currentTarget.getBoundingClientRect()
+            actions.openMenu(card, { x: right, y: top }, true)
+          }}
+        >
+          <Icon name="Ellipsis" size="sm" />
+        </Button>
+      )}
+      <label className={mobile ? 'absolute bottom-0 right-0 grid h-11 w-11 place-items-center cursor-pointer' : 'absolute top-2.5 right-2.5 flex'}>
+        <input
+          type="checkbox"
+          aria-label={selectLabel}
+          checked={isSelected}
+          ref={box => { if (box) box.indeterminate = isMixed }}
+          onChange={() => actions.toggleSelected(card)}
+          tabIndex={-1}
+          className="h-3.5 w-3.5 cursor-pointer"
+        />
+      </label>
     </div>
   )
 }

@@ -107,7 +107,13 @@ export function boardColumns(tasks: readonly Task[], by: BoardBy, filters: Activ
   }))
 }
 
-export function moveInto(by: BoardBy, key: string): Move {
+export function moveInto(by: BoardBy, key: string, access: 'desktop' | 'reader' | 'editor' = 'desktop', count = 1): Move {
+  if (access === 'reader') return { kind: 'none', reason: 'This project is view only.' }
+  if (access === 'editor') {
+    if (count !== 1) return { kind: 'none', reason: 'Move one issue at a time in Web View.' }
+    if (by === 'plan') return { kind: 'none', reason: 'Use the desktop app to move an issue between plans.' }
+    if (by === 'status' && key === 'deferred') return { kind: 'none', reason: 'Use the desktop app to defer an issue.' }
+  }
   const change = (value: IssueChange): Move => ({ kind: 'change', change: value })
   switch (by) {
     case 'status':

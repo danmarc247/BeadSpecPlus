@@ -56,7 +56,9 @@ Shows the issues that can be started because no open issue blocks them. A note a
 
 Shows the issues as cards in columns. **Columns** chooses what the columns stand for: status, assignee, priority or plan. The choice and the folded columns are kept. Search, filters, menus and keys are the same as in the [Task List](./task-list.md), and an open issue is shown next to the board.
 
-To move an issue, drag its card to another column, press `Shift` with `←` or `→`, or use the menu of the card. If several cards are selected, they move together after a preview. Every move can be undone.
+On a phone, tap a column name and use **…** for actions on one card. In the [0.7 Web View preview](./web-companion.md#use-the-board-on-a-phone), a reader can open and copy issue details. An editor can move one card at a time by status, assignee or priority in approved projects. Plan moves, deferral dates and undo require desktop access.
+
+On desktop, drag a card to another column, press `Shift` with `←` or `→`, or use the menu of the card. If several cards are selected, they move together after a preview. Every move can be undone.
 
 - **Closed** closes the issue. If something is in the way, such as an open blocker, a dialog names it, as in the list.
 - **Deferred** asks until when.

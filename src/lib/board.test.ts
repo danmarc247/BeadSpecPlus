@@ -59,6 +59,18 @@ describe('moving a card', () => {
     expect(move('plan', 'wind-warnings')).toEqual({ kind: 'change', change: { kind: 'plan', plan: 'wind-warnings' } })
   })
 
+  it('permits only supported single-issue moves in a granted browser project', () => {
+    for (const by of ['status', 'assignee', 'priority', 'plan'] as const) {
+      expect(moveInto(by, 'open', 'reader').kind).toBe('none')
+      expect(moveInto(by, 'open', 'editor', 2).kind).toBe('none')
+    }
+    expect(moveInto('plan', 'berths', 'editor').kind).toBe('none')
+    expect(moveInto('status', 'deferred', 'editor').kind).toBe('none')
+    expect(moveInto('status', 'closed', 'editor')).toEqual(move('status', 'closed'))
+    expect(moveInto('priority', '1', 'editor')).toEqual(move('priority', '1'))
+    expect(moveInto('assignee', 'Alex', 'editor')).toEqual(move('assignee', 'Alex'))
+  })
+
   it('asks for a date before it puts an issue off', () => {
     expect(move('status', 'deferred')).toEqual({ kind: 'put_off' })
   })

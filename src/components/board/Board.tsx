@@ -7,6 +7,9 @@ import type { Task } from '../../bindings'
 import { useDensity, type Density } from '../../contexts/DensityContext'
 import { useIssueChanges } from '../../hooks/useIssueChanges'
 import { useOpenTask } from '../../hooks/useOpenTask'
+import { useIsViewOnly } from '../../hooks/useProjectPermission'
+import { useWebEditor } from '../../hooks/useWebEditor'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { useActiveProject } from '../../hooks/useProject'
 import { useTasks } from '../../hooks/useTasks'
 import { useIssueCosts } from '../../hooks/useWorkCosts'
@@ -59,6 +62,9 @@ interface BoardProps {
 
 export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panelAlone }: BoardProps) {
   const project = useActiveProject()
+  const editor = useWebEditor(project)
+  const readOnly = useIsViewOnly(project)
+  const access = isWebCompanionBrowser() ? (editor ? 'editor' : 'reader') : (readOnly ? 'reader' : 'desktop')
   const density = useDensity()
   const { allTasks } = useTasks()
   const costByIssue = useIssueCosts(project)
@@ -144,7 +150,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
   useLayoutEffect(() => { across.measure() }, [width, folds, columns.length]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // ── Moving cards ─────────────────────────────────────────────────────────────
-  const [menu, setMenu] = useState<{ issues: Task[]; point: { x: number; y: number }; actionId?: string } | null>(null)
+  const [menu, setMenu] = useState<{ issues: Task[]; point: { x: number; y: number }; actionId?: string; single?: boolean } | null>(null)
 
   const issuesFor = (card: BoardCard) => (!panelAlone && isTicked(card, selectedIds) ? allTasks.filter(({ id }) => selectedIds.has(id)) : [...card.tasks])
 
@@ -158,7 +164,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
 
   const moveTo = (card: BoardCard, key: string, point: { x: number; y: number }) => {
     const issues = issuesFor(card)
-    const move = moveInto(by, key)
+    const move = moveInto(by, key, access, issues.length)
     if (move.kind === 'none') toast(move.reason)
     else if (move.kind === 'put_off' && issues.every(({ status }) => status === 'closed')) toast('Already closed. Reopen it first.')
     else if (move.kind === 'put_off') setMenu({ issues, point, actionId: 'issue.putOff' })
@@ -166,7 +172,8 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
   }
 
   const cardPoint = (key: string) => {
-    const card = scroller.current?.querySelector(`[data-board-card="${CSS.escape(key)}"]`) ?? scroller.current!
+    const card = scroller.current?.querySelector(`[data-board-card="${CSS.escape(key)}"]`) ?? scroller.current
+    if (!card) return { x: 8, y: 8 }
     const { left, top, height } = card.getBoundingClientRect()
     return { x: left + 24, y: top + Math.min(height, 48) }
   }
@@ -281,7 +288,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
       },
       open: (id, pin) => openTask(id, { pin }),
       highlight,
-      openMenu: (card, point) => setMenu({ issues: issuesFor(card), point }),
+      openMenu: (card, point, single) => setMenu({ issues: single ? [...card.tasks] : issuesFor(card), point, single }),
       toggleSelected,
     }
   })
@@ -300,7 +307,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
 
   if (isMobile && mobileColumn) {
     return (
-      <div data-mobile-board className="flex min-h-0 flex-1 flex-col overflow-hidden">
+      <div data-mobile-board ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-hidden">
         <div
           role="tablist"
           aria-label="Board columns"
@@ -317,13 +324,13 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
                 size="xs"
                 onClick={() => setMobileColumnKey(column.key)}
                 className={[
-                  'h-auto shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs',
+                  'h-auto min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs',
                   active
                     ? 'border-(--color-accent-border) bg-(--color-accent-subtle) text-(--color-accent-text)'
                     : 'border-(--color-border) bg-(--color-surface) text-(--color-fg-muted)',
                 ].join(' ')}
               >
-                <span>{column.label}</span>
+                <span className="max-w-[60vw] truncate" title={column.label}>{column.label}</span>
                 <span className="ml-1.5 text-2xs tabular-nums opacity-75">{cards[index]?.length ?? 0}</span>
               </Button>
             )
@@ -335,8 +342,8 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
             column={mobileColumn}
             cards={cards[mobileIndex] ?? []}
             isFolded={false}
-            onFold={() => {}}
-            cardHeight={CARD_HEIGHT[density]}
+            costByIssue={costByIssue}
+            cardHeight={Math.max(88, CARD_HEIGHT[density])}
             activeId={showsPanel ? activeId : null}
             focusedKey={focused?.at === mobileIndex ? focusedKey : null}
             selectedIds={selectedIds}
@@ -348,6 +355,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
         </div>
         <ActionMenu
           open={menu !== null} onOpenChange={next => { if (!next) setMenu(null) }}
+          availableOnly={menu?.single}
           point={menu?.point} issues={menu?.issues ?? NO_TASKS} actionId={menu?.actionId}
         />
       </div>
@@ -373,7 +381,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
         <div className="relative h-full" style={{ width: across.getTotalSize() }}>
           {across.getVirtualItems().map(({ key, index, start, size }) => {
             const column = columns[index]
-            const move = dragged ? moveInto(by, column.key) : null
+            const move = dragged ? moveInto(by, column.key, access, movingIds.size) : null
             const isFocusedColumn = focused?.at === index
             return (
               <div key={key} className="absolute inset-y-0 left-0 py-3" style={{ width: size, transform: `translateX(${start}px)` }}>

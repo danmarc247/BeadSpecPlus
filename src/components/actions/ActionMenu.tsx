@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import {
-  actionLabel, findAction, hasOptions, offeredActions, type Action, type ActionContext, type ActionOption, type OfferedAction,
+  actionLabel, findAction, hasOptions, offer, offeredActions, type Action, type ActionContext, type ActionOption, type OfferedAction,
 } from '../../lib/actions/registry'
 import { countIssues, type IssueInfo } from '../../lib/issueChanges'
 import { shortcutLabel } from '../../lib/shortcuts'
@@ -15,6 +15,7 @@ interface ActionMenuProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   issues: readonly IssueInfo[]
+  availableOnly?: boolean
   trigger?: ReactNode
   point?: { x: number; y: number } | null
   align?: 'start' | 'end'
@@ -28,7 +29,7 @@ interface ActionMenuProps {
 const CONNECT = 'connect'
 
 /** Every action for these issues, straight from the action list. */
-export function ActionMenu({ issues, actionId, without, ...menu }: ActionMenuProps) {
+export function ActionMenu({ issues, actionId, without, availableOnly, ...menu }: ActionMenuProps) {
   const getContext = useActionContext()
   const [page, setPage] = useState<string | null>(null)
   const shown = actionId ?? page
@@ -54,7 +55,7 @@ export function ActionMenu({ issues, actionId, without, ...menu }: ActionMenuPro
         : (
           <>
             <MenuHeading>{issues.length === 1 ? `${issues[0].id} · ${issues[0].title}` : `${label} selected`}</MenuHeading>
-            <FirstPage context={getContext(issues)} without={without} onPage={setPage} />
+            <FirstPage context={getContext(issues)} without={without} availableOnly={availableOnly} onPage={setPage} />
           </>
         ))}
     </Menu>
@@ -66,8 +67,8 @@ interface PageProps {
   onPage: (id: string) => void
 }
 
-function FirstPage({ context, without = [], onPage }: PageProps & { without?: readonly string[] }) {
-  const offered = offeredActions(context, 'issue').filter(({ action }) => !without.includes(action.id))
+function FirstPage({ context, without = [], availableOnly, onPage }: PageProps & Pick<ActionMenuProps, 'without' | 'availableOnly'>) {
+  const offered = offeredActions(context, 'issue').filter(({ action, reason }) => !without.includes(action.id) && (!availableOnly || !reason))
   const isOpen = ({ action }: OfferedAction) => action.id === 'issue.open'
   const main = offered.filter(({ action }) => !action.section || action.section === 'change')
   const reads = main.filter(({ action }) => action.undo === 'nothing')
@@ -107,6 +108,9 @@ function Entries({ offered, context, onPage }: PageProps & { offered: readonly O
 
 function Options({ action, context, issues }: { action: Action; context: ActionContext; issues: readonly IssueInfo[] }) {
   if (!hasOptions(action)) return null
+  // Direct shortcuts and a permission change while a submenu is open skip the first page.
+  const entry = offer(action, context)
+  if (!entry || entry.reason) return <MenuHeading>{entry?.reason ?? 'Action unavailable'}</MenuHeading>
   const options = action.options(context)
   const pick = ({ change }: ActionOption) => context.services.apply(issues, change)
   return (

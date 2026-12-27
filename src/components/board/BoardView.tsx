@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
 import { cn } from '../../lib/cn'
+import { useActiveProject } from '../../hooks/useProject'
 import { useTaskView } from '../../hooks/useTasks'
 import { useBoard } from '../../stores/board'
 import { useSelectedIds, useSelection } from '../../stores/selection'
@@ -22,6 +23,7 @@ function closePanel() {
 /** The issues as cards in columns, with the open issue next to them. A narrow window shows one of the two. */
 export function BoardView() {
   const view = useTaskView()
+  const project = useActiveProject()
   const by = useBoard(state => state.by)
   const selectedIds = useSelectedIds()
   const panelOpen = useBoard(state => state.panelOpen)
@@ -41,7 +43,7 @@ export function BoardView() {
       <div ref={listRef} inert={panelAlone} onFocus={rememberFocus} className={cn('min-w-0 flex-1', panelAlone && 'out-of-sight')}>
         <IssuesFrame view={view} label="Board" layout="board">
           <BulkActionToolbar visible={view.visible} />
-          <Board key={by} tasks={view.visible} by={by} filters={view.filters} runs={view.runs} isSearching={Boolean(view.filters.search) || view.changedOnly} showsPanel={showsPanel} panelAlone={panelAlone} />
+          <Board key={JSON.stringify([project, by])} tasks={view.visible} by={by} filters={view.filters} runs={view.runs} isSearching={Boolean(view.filters.search) || view.changedOnly} showsPanel={showsPanel} panelAlone={panelAlone} />
         </IssuesFrame>
       </div>
       {showsPanel && (
@@ -57,7 +59,7 @@ export function BoardView() {
         >
           {panelAlone ? (
             <div className="flex-shrink-0 border-b border-(--color-border) px-2 py-1">
-              <Button variant="ghost" size="xs" leadingIcon={<Icon name="ArrowLeft" size="sm" />} onClick={closePanel}>Back to the board</Button>
+              <Button variant="ghost" size="xs" className="min-h-11" leadingIcon={<Icon name="ArrowLeft" size="sm" />} onClick={closePanel}>Back to the board</Button>
             </div>
           ) : (
             <IconButton size="sm" label="Close the open issue" onClick={closePanel} className="absolute top-2 right-1.5 z-10 bg-(--color-bg)">
