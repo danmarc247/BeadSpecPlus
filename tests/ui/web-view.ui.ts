@@ -583,6 +583,68 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(writes).toEqual([])
   })
 
+  for (const editor of [false, true]) {
+    test(`Browse a large city as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      const reads: unknown[] = []
+      const unexpected: string[] = []
+      page.on('request', request => {
+        const name = new URL(request.url()).pathname.split('/').pop()
+        if (name && ['list_tasks', 'get_city_overview', 'answer_city_session'].includes(name)) unexpected.push(name)
+      })
+      await page.route('**/api/invoke/detect_project_capabilities', route =>
+        route.fulfill({ json: { status: 'ok', data: { has_beads: true, has_gas_city: true } } }))
+      const agents = Array.from({ length: 10_000 }, (_, i) => 'reviewer-' + i)
+      await page.route('**/api/invoke/web_city_overview', route => {
+        reads.push(route.request().postDataJSON())
+        if (reads.length === 2) return route.abort()
+        return route.fulfill({ json: { status: 'ok', data: {
+          name: 'Harbor', agents, rigs: ['dock', 'reviewer-9999-tools'], providers: ['local'],
+        } } })
+      })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'gascity' })))
+      const roles = page.getByRole('region', { name: 'Agents', exact: true })
+      const rows = roles.getByRole('listitem')
+      await expect(rows).toHaveCount(8)
+      await roles.getByRole('button', { name: 'Next' }).tap()
+      await expect(rows.first()).toHaveText('reviewer-8')
+      const search = page.getByRole('searchbox', { name: 'Find a rig, agent or provider' })
+      await search.fill('REVIEWER-9999')
+      await expect(rows).toHaveCount(1)
+      await expect(rows.first()).toHaveText('reviewer-9999')
+      await expect(roles.getByRole('status')).toHaveText('1 of 10000')
+      await expect(page.getByRole('region', { name: 'Rigs' })).toContainText('reviewer-9999-tools')
+      await expect(page.getByRole('region', { name: 'Providers' })).toContainText('No matching names')
+      await page.getByRole('button', { name: 'Glossary' }).tap()
+      const glossary = page.getByRole('dialog', { name: 'Gas City glossary' })
+      await glossary.getByRole('searchbox').fill('tmux')
+      await expect(glossary.getByText('One running copy', { exact: false })).toBeVisible()
+      expect(await glossary.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await glossary.getByRole('button', { name: 'Close' }).tap()
+      await expect(search).toHaveValue('REVIEWER-9999')
+      expect(reads).toEqual([{ projectPath: PROJECT }])
+      const header = page.locator('header').filter({ hasText: 'Gas City · Harbor' })
+      await header.getByRole('button', { name: 'Refresh' }).tap()
+      await expect(page.getByText(/Showing the last configuration/)).toBeVisible()
+      await expect(rows.first()).toHaveText('reviewer-9999')
+      await header.getByRole('button', { name: 'Try again' }).tap()
+      await expect(page.getByText(/Showing the last configuration/)).toHaveCount(0)
+      await search.clear()
+      await expect(rows.first()).toHaveText('reviewer-0')
+      expect(reads).toHaveLength(3)
+      const review = page.getByRole('button', { name: 'Review requests in Needs you' })
+      if (editor) {
+        await review.tap()
+        await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
+      } else {
+        await expect(review).toHaveCount(0)
+      }
+      expect(unexpected).toEqual([])
+      expect(writes).toEqual([])
+    })
+  }
+
   test('Phone label filters keep long lists searchable and rows separate', async ({ page }) => {
     await mockTouchIssues(page, false, Array.from({ length: 60 }, (_, i) => `area:dock-${i}`))
     await page.setViewportSize({ width: 320, height: 568 })
@@ -1480,7 +1542,10 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
   await expect(needs).toBeVisible()
   await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'gascity', gasCityPack: 'old-pack' })))
   await expect(page.getByRole('heading', { name: 'Gas City · harbor' })).toBeVisible()
+  const names = page.getByRole('searchbox', { name: 'Find a rig, agent or provider' })
+  await names.fill('harbor')
   await choose('island')
+  await expect(names).toHaveValue('')
   await expect(page.getByRole('heading', { name: 'Gas City · island' })).toBeVisible()
   expect(decodeURIComponent(page.url())).not.toContain('old-pack')
   await choose('pier')

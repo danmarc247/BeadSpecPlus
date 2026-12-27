@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { setWebCompanionToken, clearWebCompanionToken } from '../../lib/ipcTransport'
 import { useProjectStore } from '../../hooks/useProject'
-import { cleanupApps, renderApp, settle } from '../../test/renderApp'
+import { button, click, cleanupApps, renderApp, settle } from '../../test/renderApp'
 import { BrowserCity } from './BrowserCity'
 
 beforeEach(() => setWebCompanionToken('reader'))
@@ -37,4 +37,23 @@ it('reports a refused city instead of showing an empty inventory', async () => {
   await settle()
   expect(host.querySelector('[role=alert]')?.textContent).toContain('Project not available')
   expect(host.querySelector('section[aria-label="Agents"]')).toBeNull()
+})
+
+it('discards configured names on refusal, even if a later retry loses the connection', async () => {
+  vi.stubGlobal('IntersectionObserver', class { observe() {} disconnect() {} })
+  useProjectStore.setState({ activeProject: '/work/harbor' })
+  const fetchCity = vi.fn()
+    .mockResolvedValueOnce(Response.json({ status: 'ok', data: { name: 'Harbor', agents: ['pilot'], providers: [], rigs: [] } }))
+    .mockResolvedValueOnce(Response.json({ status: 'error', error: 'Project not available' }, { status: 400 }))
+    .mockRejectedValueOnce(new TypeError('Offline'))
+  vi.stubGlobal('fetch', fetchCity)
+  const { host } = await renderApp(<BrowserCity />)
+  await settle()
+  expect(host.textContent).toContain('pilot')
+  await click(button('Refresh'))
+  expect(host.textContent).not.toContain('pilot')
+  expect(host.textContent).toContain('Project not available')
+  await click(button('Try again'))
+  expect(fetchCity).toHaveBeenCalledTimes(3)
+  expect(host.textContent).not.toContain('pilot')
 })

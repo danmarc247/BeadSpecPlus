@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search configured rigs, agents and providers in Gas City on the web. Each list shows up to eight names at a time. Look up terms in the desktop glossary or open Needs you from an editor session. A failed network refresh keeps the last configuration visible with a warning.
 - In Web View, open **Git checkout** from the project picker to check the branch and short commit ID. Desktop and browser now compare all branch labels on an issue before showing a mismatch.
 - Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - In the dependency list, find an issue by title or ID, hide closed issues and see how many rows match. If expanding a branch fails, you can retry while the previous results stay on screen.

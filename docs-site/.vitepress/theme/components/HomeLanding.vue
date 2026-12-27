@@ -111,10 +111,10 @@ const GALLERY = [
   {
     tag: 'WEB · 0.7 PREVIEW',
     title: 'Explore a Gas City',
-    desc: 'Switch projects in Gas City to compare rigs, agents and providers without downloading every issue. The diagram shows how an issue reaches an agent.',
+    desc: 'Find a rig, agent or provider by name. Look up a term in the glossary or follow an example issue from assignment to a running session.',
     shot: '/screenshots/web-city.webp',
     alt: 'Harbor city with two rigs, two agents, a local provider and an issue workflow diagram',
-    link: '/guide/features/web-companion#project-details',
+    link: '/guide/features/web-companion#explore-a-gas-city',
   },
   {
     tag: 'MULTI-AGENT',

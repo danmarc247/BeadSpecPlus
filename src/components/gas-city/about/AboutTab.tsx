@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { Glossary } from './Glossary'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { FactList, IconSteps } from '../../explainer/parts'
 import { useChatSettings } from '../../../stores/chatSettings'
@@ -6,9 +6,7 @@ import { openSettingsPage } from '../../settings/SettingsDialog'
 import { Button } from '../../ui/Button'
 import { Icon, type IconName } from '../../ui/Icon'
 import { CitySkyline, type SkylineBuilding } from '../shared/CitySkyline'
-import { SearchField } from '../shared/SearchField'
 import { CityDiagram } from './CityDiagram'
-import { GLOSSARY, searchGlossary } from '../../../lib/help/gasCityGlossary'
 
 const DOCS_URL = 'https://docs.gascity.com'
 const SOURCE_URL = 'https://github.com/gastownhall/gascity'
@@ -87,35 +85,6 @@ function ChatHint() {
       <h3 className="mb-2 text-sm font-semibold">Messages from Slack and Discord</h3>
       <p className="max-w-xl text-sm leading-6 text-(--color-fg-muted)">Agents can answer questions in a chat, so that people can ask and decide without BeadSpec+. This is optional and off at first.</p>
       <Button size="sm" className="mt-3" onClick={() => openSettingsPage('view', 'Chat from Slack and Discord')}>Open the setting</Button>
-    </section>
-  )
-}
-
-function Glossary() {
-  const [search, setSearch] = useState('')
-  const terms = searchGlossary(search)
-  return (
-    <section>
-      <div className="mb-2 flex flex-wrap items-center justify-between gap-3">
-        <h3 className="text-sm font-semibold">Words you will see</h3>
-        <SearchField label="Search the words" value={search} onChange={setSearch} />
-      </div>
-      <p role="status" className="sr-only">{terms.length} of {GLOSSARY.length} words</p>
-      {terms.length === 0
-        ? <p className="py-4 text-sm text-(--color-fg-muted)">No word matches “{search}”. The Gas City documentation may have it.</p>
-        : (
-          <dl className="gap-x-8 @md:columns-2">
-            {terms.map(term => (
-              <div key={term.id} className="break-inside-avoid border-b border-(--color-border) py-2.5 text-sm">
-                <dt className="font-medium">
-                  {term.term}
-                  {term.also && <span className="ml-2 text-xs font-normal text-(--color-fg-muted)">{term.also.join(', ')}</span>}
-                </dt>
-                <dd className="mt-0.5 text-(--color-fg-muted)">{term.meaning}</dd>
-              </div>
-            ))}
-          </dl>
-        )}
     </section>
   )
 }

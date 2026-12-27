@@ -333,3 +333,14 @@ When Git is enabled, Web View SHALL let readers and editors inspect the active p
 #### Scenario: Compare a labeled issue with the current branch
 - **WHEN** an issue has one or more branch labels and the checkout has a known branch
 - **THEN** desktop and browser warn only if none of those labels matches, and the browser skips issue-specific Git reads for unlabeled issues
+
+### Requirement: Browse large city configurations from Web View
+Readers and editors SHALL be able to search configured rigs, agents and providers locally with per-group counts and bounded pages. The view SHALL provide the desktop glossary separately from configured names and offer editors a route to Needs you without invoking agent controls. Project changes SHALL clear local search and page state.
+
+#### Scenario: Find a name in a large city
+- **WHEN** a reader searches across a city or pages through one group
+- **THEN** no issue list or additional city inventory is requested, and each group renders at most eight names
+
+#### Scenario: A refresh loses its connection
+- **WHEN** the network fails after a successful read of the same project
+- **THEN** the last results remain marked as stale with a retry action, while an explicit server refusal hides the inventory

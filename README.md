@@ -87,9 +87,11 @@ In [Needs you](./docs-site/guide/features/needs-you.md#web-view), editors can re
 
 In a host-authorized project, search by title or ID and follow dependencies from the issue details. Editors can check for similar titles, choose a parent and link issues in Markdown. [Compare Web View and desktop features](./docs-site/guide/features/web-companion.md#what-it-shows).
 
+In [Gas City](./docs-site/guide/features/web-companion.md#explore-a-gas-city), search the project’s configured rigs, agents and providers. The browser shares the desktop glossary. Use it to look up terms such as *rig* or *convoy*. For live sessions and mail, use the desktop app.
+
 | Create an issue in the browser | Explore the project’s Gas City |
 |---|---|
-| [![Browser issue form with priority, labels and assignee](docs-site/public/screenshots/web-create.webp)](./docs-site/guide/features/web-companion.md#editor-access) | [![Harbor agents, rigs, providers and issue workflow](docs-site/public/screenshots/web-city.webp)](./docs-site/guide/features/web-companion.md#project-details) |
+| [![Browser issue form with priority, labels and assignee](docs-site/public/screenshots/web-create.webp)](./docs-site/guide/features/web-companion.md#editor-access) | [![Harbor agents, rigs, providers and issue workflow](docs-site/public/screenshots/web-city.webp)](./docs-site/guide/features/web-companion.md#explore-a-gas-city) |
 
 On a phone, tap **Filters** beside search to narrow the list or change Board columns. Tap **×** inside search to change the query without losing your filters.
 

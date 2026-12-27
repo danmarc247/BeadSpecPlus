@@ -126,8 +126,24 @@ This works for a regular Git checkout on a Linux host. The server skips linked w
 In the 0.7 preview, expand **Missing a project?** on the start page if a folder is absent. The host can register a folder with `--project` or discover projects with `--projects-in`. Adding a folder to the browser’s observer list alone cannot unlock issue lookup, the following project details or editing.
 
 - **Git** shows the branch and short commit ID on the start page and in the [project picker](#check-the-current-branch).
-- **Gas City** lists agents, rigs and provider names from the project’s own `city.toml`. Live approval requests appear separately in **Needs you** for editors with a grant on the city root.
+- [**Gas City**](#explore-a-gas-city) lists configured agents, rigs and providers. Editors with access to the city root can review supported requests in **Needs you**.
 - **Costs** shows token counts, turns and estimated spend from BeadSpec+ runs saved on the host. Turn on advanced views to see it. The browser does not scan personal coding-agent logs.
+
+### Explore a Gas City
+
+Open **Gas City** in a project with a local `city.toml`. On a phone, look under **More** if Gas City isn’t in the bottom bar. The 0.7 preview shows the names configured in that file. A **rig** is a project, an **agent** takes on issues and a **provider** runs agents.
+
+Type part of a name in **Find a rig, agent or provider**. Each group shows its own match count. Use **Previous** and **Next** to read eight names at a time. Search ignores case. Clearing the search or switching projects starts at the first page.
+
+Choose **Refresh** to reread the file. If the connection drops, a warning marks the previous results. Choose **Try again** to refresh. If the server refuses access, the view removes the names.
+
+| Configured names | Glossary |
+|---|---|
+| ![Harbor with two rigs, two agents and a provider](../../public/screenshots/mobile-city.webp) | ![Searching the Gas City glossary for session](../../public/screenshots/mobile-glossary.webp) |
+
+Choose **Glossary** to search the same definitions as the desktop app. Try *tmux* to find *Session*. Closing the glossary returns you to your filtered list. The diagram below the lists is an example of how an agent claims an issue.
+
+Editors can choose **Review requests in Needs you** to [review pending decisions](./needs-you.md#agents-in-gas-city). Opening the inbox does not approve anything. Use the [desktop Gas City view](./gas-city.md) for running sessions, pack-provided agents, mail and dispatch.
 
 ![Browser view of Harbor with two rigs, two agents and one provider](../../public/screenshots/web-city.webp)
 
