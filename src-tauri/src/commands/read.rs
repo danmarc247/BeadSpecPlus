@@ -241,8 +241,8 @@ fn cmp_case_insensitive(a: &str, b: &str) -> std::cmp::Ordering {
     a.to_lowercase().cmp(&b.to_lowercase())
 }
 
-pub(crate) fn filter_tasks<'a>(
-    tasks: impl Iterator<Item = &'a Task>,
+fn filter_tasks(
+    snapshot: &IssueSnapshot,
     filters: Option<TaskFilters>,
     status_filter: Option<Vec<String>>,
     label_filter: Option<Vec<String>>,
@@ -250,7 +250,7 @@ pub(crate) fn filter_tasks<'a>(
     sort_dir: Option<String>,
 ) -> TasksResponse {
     let selected = select_tasks(
-        tasks,
+        snapshot,
         filters,
         status_filter,
         label_filter,
@@ -260,27 +260,29 @@ pub(crate) fn filter_tasks<'a>(
     TasksResponse {
         total_count: selected.len() as u32,
         tasks: selected.into_iter().cloned().collect(),
-        revision: 0,
+        revision: snapshot.revision,
     }
 }
 
 /// Web View can serialize these references while the snapshot is still alive.
 /// Only the desktop command needs to return owned tasks across the IPC boundary.
-pub(crate) fn select_tasks<'a>(
-    tasks: impl Iterator<Item = &'a Task>,
+pub(crate) fn select_tasks(
+    snapshot: &IssueSnapshot,
     filters: Option<TaskFilters>,
     status_filter: Option<Vec<String>>,
     label_filter: Option<Vec<String>>,
     sort_col: Option<String>,
     sort_dir: Option<String>,
-) -> Vec<&'a Task> {
+) -> Vec<&Task> {
     let statuses = merge_filters(status_filter, filters.as_ref().map(|f| &f.status));
     let labels = merge_filters(label_filter, filters.as_ref().map(|f| &f.labels));
     let search = filters
         .as_ref()
         .and_then(|f| f.search.as_ref())
         .map(|query| query.to_lowercase());
-    let mut tasks: Vec<_> = tasks
+    let mut tasks: Vec<_> = snapshot
+        .rows()
+        .map(|row| &row.task)
         .filter(|task| {
             task.status != "deleted"
                 && (statuses.is_empty() || statuses.contains(&task.status))
@@ -298,6 +300,17 @@ pub(crate) fn select_tasks<'a>(
         .as_deref()
         .is_some_and(|s| s.eq_ignore_ascii_case("asc"));
     let col = sort_col.as_deref().unwrap_or("priority");
+    // Filtering preserves the index order. Reverse only the order of priority
+    // groups, keeping newest-first and ID order within each one.
+    if snapshot.has_priority_order() && col == "priority" {
+        if !ascending {
+            tasks.reverse();
+            for group in tasks.chunk_by_mut(|a, b| a.priority == b.priority) {
+                group.reverse();
+            }
+        }
+        return tasks;
+    }
     tasks.sort_by(|a, b| {
         let primary = match col {
             "status" => cmp_case_insensitive(&a.status, &b.status),
@@ -391,17 +404,18 @@ pub async fn list_tasks(
         Err(_) => return Err(not_connected(&project_path)),
     };
     let snapshot = source.snapshot().await?;
-    let tasks = snapshot.rows().map(|row| &row.task);
-    let mut response = filter_tasks(
-        tasks,
-        filters,
-        status_filter,
-        label_filter,
-        sort_col,
-        sort_dir,
-    );
-    response.revision = snapshot.revision;
-    Ok(response)
+    tokio::task::spawn_blocking(move || {
+        filter_tasks(
+            &snapshot,
+            filters,
+            status_filter,
+            label_filter,
+            sort_col,
+            sort_dir,
+        )
+    })
+    .await
+    .map_err(|error| format!("Cannot prepare issue list: {error}"))
 }
 
 pub(crate) fn ready_issues(ready: &[Value], blocked: &[Value]) -> Vec<ReadyIssue> {
@@ -1149,13 +1163,7 @@ mod tests {
             {"id":"B-deleted","status":"deleted","priority":5,"labels":["x","y"]}
         ]);
         let response = filter_tasks(
-            issues
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(task_from_issue)
-                .collect::<Vec<_>>()
-                .iter(),
+            &IssueSnapshot::from_values(issues.as_array().unwrap()),
             Some(TaskFilters {
                 status: vec!["closed".into()],
                 priority: vec![],
@@ -1255,13 +1263,7 @@ mod tests {
             {"id":"B-old","status":"open","priority":2,"created_at":"2026-05-18T01:00:00+02:00"}
         ]);
         let response = filter_tasks(
-            issues
-                .as_array()
-                .unwrap()
-                .iter()
-                .map(task_from_issue)
-                .collect::<Vec<_>>()
-                .iter(),
+            &IssueSnapshot::from_values(issues.as_array().unwrap()),
             None,
             None,
             None,

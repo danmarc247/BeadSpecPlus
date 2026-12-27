@@ -7,7 +7,6 @@ use crate::commands::read::{task_from_issue, Task};
 use crate::similar::{Match, TitleIndex};
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
-use std::cmp::Reverse;
 use std::collections::{HashMap, HashSet};
 use std::hash::{DefaultHasher, Hash, Hasher};
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -399,6 +398,8 @@ pub struct IssueSnapshot {
     /// by another project, so equal revisions always mean equal data.
     pub revision: u32,
     rows: Vec<Arc<IssueRow>>,
+    /// The list comparator falls back to lexical order for unparseable timestamps.
+    valid_creation_times: bool,
     by_id: HashMap<String, usize>,
     /// Inbound edges: target ID to (row, kind).
     inbound: HashMap<String, Vec<(usize, String)>>,
@@ -459,12 +460,26 @@ impl IssueSnapshot {
         Self::new(rows.iter().map(IssueRow::from_value))
     }
 
-    fn build(mut rows: Vec<Arc<IssueRow>>) -> Self {
-        // bd's default list order.
-        rows.sort_by_cached_key(|row| {
-            let created = crate::clock::parse(&row.task.created_at);
-            (row.task.priority, Reverse(created), row.task.id.clone())
+    fn build(rows: Vec<Arc<IssueRow>>) -> Self {
+        // Parse each date once. Keeping the row with its date lets the ID tie-breaker
+        // borrow the existing string instead of allocating one per issue.
+        let mut valid_creation_times = true;
+        let mut dated: Vec<_> = rows
+            .into_iter()
+            .map(|row| {
+                let created = crate::clock::parse(&row.task.created_at);
+                valid_creation_times &= created.is_some();
+                (row, created)
+            })
+            .collect();
+        dated.sort_by(|(a, a_time), (b, b_time)| {
+            a.task
+                .priority
+                .cmp(&b.task.priority)
+                .then_with(|| b_time.cmp(a_time))
+                .then_with(|| a.task.id.cmp(&b.task.id))
         });
+        let mut rows: Vec<_> = dated.into_iter().map(|(row, _)| row).collect();
         let mut by_id = HashMap::with_capacity(rows.len());
         for (index, row) in rows.iter().enumerate() {
             by_id.insert(row.task.id.clone(), index);
@@ -506,12 +521,18 @@ impl IssueSnapshot {
         Self {
             revision: next_revision(),
             rows,
+            valid_creation_times,
             by_id,
             inbound,
             by_change,
             by_unlabelled_change,
             titles: OnceLock::new(),
         }
+    }
+
+    /// With valid times, rows are in ascending priority, newest first, then ID order.
+    pub(crate) fn has_priority_order(&self) -> bool {
+        self.valid_creation_times
     }
 
     /// Every row, in bd's list order, including those with status `deleted`.

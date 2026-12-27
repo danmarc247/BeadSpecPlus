@@ -47,3 +47,15 @@ Web View SHALL preserve Needs you, Gas City, the Changes list or the main Specs 
 - **WHEN** a browser switches between compatible projects from an independent view
 - **THEN** the destination opens the same view without requesting the complete issue list
 - **AND** browser history entries from a different project cannot restore its selections in the destination
+
+### Requirement: Reuse the snapshot order for issue lists
+Desktop and Web View SHALL share one selection path and reuse the indexed order for priority lists when creation times are valid. The desktop SHALL prepare the owned result off the asynchronous executor.
+
+#### Scenario: Reverse the priority direction
+- **WHEN** a caller requests descending priority or the default list
+- **THEN** priority groups appear in descending order while each group keeps newest creation time first, then ascending ID
+- **AND** filters, deleted rows, timestamp offsets and fractional precision behave identically to the existing list
+
+#### Scenario: Incomplete timestamps or custom sorting
+- **WHEN** a timestamp is unavailable or the caller sorts by another field
+- **THEN** the existing comparison rules still determine the order and the full result is available

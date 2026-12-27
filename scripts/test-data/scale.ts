@@ -77,7 +77,7 @@ async function browserRefresh(url: string, token: string, project: string, env: 
   }
 }
 
-async function benchmark(program: string, { project, home, env }: TestData, run: number) {
+async function benchmark(program: string, { project, home, env }: TestData, run: number, comparison?: Map<string, string>) {
   for (let i = 0; i < 3000; i++) {
     const dir = join(project, 'openspec', 'specs', `sample-${i}`)
     mkdirSync(dir, { recursive: true })
@@ -132,6 +132,22 @@ async function benchmark(program: string, { project, home, env }: TestData, run:
       }))
       console.log('Four concurrent lists', Math.round(performance.now() - start), 'ms, server peak', peak())
     }
+    if (comparison) {
+      // Revisions belong to the running server. Compare all fields of every issue in order.
+      for (const [name, args] of [
+        ['default', {}],
+        ['ascending', { sortCol: 'priority', sortDir: 'asc' }],
+        ['filtered', { statusFilter: ['open', 'in_progress'] }],
+      ] as const) {
+        const { tasks, total_count } = await read('list_tasks', args)
+        if (!tasks.length || tasks.length !== total_count) throw new Error('Invalid issue count for ' + name)
+        const digest = createHash('sha256').update(JSON.stringify(tasks)).digest('hex')
+        if (comparison.has(name) && comparison.get(name) !== digest) throw new Error('Issue list differs for ' + name)
+        comparison.set(name, digest)
+        console.log(name, tasks.length, 'issues', digest)
+      }
+      return
+    }
     const matches = await read('search_tasks', { query: issueId })
     if (matches[0]?.id !== issueId || matches.length > 20) throw new Error('Missing or unbounded search results')
     const summaries = await read('get_task_summaries', { ids: [issueId, issueId, 'harbor-missing'] })
@@ -173,11 +189,23 @@ const program = resolve(process.argv[2] ?? 'src-tauri/target/release/beadspec-se
 const runs = Number(process.argv[3] ?? 1)
 if (!Number.isSafeInteger(runs) || runs < 1) throw new Error('Runs must be a positive integer')
 execFileSync(program, ['--version'])
+const baseline = process.env.BEADSPEC_SCALE_BASELINE && resolve(process.env.BEADSPEC_SCALE_BASELINE)
+if (baseline) {
+  if (process.env.BEADSPEC_SCALE_BROWSER === '1') throw new Error('Run the browser edit test separately from the read-only comparison')
+  execFileSync(baseline, ['--version'])
+}
 const fixture = createTestData({ issues: 100_000, changes: 3000 })
 try {
+  const comparison = new Map<string, string>()
   for (let run = 1; run <= runs; run++) {
     console.log('Run', run)
-    await benchmark(program, fixture, run)
+    if (baseline) {
+      // Alternate the order so one binary does not always pay the first-read cost.
+      for (const binary of run % 2 ? [baseline, program] : [program, baseline]) {
+        console.log(binary === baseline ? 'Baseline' : 'Candidate')
+        await benchmark(binary, fixture, run, comparison)
+      }
+    } else await benchmark(program, fixture, run)
     profileCli(fixture)
   }
 } finally {

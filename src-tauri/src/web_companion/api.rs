@@ -155,14 +155,16 @@ async fn list_tasks(
         .await
         .map_err(|e| e.to_string())?;
     tokio::task::spawn_blocking(move || {
-        let tasks = select_tasks(
-            snapshot.iter().flat_map(|s| s.rows().map(|row| &row.task)),
-            parsed.filters,
-            parsed.status_filter,
-            parsed.label_filter,
-            parsed.sort_col,
-            parsed.sort_dir,
-        );
+        let tasks = snapshot.as_ref().map_or_else(Vec::new, |snapshot| {
+            select_tasks(
+                snapshot,
+                parsed.filters,
+                parsed.status_filter,
+                parsed.label_filter,
+                parsed.sort_col,
+                parsed.sort_dir,
+            )
+        });
         let data = TaskList {
             total_count: tasks.len() as u32,
             tasks,

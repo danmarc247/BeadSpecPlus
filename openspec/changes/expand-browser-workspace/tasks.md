@@ -62,3 +62,4 @@
 - [x] 2.56 Explain refused closes, link and page blockers and children, and support ordinary checked retry for the active editor only.
 - [x] 2.57 Protect restored drafts, reader views and manual merges, and support touch title editing.
 - [x] 2.58 Find Board columns on desktop and phone, bound phone controls and keep keyboard actions and issue counts aligned.
+- [x] 2.59 Reuse indexed priority order on desktop and Web View, check list equivalence and benchmark large embedded projects.
