@@ -23,18 +23,16 @@ describe('accessibility pass contract', () => {
   })
 
   it('provides names for icon-only controls and labels for form fields', () => {
-    const taskList = read('src/components/task-list/TaskList.tsx')
+    const sortHeader = read('src/components/task-list/ListSortHeader.tsx')
     const changesBrowser = read('src/components/changes-browser/ChangesBrowser.tsx')
     const filterBar = read('src/components/filters/ViewFilterBar.tsx')
     const memoryBrowser = read('src/components/memory-browser/MemoryBrowser.tsx')
 
-    expect(taskList).toContain('return `Sort ${labels[field]} ${direction}`')
-    for (const label of ['Title', 'Status', 'Priority']) {
-      expect(taskList).toContain(`'${label}'`)
+    expect(sortHeader).toContain('aria-label={`Sort ${label} ${descending')
+    expect(sortHeader).toContain('aria-pressed={active}')
+    for (const label of ['Title', 'Updated', 'Status', 'Priority']) {
+      expect(sortHeader).toContain(`'${label}'`)
     }
-    expect(taskList).toContain("aria-label={sortLabel('title')}")
-    expect(taskList).toContain("aria-label={sortLabel('status')}")
-    expect(taskList).toContain("aria-label={sortLabel('priority')}")
     expect(changesBrowser).toContain('role="tablist" aria-label="Change state"')
     expect(filterBar).toContain('aria-label={`Search ${noun[1]}`}')
     for (const view of ['changes-browser/ChangesBrowser', 'process-browser/ProcessBrowser', 'health/ReviewsHealthTab', 'health/SessionsTab', 'health/WorkerFindingsPanel', 'progress/ProgressFilters']) {

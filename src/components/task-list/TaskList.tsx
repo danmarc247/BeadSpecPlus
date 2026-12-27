@@ -47,8 +47,13 @@ const DENSITY_READY_HEIGHT: Record<Density, number> = {
   comfortable: 112,
 }
 
+function SortPlaceholder() {
+  const mobile = useWorkspaceStore(state => state.isMobile)
+  return <div className={mobile ? 'h-[45px] shrink-0' : 'h-[33px] shrink-0'} />
+}
+
 const ListSortHeader = onDemand(() => import('./ListSortHeader').then(m => m.ListSortHeader), {
-  fallback: <div className="h-[45px] shrink-0 sm:h-[33px]" />,
+  fallback: <SortPlaceholder />,
 })
 
 // ─── VirtualListItem discriminated union ─────────────────────────────────────
@@ -619,6 +624,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
   return (
     <div className="flex flex-col h-full overflow-hidden">
       <ListSortHeader
+        mobile={mobile}
         order={order}
         onSort={setOrder}
         collapsed={hasCollapsed}

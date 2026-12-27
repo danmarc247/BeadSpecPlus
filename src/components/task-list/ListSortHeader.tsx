@@ -8,20 +8,21 @@ const fields = [
 ] as const
 
 interface Props {
+  mobile: boolean
   order: IssueOrder
   onSort: (order: IssueOrder) => void
   collapsed: boolean
   toggleGroups?: () => void
 }
 
-export function ListSortHeader({ order, onSort, collapsed, toggleGroups }: Props) {
+export function ListSortHeader({ mobile, order, onSort, collapsed, toggleGroups }: Props) {
   return (
-    <div role="group" aria-label="Issue order" className="flex flex-wrap shrink-0 items-center border-b border-(--color-border)/60 bg-(--color-surface)/40 sm:px-2">
+    <div role="group" aria-label="Issue order" className={`flex flex-wrap shrink-0 items-center border-b border-(--color-border)/60 bg-(--color-surface)/40 ${mobile ? '' : 'px-2'}`}>
       {toggleGroups && (
         <IconButton
           label={collapsed ? 'Expand all' : 'Collapse all'}
           onClick={toggleGroups}
-          className="h-11 min-w-11 sm:h-8 sm:min-w-6"
+          className={mobile ? 'h-11 min-w-11' : 'h-8 min-w-6'}
         >
           <Icon name={collapsed ? 'ChevronsUpDown' : 'ChevronsDownUp'} size="sm" />
         </IconButton>
@@ -29,6 +30,7 @@ export function ListSortHeader({ order, onSort, collapsed, toggleGroups }: Props
       {fields.map(([field, label]) => {
         const active = order.field === field
         const descending = active ? !order.descending : field === 'updated_at'
+        const size = mobile ? 'h-11 grow px-0' : field === 'title' ? 'h-8 grow justify-start px-1' : 'h-8 px-2'
         return (
           <Button
             key={field}
@@ -37,7 +39,7 @@ export function ListSortHeader({ order, onSort, collapsed, toggleGroups }: Props
             aria-label={`Sort ${label} ${descending ? 'descending' : 'ascending'}`}
             aria-pressed={active}
             onClick={() => onSort({ field, descending })}
-            className={`h-11 min-w-11 grow gap-0.5 px-0 text-xs font-normal sm:h-8 sm:px-1 ${field === 'title' ? 'sm:justify-start' : 'sm:grow-0 sm:px-2'}`}
+            className={`min-w-11 gap-0.5 text-xs font-normal ${size}`}
           >
             {label}
             {active && <Icon name={order.descending ? 'ArrowDown' : 'ArrowUp'} size="sm" className="h-3 w-3 text-(--color-accent-text)" />}
