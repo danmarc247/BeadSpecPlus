@@ -4,7 +4,7 @@ import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useStore } from 'zustand'
 import { useNavigationHistory } from '../../hooks/useNavigationHistory'
 import { ReviewContext, startReview, useReviewPosition } from './reviewPosition'
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { ValidationItem } from '../../bindings'
 import type { OpenSpecState } from '../../hooks/useHashState'
@@ -211,12 +211,12 @@ function FinishedRow({ project, change: { info, tasks, issues, openEpic }, item,
   )
 }
 
-function SelectAll({ label, ids, ticked, onChange }: { label: string; ids: readonly string[]; ticked: ReadonlySet<string>; onChange: (ticked: ReadonlySet<string>) => void }) {
+function SelectAll({ id, label, ids, ticked, onChange }: { id?: string; label: string; ids: readonly string[]; ticked: ReadonlySet<string>; onChange: (ticked: ReadonlySet<string>) => void }) {
   const count = ids.filter(id => ticked.has(id)).length
   const isAll = ids.length > 0 && count === ids.length
   return (
     <input
-      type="checkbox" aria-label={label} checked={isAll} disabled={ids.length === 0}
+      type="checkbox" id={id} aria-label={label} checked={isAll} disabled={ids.length === 0}
       ref={box => { if (box) box.indeterminate = count > 0 && !isAll }}
       onChange={event => onChange(toggled(ticked, ids, event.target.checked))} className="h-4 w-4 accent-(--color-accent)"
     />
@@ -331,12 +331,13 @@ function Forgotten({ project, issues, ready, returning }: ForgottenProps) {
 function DesktopIssuePage({ project, shown }: { project: string; shown: readonly ForgottenIssue[] }) {
   const { review } = useIssueChanges()
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
+  const selectPageId = useId()
   const chosen = shown.filter(({ issue }) => ticked.has(issue.id))
   return (
     <>
       <div className="mb-2 flex min-h-8 flex-wrap items-center gap-3 px-3">
-        <label className="flex items-center gap-2 text-xs">
-          <SelectAll label="Select page of flagged issues" ids={shown.map(({ issue }) => issue.id)} ticked={ticked} onChange={setTicked} />
+        <label htmlFor={selectPageId} className="flex items-center gap-2 text-xs">
+          <SelectAll id={selectPageId} label="Select page of flagged issues" ids={shown.map(({ issue }) => issue.id)} ticked={ticked} onChange={setTicked} />
           Select page
         </label>
         <Button size="sm" disabled={chosen.length === 0} onClick={() => review(project, chosen.map(({ issue }) => issue), statusChange('closed'))}>
