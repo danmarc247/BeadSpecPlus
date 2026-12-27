@@ -209,7 +209,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
 
         {news && <NewsNote className="mt-1">{issueNewsSentence(news, task.status)}</NewsNote>}
 
-        {enableGitCodeViews && <MismatchChips labels={task.labels ?? []} />}
+        {integrations.git && project && <MismatchChips labels={task.labels ?? []} webProject={desktop ? undefined : project} />}
 
         {/* Compact metadata strip: status · priority · assignee · type */}
         <div data-tour="issue-facts" className="flex items-center gap-(--space-inline) flex-wrap mt-3">

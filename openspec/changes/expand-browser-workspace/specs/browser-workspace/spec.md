@@ -322,3 +322,14 @@ Desktop and Web View SHALL offer the ID, plain text, Markdown and a BeadSpec+ re
 #### Scenario: Clipboard access fails
 - **WHEN** the clipboard is missing or denies a copy from the header or issue actions
 - **THEN** the exact text remains available for manual copying without a false success message
+
+### Requirement: Inspect the active Git checkout from Web View
+When Git is enabled, Web View SHALL let readers and editors inspect the active project's branch and short commit from the project picker on demand. The picker, issue panel and start pane SHALL share project-scoped summary reads. The picker SHALL distinguish detached HEAD, unavailable information and failed requests and allow refresh or retry. This feature SHALL NOT request desktop Git commands or read the other projects in the picker.
+
+#### Scenario: Check a branch on a phone
+- **WHEN** a reader opens the project picker and requests Git checkout
+- **THEN** the active project, branch and available short commit are readable in portrait and a failed refresh can be retried
+
+#### Scenario: Compare a labeled issue with the current branch
+- **WHEN** an issue has one or more branch labels and the checkout has a known branch
+- **THEN** desktop and browser warn only if none of those labels matches, and the browser skips issue-specific Git reads for unlabeled issues

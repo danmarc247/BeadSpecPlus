@@ -93,7 +93,7 @@ Switch off unused tools and background checks in [Settings → Your view](./feat
 
 - **OpenSpec:** hides OpenSpec views and stops automatic `tasks.md` checkbox ticking when issues close.
 - **Gas City:** hides the Gas City view and stops city status and session queries.
-- **Git & PR / Code views:** hides **Code changes**, **Impact**, **Code flows**, branch labels, and the `bd orphans` and `bd preflight` checks.
+- **Git & PR / Code views:** hides **Code changes**, **Impact**, **Code flows**, branch labels, Web View checkout details and the `bd orphans` and `bd preflight` checks.
 - **Ruflo integration:** hides **Memory**, **Sessions**, and **Reviews**, and avoids starting `ruflo` for those tabs.
 - **Settings → Notifications:** disable **Plans and specs** or all notifications if Live Mode alerts are not needed.
 

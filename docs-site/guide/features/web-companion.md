@@ -100,6 +100,20 @@ Check the **Editor** or **View only** badge after switching. The new project sta
 
 ![Phone project picker with Harbor selected and Island available](../../public/screenshots/mobile-switch.webp)
 
+### Check the current branch
+
+In the 0.7 preview, tap the project name and expand **Git checkout**. Clear **Filter projects** first if you’ve typed a search. Readers and editors can check the current project without leaving an issue or switching folders.
+
+**Refresh checkout** reads the branch and short commit ID again. If the read fails, choose **Try again**. A detached HEAD means the checkout points directly to a commit. If the server can only identify a branch, it shows **Commit ID unavailable**.
+
+In **Details**, a warning shows the issue’s branch labels and the current branch when none matches. The comparison is case-sensitive. There’s no warning for an unknown or detached branch, or for an issue without a branch label.
+
+| Project picker | Issue details |
+|---|---|
+| ![Current branch and commit for the harbor project](../../public/screenshots/mobile-checkout.webp) | ![The issue has a feature branch label while the checkout is on main](../../public/screenshots/mobile-branch.webp) |
+
+This works for a regular Git checkout on a Linux host. The server skips linked worktrees and doesn’t run Git. Use the desktop for commit history, pull requests, diffs and worktree comparisons. Turning off **Git & PR / Code views** hides these checkout details.
+
 ### Find and link issues
 
 1. Open a host-authorized Beads project. Press **Ctrl+K** or **⌘K** and type an issue ID or part of its title. The server returns up to 20 matches. When you change the search text, old matches disappear while the next results load.
@@ -111,7 +125,7 @@ Check the **Editor** or **View only** badge after switching. The new project sta
 
 In the 0.7 preview, expand **Missing a project?** on the start page if a folder is absent. The host can register a folder with `--project` or discover projects with `--projects-in`. Adding a folder to the browser’s observer list alone cannot unlock issue lookup, the following project details or editing.
 
-- **Git** shows the branch and short commit ID on the project start page for a regular Linux checkout. Linked worktrees are skipped.
+- **Git** shows the branch and short commit ID on the start page and in the [project picker](#check-the-current-branch).
 - **Gas City** lists agents, rigs and provider names from the project’s own `city.toml`. Live approval requests appear separately in **Needs you** for editors with a grant on the city root.
 - **Costs** shows token counts, turns and estimated spend from BeadSpec+ runs saved on the host. Turn on advanced views to see it. The browser does not scan personal coding-agent logs.
 

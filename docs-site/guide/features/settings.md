@@ -21,7 +21,7 @@ The choice only sets the switches below and the wording of the app. You can chan
 |---|---|
 | OpenSpec | Plans, their specs and tasks, in the OpenSpec view and in issues |
 | Gas City | Teams of coding agents and what they work on |
-| Git & PR / Code views | Code flows, code changes, impact, pull request reviews and branch labels |
+| Git & PR / Code views | Code flows, code changes, impact, pull request reviews, branch labels and [Web View checkout details](./web-companion.md#check-the-current-branch) |
 | Ruflo integration | What coding agents noted down, in Memory and next to an issue |
 
 Switching a part off only hides it. If a program that a part needs is not found, its tab explains what the program does and how to install it; see [Integrations](../integrations.md).

@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- In Web View, open **Git checkout** from the project picker to check the branch and short commit ID. Desktop and browser now compare all branch labels on an issue before showing a mismatch.
 - Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - In the dependency list, find an issue by title or ID, hide closed issues and see how many rows match. If expanding a branch fails, you can retry while the previous results stay on screen.
 - Desktop and Web View show 20 comments or Activity entries at a time. Search long discussions by author or text, jump to the comment box and compare events across pages. Reader links hide drafts. Editors can check for matching text after an unconfirmed send.
@@ -52,7 +53,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [0.6.1] - 2026-12-26
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - **Unified promotional & documentation website design system:** calibrated surfaces, borders, radii, and slate-blue accents directly to the OLED app screenshots across the landing page, standalone browser simulation (`/demo`), honest *"Do I need a software factory?"* questionnaire (`/fit-check`), and inner documentation guides
 - **Simulated mobile phone Web View screenshots** (`Needs you`, `Progress`, `Work`) and copy-ready **"Tell this to your agent"** local-build prompt (Claude Code, Codex, OpenCode) across the website, installation guide, and `README.md`
 - **Real-UI Playwright E2E use-case suite** (`tests/ui/use-cases.ui.ts`) covering all 9 core workflows including Cost Analysis and Gas City Cost Control
@@ -103,7 +103,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [0.6.0] - 2026-12-26
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - **Software Factory onboarding & Learn guide:** added a concise explanation of why teams need a software factory to First Setup (`TogetherStep`) and a dedicated **Software factories** section and help topic in **Learn** (with both Project Manager and Developer wording)
 - **OLED black default theme:** BeadSpec+ now launches in true OLED black (`#000000`) by default across the desktop window, web app, demo, and documentation website (switchable anytime to Dark, Light, Cream, or System)
 - **Full Web View SPA transport & expanded companion API:** wired `src/lib/ipcTransport.ts` and a lazy `WebCompanionBridge` so opening `/` on the loopback Web View companion or `beadspec --server` runs the full React app with session bearer auth and live SSE cache invalidation, alongside the `/observer` multi-project dashboard
@@ -167,7 +166,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [0.5.0] - 2026-12-24
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - **All commands** of Gas City and OpenSpec: every command of `gc` and `openspec` with a form for its values, a label for what it can do, and a question before it changes something. Commands of packs are read from the city. Any command can be opened in a terminal instead
 - **OpenSpec stores:** a project whose plans are in a store shows the changes and specs from there, and another registered store can be chosen. Stores can be created with Git and a remote address, registered from any folder, and deleted with their folder. Worksets open with every program that OpenSpec knows
 - **OpenSpec in WSL and over SSH:** new changes, edits, archiving with a preview, setup and customizing work there, with the OpenSpec that is installed on that computer
@@ -247,7 +245,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [0.4.2] - 2026-12-24
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - **Tools & Updates** also covers Dolt, Ruflo, GitHub CLI, the coding agents and the agent environments, including Orca. Several tools can be updated one after another, with a warning if a tool is running, a main version changes or the version of Beads was not tested. Copies from npm, Bun, pnpm and Yarn can be set back to the previous version. New versions can be checked once a day; this is off at first
 - New versions of BeadSpec are shown with their changes and a link to the download page
 
@@ -270,7 +267,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [0.4.0] - 2026-12-24
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - **Needs you:** a list of questions, decisions, stuck or failed work, Gas City mail, and finished work whose issue is still open. Entries can be answered, handed back or put off there
 - **Coding agents:** Claude Code, Codex, OpenCode, Antigravity and Pi can be set up in Settings with a skill and the new MCP server `beadspec-mcp`. Agents can read and change issues and read OpenSpec changes, but not delete anything. Changes to an agent's configuration are shown before they are written. An agent can open an issue or a change in the BeadSpec window if this is allowed in Settings
 - **Issue trackers:** compares Beads issues with Linear, Jira, GitHub or GitLab, and lists what is missing or different. Read-only and off by default
@@ -342,7 +338,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [0.3.0] - 2026-12-23
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - **Gas City view:** see whether a city runs, who works on what, what needs you and what is stuck, with a "What is Gas City?" page that explains the terms. It only reads; it changes nothing in your city
 - **Progress view:** how complete your plans are, what is stuck, what can start next and what is being worked on right now
 - **OpenSpec review:** accept or comment on each requirement with word-by-word differences, browse specs, create and archive changes
@@ -373,7 +368,6 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 See the [README of that version](https://github.com/danmarc247/BeadSpecPlus/blob/v0.2.0/README.md#whats-new-in-020) for a full explanation. Items marked *(upstream)* come from boardthatpowder/BeadSpec work completed after 0.1.4.
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - SSH projects: open a remote Beads checkout with an `ssh://` address, browse and validate its OpenSpec changes, and import tasks into the remote ledger
 - Gas City: open Beads-backed rigs, including HTTP attachments, and discover a remote city's rigs
 - On-demand Apple Silicon macOS test build
@@ -405,7 +399,6 @@ See the [README of that version](https://github.com/danmarc247/BeadSpecPlus/blob
 ## [0.1.0] - 2026-05-11
 
 ### Added
-- Tap an issue ID in Details to copy the ID, plain text, Markdown or a BeadSpec+ reference. If clipboard access fails, the header and issue menus offer selectable text.
 - Task list with grouping, filtering, and virtualized rendering
 - Dependency graph (React Flow + Cytoscape.js)
 - Smart views — saved filtered queries

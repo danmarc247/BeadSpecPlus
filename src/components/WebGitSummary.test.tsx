@@ -3,6 +3,8 @@ import { afterEach, expect, it, vi } from 'vitest'
 import { clearWebCompanionToken, setWebCompanionToken } from '../lib/ipcTransport'
 import { useModuleSettingsStore } from '../stores/moduleSettings'
 import { cleanupApps, renderApp, settle } from '../test/renderApp'
+import { useProjectStore } from '../hooks/useProject'
+import { MismatchChips } from './task-detail/MismatchChips'
 import { WebGitSummary } from './WebGitSummary'
 
 const defaults = useModuleSettingsStore.getState()
@@ -43,4 +45,20 @@ it('skips Git when hidden', async () => {
   vi.stubGlobal('fetch', fetch)
   await renderApp(<WebGitSummary projectPath="/one" />)
   expect(fetch).not.toHaveBeenCalled()
+})
+
+it('checks all desktop labels and keeps worktree comparisons separate', async () => {
+  const previous = useProjectStore.getState().workspaceContext
+  try {
+    useProjectStore.setState({ workspaceContext: {
+      branch: 'main', label_branch: 'branch:main', label_repo: 'repo:app', label_worktree: 'worktree:app',
+    } })
+    const { host, rerender } = await renderApp(<MismatchChips labels={['branch:topic', 'branch:main', 'worktree:app']} />)
+    expect(host.textContent).toBe('')
+    await rerender(<MismatchChips labels={['branch:topic', 'worktree:staging']} />)
+    expect(host.textContent).toContain('Current branch · main')
+    expect(host.textContent).toContain('Current worktree · app')
+  } finally {
+    useProjectStore.setState({ workspaceContext: previous })
+  }
 })

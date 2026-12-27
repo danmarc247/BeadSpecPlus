@@ -46,3 +46,4 @@
 - [x] 2.40 Share paged issue history, search long discussions and guard drafts and comment sends.
 - [x] 2.41 Search and filter the full dependency list, keep earlier results on errors and retry expansions.
 - [x] 2.42 Share touch issue reference formats and manual copy recovery across desktop and Web View.
+- [x] 2.43 Share Git checkout reads, add a browser picker disclosure and compare issue branch labels.

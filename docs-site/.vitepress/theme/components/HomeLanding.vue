@@ -459,17 +459,17 @@ onBeforeUnmount(() => {
                 type="button"
                 class="ds-phone-bezel"
                 aria-label="Enlarge the phone project picker"
-                @click="openLightbox('/screenshots/mobile-switch.webp', 'Project picker over the Harbor Gas City view')"
+                @click="openLightbox('/screenshots/mobile-checkout.webp', 'Git branch and short commit ID for Harbor')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-switch.webp')"
-                  alt="Project picker over the Harbor Gas City view"
+                  :src="withBase('/screenshots/mobile-checkout.webp')"
+                  alt="Git branch and short commit ID for Harbor"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Switch projects</strong>
-                <span>Compare two cities without leaving Gas City.</span>
+                <strong>Check the branch</strong>
+                <span>Open Git checkout without leaving your current view.</span>
               </figcaption>
             </figure>
 

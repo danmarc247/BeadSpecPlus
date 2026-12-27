@@ -8,6 +8,10 @@ On a phone, tap [**Labels**](./web-companion.md#manage-labels-on-a-phone) in **D
 
 ![Task detail panel showing fields and description editor](../../public/screenshots/task-detail.webp)
 
+## Check the branch
+
+In the 0.7 preview, an issue labeled `branch:feature/berth-holds` shows a warning if the project is on `main`. If any branch label matches, the warning disappears. Desktop also compares worktree labels. In Web View, [check or refresh the checkout](./web-companion.md#check-the-current-branch) from the project picker.
+
 ## Copy an issue reference
 
 In the 0.7 preview, select the ID in the header to [choose a format](./web-companion.md#copy-an-issue-reference). In a wide window, click the adjacent copy icon for plain text or hold **Shift** while clicking for Markdown. Use **BeadSpec+ reference** in another issue’s description to link the two without adding a dependency.

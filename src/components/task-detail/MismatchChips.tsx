@@ -1,52 +1,43 @@
 import { useWorkspaceContext } from '../../hooks/useProject'
+import { useWebGitSummary } from '../WebGitSummary'
 
-function valueFor(labels: string[], prefix: string): string | null {
-  const label = labels.find(l => l.startsWith(prefix + ':'))
-  if (!label) return null
-  return label.slice(prefix.length + 1)
+type Labels = { labels: string[] }
+
+function values(labels: string[], prefix: string) {
+  return labels.filter(label => label.startsWith(prefix)).map(label => label.slice(prefix.length)).filter(Boolean)
 }
 
-export function MismatchChips({ labels }: { labels: string[] }) {
+export function MismatchChips({ labels, webProject }: Labels & { webProject?: string }) {
   const ctx = useWorkspaceContext()
+  const branches = values(labels, 'branch:')
+  if (webProject) return branches.length ? <BrowserBranches project={webProject} branches={branches} /> : null
   if (!ctx) return null
+  return <Differences branches={branches} branch={ctx.branch}
+    worktrees={values(labels, 'worktree:')} worktree={ctx.label_worktree.replace(/^worktree:/, '')} />
+}
 
-  const issueBranch = valueFor(labels, 'branch')
-  const issueWorktree = valueFor(labels, 'worktree')
-  const chips: Array<{ axis: string; issue: string; current: string; label: string }> = []
+function BrowserBranches({ project, branches }: { project: string; branches: string[] }) {
+  const { data, isSuccess, isEnabled } = useWebGitSummary(project)
+  return isEnabled && isSuccess && data?.branch ? <Differences branches={branches} branch={data.branch} /> : null
+}
 
-  if (issueBranch && issueBranch !== ctx.branch) {
-    chips.push({
-      axis: 'branch',
-      issue: issueBranch,
-      current: ctx.branch,
-      label: 'Issue branch label differs from the current git branch.',
-    })
-  }
-
-  const currentWorktree = ctx.label_worktree.startsWith('worktree:')
-    ? ctx.label_worktree.slice('worktree:'.length)
-    : ctx.label_worktree
-  if (issueWorktree && issueWorktree !== currentWorktree) {
-    chips.push({
-      axis: 'worktree',
-      issue: issueWorktree,
-      current: currentWorktree,
-      label: 'Issue worktree label differs from the connected workspace.',
-    })
-  }
+function Differences({ branches, branch, worktrees = [], worktree }: {
+  branches: string[]; branch: string; worktrees?: string[]; worktree?: string
+}) {
+  const chips = [
+    { axis: 'branch', labels: branches, current: branch },
+    { axis: 'worktree', labels: worktrees, current: worktree },
+  ].filter(({ labels, current }) => current && labels.length && !labels.includes(current))
 
   if (chips.length === 0) return null
 
   return (
     <div className="mt-2 flex flex-wrap items-center gap-1.5">
       {chips.map(chip => (
-        <span
-          key={chip.axis}
-          aria-label={chip.label}
-          title={chip.label}
-          className="inline-flex items-center gap-1 rounded border border-(--color-warning)/40 bg-(--color-warning-subtle) px-1.5 py-0.5 text-2xs font-mono text-(--color-warning-fg)"
-        >
-          {chip.axis}: {chip.issue} <span>(current: {chip.current})</span>
+        <span key={chip.axis}
+          className="min-w-0 max-w-full rounded border border-(--color-warning)/40 bg-(--color-warning-subtle) px-2 py-1 text-xs text-(--color-warning-fg) [overflow-wrap:anywhere]">
+          Issue {chip.axis} · <bdi className="font-mono">{chip.labels.join(', ')}</bdi>
+          <span className="block">Current {chip.axis} · <bdi className="font-mono">{chip.current}</bdi></span>
         </span>
       ))}
     </div>

@@ -12,7 +12,10 @@ import { LocalCityProjects } from '../gas-city/LocalCityProjects'
 import { projectBaseName, projectOriginTag } from '../../lib/projectPath'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
+import { onDemand } from '../onDemand'
 import { IconButton } from '../ui/IconButton'
+
+const CheckoutDisclosure = onDemand(async () => (await import('../WebGitSummary')).CheckoutDisclosure)
 
 export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
   const browser = isWebCompanionBrowser()
@@ -20,7 +23,7 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
   const open = useProjectStore(state => state.switcherOpen)
   const setOpen = useProjectStore(state => state.setSwitcherOpen)
   const openProject = useSwitchProject()
-  const { gascity: gasCity } = useProjectIntegrations(activeProject)
+  const { gascity: gasCity, git } = useProjectIntegrations(activeProject)
   const addToProjects = useAddToProjects()
   const projects = useProjectList()
   const [connecting, setConnecting] = useState(false)
@@ -133,6 +136,7 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
           tabIndex={-1}
           onKeyDown={onMenuKeyDown}
           className={cn('absolute top-full left-0 mt-1 w-64 bg-(--color-surface) border border-(--color-border-strong) rounded-lg shadow-xl z-50 py-1',
+            browser && !compact && 'max-h-[75dvh] overflow-y-auto',
             compact && 'max-h-[60dvh] w-[calc(100vw-1rem)] overflow-y-auto overscroll-contain',
           )}
         >
@@ -192,6 +196,9 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
           })}
           </div>
 
+          {browser && git && activeProject && !projectQuery && (
+            <CheckoutDisclosure key={activeProject} projectPath={activeProject} name={activeName} />
+          )}
           {gasCity && !browser && (
             <LocalCityProjects
               known={projects.map(p => p.project_path)}

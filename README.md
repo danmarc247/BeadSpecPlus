@@ -99,7 +99,7 @@ In the 0.7 preview, choose **OpenSpec → Changes → Read plan** to [read a pro
 
 In **OpenSpec → [Clean up](./docs-site/guide/features/web-companion.md#review-finished-work)**, check finished plans, see what remains and browse archives by age. Choose **Load issues for review** to check for stalled work. Archiving and bulk actions stay on desktop.
 
-The browser can also show [Git checkout details and saved run costs](./docs-site/guide/features/web-companion.md#project-details) for host-approved projects. Use the desktop to install tools and manage local, WSL and SSH environments.
+Tap the project name and open [**Git checkout**](./docs-site/guide/features/web-companion.md#check-the-current-branch) to see the branch and short commit ID. An issue shows a warning when none of its branch labels matches the current branch. Web View also shows [saved run costs](./docs-site/guide/features/web-companion.md#project-details) for host-approved projects. Use the desktop to install tools and manage local, WSL and SSH environments.
 
 | Tools & Updates | Environments & Web View |
 |---|---|
