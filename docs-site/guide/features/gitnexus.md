@@ -102,6 +102,8 @@ The **References** tab groups indexed relationships by kind. References to the s
 | **Imported by** | **Imports** | One file imports another. For a class or interface, these are the files that import its file |
 | **Part of** | **Contains** | A class and its methods and properties |
 
+When GitNexus reports calls it could not follow, treat the caller count as a minimum. The impact estimate may also be too low. Expand **What GitNexus says about it** to read the reasons.
+
 Rare relations, such as advice in Spring projects, have groups of their own. **Flows** lists the code flows that include the symbol, with its step number and total step count.
 
 Selecting a symbol opens its page. Selecting a flow opens that flow. Use the search and the **Direction**, **Relation**, and **Kind** filters to narrow the references.

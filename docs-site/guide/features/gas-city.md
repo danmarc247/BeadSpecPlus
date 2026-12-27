@@ -259,7 +259,8 @@ On Linux, services of your user may still run after you log out. If nothing else
 In the **Usage** panel of the Gas City overview, you can set a daily spend cap in USD per city:
 
 - A progress bar highlights **warning** (`>= 80%`) and **exceeded** (`>= 100%`) states with remaining or over-budget amounts and a one-click **Suspend city** button.
-- Switch on **Auto-suspend city when daily cap is reached** to have BeadSpec+ run `gc suspend` once per calendar day if the cap is reached while the app is open (Gas City itself has no native spend cap).
+- With **Auto-suspend city when daily cap is reached** enabled, the desktop app checks running cities every minute, including while its window is hidden or you use another view. It checks this computer and the open project’s host, skipping view-only projects. Web View does not run these checks.
+- The same cap applies separately to each city. After a successful suspension, BeadSpec+ skips further suspensions for that city at that cap until the next day. Failed attempts can retry on the next check.
 
 ## WSL cities
 
