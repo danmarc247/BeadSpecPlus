@@ -102,7 +102,7 @@ BeadSpec+ stores these marks locally and shares them across worktrees. Open an i
       kind: 'explain',
       title: 'Needs you: what waits for a person',
       text: {
-        manager: `**Needs you** lists what cannot go on, or cannot be finished, without a person. The number next to its name says how many items there are.
+        manager: `**Needs you** lists work that needs a person’s attention. On a standalone server, open each issue to read its comments.
 
 - **Answer** and **Decide**: a person or an agent has a question. Work continues after your answer.
 - **Repair**: something is stuck or failed.
@@ -111,9 +111,9 @@ BeadSpec+ stores these marks locally and shares them across worktrees. Open an i
 Items that block the most other work come first. On desktop, **Put off until** defers work for everyone.
 
 In Web View, check for **Editor**. You can resume blocked work, bring back deferred issues from **Put off** or close a parent after its children are done. Use the desktop to change dates or undo an edit.`,
-        developer: `**Needs you** collects questions (label \`human\`), replies to your comments, stuck and finished issues, finished plans, and what waits in Gas City. Only the modules that are switched on are asked.
+        developer: `**Needs you** collects questions (label \`human\`), replies to your comments, stuck and finished issues, finished plans, and what waits in Gas City. Personal replies require a named Beads actor. On a standalone server, read comments on the issue.
 
-Within each group, issues that block more work come first. **Put off until** defers work in Beads. When Beads reopens the issue, a local reminder stays here until you act or its status changes.
+Issues blocking more work come first in each group. **Put off until** defers work in Beads. When Beads reopens the issue, a local reminder stays here until you act or its status changes.
 
 On desktop you can undo a close, reopen or deferral. In Web View, editors can resume blocked or deferred work and close finished parents. If someone changed the deferral, refresh and check the new date. Use the desktop to release assignments, set dates or force a close. A sent answer, comment or permission cannot be taken back.`,
       },

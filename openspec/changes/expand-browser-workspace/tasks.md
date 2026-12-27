@@ -21,3 +21,4 @@
 - [x] 2.15 Share manual refresh, retain verified lists, coalesce requests and test reconnect, permissions and external edits.
 - [x] 2.16 Share safe single-issue Needs you actions and verify reader, editor and conflict behavior.
 - [x] 2.17 Avoid loading hidden start suggestions in list-only windows and verify resize.
+- [x] 2.18 Reduce embedded read contention, isolate reply identities and verify overlapping refreshes.

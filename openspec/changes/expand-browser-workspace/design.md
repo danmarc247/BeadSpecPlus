@@ -66,3 +66,16 @@ On AILAB, Chromium at 390 × 844 opened All filtered to one ID. Each run used a 
 | End of external update to new title visible | 14.037 s | 21.966 s | 20.080 s | 18.749 s |
 
 Each unchanged refresh returned a 24-byte revision response and skipped a 38.6 MB list. The request trace showed that hiding the empty start pane removed both the Ready and Git summary requests. The Ready command had competed with the revision check for the embedded database. Timing varies with host load. The cold request runs before the UI opens, and the results show no consistent improvement after edits. First load and changed lists still need attention.
+
+### Embedded checks and personal replies
+
+The next comparison ran the previous AILAB binary (e5c8a5bb), the candidate twice, then the previous binary again. All four runs used the same generated database, built Web View, 390 × 844 Chromium session settings and bd 1.4.2. Each started a fresh server. An external edit between reads changed the title of harbor-x0. Other builds ran during the first pair. A terminated candidate process was restarted before collecting its sample.
+
+| Measurement | Previous | Candidate | Candidate | Previous |
+| --- | ---: | ---: | ---: | ---: |
+| Initial list | 13.061 s | 12.364 s | 10.693 s | 10.206 s |
+| Refresh through permission response | 8.379 s | 2.835 s | 2.607 s | 6.123 s |
+| Refresh until the button became available | 9.183 s | 3.646 s | 3.413 s | 6.421 s |
+| End of external update to new title visible | 13.324 s | 10.633 s | 10.127 s | 10.069 s |
+
+Both builds retained the 38.6 MB list on unchanged refresh, sent no hidden start pane requests and rechecked the reader grant. The 24-byte revision response alone does not measure total refresh traffic. The new server avoids personal comment scans without an actor and opens pure embedded reads in read-only mode. Waiting revision requests can share a completed database check. A journal-only patch still requires verification. The results support an improvement on unchanged refreshes. The full list remains expensive on first load and after edits.

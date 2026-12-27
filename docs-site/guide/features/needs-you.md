@@ -1,12 +1,12 @@
 # Needs you
 
-**Needs you** is the first entry of the navigation. It lists the work in the open project that cannot continue or be finished without a person. The number next to it is the number of items.
+**Needs you** lists decisions, questions and stalled work in the current project. Its badge counts items that need attention.
 
 ![Needs you with a decision open](../../public/screenshots/needs-you.webp)
 
 ## Web View
 
-In the **0.7 preview**, a reader can review issues and replies. With an [editor link](./web-companion.md#editor-access), check that the project shows **Editor**. You can answer questions, comment on stalled work and take these actions directly from the list.
+In the **0.7 preview**, a reader can review issues and their comments. With an [editor link](./web-companion.md#editor-access), check that the project shows **Editor**. You can answer questions, comment on stalled work and take these actions directly from the list.
 
 | When | Action | Result |
 | --- | --- | --- |
@@ -20,6 +20,10 @@ If someone reschedules the issue before you act, refresh and check the new date.
 ![A Web View editor reviews a blocked issue before choosing Let work go on](../../public/screenshots/web-triage.webp)
 
 Use the desktop to release an assignment, change a due date, put work off, undo a change or force a close. The browser reads deferrals from Beads. Reminders saved on another computer stay there. Gas City approvals require a separate grant on the city root.
+
+### Where to find replies
+
+Open an issue to read its comments. **Needs you** shows a personal reply when you’ve commented and someone else has the last word. Beads matches comments to the actor name on the project connection. Standalone servers have no personal actor, even with an editor link.
 
 The rest of this guide describes the desktop app.
 

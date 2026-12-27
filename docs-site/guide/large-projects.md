@@ -55,6 +55,10 @@ A matching revision lets the app keep a valid issue list in memory. An unknown r
 
 In a narrow window, **All** skips the Ready query and Git summary for the hidden start pane. Open **Ready** for the full list of available work. Widen the window with no issue open to see suggested work beside the list.
 
+Desktop and Web View share a database check when you refresh during a full read of the same project. A journal update alone still requires a database check. A standalone server skips scanning conversations for personal replies. You can still read comments on each issue.
+
+In two AILAB runs with 100,000 generated issues and 3,000 specifications, an unchanged refresh finished in 3.4–3.7 seconds in a phone-sized Chromium window. First load still took 10.7–12.4 seconds. An external edit took about 10 seconds to appear after the Beads command finished. These timings depend on the machine and other work running on it.
+
 ## Live Mode and refresh intervals
 
 **Live Mode** refreshes active project data every 5, 15, or 30 seconds (default: 5 seconds).

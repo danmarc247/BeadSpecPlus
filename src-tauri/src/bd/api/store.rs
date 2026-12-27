@@ -317,17 +317,24 @@ impl BeadsDataSource {
         state.refreshes += 1;
         state.last_refresh = LastRefresh {
             covers: started,
-            checked: check,
+            // An ordinary snapshot may have done the full check while a
+            // manual refresh was waiting. Never substitute a journal-only read.
+            checked: check || matches!(&result, Ok((_, true))),
             error: result.as_ref().err().cloned(),
         };
-        if let Ok(snapshot) = &result {
+        result.map(|(snapshot, _)| {
             state.first_revision.get_or_insert(snapshot.revision);
-        }
-        result
+            snapshot
+        })
     }
 
     /// `writes` is the number of own writes that finished before this refresh began.
-    async fn refresh_now(&self, writes: u64, check: bool) -> Result<Arc<IssueSnapshot>, String> {
+    /// The second value records whether we checked the database beyond the journal.
+    async fn refresh_now(
+        &self,
+        writes: u64,
+        check: bool,
+    ) -> Result<(Arc<IssueSnapshot>, bool), String> {
         let store = &self.inner.store;
         let (cursor, written, written_at, usable) = {
             let mut state = store.state();
@@ -373,7 +380,11 @@ impl BeadsDataSource {
             let mut state = store.state();
             state.covers = writes;
             state.renew();
-            return state.current.clone().ok_or("Project was closed".into());
+            return state
+                .current
+                .clone()
+                .map(|snapshot| (snapshot, !journal_suffices))
+                .ok_or("Project was closed".into());
         }
 
         let rows = self.listed_rows().await?;
@@ -401,7 +412,7 @@ impl BeadsDataSource {
         state.loaded_at = Some(Instant::now());
         state.fingerprint = fingerprint;
         state.renew();
-        Ok(next)
+        Ok((next, true))
     }
 
     async fn listed_rows(&self) -> Result<Vec<ListedRow>, String> {
@@ -519,7 +530,7 @@ impl BeadsDataSource {
         field(&self.inner.context, "dolt_mode") == "embedded"
     }
     async fn cli_value(&self, args: &[&str]) -> Option<Value> {
-        parse_json(&self.run_cli(args).await.ok()?).ok()
+        parse_json(&self.run_query(args).await.ok()?).ok()
     }
     /// Whether nothing at all changed since the current snapshot was read in full. After a change
     /// with a journal record the answer is no, although the snapshot has it: a pull or `bd sql`

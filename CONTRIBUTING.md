@@ -180,7 +180,7 @@ bun run build:no-bindings
 BEADSPEC_SCALE_BROWSER=1 node scripts/test-data/scale.ts /path/to/beadspec-server
 ```
 
-The test creates 100,000 generated issues, 3,000 changes and 3,000 main specs. It checks that an unchanged refresh skips the issue list, then edits one issue with `bd` and waits for the new title in the visible row at 390 × 844. It reports the original list transfer size, the revision response size and the time from the end of the command to the visible change. Run without `BEADSPEC_SCALE_BROWSER` to measure the API and command line separately.
+The test creates 100,000 generated issues, 3,000 changes and 3,000 main specs. It checks that an unchanged refresh skips the issue list, then edits one issue with `bd` and waits for the new title in the visible row at 390 × 844. It checks the reader permission, rejects hidden Ready and Git requests, and reports transfer sizes. The timings distinguish the permission response, the end of refresh and the delay from command completion to the visible change. Run without `BEADSPEC_SCALE_BROWSER` to measure the API and command line separately.
 
 ## Refresh the Web View screenshots
 

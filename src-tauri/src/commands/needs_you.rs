@@ -64,9 +64,9 @@ pub enum AnswerOutcome {
     },
 }
 
-/// The last reply per issue and project, together with the number of comments it was read at.
+/// Cache one actor per project. A different actor has different personal replies.
 #[derive(Default)]
-pub struct ReplyCache(Mutex<HashMap<String, KnownReplies>>);
+pub struct ReplyCache(Mutex<HashMap<String, (String, KnownReplies)>>);
 type KnownReplies = HashMap<String, (i64, Option<Reply>)>;
 
 fn text<'a>(issue: &'a Value, key: &str) -> &'a str {
@@ -134,6 +134,15 @@ pub async fn load_replies(
     source: &BeadsDataSource,
     known: &mut KnownReplies,
 ) -> Result<Replies, String> {
+    // Standalone Web View has no personal identity. An anonymous comment
+    // must not be interpreted as the reader's, even if its author is empty.
+    if source.actor().trim().is_empty() {
+        known.clear();
+        return Ok(Replies {
+            items: Vec::new(),
+            unchecked: 0,
+        });
+    }
     let snapshot = source.snapshot().await?;
     let (candidates, unchecked) = reply_candidates(&snapshot, MAX_REPLY_ISSUES);
     let to_read: Vec<&str> = candidates
@@ -146,7 +155,7 @@ pub async fn load_replies(
         let mut args = vec!["show"];
         args.extend(batch);
         args.extend(["--include-comments", "--json"]);
-        let issues: Vec<Value> = serde_json::from_str(&source.run_cli(&args).await?)
+        let issues: Vec<Value> = serde_json::from_str(&source.run_query(&args).await?)
             .map_err(|error| format!("Invalid bd JSON: {error}"))?;
         for issue in issues {
             let comments = issue["comments"].as_array().map_or(&[][..], Vec::as_slice);
@@ -408,11 +417,15 @@ pub(crate) async fn replies_of(
     };
     let mut known = {
         let cache = cache.0.lock().unwrap_or_else(|e| e.into_inner());
-        cache.get(&project_path).cloned().unwrap_or_default()
+        cache
+            .get(&project_path)
+            .filter(|(actor, _)| actor == source.actor())
+            .map(|(_, known)| known.clone())
+            .unwrap_or_default()
     };
     let replies = load_replies(&source, &mut known).await?;
     let mut cache = cache.0.lock().unwrap_or_else(|e| e.into_inner());
-    cache.insert(project_path, known);
+    cache.insert(project_path, (source.actor().to_owned(), known));
     Ok(replies)
 }
 

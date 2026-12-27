@@ -103,7 +103,7 @@ const GALLERY = [
   {
     tag: 'WEB · 0.7 PREVIEW',
     title: 'Answer a waiting agent',
-    desc: 'In Needs you, editors can answer questions, resume work and close finished issues. City approvals require a separate grant.',
+    desc: 'Read comments on each issue. In Needs you, editors can answer questions, resume work and close finished issues. City approvals require a separate grant.',
     shot: '/screenshots/web-editor.webp',
     alt: 'An editor selects 90 days and explains the choice in Needs you',
     link: '/guide/features/web-companion#editor-access',

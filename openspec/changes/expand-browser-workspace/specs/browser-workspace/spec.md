@@ -125,3 +125,16 @@ When a narrow window shows the issue list alone, the empty start pane SHALL NOT 
 #### Scenario: A narrow window becomes wide
 - **WHEN** a person expands a list-only window enough to see the empty detail pane
 - **THEN** the start pane requests suggestions and shows them alongside the issue list
+
+### Requirement: Shared embedded reads and personal replies
+Desktop and Web View SHALL avoid scanning comments for personal replies without a configured Beads actor. Reply caches SHALL be scoped to both project and actor. Pure embedded count, configuration and reply queries SHALL use read-only mode. Ready and write commands SHALL retain their existing behavior.
+
+#### Scenario: An unnamed server reads Needs you
+- **WHEN** a project connection has no actor
+- **THEN** personal replies are empty without reading the issue list or comments for this query
+- **AND** ordinary comments remain available in issue details
+
+#### Scenario: Refresh overlaps an initial load
+- **WHEN** a forced revision check waits behind a successful full database check covering the same writes
+- **THEN** it shares the result
+- **AND** a journal-only refresh does not replace the required database check

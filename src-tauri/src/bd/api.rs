@@ -558,7 +558,7 @@ impl BeadsDataSource {
     }
     /// Avoid the write-side startup work of opening an embedded store. Use
     /// only for pure reads: ready, for instance, may wake expired deferrals.
-    async fn run_query(&self, args: &[&str]) -> Result<String, String> {
+    pub(crate) async fn run_query(&self, args: &[&str]) -> Result<String, String> {
         if self.is_embedded() {
             let mut query = args.to_vec();
             query.push("--readonly");
@@ -620,7 +620,10 @@ impl BeadsDataSource {
                     .unwrap_or_else(|| value.to_string()),
             );
         }
-        let text = self.run_cli(&["config", "get", key, "--json"]).await.ok()?;
+        let text = self
+            .run_query(&["config", "get", key, "--json"])
+            .await
+            .ok()?;
         let value = parse_json(&text).ok()?;
         let value = value.get("value").unwrap_or(&value);
         Some(

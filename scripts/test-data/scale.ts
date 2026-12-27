@@ -33,7 +33,12 @@ async function browserRefresh(url: string, token: string, project: string, env: 
       if (location.origin === url) sessionStorage.setItem('beadspec:companion-token', token)
     }, { url, token })
     let lists = 0
-    page.on('request', request => { if (request.url().endsWith('/api/invoke/list_tasks')) lists++ })
+    let hiddenReads = 0
+    page.on('request', request => {
+      const command = new URL(request.url()).pathname.split('/').pop()
+      if (command === 'list_tasks') lists++
+      if (command === 'web_git_summary' || command === 'list_ready_issues') hiddenReads++
+    })
     const first = page.waitForResponse('**/api/invoke/list_tasks')
     // Chromium can evict a 38 MB body from the inspector cache. Measure the
     // transfer from network metadata and check the rendered row instead.
@@ -45,14 +50,19 @@ async function browserRefresh(url: string, token: string, project: string, env: 
     const refresh = page.getByTestId('web-companion-bar').getByRole('button', { name: 'Refresh' })
     const before = lists
     const start = performance.now()
-    const [check] = await Promise.all([
+    const [check, permission] = await Promise.all([
       page.waitForResponse('**/api/invoke/get_issue_revision'),
       page.waitForResponse('**/api/invoke/web_project_permission'),
       refresh.tap(),
     ])
+    const access = await permission.json()
+    if (!permission.ok() || access.status !== 'ok' || access.data !== 'view_only') throw new Error('Reader permission check failed')
     if (!(await check.json()).data || lists !== before) throw new Error('Unchanged issue list was downloaded again')
     console.log('Browser refresh to permission response', Math.round(performance.now() - start), 'ms, revision response',
       (await check.body()).length, 'bytes, skipped list', bytes, 'bytes')
+    await refresh.and(page.locator('[aria-busy="false"]')).waitFor()
+    if (lists !== before || hiddenReads !== 0) throw new Error('Unexpected list or hidden pane read during portrait refresh')
+    console.log('Browser refresh complete', Math.round(performance.now() - start), 'ms')
     const title = `Changed outside the browser ${run}`
     const updated = page.waitForResponse('**/api/invoke/list_tasks')
     execFileSync('bd', ['update', issueId, '--title', title], { cwd: project, env, timeout: 120_000 })

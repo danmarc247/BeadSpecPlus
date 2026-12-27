@@ -619,3 +619,30 @@ async fn fallback_edges_skip_confirmed_leaves_but_keep_unknown_counts() {
     assert_eq!(fake.count("dep list"), 1);
     assert_eq!(fake.count("dep list B-linked B-unknown B-child --json"), 1);
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn revision_shares_a_cold_read_but_still_checks_after_a_journal_only_read() {
+    let fake = crate::bd::fake::FakeBd::new();
+    let source = fake.connect().await;
+    // Poll the ordinary reader first so the check queues behind it.
+    let (a, b) = tokio::join!(biased; source.snapshot(), source.check_for_changes());
+    assert!(Arc::ptr_eq(&a.unwrap(), &b.unwrap()));
+    assert_eq!(fake.count("list "), 1);
+    assert_eq!(fake.count("vc status "), 1);
+    assert_eq!(
+        fake.count("config get dolt.auto-commit --json --readonly"),
+        1
+    );
+    assert_eq!(fake.count("count "), 0);
+
+    let cursor = JournalCursor { seq: 0, last: None };
+    source.follow_journal(Follower::unique(), &cursor).await;
+    source.inner.store.state().fresh_until = None;
+    fake.forget_calls();
+    let (a, b) = tokio::join!(biased; source.snapshot(), source.check_for_changes());
+    assert_eq!(a.unwrap().revision, b.unwrap().revision);
+    assert_eq!(fake.count("vc status "), 1);
+    assert_eq!(fake.count("count --include-ephemeral --json --readonly"), 1);
+    assert_eq!(fake.count("list "), 0);
+}

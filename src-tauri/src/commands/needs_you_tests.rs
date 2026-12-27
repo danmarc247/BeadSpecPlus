@@ -182,7 +182,7 @@ async fn replies_are_read_together_and_only_when_a_count_changed() {
     known.get_mut("harbor-7qa").unwrap().0 = 1;
     load_replies(&source, &mut known).await.unwrap();
     let last = fake.calls().pop().unwrap();
-    assert_eq!(last, "show harbor-7qa --include-comments --json");
+    assert_eq!(last, "show harbor-7qa --include-comments --json --readonly");
 }
 
 #[tokio::test]
@@ -218,4 +218,39 @@ async fn joined_server_questions_use_cached_snapshot() {
     assert_eq!(first, second);
     // Snapshot was populated once and reused on the second call.
     assert_eq!(fake.count("list"), 1);
+}
+
+#[tokio::test]
+async fn personal_replies_follow_the_connected_actor_and_skip_anonymous_connections() {
+    let fake = FakeBd::new();
+    fake.answer(
+        "list",
+        &json!([{"id":"B-1","title":"Question","status":"open","comment_count":2}]),
+    );
+    fake.answer(
+        "show",
+        &issue("open", &[], &[("Ada", "Which?"), ("Lee", "Blue")]),
+    );
+    let registry = ProjectRegistry::new();
+    let cache = ReplyCache::default();
+    let binary = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/fake-bd.sh");
+    for actor in ["Ada", "Lee", "", "  "] {
+        registry
+            .get_or_connect(&fake.path(), binary, actor)
+            .await
+            .unwrap();
+        fake.forget_calls();
+        let replies = replies_of(fake.path(), &registry, &cache).await.unwrap();
+        assert_eq!(replies.items.len(), usize::from(actor == "Ada"));
+        assert_eq!(replies.unchecked, 0);
+        if actor.trim().is_empty() {
+            assert!(fake.calls().is_empty());
+        } else {
+            assert_eq!(
+                fake.count("show B-1 --include-comments --json --readonly"),
+                1
+            );
+        }
+        registry.close(&fake.path()).await;
+    }
 }
