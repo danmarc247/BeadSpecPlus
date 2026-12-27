@@ -29,6 +29,8 @@ export const OPENSPEC_HELP = {
       text: {
         manager: `A change is one plan. It has a proposal (why, and what is included), the requirements (the promises), sometimes a design, and a list of tasks.
 
+In a plan document, choose **Linked issues** to search by title, ID or assignee and filter by status. After **Open issue**, choose **Back to linked issues** to continue where you left off.
+
 Open a change to see where it stands and what the next step is. “Complete” means that all tasks are ticked. The result may not have been tested.`,
         developer: `A change is a folder in \`openspec/changes/\`. \`proposal.md\` says why, \`design.md\` how, \`tasks.md\` lists the steps, and \`specs/\` holds the requirements it adds, changes or removes.
 

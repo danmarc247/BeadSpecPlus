@@ -2,6 +2,8 @@
 
 Open an issue to see **Details**, **Dependencies** and **Activity**. On desktop, enabling Git and GitNexus adds **Code changes** and **Impact**.
 
+If you opened a full issue from a plan document, **Back to linked issues** above the tab restores the document, filters and issue preview. [See the phone workflow](./web-companion.md#read-a-plan).
+
 When you open an issue from [OpenSpec Clean up](./openspec-browser.md#cleaning-up-finished-plans), choose **Back to Clean up** above its tab to resume the review.
 
 The editing and undo instructions below describe the desktop app. In the [0.7 Web View preview](./web-companion.md#what-it-shows), an editor link lets you change the title, description, status, priority, assignee and labels in selected projects. Use the desktop for other fields and undo.

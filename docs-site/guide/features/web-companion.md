@@ -142,6 +142,12 @@ Open **All statuses** to see how many issues have each status. Pick a status or 
 
 Tap a title to read its description. **Done** returns to the document. **Open issue** takes you to the issue workspace, where the full list can load. Your link and the project’s permissions still determine what you can edit.
 
+Choose **Back to linked issues** above the issue tab to reopen the same plan document, including an archived plan. Browser Back also works when you return directly. The list restores your search and status and focuses the expanded issue. If it no longer matches, the list tells you. Choose **Reset** to check the other issues in the plan.
+
+The filters stay in this tab’s memory. They are left out of the URL and clear when you dismiss the list, open an unrelated issue, switch projects, disconnect or reload.
+
+<img src="../../public/screenshots/mobile-linked-issue-return.webp" alt="Back to linked issues above the issue tab on a phone" width="320" />
+
 | Changes | Proposal | Linked issues |
 |---|---|---|
 | ![Quay change cards with separate plan and issue progress](../../public/screenshots/mobile-changes.webp) | ![The reservation proposal with design, tasks and spec buttons above it](../../public/screenshots/mobile-plan.webp) | ![Status filter, closed count and an expanded booking issue](../../public/screenshots/mobile-plan-issues.webp) |

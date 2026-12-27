@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- **Back to linked issues** restores the plan document, search, status and expanded issue on desktop and in Web View. If the issue no longer matches, the list explains what happened.
 - Filter **Linked issues** by status on desktop and in Web View. The menu shows counts for the whole plan. **Reset** clears both search and status.
 - Fixed overlapping plan issue previews on phones and missing or duplicate children in desktop **Epic Progress**.
 - Review checked issues in lists and Board on desktop and in Web View. Search by ID, title or assignee, show only hidden issues and confirm which checkmarks to remove.

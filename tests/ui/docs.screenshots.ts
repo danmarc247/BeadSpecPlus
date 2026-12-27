@@ -115,6 +115,20 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'linked-issue-return',
+    prepare: async page => {
+      await openView(page, 'OpenSpec')
+      await page.getByRole('button', { name: /add-berth-reservations/ }).first().click()
+      await page.getByRole('button', { name: 'proposal.md', exact: true }).click()
+      await page.getByRole('button', { name: 'Linked issues', exact: true }).click()
+      const dialog = page.getByRole('dialog', { name: 'Linked issues' })
+      await dialog.getByRole('listitem').first().getByRole('button').first().click()
+      await dialog.getByRole('button', { name: 'Open issue' }).click()
+      await expect(page.getByRole('button', { name: 'Back to linked issues' })).toBeVisible()
+      await expect(page.locator('[data-issue-detail]')).toBeVisible()
+    },
+  },
+  {
     name: 'review-return', query: { leftovers: 'on' },
     prepare: async page => {
       await openView(page, 'OpenSpec')

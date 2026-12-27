@@ -8,6 +8,10 @@ In the 0.7 preview, opening **Specs** directly leaves the **Changes** list unloa
 
 In [Web View](./web-companion.md#open-a-view-without-downloading-all-issues), both lists open without downloading every issue. The **Changes** cards show costs from saved runs by change name. [Switch projects](./projects.md#switch-projects) from a card or an open document to see the next project’s Changes list. Choose [Read plan](./web-companion.md#read-a-plan) to read the documents of an active or archived change in the project folder. In the 0.7 preview, choose **Linked issues** in a document on desktop or in Web View to see the Beads issues for that plan. Open **All statuses** for counts, choose a status or **Hide closed**, and search within those results. **Reset** clears the search and status. Tap a title to read its description or **Open issue** for the full workspace. To [open a plan from an issue](./task-detail.md#read-the-linked-plan) in Web View, expand **OpenSpec** in **Details**. Use the desktop for external stores, review decisions, validation, imports and new changes.
 
+After **Open issue**, choose **Back to linked issues** above the issue tab. Desktop returns to the document tab. Web View reopens the document in OpenSpec. Both restore your search and status filter and put focus on the expanded issue if it still matches. Choose **Done** to dismiss the list and clear the filters.
+
+![Back to linked issues above the desktop issue tabs](../../public/screenshots/linked-issue-return.webp)
+
 On desktop, **Epic Progress** excludes the epic itself and groups each linked child once. **Ready** contains open issues that Beads reports as ready. Deferred and custom statuses have their own groups. Web View shows the recorded statuses in **Linked issues** and includes the epic if it has the plan label. It does not check readiness.
 
 ## What is OpenSpec?
