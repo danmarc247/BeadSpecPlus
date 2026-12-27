@@ -48,6 +48,7 @@ test('texts have a section of their own as soon as there is something in them', 
   await expect(section.getByRole('button', { name: 'Edit acceptance criteria' })).toBeFocused()
 
   await add(page, 'Design')
+  await expect(page.getByRole('textbox', { name: 'Design, markdown source' })).toBeFocused()
   await page.keyboard.press('Escape')
   await expect(detail(page).getByRole('region', { name: 'Design' })).toHaveCount(0)
 })
