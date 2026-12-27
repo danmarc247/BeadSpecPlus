@@ -62,3 +62,16 @@ test('menus, dialogs and messages open on the design page', async ({ page, openD
   await page.getByRole('button', { name: 'Open dialog' }).click()
   await expect(page.getByRole('dialog', { name: 'Delete this note?' })).toBeVisible()
 })
+
+test('the shared picker searches beyond the first page in the icon gallery', async ({ page, openDemo }) => {
+  await openDemo({ window: 'design', theme: 'oled' })
+  const trigger = page.getByRole('button', { name: 'Choose icon' })
+  await trigger.click()
+  const dialog = page.getByRole('dialog', { name: 'Choose icon' })
+  await expect(dialog.getByRole('listitem')).toHaveCount(8)
+  await dialog.getByRole('searchbox').fill('zoomout')
+  await dialog.getByRole('button', { name: 'ZoomOut' }).click()
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(dialog.getByRole('searchbox')).toHaveValue('')
+})

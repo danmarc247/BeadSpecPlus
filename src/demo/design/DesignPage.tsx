@@ -14,6 +14,7 @@ import * as icons from '../../lib/icons'
 import { Kbd } from '../../components/ui/Kbd'
 import { Logo } from '../../components/ui/Logo'
 import { Menu, MenuHeading, MenuItem, MenuSeparator } from '../../components/ui/Menu'
+import { PagedChoices } from '../../components/ui/PagedChoices'
 import { Panel } from '../../components/ui/Panel'
 import { Popover } from '../../components/ui/Popover'
 import { PriorityChip } from '../../components/ui/PriorityChip'
@@ -353,12 +354,35 @@ function Floating() {
   )
 }
 
+const iconNames = Object.keys(icons) as IconName[]
+
 function Icons() {
+  const [selected, setSelected] = useState<IconName>('Search')
   return (
     <Section title="Icons">
       <p className="mb-3 flex items-center gap-3 text-sm"><Logo className="size-6" /><Logo className="size-10" />The app’s own icon</p>
+      <Dialog.Root>
+        <Dialog.Trigger asChild>
+          <Button className="mb-3" leadingIcon={<Icon name={selected} />}>Choose icon</Button>
+        </Dialog.Trigger>
+        <Dialog.Content aria-describedby={undefined}>
+          <Dialog.Header>Choose icon</Dialog.Header>
+          <PagedChoices items={iconNames} label="Icons" search="Search icons" empty="No matching icons"
+            matchesTerm={(name, term) => name.toLowerCase().includes(term)}
+            renderItem={name => (
+              <li key={name}>
+                <Dialog.Close asChild>
+                  <Button variant="ghost" className="min-h-11 w-full justify-start" aria-pressed={name === selected}
+                    leadingIcon={<Icon name={name} />} onClick={() => setSelected(name)}>{name}</Button>
+                </Dialog.Close>
+              </li>
+            )}
+          />
+          <Dialog.Footer><Dialog.Close asChild><Button>Cancel</Button></Dialog.Close></Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
       <ul className="flex flex-wrap gap-(--space-stack)">
-        {(Object.keys(icons) as IconName[]).map(name => <li key={name} title={name}><Icon name={name} aria-label={name} role="img" /></li>)}
+        {iconNames.map(name => <li key={name} title={name}><Icon name={name} aria-label={name} role="img" /></li>)}
       </ul>
     </Section>
   )
