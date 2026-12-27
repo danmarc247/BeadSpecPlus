@@ -136,8 +136,49 @@ fn jaccard_pct(a: &HashSet<String>, b: &HashSet<String>) -> u8 {
         .map_or(0, |v| v.min(100) as u8)
 }
 
-fn collect_files(root: &Path, predicate: &impl Fn(&Path) -> bool, out: &mut Vec<PathBuf>) {
-    if out.len() >= MAX_TEST_FILES || !root.is_dir() {
+type CoverageReader<'a> = dyn Fn(&Path, u64) -> Option<String> + 'a;
+
+fn local_metadata(path: &Path) -> Option<fs::Metadata> {
+    let metadata = path.symlink_metadata().ok()?;
+    #[cfg(windows)]
+    {
+        use std::os::windows::fs::MetadataExt;
+        use windows_sys::Win32::Storage::FileSystem::FILE_ATTRIBUTE_REPARSE_POINT;
+        if metadata.file_attributes() & FILE_ATTRIBUTE_REPARSE_POINT != 0 {
+            return None;
+        }
+    }
+    (!metadata.is_symlink()).then_some(metadata)
+}
+
+// Check the entire starting path, including src-tauri and openspec/changes, before
+// descending. The Web View reader also pins each directory when opening files.
+fn collect_files(
+    project: &Path,
+    root: &Path,
+    predicate: &impl Fn(&Path) -> bool,
+    out: &mut Vec<PathBuf>,
+) {
+    let Ok(relative) = root.strip_prefix(project) else {
+        return;
+    };
+    let mut folder = project.to_owned();
+    for component in relative {
+        folder.push(component);
+        if !local_metadata(&folder).is_some_and(|m| m.is_dir()) {
+            return;
+        }
+    }
+    collect_children(root, predicate, out, 0);
+}
+
+fn collect_children(
+    root: &Path,
+    predicate: &impl Fn(&Path) -> bool,
+    out: &mut Vec<PathBuf>,
+    depth: usize,
+) {
+    if out.len() >= MAX_TEST_FILES || depth >= 32 {
         return;
     }
     let Ok(entries) = fs::read_dir(root) else {
@@ -156,18 +197,22 @@ fn collect_files(root: &Path, predicate: &impl Fn(&Path) -> bool, out: &mut Vec<
         ) {
             continue;
         }
-        if path.is_dir() {
-            collect_files(&path, predicate, out);
-        } else if predicate(&path) {
+        let Some(metadata) = local_metadata(&path) else {
+            continue;
+        };
+        if metadata.is_dir() {
+            collect_children(&path, predicate, out, depth + 1);
+        } else if metadata.is_file() && predicate(&path) {
             out.push(path);
         }
     }
 }
 
-fn index_project_tests(project_root: &Path) -> (u32, Vec<IndexedTest>) {
+fn index_project_tests(project_root: &Path, read: &CoverageReader<'_>) -> (u32, Vec<IndexedTest>) {
     let mut files = Vec::new();
     for sub in ["src", "tests", "src-tauri/src", "src-tauri/tests"] {
         collect_files(
+            project_root,
             &project_root.join(sub),
             &|p| {
                 let s = p.to_string_lossy();
@@ -184,13 +229,7 @@ fn index_project_tests(project_root: &Path) -> (u32, Vec<IndexedTest>) {
     let mut tests = Vec::new();
     let mut scanned = 0u32;
     for path in files {
-        let Ok(meta) = fs::metadata(&path) else {
-            continue;
-        };
-        if meta.len() > MAX_TEST_FILE_BYTES {
-            continue;
-        }
-        let Ok(content) = fs::read_to_string(&path) else {
+        let Some(content) = read(&path, MAX_TEST_FILE_BYTES) else {
             continue;
         };
         scanned += 1;
@@ -247,9 +286,9 @@ fn index_project_tests(project_root: &Path) -> (u32, Vec<IndexedTest>) {
     (scanned, tests)
 }
 
-fn load_baseline_ids(project_root: &Path) -> (bool, HashSet<String>) {
+fn load_baseline_ids(project_root: &Path, read: &CoverageReader<'_>) -> (bool, HashSet<String>) {
     let path = project_root.join(".openspec-guard-baseline.json");
-    let Ok(raw) = fs::read_to_string(path) else {
+    let Some(raw) = read(&path, MAX_TEST_FILE_BYTES) else {
         return (false, HashSet::new());
     };
     let mut ids = HashSet::new();
@@ -278,6 +317,30 @@ pub fn analyze_spec_coverage(
     project_root: &Path,
     change_slug: Option<&str>,
 ) -> Result<SpecCoverageReport, String> {
+    analyze_with_reader(project_root, change_slug, &|path, limit| {
+        use std::io::Read;
+        let metadata = local_metadata(path)?;
+        if !metadata.is_file() || metadata.len() > limit {
+            return None;
+        }
+        let mut content = String::new();
+        fs::File::open(path)
+            .ok()?
+            .take(limit + 1)
+            .read_to_string(&mut content)
+            .ok()?;
+        (content.len() as u64 <= limit).then_some(content)
+    })
+}
+
+pub(crate) fn analyze_with_reader(
+    project_root: &Path,
+    change_slug: Option<&str>,
+    read: &CoverageReader<'_>,
+) -> Result<SpecCoverageReport, String> {
+    if let Some(name) = change_slug {
+        crate::commands::spec_review::check_change_name(name)?;
+    }
     let specs_dir = match change_slug {
         Some(slug) => project_root
             .join("openspec")
@@ -289,17 +352,18 @@ pub fn analyze_spec_coverage(
 
     let mut spec_files = Vec::new();
     collect_files(
+        project_root,
         &specs_dir,
         &|p| p.extension().is_some_and(|e| e == "md"),
         &mut spec_files,
     );
 
-    let (scanned_test_files, indexed) = index_project_tests(project_root);
-    let (has_baseline, baseline_ids) = load_baseline_ids(project_root);
+    let (scanned_test_files, indexed) = index_project_tests(project_root, read);
+    let (has_baseline, baseline_ids) = load_baseline_ids(project_root, read);
 
     let mut rows = Vec::new();
     for spec_path in spec_files {
-        let Ok(content) = fs::read_to_string(&spec_path) else {
+        let Some(content) = read(&spec_path, 8 * 1024 * 1024) else {
             continue;
         };
         let rel = spec_path
@@ -590,6 +654,7 @@ pub fn build_task_context_pack(
     let specs_dir = change_dir.join("specs");
     let mut spec_files = Vec::new();
     collect_files(
+        project_root,
         &specs_dir,
         &|p| p.extension().is_some_and(|e| e == "md"),
         &mut spec_files,
@@ -647,6 +712,7 @@ pub fn build_task_context_pack(
         let mut code_files = Vec::new();
         for sub in ["src", "tests", "src-tauri/src", "src-tauri/tests"] {
             collect_files(
+                project_root,
                 &project_root.join(sub),
                 &|p| {
                     let s = p.to_string_lossy();

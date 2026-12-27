@@ -562,15 +562,14 @@ async fn dispatch_invoke(
             }
         }
         "check_spec_coverage" => {
-            let parsed: InvokeProjectArgs = serde_json::from_value(args).unwrap_or_default();
-            let project_path = parsed.project_path.unwrap_or_default();
-            if project_path.trim().is_empty() {
-                Err("Missing project_path".into())
-            } else {
-                crate::commands::openspec::check_spec_coverage(project_path, parsed.change_slug)
-                    .await
-                    .and_then(|v| serde_json::to_value(v).map_err(|e| e.to_string()))
-            }
+            let parsed: InvokeProjectArgs =
+                serde_json::from_value(args).map_err(|_| "Invalid coverage request.".to_owned())?;
+            let project = scoped_project(
+                ctx,
+                &serde_json::json!({"projectPath": parsed.project_path}),
+            )
+            .await?;
+            super::plans::coverage(project, parsed.change_slug).await
         }
         "build_task_context_pack" => {
             let parsed: InvokeProjectArgs = serde_json::from_value(args).unwrap_or_default();

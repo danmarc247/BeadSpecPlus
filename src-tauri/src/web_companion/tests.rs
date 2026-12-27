@@ -631,6 +631,7 @@ async fn metadata_requires_a_host_project_even_after_http_observer_addition() {
     for command in [
         "web_run_costs",
         "read_change_artifact",
+        "check_spec_coverage",
         "web_city_overview",
         "web_git_summary",
         "search_tasks",
@@ -775,6 +776,80 @@ async fn plan_documents_are_bounded_and_stay_under_the_granted_change() {
     }
     companion.remove_observed_project(&path).await.unwrap();
     assert!(read("harbor", "proposal.md")
+        .await
+        .contains("Project metadata is not available"));
+    companion.stop().await;
+}
+
+#[tokio::test]
+async fn coverage_scans_only_regular_files_in_the_selected_project_and_change() {
+    use serde_json::json;
+    use std::fs;
+
+    let project = tempfile::tempdir().unwrap();
+    let root = project.path();
+    let path = crate::db::pool::canonical_path(root.to_str().unwrap()).unwrap();
+    let change = root.join("openspec/changes/harbor/specs/port");
+    let main = root.join("openspec/specs/port");
+    let tests = root.join("tests");
+    for folder in [&change, &main, &tests] {
+        fs::create_dir_all(folder).unwrap();
+    }
+    fs::write(main.join("spec.md"), "#### Scenario: Main port").unwrap();
+    fs::write(
+        change.join("spec.md"),
+        "#### Scenario: Reserve berth\n<!-- openspec-guard:test=\"books a berth\" -->",
+    )
+    .unwrap();
+    fs::write(tests.join("book.test.ts"), "it('books a berth', () => {})").unwrap();
+    let other = root.join("private.md");
+    fs::write(&other, "#### Scenario: Outside the plan").unwrap();
+    fs::hard_link(&other, change.join("linked.md")).unwrap();
+    fs::File::create(tests.join("large.test.ts"))
+        .unwrap()
+        .set_len(512 * 1024 + 1)
+        .unwrap();
+    #[cfg(unix)]
+    {
+        use std::os::unix::{fs::symlink, net::UnixListener};
+        symlink(&other, change.join("copy.md")).unwrap();
+        symlink(&other, root.join(".openspec-guard-baseline.json")).unwrap();
+        symlink(&tests, root.join("src")).unwrap();
+        symlink(root, root.join("src-tauri")).unwrap();
+        symlink(&change, change.join("loop")).unwrap();
+        let _socket = UnixListener::bind(tests.join("socket.test.ts")).unwrap();
+    }
+
+    let companion = WebCompanion::default();
+    let started = companion.start(None, Some(0), None).await.unwrap();
+    let addr = started.bind_addr.unwrap().parse().unwrap();
+    let reader = started.token.unwrap();
+    companion.add_observed_project(&path).await.unwrap();
+    let scan = |slug: Option<&str>| {
+        let args = json!({"projectPath":path, "changeSlug":slug}).to_string();
+        let token = &reader;
+        async move { invoke(addr, token, "check_spec_coverage", &args).await }
+    };
+    let delta = scan(Some("harbor")).await;
+    for expected in [
+        r#""pass_selector":1"#,
+        r#""total":1"#,
+        r#""scanned_test_files":1"#,
+        r#""has_baseline":false"#,
+        "Reserve berth",
+    ] {
+        assert!(delta.contains(expected), "{delta}");
+    }
+    assert!(!delta.contains("Outside the plan"));
+    let specs = scan(None).await;
+    assert!(specs.contains("Main port"), "{specs}");
+    assert!(!specs.contains("Reserve berth"));
+    for slug in ["", "../harbor", "archive", "a/b", r"a\b", "harbor."] {
+        let result = scan(Some(slug)).await;
+        assert!(result.starts_with("HTTP/1.1 400"), "{result}");
+    }
+    companion.remove_observed_project(&path).await.unwrap();
+    assert!(scan(Some("harbor"))
         .await
         .contains("Project metadata is not available"));
     companion.stop().await;

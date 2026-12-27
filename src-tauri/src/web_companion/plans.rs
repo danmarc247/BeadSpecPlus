@@ -34,6 +34,51 @@ pub(super) async fn document(ctx: &ServerContext, args: Value) -> Result<Value, 
     .map_err(|_| UNAVAILABLE.to_owned())?
 }
 
+pub(super) async fn coverage(
+    project: ScopedProject,
+    slug: Option<String>,
+) -> Result<Value, String> {
+    const ERROR: &str = "Cannot read test coverage for this project.";
+    if let Some(name) = slug.as_deref() {
+        if !safe_name(name) || crate::commands::spec_review::check_change_name(name).is_err() {
+            return Err(ERROR.to_owned());
+        }
+    }
+    tokio::task::spawn_blocking(move || {
+        let root = std::path::Path::new(&project.path);
+        let report =
+            crate::spec_guard::analyze_with_reader(root, slug.as_deref(), &|path, limit| {
+                let parts = path
+                    .strip_prefix(root)
+                    .ok()?
+                    .iter()
+                    .map(|s| s.to_str())
+                    .collect::<Option<Vec<_>>>()?;
+                if parts.len() > 32
+                    || (parts != [".openspec-guard-baseline.json"]
+                        && !parts.iter().all(|part| safe_name(part)))
+                {
+                    return None;
+                }
+                read_coverage_file(&project, &parts, limit)
+            })?;
+        serde_json::to_value(report).map_err(|_| ERROR.to_owned())
+    })
+    .await
+    .map_err(|_| ERROR.to_owned())?
+}
+
+#[cfg(unix)]
+fn read_coverage_file(project: &ScopedProject, parts: &[&str], limit: u64) -> Option<String> {
+    use super::git::local::{child, text};
+    let (name, parents) = parts.split_last()?;
+    let mut folder = project.directory.try_clone().ok()?;
+    for parent in parents {
+        folder = child(&folder, parent, true)?;
+    }
+    text(&folder, name, limit)
+}
+
 fn safe_name(name: &str) -> bool {
     !name.is_empty()
         && name.len() <= 255
@@ -59,6 +104,21 @@ fn read(project: &ScopedProject, change: &str, parts: &[&str]) -> Option<String>
 
 #[cfg(windows)]
 fn read(project: &ScopedProject, change: &str, parts: &[&str]) -> Option<String> {
+    read_windows(project, Some(change), parts, LIMIT)
+}
+
+#[cfg(windows)]
+fn read_coverage_file(project: &ScopedProject, parts: &[&str], limit: u64) -> Option<String> {
+    read_windows(project, None, parts, limit)
+}
+
+#[cfg(windows)]
+fn read_windows(
+    project: &ScopedProject,
+    change: Option<&str>,
+    parts: &[&str],
+    limit: u64,
+) -> Option<String> {
     use std::fs::{File, OpenOptions};
     use std::io::Read;
     use std::os::windows::{fs::OpenOptionsExt, io::AsRawHandle};
@@ -91,21 +151,27 @@ fn read(project: &ScopedProject, change: &str, parts: &[&str]) -> Option<String>
 
     let mut path = std::path::PathBuf::from(&project.path);
     let mut held = vec![open(&path, true)?];
-    for name in ["openspec", "changes"] {
-        path.push(name);
-        held.push(open(&path, true)?);
-    }
-    if !path.join(change).try_exists().ok()? {
-        path.push("archive");
-        held.push(open(&path, true)?);
+    if let Some(name) = change {
+        for parent in ["openspec", "changes"] {
+            path.push(parent);
+            held.push(open(&path, true)?);
+        }
+        if !path.join(name).try_exists().ok()? {
+            path.push("archive");
+            held.push(open(&path, true)?);
+        }
     }
     let (name, parents) = parts.split_last()?;
-    for part in std::iter::once(change).chain(parents.iter().copied()) {
+    for part in change.into_iter().chain(parents.iter().copied()) {
         path.push(part);
         held.push(open(&path, true)?);
     }
     let file = open(&path.join(name), false)?;
     let mut text = String::new();
-    file.take(LIMIT + 1).read_to_string(&mut text).ok()?;
-    (text.len() as u64 <= LIMIT).then_some(text)
+    let metadata = file.metadata().ok()?;
+    if !metadata.is_file() || metadata.len() > limit {
+        return None;
+    }
+    file.take(limit + 1).read_to_string(&mut text).ok()?;
+    (text.len() as u64 <= limit).then_some(text)
 }
