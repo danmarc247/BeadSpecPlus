@@ -324,6 +324,18 @@ Search by title or ID and choose **Hide closed** to narrow the results. **Reset*
 | --- | --- |
 | ![Check tides blocks confirmation, and Email crew has a second blocker](../../public/screenshots/mobile-dependencies.webp) | ![Only Publish schedule is ready after confirmation](../../public/screenshots/mobile-dependency-ready.webp) |
 
+### Finish an issue draft
+
+In the 0.7 preview, look for the **Editor** badge. Tap the title or choose **Edit** beside **Description**. Choose **Save** to submit or **Cancel** to discard. Ordinary edits also save when you leave the field. If saving fails, your text stays in place. Choose **Try again** when the connection is back.
+
+**Restored draft** means the browser kept unsaved text. You can leave the issue without sending it. Editing again resumes ordinary saving. A reader sees the stored title and description. Drafts can remain in this browser profile after you disconnect, so use a separate profile on a shared device.
+
+If the description changed elsewhere, scroll past the issue header to compare versions. **Use mine** replaces the stored text. **Use the other version** discards your draft. **Merge by hand** lets you combine the two. Leave the issue and return in the same browser to finish later. A manual merge requires **Save** or `Ctrl+Enter` / `⌘Enter`.
+
+| Choose which version to keep | Finish a manual merge |
+|---|---|
+| ![A description conflict with three choices and the two versions](../../public/screenshots/mobile-conflict.webp) | ![Stored text above the draft with the Save button enabled](../../public/screenshots/mobile-merge.webp) |
+
 ### Retry a refused close
 
 In the 0.7 preview, if Beads reports why it refused a close, the review shows the blockers, open child issues and person working on the issue. If Beads returns only an error, check the message for details.
@@ -385,7 +397,7 @@ installer="$HOME/.local/share/beadspec-server/current/headless.sh"
 
 Open the editor link and check for the **Editor** badge beside the project name. In **All**, select **New issue**. Set the priority, assignee and labels, then choose **Open it** to continue.
 
-You can also change the title or description, close and reopen an issue, add comments and answer supported questions. In **Needs you**, expand **Put off** to bring a deferred issue back early. Use the desktop for bulk edits, scheduling, undo and forced closes.
+You can also [change the title or description](#finish-an-issue-draft), close and reopen an issue, add comments and answer supported questions. In **Needs you**, expand **Put off** to bring a deferred issue back early. Use the desktop for bulk edits, scheduling, undo and forced closes.
 
 ![Creating a Beads issue in the browser](../../public/screenshots/web-create.webp)
 

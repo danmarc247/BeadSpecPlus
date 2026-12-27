@@ -24,13 +24,15 @@ In the 0.7 preview, expand **OpenSpec** below the description of an issue with a
 
 ## Details tab
 
-Fields are edited in place and sent to `bd` right away. Texts are saved when you leave them. Every change can be undone with the message that appears, or with `Ctrl+Z` / `⌘Z`.
+Edit fields in place. Ordinary text edits save when you leave the field. On desktop, use the confirmation message or `Ctrl+Z` / `⌘Z` to undo a change.
+
+In the 0.7 preview, **Restored draft** marks unsaved text from an earlier edit. Opening the issue and leaving it again keeps that text local. Choose **Save**, **Cancel** or continue editing. [See how this works on a phone](./web-companion.md#finish-an-issue-draft).
 
 Only fields with a value are shown. The others are in the menu **Add a field**.
 
 | Field | How to edit |
 |---|---|
-| Title | Click the title text to edit inline |
+| Title | Select the title. Press Enter to save or Esc to cancel. In the 0.7 preview you can also use **Save**, **Cancel** and **Try again** |
 | Status | Click the status badge → pick from dropdown |
 | Priority | Click the priority indicator → pick P0–P4 |
 | Assignee | Click the assignee field → type a username |
@@ -61,7 +63,7 @@ An agent or a colleague can change a field while you are editing it. BeadSpec+ c
 
 - **Use mine** saves your value.
 - **Use the other version** or **Keep the other** drops yours. The message that appears can undo that.
-- **Merge by hand**, for texts, keeps the other version above the editor, with the words marked that yours does not have. Take over what you need, then click **Save**.
+- **Merge by hand**, for texts, keeps the other version above the editor, with the words marked that yours does not have. Combine the changes, then click **Save**. In the 0.7 preview you can leave the issue mid-merge and return later. Save shortcuts wait until you choose how to resolve the conflict.
 
 Changes of other fields do not matter.
 

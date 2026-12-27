@@ -78,7 +78,9 @@ Switch between **All**, **Focus**, **Ready** and **Board**. Drag a tab into a se
 
 Keep your projects on the host. [Install the headless service](#in-the-browser-on-wsl-or-a-linux-server) and open the private reader link on Windows. The service listens on `127.0.0.1`. For a remote machine, use an SSH tunnel or Tailscale Serve.
 
-**0.7 preview** — Give selected projects a [separate editor link](./docs-site/guide/features/web-companion.md#editor-access). Look for the **Editor** badge to create an issue, change its assignee, priority or labels, close or reopen it, and answer questions. Existing reader links stay read-only. If Beads refuses to close an issue, [review blockers and open children](./docs-site/guide/features/web-companion.md#retry-a-refused-close) and retry after resolving them.
+**0.7 preview** — Give selected projects a [separate editor link](./docs-site/guide/features/web-companion.md#editor-access). Look for the **Editor** badge to create an issue, change its assignee, priority or labels, close or reopen it, and answer questions. Existing reader links stay read-only.
+
+Tap an issue title to edit it. If someone else changed the description, [compare both drafts](./docs-site/guide/features/web-companion.md#finish-an-issue-draft) and finish the merge later on the same device. If Beads refuses to close an issue, [review blockers and open children](./docs-site/guide/features/web-companion.md#retry-a-refused-close) and retry after resolving them.
 
 [Read and send comments](./docs-site/guide/features/web-companion.md#read-and-send-comments) in **Details**. Desktop and Web View show the latest 20 comments and let you search longer discussions by author or text. If a send goes unconfirmed, use **Check comments** before trying again.
 

@@ -485,18 +485,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the copy options"
-                @click="openLightbox('/screenshots/mobile-copy.webp', 'Four ways to copy issue H-1')"
+                aria-label="Enlarge the issue comparison"
+                @click="openLightbox('/screenshots/mobile-merge.webp', 'Stored description and draft together in the mobile editor')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-copy.webp')"
-                  alt="Four ways to copy issue H-1"
+                  :src="withBase('/screenshots/mobile-merge.webp')"
+                  alt="Stored description and draft together in the mobile editor"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Copy an issue reference</strong>
-                <span>Tap the ID to copy it alone or with the title.</span>
+                <strong>Finish a merge later</strong>
+                <span>Compare both versions. Save when you’re ready.</span>
               </figcaption>
             </figure>
 

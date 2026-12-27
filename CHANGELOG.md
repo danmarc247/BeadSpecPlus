@@ -50,6 +50,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Dates and times are handled by `jiff`. It replaces `chrono`, which is no longer maintained.
 
 ### Fixed
+- Leaving an issue no longer submits an unfinished merge or an untouched restored draft. Readers see the stored fields. On phones, scroll past the header to compare versions and use the title buttons to save, retry or cancel.
 - On phones, browser Back restores the last search even when you open an issue immediately after typing.
 - If a project changes between dependency reads, the graph keeps the previous results and offers a retry.
 - The history of an issue lists its creation before the first comment, also when Beads rounds the two dates differently
