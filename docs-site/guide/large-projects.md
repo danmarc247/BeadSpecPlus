@@ -10,6 +10,8 @@ The issue list renders the rows in view and a small buffer on either side. Above
 
 In [OpenSpec → Clean up](./features/openspec-browser.md#cleaning-up-finished-plans), desktop and Web View search the loaded archive names before displaying up to 20 results. Searching and changing pages do not request plan documents or issues. In Web View, **Load issues for review** fetches the project’s issues separately.
 
+The flagged issue review filters the loaded issues locally and shows 20 matches per page. The first search builds an index of IDs, titles, assignees and plan labels. Later searches reuse it until the reviewed rows change. Desktop renders kept issues only when you expand **Still needed**.
+
 ## Dependency lists
 
 The [dependency list](./features/dependency-graph.md#the-list) renders only nearby rows when more than 100 match. Search and filters run on loaded summaries. Expanding a branch can fetch more summaries. Web View requests up to 512 IDs at a time and checks that every response belongs to the same project revision.

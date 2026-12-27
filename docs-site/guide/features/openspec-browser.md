@@ -201,9 +201,13 @@ If the epic of an archived change is still open, BeadSpec+ offers to close it.
 - they are in progress, but were not changed for 14 days
 - they have no assignee and were not changed for 90 days
 
-Deferred issues and the steps of workflow runs are not listed. Paused issues are only listed if their change is archived or missing. Select issues and choose **Close** or **Still needed**. Closing can be undone. An issue that is still needed is listed again only when there is a new reason. BeadSpec+ stores this on your computer, not in Beads.
+Deferred issues and the steps of workflow runs are not listed. Paused issues are only listed if their change is archived or missing. Search by issue ID, title, assignee or plan name. Choose a reason to narrow the results. The issue search and archive search are independent.
 
-Open a flagged issue by its ID. Choose **Back to Clean up** above the issue tabs to return to the review. The archive search, age and page are restored. Desktop clears checked items, so you can review the new selection before a bulk action.
+![Desktop Clean up filtered to a single issue whose plan is missing](../../public/screenshots/flagged-issues.webp)
+
+On desktop, **Select page** checks up to 20 visible issues. Changing the page or either issue filter clears the checks. Choose **Close** or **Still needed** for checked issues. Expand **Still needed** to browse kept issues with the same filters and a separate page number. Closing can be undone. An issue that is still needed is listed again only when there is a new reason. BeadSpec+ stores this on your computer, not in Beads.
+
+Open a flagged issue by its ID. Choose **Back to Clean up** above the issue tabs to return to the review. The review restores both searches, the age and reason filters, and your pages. Desktop clears checked items, so you can review the new selection before a bulk action.
 
 ![Back to Clean up above a flagged issue in the desktop workspace](../../public/screenshots/review-return.webp)
 

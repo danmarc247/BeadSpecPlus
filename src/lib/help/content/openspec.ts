@@ -189,7 +189,7 @@ If OpenSpec refuses, the dialog names the reason. It leads to what has to be cor
       kind: 'explain',
       title: 'Issues that look forgotten',
       text: {
-        manager: `Some issues stay open although the work is done or was given up. **Clean up** in the OpenSpec view lists open issues that look like this, each with the reason. Open an issue and choose **Back to Clean up** to continue reviewing. Check the issues again before a bulk action.
+        manager: `Some issues stay open although the work is done or was given up. **Clean up** in the OpenSpec view lists open issues that look like this, each with the reason. Search by issue ID, title, assignee or plan. Choose a reason to narrow the results. **Select page** checks up to 20 issues. Changing pages or filters clears the checks. Open an issue and choose **Back to Clean up** to continue reviewing. Check the issues again before a bulk action.
 
 A long time without a change does not mean that an issue is unimportant. Ask the person who worked on it. Then close the issue, or choose **Still needed**. It is listed again only when there is a new reason.
 
@@ -200,7 +200,7 @@ BeadSpec+ closes nothing without asking you, and you can undo it.`,
 - It is in progress, but was not changed for 14 days.
 - It has no assignee and was not changed for 90 days.
 
-Use **Back to Clean up** from an issue to restore the review, including the archive filters. Bulk selections are cleared.
+Search across issue IDs, titles, assignees and plan names, then filter by reason. **Select page** checks up to 20 issues. Changing pages or filters clears the checks. **Back to Clean up** restores both sets of filters and leaves issues unchecked.
 
 Deferred issues and workflow steps are left out. Paused ones are listed only for the first sign. **Still needed** hides an issue until there is a new reason. This is stored in BeadSpec+ on this computer, not in Beads. Closing asks first and can be undone.`,
       },

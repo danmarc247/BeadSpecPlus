@@ -113,6 +113,18 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'flagged-issues', query: { leftovers: 'on' },
+    prepare: async page => {
+      await openView(page, 'OpenSpec')
+      await openTab(page, 'Clean up')
+      const filter = page.getByRole('combobox', { name: 'Reason for review' })
+      await filter.selectOption('gone')
+      await filter.evaluate(el => el.closest('section')?.scrollIntoView({ block: 'center' }))
+      await filter.blur()
+      await expect(page.getByText('1 of 4 flagged')).toBeVisible()
+    },
+  },
+  {
     name: 'archive-review', query: { leftovers: 'on' },
     prepare: async page => {
       await openView(page, 'OpenSpec')

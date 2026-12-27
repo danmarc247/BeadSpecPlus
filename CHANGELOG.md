@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search flagged issues by ID, title, assignee or plan in OpenSpec Clean up. Filter by reason and browse 20 issues at a time. Desktop bulk actions apply only to checked issues on the current page.
 - Return from a flagged issue to OpenSpec Clean up on desktop and in Web View. The review remembers your pages, archive search and age filter. Desktop clears bulk selections.
 - Search archived OpenSpec plans across pages on desktop and in Web View. Clean up shows 20 matches at a time and offers issue review before the archive. Desktop clears checked plans when the search or age changes.
 - Jump to a numbered row in long issue lists on desktop and phones. Sorting returns to the top and keeps checked issues. Searches with no matches now retain the chosen sort.

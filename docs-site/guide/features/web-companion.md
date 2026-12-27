@@ -173,7 +173,11 @@ Under **Archived changes**, search folder names across all pages. For example, e
 
 In a Beads project, **Load issues for review** loads the full project list. Each flagged issue includes [the reason it appears](./openspec-browser.md#cleaning-up-finished-plans). Tap its ID to open it. Editors can update individual issues in granted projects. Use the desktop app for validation, agent prompts, archiving, deletion, bulk closing and marking work **Still needed**.
 
-After opening a flagged issue, choose **Back to Clean up** above the tabs. On a phone, browser **Back** also works. The review restores the archive search, age filter and pages. If the issue is still flagged, the review focuses its ID, even if a refresh moved it to another page.
+Use **Search flagged issues** to find an ID, title, assignee or plan. Choose **Archived plan**, **Missing plan**, **Stalled work** or **Unassigned and idle** to narrow the results. For example, `Sam pier` finds Sam’s issues linked to a plan named `repair-pier-lights`. This search leaves the archive search alone. Both links can browse 20 matches per page.
+
+<img src="../../public/screenshots/mobile-flagged-issues.webp" alt="Web View showing 21 of 1000 flagged issues after searching for Sam pier and choosing Archived plan" width="300" />
+
+After opening a flagged issue, choose **Back to Clean up** above the tabs. On a phone, browser **Back** also works. The review restores both searches, the reason and age filters, and the pages. If the issue still matches, the review focuses its ID, even if a refresh moved it to another page.
 
 <img src="../../public/screenshots/mobile-review-return.webp" alt="Back to Clean up above a flagged issue on a phone" width="300" />
 
