@@ -59,6 +59,7 @@ describe('tokens for space and size', () => {
   })
 
   it('makes everything that can be pressed at least 44 pixels high with touch', () => {
-    for (const name of ['--control-h-sm', '--control-h', '--control-h-lg', '--target-min']) expect(pixels(touch[name]), name).toBeGreaterThanOrEqual(44)
+    expect(touch['--target-min']).toBe('var(--target-touch)')
+    for (const name of ['--control-h-sm', '--control-h', '--control-h-lg', '--target-touch']) expect(pixels(touch[name]), name).toBeGreaterThanOrEqual(44)
   })
 })

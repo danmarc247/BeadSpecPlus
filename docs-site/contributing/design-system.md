@@ -38,6 +38,7 @@ In a class name, write the variable in parentheses: `gap-(--space-stack)`, `px-(
 | `--control-h` | 32 | Buttons, fields and menus |
 | `--control-h-lg` | 40 | Setup, main action of a page |
 | `--target-min` | 24 | Smallest area that can be pressed |
+| `--target-touch` | 44 | Width and height of a phone control, also used to reserve space beside an issue title |
 | `--row-h`, `--row2-h` | 40, 60 | Rows with one and two lines |
 | `--icon-sm`, `--icon-md`, `--icon-lg` | 12, 16, 20 | Icons |
 | `--width-text` | 72 characters | Reading text |
