@@ -2149,16 +2149,19 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     const toggle = page.getByRole('button', { name: /^Live refresh:/ })
     const interval = page.getByRole('button', { name: /^Live refresh interval:/ })
     await expect(toggle).toHaveAttribute('aria-pressed', 'false')
-    for (const control of [toggle, interval]) {
-      expect(await control.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
+    // WebKit can report fractional bounds while the mobile drawer settles.
+    const expectTouchTarget = async (control: typeof toggle) => {
+      await expect.poll(() => control.evaluate(el => {
+        const { width, height } = el.getBoundingClientRect()
+        return Math.min(width, height)
+      })).toBeGreaterThanOrEqual(44)
     }
+    for (const control of [toggle, interval]) await expectTouchTarget(control)
     await interval.tap()
     const choices = page.getByRole('radiogroup', { name: 'Refresh interval' })
     await expect(choices).toBeInViewport({ ratio: 1 })
     await expect(choices.getByRole('radio')).toHaveCount(3)
-    for (const option of await choices.getByRole('radio').all()) {
-      expect(await option.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
-    }
+    for (const option of await choices.getByRole('radio').all()) await expectTouchTarget(option)
     await choices.getByRole('radio', { name: /Every 30 seconds/ }).tap()
     const probe = page.waitForResponse('**/api/invoke/get_issue_revision')
     await toggle.tap()
