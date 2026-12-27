@@ -16,6 +16,12 @@ The bar above the list counts the issues by status. Click a status to filter by 
 
 An open issue with a due date shows it next to its ID. Once the date has passed, the row says by how many days, in amber. Work that is due on a day is overdue from the next day.
 
+## Sort issues
+
+In **All**, **Focus** or **Ready**, choose **Updated** to put the most recently changed issue first. Choose it again to find the oldest updates. Dates are compared across time zones. Issues without a usable update date stay at the end either way.
+
+**Title** and **Status** start in alphabetical order. **Priority** starts with P0. The arrow shows the current direction. Sorting changes the order inside each group and keeps your filters. Saved views leave the sort order out.
+
 ## Grouping
 
 Use the **Group** selector in the toolbar to choose the grouping:

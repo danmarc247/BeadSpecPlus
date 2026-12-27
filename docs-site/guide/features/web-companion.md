@@ -282,6 +282,10 @@ The menus show counts for the current search and other filters. Search names or 
 
 **Labels** and **Due** appear when the project has those values. Choose **Group** to organize a list or **Columns** to change the Board. Tap **Filters** again to make more room for issues. A dot marks active filters or list grouping.
 
+In **All**, **Focus** or **Ready**, tap **Updated** above the rows for the latest changes in each group. Tap again to reverse the order. [Sorting](./task-list.md#sort-issues) works for readers and editors. It keeps the search and uses the issues already on your phone.
+
+<img src="../../public/screenshots/mobile-issue-sort.webp" alt="Web View showing three issues matching Review, with Updated selected and a down arrow for newest first" width="300" />
+
 Tap **Filters → Saved views** to [save a search and its filters](./task-list.md#save-an-issue-search). Enter a name and tap **Save**. Tap that name in another work mode to restore the filters. Reuse the name to update it, or tap the trash icon to delete it.
 
 <img src="../../public/screenshots/mobile-saved-views.webp" alt="A reader searching 401 saved views with eight names per page" width="300" />

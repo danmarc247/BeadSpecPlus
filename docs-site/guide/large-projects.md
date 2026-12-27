@@ -46,6 +46,8 @@ For each open project, the Rust backend maintains one in-memory snapshot of the 
 
 In the 0.7 preview, desktop and Web View reuse the snapshot’s priority order when you filter issues. Reversing priority keeps the newest issues first within each group. If a creation date is missing or unreadable, the app sorts the list again. Web View still downloads all matching issues.
 
+The issue list checks priority order in one pass. When the rows are already in order it reuses the array. Sorting by [**Updated**](./features/task-list.md#sort-issues) reads each timestamp once per sort. Switching the sort field or direction sends no extra issue request.
+
 **Assignee** and **Type** count matching issues only when you open their menus. Each shows up to 12 choices at a time. Searching these choices and changing pages use the loaded issues without contacting the server.
 
 How the snapshot updates depends on the project configuration:

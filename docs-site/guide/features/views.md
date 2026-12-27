@@ -54,6 +54,8 @@ The choices are saved for each project and view.
 
 Shows every issue in the project. The filter bar narrows the list by status, assignee, issue type, priority, due date, label or text. [Save a search](./task-list.md#save-an-issue-search) to reuse its filters in any of the four work modes.
 
+In All, Focus and Ready, [sort the list](./task-list.md#sort-issues) by **Title**, **Updated**, **Status** or **Priority**. Choose **Updated** to start with recent changes.
+
 ## Focus
 
 Shows the issues assigned to you. The name is set in **Settings → Your view → Your name**.

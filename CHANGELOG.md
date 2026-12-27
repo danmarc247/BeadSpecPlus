@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Sort issues by last update on desktop and in Web View. Phone users can tap full-size controls for Title, Updated, Status and Priority. The list skips a redundant copy and sort when priority order already matches.
 - Search and page saved views on desktop and phones. Web View now merges edits from different tabs so one tab no longer overwrites another tab’s list. Use **Retry saving** after a local storage error.
 - Save a named issue search and its filters for one project. Reopen, update or delete it from All, Focus, Ready or Board on desktop and in Web View.
 - Filter lists and the Board by assignee, unassigned work and issue type on desktop and in Web View. Search long menus or browse 12 choices at a time.
