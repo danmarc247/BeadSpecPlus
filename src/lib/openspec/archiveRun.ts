@@ -28,20 +28,26 @@ interface RunOptions {
 const problemOf = (preview: ArchivePreview): string | null =>
   preview.refusal ? describeRefusal(preview.refusal) : (preview.unfinished_tasks ? 'It has unfinished tasks now.' : null)
 
-/** Tries each change on a copy of the specs. Never rejects. */
+/** Each preview starts OpenSpec on its own copy of the specs. */
+const PREVIEWS_AT_ONCE = 4
+
+/** Tries each change on a copy of the specs. The results are in the order of the names. Never rejects. */
 export async function previewChanges(project: string, names: readonly string[], { signal, onProgress }: RunOptions = {}): Promise<ChangePreview[]> {
-  const previews: ChangePreview[] = []
-  for (const name of names) {
-    if (signal?.aborted) break
-    try {
-      const preview = await unwrap(commands.previewArchive(project, name))
-      previews.push({ name, preview, problem: problemOf(preview) })
-    } catch (error) {
-      previews.push({ name, preview: null, problem: errorMessage(error) })
+  const previews = new Map<string, ChangePreview>()
+  const waiting = [...names]
+  const work = async () => {
+    for (let name = waiting.shift(); name !== undefined && !signal?.aborted; name = waiting.shift()) {
+      try {
+        const preview = await unwrap(commands.previewArchive(project, name))
+        previews.set(name, { name, preview, problem: problemOf(preview) })
+      } catch (error) {
+        previews.set(name, { name, preview: null, problem: errorMessage(error) })
+      }
+      onProgress?.(previews.size)
     }
-    onProgress?.(previews.length)
   }
-  return previews
+  await Promise.all(Array.from({ length: PREVIEWS_AT_ONCE }, work))
+  return names.flatMap(name => previews.get(name) ?? [])
 }
 
 /** What archiving does to the requirements. The texts around them differ once another change was archived. */

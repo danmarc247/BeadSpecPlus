@@ -51,6 +51,24 @@ describe('archiving several changes', () => {
     expect(progress).toEqual([1, 2])
   })
 
+  it('previews at most four at once and keeps the order', async () => {
+    let running = 0
+    let most = 0
+    mockBackend({ handlers: { preview_archive: async ({ change }) => {
+      most = Math.max(most, ++running)
+      // The first ones take the longest.
+      await new Promise(done => setTimeout(done, 12 - Number(change)))
+      running--
+      return preview(String(change))
+    } } })
+    const names = Array.from({ length: 10 }, (_, i) => String(i))
+    const progress: number[] = []
+    const previews = await previewChanges('/p', names, { onProgress: done => progress.push(done) })
+    expect(previews.map(({ name }) => name)).toEqual(names)
+    expect(progress).toEqual(names.map(name => Number(name) + 1))
+    expect(most).toBe(4)
+  })
+
   it('leaves out a change whose effect is different now, and goes on with the next', async () => {
     const { log } = backend((name, archived) => name === 'b' && archived.length > 0 ? { merges: [{ id: 'berths', before: spec('Base', 'a'), after: spec('Base') }] } : {})
     const results = await archiveChanges('/p', await previewChanges('/p', ['a', 'b', 'c']))
