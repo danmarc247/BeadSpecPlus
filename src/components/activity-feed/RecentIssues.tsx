@@ -10,7 +10,7 @@ import { NoMatches } from '../filters/NoMatches'
 import { ViewFilterBar } from '../filters/ViewFilterBar'
 import { Button } from '../ui/Button'
 import { StatusDot } from '../ui/StatusDot'
-import { RECENT_LIMIT, recentFilters, recentIssues, type RecentIssue } from './recentIssues'
+import { RECENT_LIMIT, recentFilters, recentIssues, type RecentIssue } from './recentIssueRows'
 
 const PAGE_SIZE = 20
 const EMPTY: RecentIssue[] = []

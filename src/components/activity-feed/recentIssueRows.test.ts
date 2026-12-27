@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { Task } from '../../bindings'
-import { recentIssues } from './recentIssues'
+import { recentIssues } from './recentIssueRows'
 
 function issue(id: string, updated_at: string, is_system = false): Task {
   return { id, title: 'Booking', updated_at, is_system, created_at: updated_at, priority: 2,
