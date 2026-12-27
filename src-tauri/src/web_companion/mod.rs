@@ -16,6 +16,7 @@ mod git;
 pub(crate) use editor::Editor;
 mod http;
 mod observer;
+mod plans;
 #[cfg(test)]
 mod tests;
 

@@ -11,7 +11,7 @@ const WEB_COMMANDS = new Set([
   'search_tasks', 'find_similar_issues', 'list_ready_issues', 'get_progress_overview',
   'get_needs_you', 'list_replies', 'create_issue', 'change_issues', 'add_comment', 'send_comment',
   'get_city_needs', 'get_session_question', 'answer_city_session',
-  'list_changes', 'list_change_summaries', 'read_main_specs', 'check_spec_coverage', 'build_task_context_pack',
+  'list_changes', 'list_change_summaries', 'read_change_artifact', 'read_main_specs', 'check_spec_coverage', 'build_task_context_pack',
   'web_companion_status', 'list_observed_projects', 'add_observed_project', 'remove_observed_project',
   'get_multi_project_overview', 'list_environments', 'check_environment_health', 'list_cli_commands',
   'list_ssh_hosts', 'list_wsl_distributions', 'list_running_work', 'list_agent_runs',

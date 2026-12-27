@@ -8,6 +8,7 @@ export interface OpenSpecState {
   tab?: 'specs' | 'cleanup'  // omit for the list of changes
   spec?: string  // open main spec
   change?: string  // open change
+  artifact?: string  // document within the open browser change
   section?: 'overview' | 'requirements' | 'agent' | 'code'  // omit to let the change decide
   requirement?: string  // key of the requirement to show first
 }

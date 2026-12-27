@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { useAppStateValue, useSetAppState } from '../contexts/HashStateContext'
 import type { AppView } from '../lib/hashState'
+import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import { useBoard } from '../stores/board'
 import { activeTabId, useWorkspaceStore } from '../stores/workspace'
 import { useNavigationHistory } from './useNavigationHistory'
@@ -41,9 +42,13 @@ export function useOpenTask() {
   }, [showWorkspace])
 
   const openDoc = useCallback((change: string, artifact: string) => {
+    if (isWebCompanionBrowser()) {
+      setState({ view: 'changes', openspec: { change, artifact } })
+      return
+    }
     showWorkspace()
     useWorkspaceStore.getState().openDocTab(change, artifact)
-  }, [showWorkspace])
+  }, [setState, showWorkspace])
 
   /** Return to an earlier issue of the trail; by default the previous one. */
   const goBack = useCallback((index?: number) => {

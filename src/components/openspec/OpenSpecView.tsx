@@ -10,6 +10,7 @@ import { isSample } from '../../lib/learn/sample'
 import { viewOnlyExplanation } from '../../lib/projectGovernance'
 import { cn } from '../../lib/cn'
 import { openProjectPrompt } from '../../stores/changePrompt'
+import { BrowserPlan } from '../workspace/OpenSpecDocPanel'
 import { ChangesBrowser } from '../changes-browser/ChangesBrowser'
 import { LearnButton } from '../learn/LearnButton'
 import { OpenSpecSetup } from '../setup/OpenSpecSetup'
@@ -61,7 +62,9 @@ function ProjectOpenSpec({ project }: { project: string }) {
 
   return (
     <div data-tour="openspec-workspace" className="@container h-full">
-      {change && <ChangePage key={change} project={project} change={change} section={section} requirement={requirement} onNavigate={navigate} />}
+      {change && (isWebCompanionBrowser()
+        ? <BrowserPlan key={change} project={project} change={change} selected={state.openspec?.artifact} preferSpec={section === 'requirements'} onNavigate={navigate} />
+        : <ChangePage key={change} project={project} change={change} section={section} requirement={requirement} onNavigate={navigate} />)}
       {/* The lists stay mounted below an open change, so going back keeps the search and position. */}
       <Tabs.Root
         value={tab} onValueChange={value => navigate(value === 'specs' || value === 'cleanup' ? { tab: value } : {})}

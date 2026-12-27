@@ -25,7 +25,7 @@ fn hex_hash(bytes: &[u8]) -> String {
 }
 
 /// Accept a change folder name. It becomes a path component and a command argument.
-pub(super) fn check_change_name(name: &str) -> Result<(), String> {
+pub(crate) fn check_change_name(name: &str) -> Result<(), String> {
     let valid = !name.is_empty()
         && name.len() <= 255
         && !name.starts_with(['-', '.'])

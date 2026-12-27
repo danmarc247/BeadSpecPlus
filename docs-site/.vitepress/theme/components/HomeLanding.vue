@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
               Run BeadSpec+ in WSL and open its private link in your Windows browser. If you see a token prompt, <a class="ds-link" :href="withBase('/guide/features/web-companion#where-do-i-get-a-token')">follow the sign-in instructions</a>. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
             </p>
             <p class="ds-lead">
-              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, tap Ready for available work or use Back to return to your place in the list. Browser tabs share a project snapshot on the server. Refresh skips downloading an unchanged issue list.
+              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, tap Ready for available work or use Back to return to your place in the list. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read an OpenSpec plan</a> without downloading every issue.
             </p>
 
             <div class="ds-remote-cmds">
@@ -496,18 +496,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the phone sign-in instructions"
-                @click="openLightbox('/screenshots/mobile-connect.webp', 'Web View sign-in screen with a command to obtain the reader token')"
+                aria-label="Enlarge the OpenSpec proposal"
+                @click="openLightbox('/screenshots/mobile-plan.webp', 'Reservation proposal with links to design, tasks and spec changes')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-connect.webp')"
-                  alt="Web View sign-in screen with a command to obtain the reader token"
+                  :src="withBase('/screenshots/mobile-plan.webp')"
+                  alt="Reservation proposal with links to design, tasks and spec changes"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Connect from your phone</strong>
-                <span>Copy the reader command or open the editor instructions.</span>
+                <strong>Read a plan</strong>
+                <span>Compare the proposal with its tasks and spec changes.</span>
               </figcaption>
             </figure>
           </div>

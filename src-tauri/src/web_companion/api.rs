@@ -336,6 +336,7 @@ async fn dispatch_invoke(
         "web_git_summary" => super::git::summary(ctx, args).await,
         "web_city_overview" => super::city::overview(ctx, args).await,
         "web_run_costs" => super::costs::summary(ctx, args).await,
+        "read_change_artifact" => super::plans::document(ctx, args).await,
         "web_companion_status" => {
             let observed = ctx.observed_projects.read().await.clone();
             let spa_available = ctx

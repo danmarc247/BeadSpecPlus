@@ -54,11 +54,25 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 In the 0.7 preview, open **Needs you**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
 
-In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Opening a change or expanding **View tasks** can load the issue list. Use the desktop to create, validate or import a plan.
+In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Choose [Read plan](#read-a-plan) to open the documents without loading all the issues. Opening the linked epic takes you to the issue workspace.
 
 In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
 
 When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+
+### Read a plan
+
+In the 0.7 preview, open **OpenSpec → Changes**. On a phone, find **OpenSpec** under **More**. Choose the change name or **Read plan** for the first available document. You can also choose a file directly on its card.
+
+Use the document buttons to switch between the proposal, design, tasks and proposed changes to individual specs. **Changes** takes you back to the list. Bookmark a file after connecting and select the same project when you return. The bookmark does not grant access.
+
+| Changes | Proposal |
+|---|---|
+| ![Quay change cards with separate plan and issue progress](../../public/screenshots/mobile-changes.webp) | ![The reservation proposal with design, tasks and spec buttons above it](../../public/screenshots/mobile-plan.webp) |
+
+Reader and editor links both give read-only access to these files. The server reads one UTF-8 Markdown file at a time, up to 8 MiB, from an active or archived change under the approved project’s local `openspec/changes/` directory. It supports `proposal.md`, `design.md`, `tasks.md`, Markdown task files below `tasks/` and `specs/<capability>/spec.md`. Linked files and folders are excluded.
+
+Use desktop for external planning stores, other custom task paths, review decisions, validation, imports and edits. When a document cannot load, try another file or choose **Retry** after checking the project on the host.
 
 ### Switch projects
 
@@ -111,9 +125,7 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 |---|---|---|
 | ![Harbor issue list](../../public/screenshots/mobile-work.webp) | ![Back to the list above the open reservation issue](../../public/screenshots/mobile-detail.webp) | ![A matching reservation issue appears while typing](../../public/screenshots/mobile-create.webp) |
 
-In **More → OpenSpec → Changes**, each card puts the change name above the status, linked epic and saved cost on narrow screens.
-
-![Quay’s Changes list in portrait with the cost and progress for reserve-a-berth](../../public/screenshots/mobile-changes.webp)
+[Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
 
 ### Connect your phone with Tailscale
 

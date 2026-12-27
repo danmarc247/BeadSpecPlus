@@ -31,3 +31,5 @@
 - [x] 2.25 Skip issue downloads for browser change costs and keep Changes open across compatible projects.
 - [x] 2.26 Keep change names and costs visible on narrow cards and limit the browser toolbar to supported actions.
 - [x] 2.27 Check revisions on tab resume and avoid parallel automatic full downloads.
+- [x] 2.28 Serve bounded, scoped change documents and reuse the Markdown reader for browser plan navigation.
+- [x] 2.29 Check the landing page gallery and installation commands at phone widths.

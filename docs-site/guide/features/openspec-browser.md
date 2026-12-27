@@ -6,7 +6,7 @@ The OpenSpec view shows the change proposals and specs of a project, together wi
 
 In the 0.7 preview, opening **Specs** directly leaves the **Changes** list unloaded. Once you visit **Changes**, switching to **Specs** and back keeps your search and scroll position.
 
-In [Web View](./web-companion.md#open-a-view-without-downloading-all-issues), both lists open without downloading every issue. The **Changes** cards show costs from saved runs by change name. Switch to another OpenSpec project to compare its changes. Use the desktop for validation, imports and new changes.
+In [Web View](./web-companion.md#open-a-view-without-downloading-all-issues), both lists open without downloading every issue. The **Changes** cards show costs from saved runs by change name. Switch to another OpenSpec project to compare its changes. Choose [Read plan](./web-companion.md#read-a-plan) to read the documents of an active or archived change in the project folder. Use the desktop for external stores, review decisions, validation, imports and new changes.
 
 ## What is OpenSpec?
 

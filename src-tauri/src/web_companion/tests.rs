@@ -630,6 +630,7 @@ async fn metadata_requires_a_host_project_even_after_http_observer_addition() {
     invoke(addr, &reader, "add_observed_project", &args).await;
     for command in [
         "web_run_costs",
+        "read_change_artifact",
         "web_city_overview",
         "web_git_summary",
         "search_tasks",
@@ -707,5 +708,74 @@ async fn issue_lists_match_the_desktop_and_demo_cases_over_http() {
             case["name"]
         );
     }
+    companion.stop().await;
+}
+
+#[tokio::test]
+async fn plan_documents_are_bounded_and_stay_under_the_granted_change() {
+    use std::fs;
+    let project = tempfile::tempdir().unwrap();
+    let path = crate::db::pool::canonical_path(project.path().to_str().unwrap()).unwrap();
+    let changes = project.path().join("openspec/changes");
+    let plan = changes.join("harbor");
+    fs::create_dir_all(plan.join("specs/port/berths")).unwrap();
+    fs::create_dir_all(changes.join("archive/2026-01-01-old")).unwrap();
+    fs::write(plan.join("proposal.md"), "# Reserve a berth").unwrap();
+    fs::write(plan.join("specs/port/berths/spec.md"), "Nested delta").unwrap();
+    fs::write(
+        changes.join("archive/2026-01-01-old/tasks.md"),
+        "Archived tasks",
+    )
+    .unwrap();
+    let other = project.path().join("private.md");
+    fs::write(&other, "Not a plan").unwrap();
+    fs::hard_link(&other, plan.join("design.md")).unwrap();
+    fs::File::create(plan.join("tasks.md"))
+        .unwrap()
+        .set_len(8 * 1024 * 1024 + 1)
+        .unwrap();
+    #[cfg(unix)]
+    std::os::unix::fs::symlink(project.path(), plan.join("tasks")).unwrap();
+    let companion = WebCompanion::default();
+    let started = companion.start(None, Some(0), None).await.unwrap();
+    let addr = started.bind_addr.unwrap().parse().unwrap();
+    let reader = started.token.unwrap();
+    companion.add_observed_project(&path).await.unwrap();
+    let read = |change: &str, artifact: &str| {
+        let args = serde_json::json!({"projectPath":path, "change":change, "artifact":artifact})
+            .to_string();
+        let token = &reader;
+        async move { invoke(addr, token, "read_change_artifact", &args).await }
+    };
+    assert!(read("harbor", "proposal.md")
+        .await
+        .contains("# Reserve a berth"));
+    assert!(read("harbor", "specs/port/berths/spec.md")
+        .await
+        .contains("Nested delta"));
+    assert!(read("2026-01-01-old", "tasks.md")
+        .await
+        .contains("Archived tasks"));
+    for (change, file) in [
+        ("harbor", "design.md"),
+        ("harbor", "tasks.md"),
+        ("harbor", "tasks/private.md"),
+        ("harbor", "../private.md"),
+        ("harbor", "tasks/../../private.md"),
+        ("harbor", "tasks/.hidden.md"),
+        ("harbor", "private.md"),
+        ("harbor", "tasks/config.yaml"),
+        ("archive", "tasks.md"),
+        ("../harbor", "proposal.md"),
+        ("harbor", "specs/../spec.md"),
+    ] {
+        let reply = read(change, file).await;
+        assert!(reply.contains("unavailable in Web View"), "{reply}");
+        assert!(!reply.contains("Not a plan"));
+    }
+    companion.remove_observed_project(&path).await.unwrap();
+    assert!(read("harbor", "proposal.md")
+        .await
+        .contains("Project metadata is not available"));
     companion.stop().await;
 }

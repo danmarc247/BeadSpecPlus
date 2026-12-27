@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useSetAppState } from '../../contexts/HashStateContext'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { useActiveProject, useHasBeads } from '../../hooks/useProject'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { formatRelative } from '../../lib/format/date'
 import { STATUS_PALETTE } from '../../lib/palettes'
 import { Tooltip } from '../ui/Tooltip'
@@ -136,7 +137,10 @@ export function ChangeCard({ summary, isReadOnly = false, changesBySlug, cost, n
   const upstream = beads.state === 'imported' ? beads.upstream : []
   const downstream = beads.state === 'imported' ? beads.downstream : []
 
+  const browser = isWebCompanionBrowser()
+  const readPlan = () => setState({ openspec: { change: change.name } })
   const openDashboard = () => {
+    if (browser) return readPlan()
     if (importedEpicId) openEpic(change.name, importedEpicId)
   }
 
@@ -156,11 +160,11 @@ export function ChangeCard({ summary, isReadOnly = false, changesBySlug, cost, n
     >
       {/* Header row */}
       <div className="flex flex-wrap items-center gap-2">
-        {importedEpicId ? (
+        {browser || importedEpicId ? (
           <Button
             variant="ghost"
             data-card
-            aria-label={`Open ${change.name} dashboard`}
+            aria-label={browser ? `Open ${change.name} plan` : `Open ${change.name} dashboard`}
             onClick={openDashboard}
             className="block h-6 min-w-0 basis-full truncate text-left @2xl:basis-auto border-0 p-0 font-mono text-(--color-fg) after:absolute after:inset-0 after:rounded-lg hover:bg-transparent active:bg-transparent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-(--color-accent-text)"
           >
@@ -226,7 +230,7 @@ export function ChangeCard({ summary, isReadOnly = false, changesBySlug, cost, n
         {beadsTotal > 0 && (
           <ProgressBar done={beadsDone} total={beadsTotal} color="green" label="beads" />
         )}
-        {importedEpicId && (
+        {!browser && importedEpicId && (
           <div>
             <Button
               variant="ghost"
@@ -297,10 +301,10 @@ export function ChangeCard({ summary, isReadOnly = false, changesBySlug, cost, n
           <Button
             variant="secondary"
             size="xs"
-            aria-label={`Review ${change.name}`}
-            onClick={(e) => { e.stopPropagation(); setState({ openspec: { change: change.name } }) }}
+            aria-label={browser ? `Read ${change.name}` : `Review ${change.name}`}
+            onClick={(e) => { e.stopPropagation(); readPlan() }}
           >
-            Review
+            {browser ? 'Read plan' : 'Review'}
           </Button>
         </div>
       </div>

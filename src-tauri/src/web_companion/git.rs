@@ -54,7 +54,7 @@ pub(super) mod local {
         Some(unsafe { File::from_raw_fd(fd) })
     }
 
-    fn text(parent: &File, name: &str, limit: u64) -> Option<String> {
+    pub(in crate::web_companion) fn text(parent: &File, name: &str, limit: u64) -> Option<String> {
         let file = child(parent, name, false)?;
         let metadata = file.metadata().ok()?;
         if !metadata.is_file() || metadata.nlink() != 1 || metadata.len() > limit {

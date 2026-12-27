@@ -306,8 +306,76 @@ test.beforeEach(async ({ page, browserName }, info) => {
   }
 })
 
+const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-windows'].map((slug, index) => ({
+  info: {
+    name: slug, slug, is_archived: false, has_proposal: true, has_design: true, has_tasks: true,
+    task_files: ['tasks.md'], last_modified: '1798243200', specs: ['reservations'],
+  },
+  tasks: { state: 'counted', done: index + 1, total: 5 },
+  beads: { state: 'imported', done: index + 1, total: 5, epic_id: 'H-' + (index + 1), upstream: [], downstream: [] },
+}))
+
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
+
+  test('read a plan and reopen a document without loading the issue list', async ({ page, context, baseURL }) => {
+    const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
+    const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
+    const documents: string[] = []
+    const lists: string[] = []
+    await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+    await page.route('**/api/**', route => {
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      const command = new URL(route.request().url()).pathname.split('/').pop()
+      if (command === 'events') return route.continue()
+      const path = route.request().postDataJSON()?.projectPath
+      switch (command) {
+        case 'list_projects': return ok([project])
+        case 'connect_project': return ok(project)
+        case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
+        case 'web_project_permission': return ok('normal')
+        case 'list_change_summaries': return ok({ changes: planChanges, beads_error: null })
+        case 'read_change_artifact': {
+          const { change, artifact } = route.request().postDataJSON()
+          documents.push([path, change, artifact].join('/'))
+          if (artifact === 'proposal.md') return ok('# Reserve a berth')
+          if (artifact === 'tasks.md') return ok('# Booking tasks\n\n- [x] Show available berths')
+          if (artifact === 'specs/reservations/spec.md') return ok('# Reservation rules')
+          return route.fulfill({ json: { status: 'error', error: 'Unavailable' } })
+        }
+        case 'list_tasks': lists.push(path); return ok({ tasks: [], total_count: 0, revision: 1 })
+        default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes' })))
+    const title = page.getByRole('button', { name: 'Open reserve-a-berth plan' })
+    const card = page.getByTestId('change-card').filter({ has: title })
+    await title.tap()
+    const plan = page.getByRole('region', { name: 'Change documents' })
+    await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    expect(documents).toEqual(['/work/harbor/reserve-a-berth/proposal.md'])
+    const tasks = plan.getByRole('button', { name: 'tasks.md' })
+    expect(await tasks.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+    await tasks.tap()
+    await expect(plan.getByRole('heading', { name: 'Booking tasks' })).toBeVisible()
+    expect(decodeURIComponent(page.url())).toContain('tasks.md')
+    expect(page.url()).not.toContain(TOKEN)
+    await page.reload()
+    await expect(plan.getByRole('heading', { name: 'Booking tasks' })).toBeVisible()
+    await expect(page.getByRole('button', { name: /New change|Check all|Import again/ })).toHaveCount(0)
+    await plan.getByRole('button', { name: 'design.md' }).tap()
+    await expect(plan.getByRole('alert')).toContainText('Could not load')
+    await plan.getByRole('button', { name: 'spec: reservations' }).tap()
+    await expect(plan.getByRole('heading', { name: 'Reservation rules' })).toBeVisible()
+    expect(await plan.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await plan.getByRole('button', { name: 'Changes', exact: true }).tap()
+    await expect(title).toBeVisible()
+    await card.getByRole('button', { name: 'proposal', exact: true }).tap()
+    await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    await plan.getByRole('button', { name: 'Changes', exact: true }).tap()
+    expect(lists).toEqual([])
+    expect(unexpected).toEqual([])
+  })
 
   test('copy only the sign-in commands and keep them readable without clipboard access', async ({ page }) => {
     const copied: string[] = []
@@ -623,14 +691,6 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
     project_path: '/work/' + name, project_id: name, name, prefix: '', compatible: true, schema_message: '',
   }))
   const lists: string[] = []
-  const changes = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-windows'].map((slug, index) => ({
-    info: {
-      name: slug, slug, is_archived: false, has_proposal: true, has_design: true, has_tasks: true,
-      task_files: ['tasks.md'], last_modified: '1798243200', specs: ['reservations'],
-    },
-    tasks: { state: 'counted', done: index + 1, total: 5 },
-    beads: { state: 'imported', done: index + 1, total: 5, epic_id: 'H-' + (index + 1), upstream: [], downstream: [] },
-  }))
   await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
   await page.route('**/api/**', route => {
     const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
@@ -648,8 +708,8 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
       case 'list_replies': return ok({ items: [], unchecked: 0 })
       case 'web_city_overview': return ok({ name: project?.name, agents: [], providers: [], rigs: [] })
       case 'read_main_specs': return ok([])
-      case 'list_change_summaries': return ok({ changes: project?.name === 'quay' ? changes : [], beads_error: null })
-      case 'web_run_costs': return ok([{ driver: 'codex', change_name: changes[0].info.slug, input_tokens: 80, output_tokens: 20, turns: 2, cost_usd_estimate: 1.25 }])
+      case 'list_change_summaries': return ok({ changes: project?.name === 'quay' ? planChanges : [], beads_error: null })
+      case 'web_run_costs': return ok([{ driver: 'codex', change_name: planChanges[0].info.slug, input_tokens: 80, output_tokens: 20, turns: 2, cost_usd_estimate: 1.25 }])
       case 'list_tasks': lists.push(path); return ok({ tasks: [], total_count: 0, revision: 1 })
       default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
     }
@@ -682,7 +742,7 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
   const cost = page.getByText('$1.25 · 100 tok')
   await expect(cost).toBeVisible()
   const card = page.getByTestId('change-card').filter({ has: cost })
-  const title = card.getByRole('button', { name: 'Open reserve-a-berth dashboard' })
+  const title = card.getByRole('button', { name: 'Open reserve-a-berth plan' })
   await expect(title).toBeVisible()
   expect(await title.evaluate(el => el.clientWidth >= el.scrollWidth)).toBe(true)
   expect(await cost.evaluate(el => {

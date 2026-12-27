@@ -19,7 +19,7 @@ export function KpiBar() {
 /** These browser views can open without transferring the full list just for the header. */
 function BrowserCounts() {
   const { activeView: view } = useViews()
-  const independent = useAppStateValue(state => !!independentView(view, state.openspec))
+  const independent = useAppStateValue(state => !!independentView(view, state.openspec) || (view === 'changes' && !!state.openspec?.change))
   const [requested, setRequested] = useState(false)
   if (independent && !requested) {
     return (

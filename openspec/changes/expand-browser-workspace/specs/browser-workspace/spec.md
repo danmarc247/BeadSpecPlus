@@ -177,3 +177,21 @@ When Web View becomes visible, it SHALL verify the project revision before downl
 - **WHEN** a browser tab becomes visible after the list freshness period, with or without a focus event
 - **THEN** the browser checks the revision and keeps the current list if it matches
 - **AND** a changed, unknown or failed revision check reloads the active list
+
+### Requirement: Read local OpenSpec change documents
+Readers and editors SHALL be able to open a proposal, design, tasks or delta spec from a host-approved project's active or archived change. The browser SHALL load one Markdown document at a time without requiring personal review data, agent commands or the full issue list. Review decisions remain on desktop.
+
+#### Scenario: Reading a plan on a phone
+- **WHEN** a person opens a plan, selects another document, then returns to Changes
+- **THEN** the selected document has a shareable location without a token and the previous list remains available
+
+#### Scenario: A document outside the approved folder
+- **WHEN** a request names a project added only by a browser, a hidden file, a non-plan file, a linked path or a path outside the named change
+- **THEN** the server refuses the read without returning file contents
+
+### Requirement: Portrait installation guide
+The promotional website SHALL keep the Web View screenshots and the copy controls for installation commands within the visible width on phones.
+
+#### Scenario: Reading the Web View section on a small phone
+- **WHEN** a visitor opens the landing page at 320 or 390 CSS pixels
+- **THEN** the phone gallery and the command cards fit their container without clipping
