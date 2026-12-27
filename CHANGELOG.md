@@ -65,6 +65,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Release drafts require current dependency audits. A lockfile check flags known telemetry SDKs. Automated checks watch for unexpected connections from the browser and the Linux server.
 
 ### Changed
+- Web View readers see issue facts without disabled edit buttons or a repeated access notice. Editors can assign an issue without seeing the desktop Claim button. Close and More actions have larger tap targets on phones.
 - Archiving several OpenSpec changes shows the preview sooner: four changes are tried at a time. They are still archived one after another.
 - Web View combines focus and visibility events into one revision check when you return to a tab with Live mode on. The Live switch and interval choices are easier to tap on phones.
 - Switch projects from an open plan in Web View to see the next project’s Changes list. Projects without OpenSpec open Needs you. Both paths skip the full issue download.

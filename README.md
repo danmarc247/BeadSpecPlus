@@ -78,7 +78,7 @@ In the 0.7 preview, [find a Board column](./docs-site/guide/features/web-compani
 
 ### Browser access from WSL and Linux
 
-Keep your projects on the host. [Install the headless service](#in-the-browser-on-wsl-or-a-linux-server) and open the private reader link on Windows. The service listens on `127.0.0.1`. For a remote machine, use an SSH tunnel or Tailscale Serve.
+Keep your projects on the host. [Install the headless service](#in-the-browser-on-wsl-or-a-linux-server) and open the private reader link on Windows. With **View only**, you can read issue details, follow links and copy references. The issue header leaves out editing controls. The service listens on `127.0.0.1`. For a remote machine, use an SSH tunnel or Tailscale Serve.
 
 **0.7 preview** — Give selected projects a [separate editor link](./docs-site/guide/features/web-companion.md#editor-access). Look for the **Editor** badge to create an issue, change its assignee, priority or labels, close or reopen it, and answer questions. Existing reader links stay read-only.
 

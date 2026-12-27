@@ -343,11 +343,15 @@ In **All**, **Focus** or **Ready**, tap the title to read an issue, the checkbox
 
 Open an issue from **All**. In the 0.7 preview, your browser’s **Back** button returns you to the same place in the filtered list. **Forward** reopens the last issue you viewed in that project. To stay on the list after reloading, tap **Back to the list** before you reload.
 
+Check the badge beside the project name. With **View only**, the issue header shows status, priority, assignee and any **Needs decision** flag as text. Tap the issue ID to copy a reference. Use **Labels** to search the issue’s labels. To see why editing is unavailable, tap **View only**.
+
+With **Editor**, tap the assignee or **+ assignee** to assign an issue. **Claim** is a desktop action. Both browser roles can select and copy dates, estimates and plain references. Web addresses open in a new tab. Use desktop to change those fields, design notes or acceptance criteria.
+
 The issue tabs are **Details**, **Dependencies** and **Activity**. Use the desktop for **Code changes** and **Impact**. With an editor link, tap **+** in **All** to create an issue. Check similar titles and choose a parent before tapping **Create issue**.
 
 | All | Details | New issue |
 |---|---|---|
-| ![Harbor issue list](../../public/screenshots/mobile-work.webp) | ![Back to the list above the open reservation issue](../../public/screenshots/mobile-detail.webp) | ![A matching reservation issue appears while typing](../../public/screenshots/mobile-create.webp) |
+| ![Harbor issue list](../../public/screenshots/mobile-work.webp) | ![Editor view with Close, assignee, label and description controls](../../public/screenshots/mobile-detail.webp) | ![A matching reservation issue appears while typing](../../public/screenshots/mobile-create.webp) |
 
 [Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
 

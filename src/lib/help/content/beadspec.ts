@@ -274,7 +274,7 @@ Compare cost per completed issue, spending on blocked work and prompt cache reus
       kind: 'explain',
       title: 'Open BeadSpec+ in a browser',
       text: {
-        manager: `Open the private link from the person running BeadSpec+ to view projects in your browser. A reader link lets you inspect issues. Keep the link private because it contains your access key.
+        manager: `Open the private link from the person running BeadSpec+ to view projects in your browser. With a reader link, tap an issue ID to copy a reference or tap **View only** for access details. You can read the status, priority and assignee without opening a menu. Keep the link private because it contains your access key.
 
 With an editor link you can create issues, change their status, priority, assignee or labels, edit titles and descriptions, comment and answer questions in **Needs you**. You can also resume work and close finished parents. The host chooses which projects you can edit.
 
