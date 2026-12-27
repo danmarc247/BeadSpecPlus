@@ -95,7 +95,7 @@ The browser can also show [Git checkout details and saved run costs](./docs-site
 |---|---|
 | ![Tools & Updates with pinned versions](docs-site/public/screenshots/tools-updates.webp) | ![Environments & Web View companion server](docs-site/public/screenshots/environments-web.webp) |
 
-**Large projects.** In the 0.7 preview, opening **Needs you**, **Gas City** or **OpenSpec → Specs** directly in Web View skips the full issue download. [Switch projects](./docs-site/guide/features/web-companion.md#switch-projects) to compare the same view across folders. Choose **Show issue counts** in a wide window to load totals by status. Desktop and Web View check the issue revision when you choose **Refresh**. If the list is current, it stays in memory while other data updates. When several tabs open the same project, the server reads from a shared snapshot and prepares up to two issue lists at once. [How refresh works](./docs-site/guide/large-projects.md#refreshing-a-large-issue-list)
+**Large projects.** In the 0.7 preview, opening **Needs you**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs** directly in Web View skips the full issue download. [Switch projects](./docs-site/guide/features/web-companion.md#switch-projects) to compare the same view across folders. Choose **Show issue counts** in a wide window to load totals by status. Desktop and Web View check the issue revision when you choose **Refresh**. If the list is current, it stays in memory while other data updates. When several tabs open the same project, the server reads from a shared snapshot and prepares up to two issue lists at once. [How refresh works](./docs-site/guide/large-projects.md#refreshing-a-large-issue-list)
 
 #### Web View in portrait
 

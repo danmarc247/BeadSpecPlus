@@ -13,8 +13,9 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Release drafts require current dependency audits. A lockfile check flags known telemetry SDKs. Automated checks watch for unexpected connections from the browser and the Linux server.
 
 ### Changed
-- Web View keeps Needs you, Gas City or Specs open across compatible projects. Browser history ignores selections from other projects. The phone project picker has larger touch targets and clears the search after selection.
-- Direct links to Needs you, Gas City and Specs in Web View skip the full issue list. Wide windows offer **Show issue counts**. Desktop and Web View keep the Changes list in place after you first visit it.
+- On narrow screens, OpenSpec change names and saved costs no longer overlap other labels. Web View hides desktop-only creation, tool, validation and import actions from the Changes list.
+- Web View keeps Needs you, Gas City, Changes or Specs open across compatible projects. Browser history ignores selections from other projects. The phone project picker has larger touch targets and clears the search after selection.
+- Direct links to Needs you, Gas City, Changes and Specs in Web View skip the full issue list. Wide windows offer **Show issue counts**. Desktop and Web View keep the Changes list in place after you first visit it.
 - Web View prepares up to two issue lists at once. It uses the same filter and ordering rules as desktop without copying each issue into a second list.
 - Overlapping refreshes can share a full Beads database check. Standalone servers skip personal reply scans, and project connections keep replies separate by actor.
 - Narrow windows skip the hidden start pane’s requests for ready work and Git details while you browse the issue list.

@@ -28,3 +28,5 @@
 - [x] 2.22 Verify compact picker target sizes, search reset and focused keyboard selection.
 - [x] 2.23 Run phone Web View workflows in WebKit with a reduced portrait viewport, verify interaction and document limits.
 - [x] 2.24 Reuse the desktop copy control for sign-in help and test blocked clipboard, keyboard and touch behavior.
+- [x] 2.25 Skip issue downloads for browser change costs and keep Changes open across compatible projects.
+- [x] 2.26 Keep change names and costs visible on narrow cards and limit the browser toolbar to supported actions.

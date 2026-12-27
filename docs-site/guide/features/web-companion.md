@@ -52,7 +52,9 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 ### Open a view without downloading all issues
 
-In the 0.7 preview, open **Needs you**, **Gas City** or **OpenSpec → Specs** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+In the 0.7 preview, open **Needs you**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+
+In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Opening a change or expanding **View tasks** can load the issue list. Use the desktop to create, validate or import a plan.
 
 In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
 
@@ -62,7 +64,7 @@ When multiple tabs open a large project, the server [limits how many issue lists
 
 In the 0.7 preview, choose the project name at the top. With four or more projects, type part of a name in **Filter projects**. Press Enter to open the highlighted result or tap a folder. The next time you open the picker, it shows all projects again.
 
-To compare projects, start in **Needs you**, **Gas City** or **OpenSpec → Specs**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
+To compare projects, start in **Needs you**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 
@@ -108,6 +110,10 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 | All | Details | New issue |
 |---|---|---|
 | ![Harbor issue list](../../public/screenshots/mobile-work.webp) | ![Back to the list above the open reservation issue](../../public/screenshots/mobile-detail.webp) | ![A matching reservation issue appears while typing](../../public/screenshots/mobile-create.webp) |
+
+In **More → OpenSpec → Changes**, each card puts the change name above the status, linked epic and saved cost on narrow screens.
+
+![Quay’s Changes list in portrait with the cost and progress for reserve-a-berth](../../public/screenshots/mobile-changes.webp)
 
 ### Connect your phone with Tailscale
 

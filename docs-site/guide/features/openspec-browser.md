@@ -6,6 +6,8 @@ The OpenSpec view shows the change proposals and specs of a project, together wi
 
 In the 0.7 preview, opening **Specs** directly leaves the **Changes** list unloaded. Once you visit **Changes**, switching to **Specs** and back keeps your search and scroll position.
 
+In [Web View](./web-companion.md#open-a-view-without-downloading-all-issues), both lists open without downloading every issue. The **Changes** cards show costs from saved runs by change name. Switch to another OpenSpec project to compare its changes. Use the desktop for validation, imports and new changes.
+
 ## What is OpenSpec?
 
 OpenSpec keeps written plans in the `openspec/` directory of the repository. A change has these documents:

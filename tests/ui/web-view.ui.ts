@@ -552,7 +552,7 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
     if (view === 'gascity') await expect(page.getByRole('heading', { name: 'Gas City · Harbor' })).toBeVisible()
     if (view === 'needs-you') await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
     expect(lists).toBe(0)
-    // The Needs you badge shares plan summaries. Only the Changes panel needs the full list.
+    // The Needs you badge shares plan summaries. The Changes panel stays unmounted until first use.
     const emptyChanges = page.getByText('No OpenSpec changes found')
     await expect(emptyChanges).toHaveCount(0)
     const counts = page.getByRole('button', { name: 'Show issue counts' })
@@ -563,14 +563,15 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
     if (view === 'changes') {
       await page.getByRole('tab', { name: 'Changes', exact: true }).click()
       await expect(emptyChanges).toBeVisible()
-    } else {
-      await counts.click()
-      if (fail) {
-        const retry = page.getByRole('button', { name: 'Retry issue counts' })
-        await expect(retry).toBeVisible()
-        fail = false
-        await retry.click()
-      }
+      await expect(counts).toBeVisible()
+      expect(lists).toBe(0)
+    }
+    await counts.click()
+    if (fail) {
+      const retry = page.getByRole('button', { name: 'Retry issue counts' })
+      await expect(retry).toBeVisible()
+      fail = false
+      await retry.click()
     }
     await expect.poll(() => lists).toBe(1)
     await expect(page.getByRole('button', { name: '0 issues in this project. Clear all filters' })).toBeVisible()
@@ -586,12 +587,20 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
   })
 }
 
-test('portrait project switches preserve Specs and Gas City only where available', { tag: '@phone' }, async ({ page, context, baseURL }) => {
+test('portrait project switches preserve Specs, Changes and Gas City only where available', { tag: '@phone' }, async ({ page, context, baseURL }) => {
   const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
   const projects = ['harbor', 'island', 'pier', 'quay'].map(name => ({
     project_path: '/work/' + name, project_id: name, name, prefix: '', compatible: true, schema_message: '',
   }))
   const lists: string[] = []
+  const changes = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-windows'].map((slug, index) => ({
+    info: {
+      name: slug, slug, is_archived: false, has_proposal: true, has_design: true, has_tasks: true,
+      task_files: ['tasks.md'], last_modified: '1798243200', specs: ['reservations'],
+    },
+    tasks: { state: 'counted', done: index + 1, total: 5 },
+    beads: { state: 'imported', done: index + 1, total: 5, epic_id: 'H-' + (index + 1), upstream: [], downstream: [] },
+  }))
   await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
   await page.route('**/api/**', route => {
     const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
@@ -609,7 +618,8 @@ test('portrait project switches preserve Specs and Gas City only where available
       case 'list_replies': return ok({ items: [], unchecked: 0 })
       case 'web_city_overview': return ok({ name: project?.name, agents: [], providers: [], rigs: [] })
       case 'read_main_specs': return ok([])
-      case 'list_change_summaries': return ok({ changes: [], beads_error: null })
+      case 'list_change_summaries': return ok({ changes: project?.name === 'quay' ? changes : [], beads_error: null })
+      case 'web_run_costs': return ok([{ driver: 'codex', change_name: changes[0].info.slug, input_tokens: 80, output_tokens: 20, turns: 2, cost_usd_estimate: 1.25 }])
       case 'list_tasks': lists.push(path); return ok({ tasks: [], total_count: 0, revision: 1 })
       default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
     }
@@ -636,6 +646,23 @@ test('portrait project switches preserve Specs and Gas City only where available
   await choose('island')
   await expect(page.getByText('No specs yet')).toBeVisible()
   expect(decodeURIComponent(page.url())).not.toContain('old-plan')
+  await page.getByRole('tab', { name: 'Changes', exact: true }).click()
+  await expect(page.getByText('No OpenSpec changes found')).toBeVisible()
+  await choose('quay')
+  const cost = page.getByText('$1.25 · 100 tok')
+  await expect(cost).toBeVisible()
+  const card = page.getByTestId('change-card').filter({ has: cost })
+  const title = card.getByRole('button', { name: 'Open reserve-a-berth dashboard' })
+  await expect(title).toBeVisible()
+  expect(await title.evaluate(el => el.clientWidth >= el.scrollWidth)).toBe(true)
+  expect(await cost.evaluate(el => {
+    const badge = el.getBoundingClientRect()
+    const age = el.nextElementSibling!.getBoundingClientRect()
+    return badge.right <= age.left || badge.bottom <= age.top
+  })).toBe(true)
+  await expect(page.getByRole('button', { name: /New change|Check all|OpenSpec tools|Import again/ })).toHaveCount(0)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  expect(lists).toEqual([])
   await choose('pier')
   const needs = page.getByRole('heading', { name: 'Needs you', exact: true })
   await expect(needs).toBeVisible()

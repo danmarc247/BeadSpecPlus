@@ -24,7 +24,12 @@ Web View SHALL share the desktop filter and ordering rules and serialize the sel
 - **AND** a write stalled for 120 seconds releases the connection and any list permit
 
 ### Requirement: Independent views load without the issue list
-Web View SHALL let users open Needs you, Gas City and main Specs without fetching all issues for header counts. Wide windows SHALL offer an explicit way to request counts. The choice SHALL NOT carry across projects.
+Web View SHALL let users open Needs you, Gas City, Changes and main Specs without fetching all issues for header counts. Wide windows SHALL offer an explicit way to request counts. The choice SHALL NOT carry across projects.
+
+#### Scenario: Costs in the Changes list
+- **WHEN** a browser displays changes with saved run costs
+- **THEN** it shows costs by change name without requesting the issue list
+- **AND** desktop still uses issue labels to attribute local costs
 
 #### Scenario: Opening Specs directly
 - **WHEN** a desktop or browser user opens the Specs tab before Changes
@@ -32,11 +37,11 @@ Web View SHALL let users open Needs you, Gas City and main Specs without fetchin
 - **AND** after visiting Changes its filters and position survive a visit to Specs
 
 #### Scenario: Opening an independent view
-- **WHEN** a browser opens Needs you, Gas City or Specs directly
+- **WHEN** a browser opens Needs you, Gas City, Changes or Specs directly
 - **THEN** the header does not request the issue list until the user asks for counts or opens a view that uses the list
 
 ### Requirement: Independent views stay independent across browser project switches
-Web View SHALL preserve Needs you, Gas City or the main Specs tab when the destination supports the view. If the required tool is absent, it SHALL open Needs you. Other switches retain the normal initial view rules. A project change SHALL reset issue selection, filters, individual specs, city selections and the request for counts.
+Web View SHALL preserve Needs you, Gas City, the Changes list or the main Specs tab when the destination supports the view. If the required tool is absent, it SHALL open Needs you. Other switches retain the normal initial view rules. A project change SHALL reset issue selection, filters, individual specs, city selections and the request for counts.
 
 #### Scenario: Compare two projects without opening All
 - **WHEN** a browser switches between compatible projects from an independent view

@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { commands, unwrap } from '../ipc'
 import type { AgentRunSummary, CityRunCosts, CityUsage, LocalAgentCost, Task } from '../bindings'
 import { useSettings } from '../contexts/SettingsContext'
+import { useTasks } from './useTasks'
 import { useProjectIntegrations } from './useProjectIntegrations'
 import { aggregateWorkCosts, issueCosts, type AgentCostCounters, type AggregatedWorkCosts, type WorkCost } from '../lib/workCosts'
 
@@ -97,6 +98,12 @@ export function useWorkCosts(project: string | null, tasks: readonly Pick<Task, 
     () => aggregateWorkCosts(runCosts, agentRuns, tasks, cityUsage, localCosts),
     [runCosts, agentRuns, tasks, cityUsage, localCosts],
   )
+}
+
+/** Desktop attributes local costs by issue label. Browser runs already carry the change name. */
+export function useChangeCosts(project: string | null) {
+  const { allTasks } = useTasks(!isWebCompanionBrowser())
+  return useWorkCosts(project, allTasks)
 }
 
 /** The cost of single issues, by id. Unlike `useWorkCosts`, a change of the issues does not count it again. */

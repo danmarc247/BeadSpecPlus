@@ -24,20 +24,22 @@ const tasksOf = oncePer((ready: ReadyIssue[]) => ready.map(({ task }) => task))
 const withoutGitFilters = oncePer((filters: ActiveFilters): ActiveFilters =>
   Object.fromEntries(Object.entries(filters).filter(([key]) => !isGitContextKey(key))))
 
-function useTasksQuery() {
+function useTasksQuery(enabled = true) {
   const project = useActiveProject()
   const hasBeads = useHasBeads()
   return {
     queryKey: issueListKey(project),
     queryFn: () => unwrap(commands.listTasks(project!, null, null, null, null, null)),
-    enabled: !!project && hasBeads,
+    enabled: enabled && !!project && hasBeads,
+    subscribed: enabled,
     staleTime: 30_000,
   }
 }
 
 /** Every issue of the active project. Filtering happens in lib/taskView, on this one copy. */
-export function useTasks() {
-  const { data, isLoading, error, refetch } = useQuery(useTasksQuery())
+export function useTasks(enabled = true) {
+  const { data: result, isLoading, error, refetch } = useQuery(useTasksQuery(enabled))
+  const data = enabled ? result : undefined
   const allTasks = data?.tasks ?? NO_TASKS
   return {
     allTasks,

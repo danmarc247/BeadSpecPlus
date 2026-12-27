@@ -5,6 +5,7 @@ import { useActiveProject, useProjectCapabilities } from '../../hooks/useProject
 import { useIsViewOnly } from '../../hooks/useProjectPermission'
 import { usePlanningHome } from '../../hooks/usePlanningHome'
 import { useSpecEvents } from '../../hooks/useSpecReview'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { isSample } from '../../lib/learn/sample'
 import { viewOnlyExplanation } from '../../lib/projectGovernance'
 import { cn } from '../../lib/cn'
@@ -74,19 +75,23 @@ function ProjectOpenSpec({ project }: { project: string }) {
           </Tabs.List>
           {!isSample() && <span role="status" className="text-xs text-(--color-fg-muted)">{updates}</span>}
           <LearnButton id="openspec" />
-          {!isSample() && <Button variant="ghost" size="xs" onClick={() => setDialog({ tool: 'doctor' })}>OpenSpec tools</Button>}
-          {!isSample() && <Button variant="ghost" size="xs" onClick={() => openProjectPrompt(project)}>Agent prompts</Button>}
-          <Button variant="ghost" size="xs" data-tour="openspec-validate-all" leadingIcon={<Icon name="ListChecks" size="sm" />} onClick={() => setDialog('validate')}>Check all</Button>
-          <Button
-            size="xs"
-            data-tour="openspec-new-change"
-            disabled={isViewOnly}
-            title={isViewOnly ? viewOnlyExplanation() : undefined}
-            leadingIcon={<Icon name="Plus" size="sm" />}
-            onClick={() => setDialog('new')}
-          >
-            New change
-          </Button>
+          {!isWebCompanionBrowser() && (
+            <>
+              {!isSample() && <Button variant="ghost" size="xs" onClick={() => setDialog({ tool: 'doctor' })}>OpenSpec tools</Button>}
+              {!isSample() && <Button variant="ghost" size="xs" onClick={() => openProjectPrompt(project)}>Agent prompts</Button>}
+              <Button variant="ghost" size="xs" data-tour="openspec-validate-all" leadingIcon={<Icon name="ListChecks" size="sm" />} onClick={() => setDialog('validate')}>Check all</Button>
+              <Button
+                size="xs"
+                data-tour="openspec-new-change"
+                disabled={isViewOnly}
+                title={isViewOnly ? viewOnlyExplanation() : undefined}
+                leadingIcon={<Icon name="Plus" size="sm" />}
+                onClick={() => setDialog('new')}
+              >
+                New change
+              </Button>
+            </>
+          )}
         </div>
         <StoreBanner project={project} onManage={() => setDialog({ tool: 'external' })} />
         <Tabs.Content forceMount value="changes" className={cn('min-h-0 flex-1', tab !== 'changes' && 'hidden')}>{visitedChanges && <ChangesBrowser />}</Tabs.Content>

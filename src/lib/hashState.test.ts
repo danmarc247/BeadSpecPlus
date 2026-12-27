@@ -29,17 +29,20 @@ describe('Web View project switches', () => {
     for (const view of ['gascity', 'needs-you'] as const) {
       expect(browserProjectState({ ...dirty, view }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view })
     }
+    expect(browserProjectState({ ...dirty, view: 'changes' }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes' })
     const specs = browserProjectState({ ...dirty, view: 'changes', openspec: { tab: 'specs', spec: 'old', requirement: 'r' } }, available)
     expect(specs).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'specs' } })
   })
 
   it('uses the normal start view for an open change or issue list', () => {
+    expect(browserProjectState({ view: 'changes', openspec: { tab: 'cleanup' } }, available)).toStrictEqual(NEW_PROJECT_STATE)
     expect(browserProjectState({ ...dirty, view: 'all' }, available)).toStrictEqual(NEW_PROJECT_STATE)
     expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs', change: 'old' } }, available)).toStrictEqual(NEW_PROJECT_STATE)
   })
 
   it('falls back to Needs you when the destination lacks the tool or detection fails', () => {
     for (const caps of [null, { has_gas_city: false, has_openspec: false }]) {
+      expect(browserProjectState({ view: 'changes' }, caps).view).toBe('needs-you')
       expect(browserProjectState({ view: 'gascity' }, caps).view).toBe('needs-you')
       expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs' } }, caps).view).toBe('needs-you')
     }

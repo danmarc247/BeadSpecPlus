@@ -4,8 +4,7 @@ import { useSetAppState } from '../../contexts/HashStateContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { useChangePlan, useTaskFiles, type ChangeReview, type ChangeValidation } from '../../hooks/useSpecReview'
 import { useHasBeads } from '../../hooks/useProject'
-import { useTasksValue } from '../../hooks/useTasks'
-import { useWorkCosts } from '../../hooks/useWorkCosts'
+import { useChangeCosts } from '../../hooks/useWorkCosts'
 import { getChangeBeadsProgress } from '../../ipc'
 import { compact } from '../gas-city/overview/usageText'
 import { formatCostShort, totalTokens } from '../../lib/workCosts'
@@ -52,8 +51,7 @@ export function ChangeOverview({ project, slug, review, validation, canWrite, on
   const openDocTab = useWorkspaceStore(state => state.openDocTab)
   const openEpicTab = useWorkspaceStore(state => state.openEpicTab)
   const hasBeads = useHasBeads()
-  const allTasks = useTasksValue(tasks => tasks)
-  const workCosts = useWorkCosts(project, allTasks)
+  const workCosts = useChangeCosts(project)
   const changeCost = workCosts.byChange.get(slug)
   const { gascity: hasGasCity } = useProjectIntegrations(project)
   const [importing, setImporting] = useState(false)

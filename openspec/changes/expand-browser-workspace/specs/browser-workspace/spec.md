@@ -161,3 +161,11 @@ The sign-in screen SHALL let users copy the displayed reader and editor commands
 #### Scenario: Clipboard access is unavailable
 - **WHEN** a user tries to copy a sign-in command and the browser denies clipboard access
 - **THEN** the command remains selectable with visible guidance, including on narrow screens
+
+### Requirement: Readable OpenSpec change cards
+Desktop and Web View SHALL keep the change name, status, saved cost and age readable on narrow cards. Web View SHALL omit desktop-only tool, validation, creation and import controls from the Changes list.
+
+#### Scenario: An imported change on a phone
+- **WHEN** a reader opens Changes at 390 CSS pixels with a saved cost and an imported epic
+- **THEN** the name has visible text and the cost and age do not overlap
+- **AND** the toolbar offers no actions to create, import or validate changes

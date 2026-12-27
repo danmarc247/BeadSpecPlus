@@ -65,7 +65,7 @@ When several tabs open a project, Web View sorts and filters references to the s
 
 On AILAB with 100,000 generated issues and 3,000 specifications, four simultaneous requests for the same cached list peaked at 317–318 MiB of server memory across two runs. The previous build used 628–646 MiB. These numbers exclude browser and database memory.
 
-Opening **All** still transfers a complete list on first load (38.6 MB in this test). For a quick check, [switch between projects in the same view](./features/web-companion.md#switch-projects) or [open Needs you, Gas City or Specs directly](./features/web-companion.md#open-a-view-without-downloading-all-issues). If the connection is slow, avoid opening the same large project in several new tabs at once.
+Opening **All** still transfers a complete list on first load (38.6 MB in this test). For a quick check, [switch between projects in the same view](./features/web-companion.md#switch-projects) or [open Needs you, Gas City, Changes or Specs directly](./features/web-companion.md#open-a-view-without-downloading-all-issues). If the connection is slow, avoid opening the same large project in several new tabs at once.
 
 ## Live Mode and refresh intervals
 

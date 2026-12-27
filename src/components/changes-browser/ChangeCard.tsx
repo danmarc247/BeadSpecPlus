@@ -148,67 +148,65 @@ export function ChangeCard({ summary, isReadOnly = false, changesBySlug, cost, n
       data-tour-item={change.name}
       className={[
         // The name of an imported change opens its dashboard and reaches over the whole card. The other buttons lie above it.
-        'relative flex flex-col gap-(--space-stack) rounded-lg border p-(--space-panel) transition-colors [&_button:not([data-card])]:relative',
+        '@container relative flex flex-col gap-(--space-stack) rounded-lg border p-(--space-panel) transition-colors [&_button:not([data-card])]:relative',
         change.is_archived
           ? 'border-(--color-border) bg-(--color-surface)/40 opacity-75'
           : 'border-(--color-border) bg-(--color-surface)/70 hover:border-(--color-border-strong)',
       ].join(' ')}
     >
       {/* Header row */}
-      <div className="flex items-center justify-between gap-2">
-        <div className="flex items-center gap-2 min-w-0">
-          {importedEpicId ? (
-            <Button
-              variant="ghost"
-              data-card
-              aria-label={`Open ${change.name} dashboard`}
-              onClick={openDashboard}
-              className="block h-6 min-w-0 shrink truncate border-0 p-0 font-mono text-(--color-fg) after:absolute after:inset-0 after:rounded-lg hover:bg-transparent active:bg-transparent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-(--color-accent-text)"
-            >
-              {change.name}
-            </Button>
-          ) : (
-            <span className="text-sm font-medium text-(--color-fg) truncate font-mono">
-              {change.name}
-            </span>
-          )}
-          <span className={`flex-shrink-0 rounded-sm border px-2 py-0.5 text-2xs ${changeStatusClass(changeStatus)}`}>
-            {CHANGE_STATUS_LABELS[changeStatus]}
+      <div className="flex flex-wrap items-center gap-2">
+        {importedEpicId ? (
+          <Button
+            variant="ghost"
+            data-card
+            aria-label={`Open ${change.name} dashboard`}
+            onClick={openDashboard}
+            className="block h-6 min-w-0 basis-full truncate text-left @2xl:basis-auto border-0 p-0 font-mono text-(--color-fg) after:absolute after:inset-0 after:rounded-lg hover:bg-transparent active:bg-transparent focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-(--color-accent-text)"
+          >
+            {change.name}
+          </Button>
+        ) : (
+          <span className="min-w-0 basis-full truncate font-mono text-sm font-medium text-(--color-fg) @2xl:basis-auto">
+            {change.name}
           </span>
-          {beads.state === 'imported' && importedEpicId ? (
-            <Button
-              variant="ghost"
-              size="xs"
-              onClick={(e) => { e.stopPropagation(); openTask(importedEpicId) }}
-              className="flex-shrink-0 border-(--color-accent-border) bg-(--color-accent-subtle) px-2 text-2xs text-(--color-accent-text) hover:bg-(--color-accent-subtle)/80"
-            >
-              imported → {importedEpicId}
-            </Button>
-          ) : beads.state === 'imported' ? (
-            <span className="flex-shrink-0 rounded-sm border border-(--color-accent-border) bg-(--color-accent-subtle) px-2 py-0.5 text-2xs text-(--color-accent-text)">
-              imported ({beadsTotal})
+        )}
+        <span className={`flex-shrink-0 rounded-sm border px-2 py-0.5 text-2xs ${changeStatusClass(changeStatus)}`}>
+          {CHANGE_STATUS_LABELS[changeStatus]}
+        </span>
+        {beads.state === 'imported' && importedEpicId ? (
+          <Button
+            variant="ghost"
+            size="xs"
+            onClick={(e) => { e.stopPropagation(); openTask(importedEpicId) }}
+            className="flex-shrink-0 border-(--color-accent-border) bg-(--color-accent-subtle) px-2 text-2xs text-(--color-accent-text) hover:bg-(--color-accent-subtle)/80"
+          >
+            imported → {importedEpicId}
+          </Button>
+        ) : beads.state === 'imported' ? (
+          <span className="flex-shrink-0 rounded-sm border border-(--color-accent-border) bg-(--color-accent-subtle) px-2 py-0.5 text-2xs text-(--color-accent-text)">
+            imported ({beadsTotal})
+          </span>
+        ) : beads.state === 'unknown' ? (
+          <Tooltip label={beads.error}>
+            <span className="flex-shrink-0 rounded-sm border border-(--color-warning)/40 bg-(--color-warning-subtle) px-2 py-0.5 text-2xs text-(--color-warning-fg)">
+              beads unknown
             </span>
-          ) : beads.state === 'unknown' ? (
-            <Tooltip label={beads.error}>
-              <span className="flex-shrink-0 rounded-sm border border-(--color-warning)/40 bg-(--color-warning-subtle) px-2 py-0.5 text-2xs text-(--color-warning-fg)">
-                beads unknown
-              </span>
-            </Tooltip>
-          ) : hasBeads && (
-            <span className="flex-shrink-0 rounded-sm bg-(--color-surface-hi)/60 px-2 py-0.5 text-2xs text-(--color-fg-subtle)">
-              not imported
-            </span>
-          )}
-          {cost && (
-            <span
-              title={formatWorkCostDetail(cost)}
-              className="flex-shrink-0 rounded-sm border border-(--color-border) bg-(--color-surface-hi) px-2 py-0.5 font-mono text-2xs text-(--color-fg-muted) tabular-nums"
-            >
-              {formatWorkCostBadge(cost)}
-            </span>
-          )}
-        </div>
-        <span className="flex flex-shrink-0 items-center gap-3 text-2xs text-(--color-fg-subtle)">
+          </Tooltip>
+        ) : hasBeads && (
+          <span className="flex-shrink-0 rounded-sm bg-(--color-surface-hi)/60 px-2 py-0.5 text-2xs text-(--color-fg-subtle)">
+            not imported
+          </span>
+        )}
+        {cost && (
+          <span
+            title={formatWorkCostDetail(cost)}
+            className="flex-shrink-0 rounded-sm border border-(--color-border) bg-(--color-surface-hi) px-2 py-0.5 font-mono text-2xs text-(--color-fg-muted) tabular-nums"
+          >
+            {formatWorkCostBadge(cost)}
+          </span>
+        )}
+        <span className="ml-auto flex flex-shrink-0 items-center gap-3 text-2xs text-(--color-fg-subtle)">
           {news && <NewsMark parts={planNewsParts(news)} sentence={planNewsSentence(news)} />}
           {relativeTime(change.last_modified)}
         </span>

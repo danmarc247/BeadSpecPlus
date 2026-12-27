@@ -31,7 +31,7 @@ interface PlanDifferencesProps {
 /** Where the ticks of a change and the status of its issues disagree. Takes no room when they agree. */
 export function PlanDifferences({ project, change, issueId }: PlanDifferencesProps) {
   const { data, error, isFetching, refetch } = usePlanDifferences(project, change)
-  const { allTasks } = useTasks()
+  const { allTasks } = useTasks(!!data?.length)
   const [showsAll, setShowsAll] = useState(false)
   const issues = useMemo(() => new Map(allTasks.map(task => [task.id, task])), [allTasks])
 
