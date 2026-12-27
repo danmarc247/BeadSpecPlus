@@ -146,3 +146,18 @@ The shared picker SHALL clear its filter and highlight on selection or dismissal
 - **WHEN** a user presses Enter on a focused project button
 - **THEN** the picker opens that project even if the search highlighted another result
 - **AND** opening the picker again shows all available projects
+
+### Requirement: Portrait WebKit regression coverage
+The browser workflow suite SHALL run in WebKit with an iPhone portrait profile that accounts for browser controls, alongside the existing Chromium tests.
+
+#### Scenario: Phone workflows on a smaller visible viewport
+- **WHEN** a user signs in, navigates issue history, switches projects or creates a child issue by touch
+- **THEN** the relevant actions remain reachable and the form fits when the visual viewport shrinks
+- **AND** the tests use isolated projects and disposable credentials without saved traces
+
+### Requirement: Copy sign-in instructions without credentials
+The sign-in screen SHALL let users copy the displayed reader and editor commands using the same control as the desktop. Copying instructions SHALL NOT read or copy the entered token, execute a command or start a connection.
+
+#### Scenario: Clipboard access is unavailable
+- **WHEN** a user tries to copy a sign-in command and the browser denies clipboard access
+- **THEN** the command remains selectable with visible guidance, including on narrow screens

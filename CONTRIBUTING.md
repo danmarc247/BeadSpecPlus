@@ -184,7 +184,17 @@ The test creates 100,000 generated issues, 3,000 changes and 3,000 main specs. I
 
 Add `BEADSPEC_SCALE_PARALLEL=1` to the same command to request four copies of the warm issue list at once. The client compares each streamed response with the warm list and reports elapsed time and peak server memory. Use the same fixture size and release profile for comparisons. The peak includes the initial Beads import into server memory.
 
+## Test Web View on a phone-sized screen
+
+Run `bunx playwright install webkit` once, then `bun run test:phone`. On Linux CI, `bunx playwright install --with-deps webkit` also installs the system libraries. The regular Chromium suite still runs these workflows at 390 × 844.
+
+The WebKit job runs the `@phone` cases in `tests/ui/web-view.ui.ts` with Playwright’s iPhone 13 profile. Its visible viewport is 390 × 664 inside a 390 × 844 screen. It covers sign-in, command copying, issue history, project switches, direct links and child issue creation. The keyboard test simulates a change in the visual viewport. Check the real keyboard, safe areas and browser controls on an iPhone separately.
+
+The test server keeps the event stream open for these workflows. Only the reconnect tests should deliberately end the stream. Use disposable tokens and keep traces disabled for Web View tests.
+
 ## Refresh the Web View screenshots
+
+For the sign-in images, open the built Web View in a fresh browser context without a token. Capture `mobile-connect.webp` with the iPhone 13 WebKit profile at full height (390 × 844) and `web-connect.webp` at 640 × 680 with **Need to edit issues?** expanded. Check that the input is empty.
 
 Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test switches between temporary Harbor and Island projects at 390 × 844. It checks that Needs you and Gas City skip the issue list, that access changes from editor to reader and back, and that issue edits persist. Run it from the repository root after changing issue navigation, Needs you or the creation form.
 

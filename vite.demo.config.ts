@@ -10,6 +10,13 @@ const openDemoPage: Plugin = {
   configureServer(server) {
     server.middlewares.use((req, res, next) => {
       const [path, query] = (req.originalUrl ?? "").split("?");
+      // A fulfilled Playwright route closes immediately, triggering reconnects
+      // and invalidating cached lists. Keep the fixture open until the tab leaves.
+      if (process.env.BEADSPEC_TEST_STREAM === "1" && path === "/api/events" && req.method === "GET") {
+        res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
+        res.write("event: ready\ndata: {}\n\n");
+        return;
+      }
       if (path !== "/") return next();
       res.writeHead(302, { Location: `/demo.html${query ? `?${query}` : ""}` }).end();
     });

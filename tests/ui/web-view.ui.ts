@@ -299,8 +299,51 @@ test('editor access follows the granted project and session, including stale dec
   expect(unexpected).toEqual([])
 })
 
-test.describe('portrait Web View', () => {
-  test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true })
+// Keep the full-height Chromium check and the WebKit device's shorter browser viewport.
+test.beforeEach(async ({ page, browserName }, info) => {
+  if (info.tags.includes('@phone') && browserName === 'chromium') {
+    await page.setViewportSize({ width: 390, height: 844 })
+  }
+})
+
+test.describe('portrait Web View', { tag: '@phone' }, () => {
+  test.use({ isMobile: true, hasTouch: true })
+
+  test('copy only the sign-in commands and keep them readable without clipboard access', async ({ page }) => {
+    const copied: string[] = []
+    const requests: string[] = []
+    page.on('request', request => {
+      const path = new URL(request.url()).pathname
+      if (path.startsWith('/api/')) requests.push(path)
+    })
+    await page.exposeFunction('recordCommand', (value: string) => copied.push(value))
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { writeText: Reflect.get(window, 'recordCommand') },
+      })
+    })
+    await page.goto('/index.html')
+    const token = page.getByLabel('Session bearer token')
+    await token.fill(TOKEN)
+    await expect(token).toHaveAttribute('enterkeyhint', 'go')
+    const reader = 'cat ~/.config/beadspec-server/token'
+    const editor = '~/.local/share/beadspec-server/current/headless.sh editor-link'
+    const copy = (command: string) => page.getByRole('button', { name: 'Copy: ' + command, exact: true })
+    await copy(reader).tap()
+    await expect(copy(reader)).toContainText('Copied')
+    await page.getByText('Need to edit issues?').tap()
+    await copy(editor).tap()
+    await expect(copy(editor)).toContainText('Copied')
+    expect(copied).toEqual([reader, editor])
+    await page.setViewportSize({ width: 320, height: 480 })
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+    await copy(editor).tap()
+    await expect(copy(editor)).toContainText('Select it instead')
+    await expect(page.getByText(editor, { exact: true })).toHaveCSS('user-select', 'all')
+    const panel = page.getByTestId('web-companion-auth')
+    expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    expect(requests).toEqual([])
+  })
 
   test('Refresh keeps the current list and browser navigation restores the issue', async ({ page }) => {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
@@ -312,7 +355,6 @@ test.describe('portrait Web View', () => {
     }))
     let readyRequests = 0
     let gitRequests = 0
-    let pauseReconnect = false
     let lists = 0
     let finishCheck!: () => void
     const check = new Promise<void>(resolve => { finishCheck = resolve })
@@ -320,9 +362,7 @@ test.describe('portrait Web View', () => {
       const request = route.request()
       const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
       switch (new URL(request.url()).pathname.split('/').pop()) {
-        case 'events':
-          if (pauseReconnect) return route.abort()
-          return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+        case 'events': return route.continue()
         case 'list_projects': return ok([project])
         case 'connect_project': return ok(project)
         case 'detect_project_capabilities': return ok({ has_beads: true })
@@ -341,7 +381,6 @@ test.describe('portrait Web View', () => {
     const rows = page.locator('[data-issue-row]')
     await expect(rows.first()).toBeVisible()
     const refresh = page.getByRole('button', { name: 'Refresh', exact: true })
-    pauseReconnect = true
     const before = lists
     const bar = page.getByTestId('web-companion-bar')
     const width = await refresh.evaluate(el => el.getBoundingClientRect().width)
@@ -359,13 +398,13 @@ test.describe('portrait Web View', () => {
     expect(lists).toBe(before)
     expect(readyRequests).toBe(0)
     expect(gitRequests).toBe(0)
-    pauseReconnect = false
+    const portrait = page.viewportSize()!
     // Resize before opening any issue. A restored tab would replace the start pane.
     await page.setViewportSize({ width: 1440, height: 900 })
     await expect(page.locator('[data-tour="start-here"]')).toBeVisible()
     await expect.poll(() => readyRequests).toBe(1)
     await expect.poll(() => gitRequests).toBe(1)
-    await page.setViewportSize({ width: 390, height: 844 })
+    await page.setViewportSize(portrait)
     await expect(page.locator('[data-tour="start-here"]')).toHaveCount(0)
     const list = rows.first().locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]')
     await list.evaluate(el => { el.scrollTop = 850 })
@@ -411,7 +450,7 @@ test.describe('portrait Web View', () => {
       const path = new URL(request.url()).pathname
       if (await request.headerValue('authorization') !== 'Bearer ' + TOKEN) return route.fulfill({ status: 401 })
       if (path === '/api/health') return route.fulfill({ json: { status: 'ok' } })
-      if (path === '/api/events') return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+      if (path === '/api/events') return route.continue()
       const args = request.postDataJSON()
       const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
       switch (path.split('/').pop()) {
@@ -428,6 +467,9 @@ test.describe('portrait Web View', () => {
     })
     await page.goto('/index.html')
     const token = page.getByLabel('Session bearer token')
+    await expect(token).toBeInViewport({ ratio: 1 })
+    expect(await token.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16)
+    expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true)
     await token.fill(TOKEN)
     await page.getByRole('button', { name: 'Connect', exact: true }).tap()
     await page.getByRole('button', { name: /^No project/ }).tap()
@@ -443,7 +485,9 @@ test.describe('portrait Web View', () => {
     await nav.getByRole('button', { name: 'All', exact: true }).tap()
     await page.getByLabel('New issue', { exact: true }).tap()
     const form = page.getByRole('dialog', { name: /New issue/ })
-    await form.getByLabel('Title', { exact: true }).fill('Check berth depth')
+    const title = form.getByLabel('Title', { exact: true })
+    expect(await title.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16)
+    await title.fill('Check berth depth')
     // Mobile browsers pan and shrink the visual viewport with the keyboard open.
     await page.evaluate(() => {
       const viewport = window.visualViewport!
@@ -462,7 +506,7 @@ test.describe('portrait Web View', () => {
       viewport.dispatchEvent(new Event('resize'))
     })
     const submit = form.getByRole('button', { name: 'Create issue' })
-    await expect(submit).toBeInViewport()
+    await expect(submit).toBeInViewport({ ratio: 0.99 })
     for (const el of [page.getByTestId('web-companion-bar'), page.locator('[data-mobile-nav]'), form, form.locator('fieldset')]) {
       expect(await el.evaluate(node => node.scrollWidth - node.clientWidth)).toBeLessThanOrEqual(1)
     }
@@ -474,7 +518,7 @@ test.describe('portrait Web View', () => {
 })
 
 for (const view of ['needs-you', 'gascity', 'changes'] as const) {
-  test(`opening ${view} directly avoids hidden lists until requested`, async ({ page, context, baseURL }) => {
+  test(`opening ${view} directly avoids hidden lists until requested`, { tag: '@phone' }, async ({ page, context, baseURL }) => {
     const origin = new URL(baseURL!).origin
     const unexpected = await guardOrigin(context, origin)
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
@@ -484,7 +528,7 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
     await page.route('**/api/**', route => {
       const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
       switch (new URL(route.request().url()).pathname.split('/').pop()) {
-        case 'events': return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+        case 'events': return route.continue()
         case 'list_projects': return ok([project])
         case 'connect_project': return ok(project)
         case 'detect_project_capabilities': return ok({ has_beads: true, has_gas_city: true, has_openspec: true })
@@ -501,7 +545,6 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
         default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
       }
     })
-    await page.setViewportSize({ width: 390, height: 844 })
     const state = view === 'changes' ? { view, openspec: { tab: 'specs' } } : { view }
     await page.goto('/index.html#' + encodeURIComponent(JSON.stringify(state)))
     await expect(page.getByTestId('project-permission-pill')).toBeVisible()
@@ -543,18 +586,17 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
   })
 }
 
-test('portrait project switches preserve Specs and Gas City only where available', async ({ page, context, baseURL }) => {
+test('portrait project switches preserve Specs and Gas City only where available', { tag: '@phone' }, async ({ page, context, baseURL }) => {
   const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
   const projects = ['harbor', 'island', 'pier', 'quay'].map(name => ({
     project_path: '/work/' + name, project_id: name, name, prefix: '', compatible: true, schema_message: '',
   }))
   const lists: string[] = []
-  await page.setViewportSize({ width: 390, height: 844 })
   await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
   await page.route('**/api/**', route => {
     const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
     const command = new URL(route.request().url()).pathname.split('/').pop()
-    if (command === 'events') return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+    if (command === 'events') return route.continue()
     const path = route.request().postDataJSON()?.projectPath
     const project = projects.find(p => p.project_path === path)
     const tools = project?.name !== 'pier'

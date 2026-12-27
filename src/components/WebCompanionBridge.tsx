@@ -11,6 +11,7 @@ import {
 import type { StreamState } from '../lib/webTransport'
 import { forgetRefresh, refreshWorkspace } from '../hooks/refreshWorkspace'
 import { useCheckWebEditor } from '../hooks/useWebEditor'
+import { CopyCommand } from './gas-city/shared/CopyCommand'
 import { Button } from './ui/Button'
 import { Icon } from './ui/Icon'
 
@@ -196,12 +197,18 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
         <div className="flex flex-col gap-2 @sm:flex-row @sm:items-center">
           <input
             type="password"
+            enterKeyHint="go"
+            autoCapitalize="none"
+            autoCorrect="off"
+            spellCheck={false}
+            aria-invalid={!!error}
+            aria-describedby={error ? 'connection-error' : undefined}
             aria-label="Session bearer token"
             placeholder="64-character session token"
             value={input}
             onChange={e => { setInput(e.target.value); setError(null) }}
             onKeyDown={e => {
-              if (e.key === 'Enter') void connect()
+              if (e.key === 'Enter' && !e.nativeEvent.isComposing) void connect()
             }}
             className="h-(--control-h) min-w-0 @max-sm:min-h-11 @sm:flex-1 rounded-md border border-(--color-border-control) bg-(--color-bg) px-3 text-sm text-(--color-fg)"
           />
@@ -209,16 +216,16 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
             Connect
           </Button>
         </div>
-        {error && <p role="alert" className="text-xs text-(--color-danger)">{error}</p>}
+        {error && <p id="connection-error" role="alert" className="text-xs text-(--color-danger)">{error}</p>}
         <div className="space-y-2 border-t border-(--color-border) pt-4 text-xs leading-relaxed text-(--color-fg-muted)">
           <h2 className="font-semibold text-(--color-fg)">Where do I get a token?</h2>
           <p><strong>WSL or Linux service</strong> · Run this in the terminal where you installed BeadSpec+. Paste the output above for read-only access.</p>
-          <code className="block rounded-md bg-(--color-bg) p-2 font-mono break-all select-all">cat ~/.config/beadspec-server/token</code>
+          <CopyCommand command="cat ~/.config/beadspec-server/token" />
           <p><strong>Desktop app</strong> · Copy the token from Settings → Environments &amp; Web View.</p>
           <details>
-            <summary className="cursor-pointer text-(--color-accent-text)">Need to edit issues?</summary>
+            <summary className="cursor-pointer text-(--color-accent-text) pointer-coarse:min-h-[44px] pointer-coarse:py-3">Need to edit issues?</summary>
             <p className="my-2">If the service has editing enabled, run this on the host and open the private link it prints.</p>
-            <code className="block rounded-md bg-(--color-bg) p-2 font-mono break-all select-all">~/.local/share/beadspec-server/current/headless.sh editor-link</code>
+            <CopyCommand command="~/.local/share/beadspec-server/current/headless.sh editor-link" />
           </details>
           <p>Keep tokens and private links out of chats and screenshots.</p>
         </div>

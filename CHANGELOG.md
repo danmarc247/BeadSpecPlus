@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- On the Web View sign-in screen, copy the reader or editor command to run on your Linux host. The copy buttons only copy the commands. If clipboard access is unavailable, you can select the text.
 - Web View editors can resume blocked or deferred work and close finished parents in Needs you. If another person reschedules an issue, both desktop and browser preserve the newer date.
 - Headless operators can issue a separate editor link for selected projects. Editors can create, assign, label, prioritize, close and reopen individual issues. The standard link stays read-only.
 - Developers and managers can open Ready or Progress from the Tools page and finish setup later.

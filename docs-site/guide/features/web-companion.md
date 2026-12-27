@@ -14,6 +14,8 @@ The plain server address opens a sign-in screen. If you have the full private li
 - **Desktop** — Open **Settings → Environments & Web View** and copy the session token from the running server.
 - **Editor access in the 0.7 preview** — If editing is enabled, run `~/.local/share/beadspec-server/current/headless.sh editor-link` on the host. Open the link it prints.
 
+In the 0.7 preview, tap **Copy** beside the command you need. For the editor command, expand **Need to edit issues?** first. Run the command on the host. The button copies only the command text. If the browser blocks copying, select the command manually.
+
 If someone else runs the server, ask them for a private link. Keep it out of chats, logs and screenshots.
 
 ![Web View sign-in help in the 0.7 preview](../../public/screenshots/web-connect.webp)
@@ -92,6 +94,8 @@ Every API request needs a valid token. The browser sends it in the `Authorizatio
 **Read-only links can still reveal project data.** A reader can add or remove folders in the shared observer list. That list controls what appears in the overview. It does not isolate files on the host. To restrict what the service can read, run it under an account that can access only the intended projects.
 
 ## Using BeadSpec+ from your phone
+
+<img src="../../public/screenshots/mobile-connect.webp" alt="WebKit phone sign-in screen with a Copy button beside the reader command" width="300" />
 
 In portrait, tap the project name at the top to [change folders](#switch-projects). The navigation bar stays at the bottom. In the 0.7 preview, tap **More → Search issues and actions** to search by title or ID.
 

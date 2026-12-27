@@ -423,7 +423,7 @@ onBeforeUnmount(() => {
             <span class="ds-eyebrow"><span class="ds-eyebrow-dot" />Remote &amp; phone access</span>
             <h2 class="ds-h2" style="margin:0 !important;">Open your WSL projects on a PC or phone</h2>
             <p class="ds-lead">
-              Run BeadSpec+ in WSL and open its private link in your Windows browser. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
+              Run BeadSpec+ in WSL and open its private link in your Windows browser. If you see a token prompt, <a class="ds-link" :href="withBase('/guide/features/web-companion#where-do-i-get-a-token')">follow the sign-in instructions</a>. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
             </p>
             <p class="ds-lead">
               In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, tap Ready for available work or use Back to return to your place in the list. Browser tabs share a project snapshot on the server. Refresh skips downloading an unchanged issue list.
@@ -496,18 +496,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Inspect the mobile issue form full size"
-                @click="openLightbox('/screenshots/mobile-create.webp', 'New issue form suggesting a similar reservation issue in portrait')"
+                aria-label="Enlarge the phone sign-in instructions"
+                @click="openLightbox('/screenshots/mobile-connect.webp', 'Web View sign-in screen with a command to obtain the reader token')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-create.webp')"
-                  alt="New issue form suggesting a similar reservation issue in portrait"
+                  :src="withBase('/screenshots/mobile-connect.webp')"
+                  alt="Web View sign-in screen with a command to obtain the reader token"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Check for duplicates</strong>
-                <span>See similar titles before creating a new issue.</span>
+                <strong>Connect from your phone</strong>
+                <span>Copy the reader command or open the editor instructions.</span>
               </figcaption>
             </figure>
           </div>

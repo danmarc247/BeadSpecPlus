@@ -184,3 +184,17 @@ jobs:
           name: ui-test-report-${{ matrix.shard }}
           path: build/ui-tests
           retention-days: 7
+
+  phone:
+    name: Web View (iPhone portrait, WebKit)
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx playwright install --with-deps webkit
+      - run: bun run test:phone

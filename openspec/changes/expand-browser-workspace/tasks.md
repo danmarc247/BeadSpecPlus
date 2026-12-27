@@ -26,3 +26,5 @@
 - [x] 2.20 Defer header counts on independent browser views and mount the shared Changes list on first use.
 - [x] 2.21 Retain independent browser views on project switch, reset project-specific state and verify history isolation.
 - [x] 2.22 Verify compact picker target sizes, search reset and focused keyboard selection.
+- [x] 2.23 Run phone Web View workflows in WebKit with a reduced portrait viewport, verify interaction and document limits.
+- [x] 2.24 Reuse the desktop copy control for sign-in help and test blocked clipboard, keyboard and touch behavior.

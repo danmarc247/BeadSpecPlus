@@ -33,6 +33,7 @@
     "check": "bun run typecheck && bun run lint && bun run test:unit",
     "test:unit": "vitest run",
     "test:ui": "playwright test",
+    "test:phone": "BEADSPEC_PHONE=1 playwright test",
     "test:e2e:use-cases": "playwright test tests/ui/use-cases.ui.ts",
     "videos:record": "RECORD_VIDEOS=1 playwright test --config playwright.videos.config.ts",
     "screenshots": "playwright test --config playwright.screenshots.config.ts",

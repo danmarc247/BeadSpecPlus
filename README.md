@@ -159,7 +159,9 @@ Install headless BeadSpec+ here, so that I can open it in my web browser.
 3. Check it with `bash headless.sh status`, then give me the link that `bash headless.sh link` prints.
 ```
 
-**Seeing a token prompt?** Run `~/.local/share/beadspec-server/current/headless.sh link` in the WSL or Linux account that installed the service. Open the full link in your browser. Keep it private. See [Web View sign-in help](./docs-site/guide/features/web-companion.md#where-do-i-get-a-token) for other options.
+**Seeing a token prompt?** In the 0.7 preview, choose **Copy** beside the reader command and run it in WSL. Paste the output into the token field. For an editor link, expand **Need to edit issues?** and copy the command there. [See the phone sign-in screen](./docs-site/public/screenshots/mobile-connect.webp).
+
+**Prefer a private link?** Run `~/.local/share/beadspec-server/current/headless.sh link` in the WSL or Linux account that installed the service. Open the full link in your browser. Keep it private. See [Web View sign-in help](./docs-site/guide/features/web-companion.md#where-do-i-get-a-token) for other options.
 
 **On a shared device**, use a private window and close it when you finish. **Disconnect** closes the workspace and clears the tab’s token and query cache. Drafts and preferences can remain in browser storage.
 
