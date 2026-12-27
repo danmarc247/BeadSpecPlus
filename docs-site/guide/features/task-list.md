@@ -28,10 +28,17 @@ On a phone, tap **Filters** beside search. A dot on the button means a filter or
 
 - **Search** finds issues by their ID or title.
 - **Status** and **Priority** have their own menus. Choose **Labels** on a phone or **Filters** on desktop to filter by label. Each value shows its number of issues, and filters can be combined.
+- **Assignee** lets you select one or more names, including **Unassigned**. **Type** uses the issue type. These menus read the issue fields even if a label such as `assignee:Sam` says something different.
 - **Due** appears when an open issue has a due date. It has the groups **Overdue**, **Next 7 days**, **Later** and **No due date**. Closed issues are in none of them.
 - **Clear** removes the filters and the grouping.
 
 **Workspace scope** appears for projects in Git when **Git & PR / Code views** is on. It limits the list to issues with the `worktree:` and `repo:` labels of the open project, and can be switched off. [Quick Capture](./quick-capture.md) adds these labels to new issues. Issues created with `bd create` need them too to appear while the scope is on.
+
+### Find work without an owner
+
+In the 0.7 preview, open **All** and choose **Assignee → Unassigned**. Open **Type** to see how many unassigned issues of each type match your search and other filters. Choose **bug** to narrow the list. Add an assignee to see both their bugs and unassigned bugs. The same filters work within **Focus**, **Ready** and **Board**.
+
+Menus with more than 12 choices offer search and paging. The counts ignore selections in the current menu. A selected value stays available to remove even when its count drops to zero.
 
 ### Find a hidden issue
 

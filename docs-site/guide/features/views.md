@@ -52,7 +52,7 @@ The choices are saved for each project and view.
 
 ## All
 
-Shows every issue in the project. The filter bar narrows the list by status, assignee, priority, label or text. See [Task List](./task-list.md).
+Shows every issue in the project. The filter bar narrows the list by status, assignee, issue type, priority, due date, label or text. See [Task List](./task-list.md).
 
 ## Focus
 

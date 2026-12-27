@@ -274,7 +274,13 @@ In portrait, tap the project name at the top to [change folders](#switch-project
 
 In the 0.7 preview, **All** skips the hidden start pane on a phone. To see work you can start now, tap **Ready** above the list.
 
-Tap **Filters** beside search to choose a status or priority. **Labels** and **Due** appear when the project has those values. Choose **Group** to organize a list or **Columns** to change the Board. Tap **Filters** again to make more room for issues. A dot marks active filters or list grouping.
+Tap **Filters** beside search to choose a status, priority, assignee or issue type. To [find work without an owner](./task-list.md#find-work-without-an-owner), choose **Assignee → Unassigned**. Choose **Type** to narrow the results. Both readers and editors can filter without changing any issues.
+
+The menus show counts for the current search and other filters. Search names or browse 12 choices at a time in long menus. Choose several names to include issues assigned to any of them.
+
+<img src="../../public/screenshots/mobile-assignees.webp" alt="Assignee menu with two unassigned issues, search and 41 choices across four pages" width="300" />
+
+**Labels** and **Due** appear when the project has those values. Choose **Group** to organize a list or **Columns** to change the Board. Tap **Filters** again to make more room for issues. A dot marks active filters or list grouping.
 
 To try a different search with the same filters, tap **×** inside search. To reset the search, filters and list grouping together, tap **Filters → Clear**.
 

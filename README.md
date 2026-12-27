@@ -100,7 +100,7 @@ In [Gas City](./docs-site/guide/features/web-companion.md#explore-a-gas-city), s
 
 **All** starts with open and in-progress issues. In the 0.7 preview, paste a [full issue ID](./docs-site/guide/features/task-list.md#find-a-hidden-issue) to open a closed or filtered issue without changing your filters.
 
-On a phone, tap **Filters** beside search to narrow the list or change Board columns. Tap **×** inside search to change the query without losing your filters.
+In **All**, **Focus**, **Ready** or **Board**, filter issues by assignee and type. For example, choose **Assignee → Unassigned** and **Type → bug** to find bugs that need an owner. On a phone, open [**Filters**](./docs-site/guide/features/task-list.md#filtering) beside search. Tap **×** inside search to change the query without losing your filters.
 
 Tap **…** beside an issue in [**All**, **Focus** or **Ready**](./docs-site/guide/features/web-companion.md#using-beadspec-from-your-phone) or on a [**Board** card](./docs-site/guide/features/web-companion.md#use-the-board-on-a-phone). Copy the ID or a BeadSpec+ reference. Editors can also change status, priority or assignee. Only that issue changes, even when several are checked.
 
