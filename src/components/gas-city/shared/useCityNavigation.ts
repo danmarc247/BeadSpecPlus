@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import type { BeadLink } from '../../../bindings'
-import { useOpenTask } from '../../../hooks/useOpenTask'
+import { useOpenTask, type OpenTaskOptions } from '../../../hooks/useOpenTask'
 import { useActiveProject } from '../../../hooks/useProject'
 import { useSwitchProject } from '../../../hooks/useSwitchProject'
 import { useToast } from '../../../stores/toasts'
@@ -30,10 +30,10 @@ export function useCityNavigation() {
     }
   }, [switchProject, toast])
 
-  const openBead = useCallback(async (bead: BeadLink) => {
+  const openBead = useCallback(async (bead: BeadLink, options?: OpenTaskOptions) => {
     if (!bead.project_path) return
     if (!isOpen(bead.project_path, bead.rig) && !(await openProject(bead.project_path))) return
-    openTask(bead.id)
+    openTask(bead.id, options)
   }, [isOpen, openProject, openTask])
 
   return { isOpen, openProject, openBead }

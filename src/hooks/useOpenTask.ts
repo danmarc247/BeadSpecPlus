@@ -3,6 +3,7 @@ import { useAppStateValue, useSetAppState } from '../contexts/HashStateContext'
 import type { AppView } from '../lib/hashState'
 import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import { useBoard } from '../stores/board'
+import type { IssueTab } from '../lib/tabs'
 import { activeTabId, useWorkspaceStore } from '../stores/workspace'
 import { useNavigationHistory } from './useNavigationHistory'
 
@@ -14,6 +15,8 @@ export interface OpenTaskOptions {
   pin?: boolean
   /** The issue the link was on, so "back" can return to it. */
   from?: string
+  /** The part of the issue to show, instead of the one it showed last. */
+  tab?: IssueTab
 }
 
 /** How components open an issue, epic dashboard or document, from whichever view they are in. */
@@ -28,13 +31,17 @@ export function useOpenTask() {
     else if (!isWorkView) setState({ view: 'all' })
   }, [isBoard, isWorkView, setState])
 
-  const openTask = useCallback((id: string, { pin = false, from }: OpenTaskOptions = {}) => {
+  const openTask = useCallback((id: string, { pin = false, from, tab }: OpenTaskOptions = {}) => {
     useNavigationHistory.getState().visit(id, from)
     showWorkspace()
     const workspace = useWorkspaceStore.getState()
     if (pin) workspace.openPinned(id)
     else workspace.openPreview(id)
-  }, [showWorkspace])
+    if (!tab) return
+    // A symbol to look up would open the impact tab instead.
+    setState({ impactSymbol: undefined })
+    workspace.setInnerSubTab(workspace.activePaneId, id, tab)
+  }, [setState, showWorkspace])
 
   const openEpic = useCallback((change: string, epicId: string) => {
     showWorkspace()

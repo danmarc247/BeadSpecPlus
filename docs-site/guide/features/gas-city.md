@@ -14,7 +14,7 @@ The overview answers three questions, always in the same order:
 
 1. **What needs you?** Questions and mail for you, and agents or orders that are stuck or failing. When there is nothing, this is one short line.
 2. **What runs now?** A map of the city: a street for each project, and a house for each agent. Lit windows mean that the agent works on the issue next to it. A stuck, failing or paused agent has a mark, and its state in words.
-3. **What was finished?** The issues closed in the last 12 hours, also counted per hour and per project. If the activity log of the city does not go back that far, the overview shows for how many hours it does.
+3. **What was finished?** The issues closed in the last 12 hours, also counted per hour and per project. If the activity log of the city does not go back that far, the overview shows for how many hours it does. **Code changes** next to an issue opens its commits and pull requests.
 
 Below the map, **Usage** lists city totals and an estimated breakdown across live sessions. Gas City reports aggregate totals only, so the per-session figures are estimates.
 

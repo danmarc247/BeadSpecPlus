@@ -2,6 +2,8 @@
 
 The **Code changes** tab shows which commits and pull requests belong to an issue or an OpenSpec change, and what they changed. Open it in an issue, or in a change in the OpenSpec view.
 
+Finished issues lead there directly: choose **Code changes** next to an issue under **Finished** in the overview of a Gas City, or under **Since your last visit** in **Progress**. The button is missing while Git views are off, in a project without Git, and in the Web View.
+
 BeadSpec+ only reads. It never commits, pushes, comments or changes a pull request.
 
 You can hide this tab and all other Git details with **Git & PR / Code views** in Settings.

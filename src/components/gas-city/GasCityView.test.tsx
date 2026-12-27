@@ -67,6 +67,15 @@ afterEach(async () => {
 })
 
 describe('a running city', () => {
+  it('opens the code changes of a finished bead', async () => {
+    const activity = running.list_city_activity
+    await show({ ...running, list_city_activity: { ...activity, events: activity.events.map(event => ({ ...event, at: new Date().toISOString() })) } })
+    await click(button('Code changes: Add tests for login'))
+    const { activePaneId, innerSubTab, root } = useWorkspaceStore.getState()
+    expect(findLeaf(root, activePaneId)?.activeTabId).toBe('al-2rg')
+    expect(innerSubTab[`${activePaneId}:al-2rg`]).toBe('code')
+  })
+
   it('says what needs you, what is stuck and who works on what', async () => {
     const calls = await show(running)
     expect(text()).toContain('2 things need you, 1 agent is stuck')

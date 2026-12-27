@@ -16,6 +16,21 @@ test('the overview says what runs, what needs you and what is stuck', async ({ p
   await expect(page.getByText('By session (estimated)')).toBeVisible()
 })
 
+for (const width of [1280, 520]) {
+  test(`a finished bead leads to its code changes (${width})`, async ({ page, openDemo }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openDemo({ gascity: 'busy' })
+    await openView(page, 'Gas City')
+    const code = page.getByRole('tabpanel').getByRole('button', { name: /^Code changes: / })
+    await code.first().scrollIntoViewIfNeeded()
+    const edges = await code.evaluateAll(all => all.map(el => Math.round(el.getBoundingClientRect().right)))
+    expect(new Set(edges).size).toBe(1)
+    expect(await pastTheEdge(page)).toBeLessThanOrEqual(0)
+    await code.first().click()
+    await expect(page.getByRole('tab', { name: 'Code changes' })).toHaveAttribute('aria-selected', 'true')
+  })
+}
+
 test('a stuck city shows its problems first, a calm one goes straight to the map', async ({ page, openDemo }) => {
   const top = async (area: string) => (await page.locator(`[data-tour=${area}]`).boundingBox())!
   await openDemo({ gascity: 'stuck' })

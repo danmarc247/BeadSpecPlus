@@ -76,6 +76,25 @@ test('Progress says what happened since the last visit', async ({ page, openDemo
   await expect(page.getByRole('heading', { name: 'Show the berth number in the reservation email' })).toBeVisible()
 })
 
+for (const width of [1280, 520]) {
+  test(`Progress leads from a finished issue to its code changes (${width})`, async ({ page, openDemo }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openDemo({ news: 'some' })
+    await openView(page, 'Progress')
+    const line = page.getByRole('region', { name: 'Since your last visit' })
+    await line.getByRole('button', { name: 'Show items' }).click()
+    const code = line.getByRole('button', { name: /^Code changes: / })
+    await expect(code).toHaveCount(4)
+    const edges = await code.evaluateAll(all => all.map(el => Math.round(el.getBoundingClientRect().right)))
+    expect(new Set(edges).size).toBe(1)
+    for (const button of await code.all()) expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(24)
+    await line.getByRole('button', { name: /^Code changes: Paginate the vessel/ }).click()
+    // A phone hides the title above every part except the details.
+    await expect(page.locator('[data-issue-detail="harbor-p5y"]')).toBeVisible()
+    await expect(page.getByRole('tab', { name: 'Code changes' })).toHaveAttribute('aria-selected', 'true')
+  })
+}
+
 test('Progress has no such line during the first visit, and a short one when nothing happened', async ({ page, openDemo }) => {
   await openDemo()
   await openView(page, 'Progress')

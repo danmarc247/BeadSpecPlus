@@ -188,7 +188,6 @@ for (const width of [1280, 520]) {
     await expect(message(page)).toContainText('An agent waits for your permission')
     const title = await message(page).locator('.font-medium').first().innerText()
     expect(await isInside(page, message(page))).toBe(true)
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/message-${width}.png` })
     await message(page).getByRole('button', { name: 'Open' }).click()
     await expect(page.locator('article').getByRole('heading', { level: 2 })).toHaveText(title)
     await expect(message(page)).toHaveCount(0)
@@ -202,14 +201,12 @@ test('lists a waiting agent under the bell, and has a switch for it', async ({ p
   await expect(message(page)).toBeVisible()
   await bell(page).click()
   await expect(message(page)).toHaveCount(0)
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/list.png` })
   await list(page).getByRole('button', { name: /An agent waits for your permission/ }).click()
   await expect(page.locator('[data-need][aria-current=true]')).toContainText('An agent waits for your permission')
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const settings = page.getByRole('dialog')
   await settings.getByRole('button', { name: 'Notifications', exact: true }).click()
   await expect(settings.getByRole('switch', { name: 'Agents that need you' })).toBeChecked()
-  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/settings.png` })
 })
 
 test('has no switch for agents without Gas City', async ({ page, openDemo }) => {

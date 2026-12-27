@@ -4,6 +4,7 @@ import { useOpenTask } from '../../hooks/useOpenTask'
 import { useSinceVisit } from '../../hooks/useUnseen'
 import { formatDuration, MINUTE_MS } from '../../lib/format/duration'
 import { formatMoment } from '../../lib/progress/time'
+import { CodeChangesButton } from '../common/CodeChangesButton'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 
@@ -16,7 +17,7 @@ export function SinceVisitLine({ now }: { now: number }) {
   if (!visit || typeof since !== 'number') return null
 
   const groups = [
-    { label: 'finished', ...visit.finished },
+    { label: 'finished', hasCode: true, ...visit.finished },
     { label: 'started', ...visit.started },
     { label: 'new', ...visit.added },
   ].filter(group => group.total > 0)
@@ -53,20 +54,21 @@ export function SinceVisitLine({ now }: { now: number }) {
   )
 }
 
-function Group({ label, total, items }: VisitGroup & { label: string }) {
+function Group({ label, total, items, hasCode = false }: VisitGroup & { label: string; hasCode?: boolean }) {
   const { openTask } = useOpenTask()
   return (
-    <div className="min-w-0">
+    <div className="@container min-w-0">
       <h2 className="mb-1 text-xs font-semibold capitalize text-(--color-fg)">{label}</h2>
       <ul className="max-h-56 overflow-y-auto">
         {items.map(({ id, title }) => (
-          <li key={id}>
+          <li key={id} className="flex items-center gap-1">
             <Button
               variant="ghost" size="xs" title={`${title} (${id})`} onClick={() => openTask(id)}
-              className="h-auto w-full justify-start border-0 px-1 py-1 text-left font-normal"
+              className="h-auto min-w-0 flex-1 justify-start border-0 px-1 py-1 text-left font-normal"
             >
               <span className="truncate">{title}</span>
             </Button>
+            {hasCode && <CodeChangesButton title={title} onOpen={() => openTask(id, { tab: 'code' })} />}
           </li>
         ))}
       </ul>
