@@ -133,6 +133,12 @@ In portrait, tap the project name at the top to [change folders](#switch-project
 
 In the 0.7 preview, **All** skips the hidden start pane on a phone. To see work you can start now, tap **Ready** above the list.
 
+Tap **Filters** beside search to choose a status or priority. **Labels** and **Due** appear when the project has those values. Choose **Group** to organize a list or **Columns** to change the Board. Tap **Filters** again to make more room for issues. A dot marks active filters or list grouping.
+
+To try a different search with the same filters, tap **×** inside search. To reset the search, filters and list grouping together, tap **Filters → Clear**.
+
+<img src="../../public/screenshots/mobile-filters.webp" alt="The phone priority menu shows how many issues match each priority from P0 to P4" width="300" />
+
 In **All**, **Focus** or **Ready**, tap the title to read an issue, the checkbox to select it or **…** to act on that issue alone. You can copy its ID or link. With editor access, choose **Set status**, **Set priority** or **Assign** to update it without leaving the list. Other checked issues stay unchanged.
 
 <img src="../../public/screenshots/mobile-list-menu.webp" alt="Editor menu for H-1, Hold a berth during booking, with Set status, Set priority and Assign" width="300" />
@@ -149,7 +155,7 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 
 ### Use the Board on a phone
 
-In the 0.7 preview, tap **Board** in the bottom bar. Swipe across the column names to find one, then tap it to see its cards. Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
+In the 0.7 preview, tap **Board** in the bottom bar. Use **Filters → Columns** to switch between status, assignee, priority and plan when available. Swipe across the column names to find one, then tap it to see its cards. Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
 
 Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or link. With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
 

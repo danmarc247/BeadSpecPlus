@@ -24,8 +24,10 @@ Use the **Group** selector in the toolbar to choose the grouping:
 
 ## Filtering
 
+On a phone, tap **Filters** beside search. A dot on the button means a filter or list grouping is active. Tap **×** inside search to clear only the text. Tap **Filters** again to hide the controls and keep your choices.
+
 - **Search** finds issues by their ID or title.
-- **Status** and **Priority** have their own menus. **Filters** has the labels. Each value shows its number of issues, and filters can be combined.
+- **Status** and **Priority** have their own menus. Choose **Labels** on a phone or **Filters** on desktop to filter by label. Each value shows its number of issues, and filters can be combined.
 - **Due** appears when an open issue has a due date. It has the groups **Overdue**, **Next 7 days**, **Later** and **No due date**. Closed issues are in none of them.
 - **Clear** removes the filters and the grouping.
 

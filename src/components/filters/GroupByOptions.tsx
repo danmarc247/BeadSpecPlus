@@ -173,7 +173,7 @@ export function GroupByOptions({ allTasks, visibleTasks, config, close }: GroupB
               <span className={`flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-sm border ${isSelected ? 'border-(--color-accent) bg-(--color-accent) text-(--color-accent-fg)' : 'border-(--color-border-control)'}`}>
                 {isSelected && <Icon name="Check" size="sm" className="h-2.5 w-2.5" />}
               </span>
-              <span className="font-mono">{prefix}</span>
+              <span className="min-w-0 truncate font-mono">{prefix}</span>
             </Button>
           )
         })

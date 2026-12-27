@@ -51,7 +51,7 @@ export function FilterPill({
         </Button>
       </Popover.Trigger>
 
-      <Popover.Content align="start" className="min-w-40 p-0">
+      <Popover.Content align="start" collisionPadding={8} className="min-w-40 max-w-[calc(100vw-1rem)] p-0 max-sm:w-52">
         <div className="py-1.5">
           {options.map(opt => {
             const count = counts[opt.value] ?? 0
@@ -65,7 +65,7 @@ export function FilterPill({
                 aria-checked={isActive}
                 onClick={() => onToggle(opt.value)}
                 className={[
-                  'h-auto w-full justify-start gap-2 rounded-none border-0 px-3 py-1.5 font-normal',
+                  'h-auto max-sm:min-h-(--target-touch) w-full justify-start gap-2 rounded-none border-0 px-3 py-1.5 font-normal',
                   isActive
                     ? 'bg-(--color-accent-subtle) text-(--color-fg)'
                     : 'text-(--color-fg-muted) hover:bg-(--color-surface-hi)',
@@ -77,7 +77,7 @@ export function FilterPill({
                 ].join(' ')}>
                   {isActive && <Icon name="Check" size="sm" className="h-2.5 w-2.5" />}
                 </span>
-                <span className="flex-1 text-left">{opt.label}</span>
+                <span className="min-w-0 flex-1 text-left whitespace-normal break-words">{opt.label}</span>
                 <span className={`text-2xs tabular-nums ${count === 0 ? 'text-(--color-fg-faint)' : 'text-(--color-fg-subtle)'}`}>
                   {count}
                 </span>

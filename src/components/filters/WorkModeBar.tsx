@@ -33,7 +33,7 @@ export function WorkModeBar() {
       role="group"
       aria-label="Work mode"
       data-testid="work-mode-bar"
-      className="flex flex-shrink-0 items-center gap-1 border-b border-(--color-border) bg-(--color-surface) px-3 py-1.5"
+      className="flex flex-shrink-0 items-center gap-1 border-b border-(--color-border) bg-(--color-surface) px-3 py-1.5 max-sm:grid max-sm:grid-cols-4 max-sm:px-2 max-sm:py-1"
     >
       {WORK_MODES.map(mode => {
         const selected = active === mode.id
@@ -45,13 +45,13 @@ export function WorkModeBar() {
             aria-pressed={selected}
             onClick={() => setState({ view: mode.id })}
             className={cn(
-              'gap-1.5 rounded-sm border px-2',
+              'gap-1.5 rounded-sm border px-2 max-sm:min-h-(--target-touch) max-sm:px-0 max-sm:gap-1',
               selected
                 ? 'border-(--color-accent-border) bg-(--color-accent-subtle) font-medium text-(--color-accent-text) hover:bg-(--color-accent-subtle)'
                 : 'border-transparent text-(--color-fg-muted) hover:bg-(--color-surface-hi) hover:text-(--color-fg)',
             )}
           >
-            <Icon name={mode.icon} size="sm" className="h-3 w-3 shrink-0" />
+            <Icon name={mode.icon} size="sm" className="h-3 w-3 shrink-0 max-[360px]:hidden" />
             <span>{mode.label}</span>
           </Button>
         )

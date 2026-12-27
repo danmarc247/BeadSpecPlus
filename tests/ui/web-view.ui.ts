@@ -318,13 +318,13 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
-  async function mockTouchIssues(page: Page, editor: boolean) {
+  async function mockTouchIssues(page: Page, editor: boolean, labels: string[] = []) {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
     const since = '2026-01-02T03:04:05Z'
     const tasks = ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'].map((title, i) => ({
       id: 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
       run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: i % 2 ? 'Sam' : 'me',
-      created_at: since, updated_at: since, labels: [], dependencies: [], dependents: [], links: [], description: 'Check the dock.',
+      created_at: since, updated_at: since, labels: i === 0 ? labels : [], dependencies: [], dependents: [], links: [], description: 'Check the dock.',
     }))
     const writes: unknown[] = []
     await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
@@ -354,7 +354,79 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     return writes
   }
 
+  test('Phone label filters keep long lists searchable and rows separate', async ({ page }) => {
+    await mockTouchIssues(page, false, Array.from({ length: 60 }, (_, i) => `area:dock-${i}`))
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.getByRole('button', { name: 'Filters', exact: true }).tap()
+    await page.getByRole('button', { name: 'Labels', exact: true }).tap()
+    const menu = page.getByRole('dialog')
+    await menu.getByRole('button', { name: /^area/i }).tap()
+    const values = menu.getByRole('button', { name: /^dock-/ })
+    await expect(values.first()).toBeVisible()
+    await expect.poll(() => values.evaluateAll(items => {
+      const boxes = items.map(item => item.getBoundingClientRect())
+      return boxes.length > 1 && boxes.length < 60 && boxes.every((box, i) =>
+        box.height >= 44 && box.left >= 0 && box.right <= innerWidth && (!i || boxes[i - 1].bottom <= box.top))
+    })).toBe(true)
+    const scroller = menu.getByRole('group', { name: 'area values' })
+    await scroller.evaluate(el => { el.scrollTop = el.scrollHeight })
+    await expect(menu.getByRole('button', { name: /^dock-9 / })).toBeVisible()
+    await menu.getByLabel('Filter area values').fill('dock-59')
+    await expect(values).toHaveCount(1)
+    await values.first().tap()
+    await page.keyboard.press('Escape')
+    await expect(page.locator('[data-issue-row]')).toHaveCount(1)
+    await page.getByRole('button', { name: 'Clear', exact: true }).tap()
+    await expect(page.locator('[data-issue-row]')).toHaveCount(4)
+  })
+
   for (const editor of [false, true]) {
+    test(`Phone filters survive clearing search as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      const modes = page.getByRole('group', { name: 'Work mode' })
+      const search = page.getByRole('textbox', { name: 'Search issues' })
+      const filters = page.getByRole('button', { name: /^Filters(, active)?$/ })
+      const create = page.getByRole('button', { name: 'New issue', exact: true })
+      const priority = page.getByRole('button', { name: /^Priority/ })
+      await expect(page.getByTestId('project-permission-pill')).toHaveText(editor ? 'Editor' : 'View only')
+      await expect(filters).toHaveAttribute('aria-expanded', 'false')
+      await expect(priority).toBeHidden()
+      await expect(create).toBeEnabled({ enabled: editor })
+      await filters.tap()
+      await expect(page.getByRole('button', { name: 'Group', exact: true })).toBeVisible()
+      await priority.tap()
+      const high = page.getByRole('checkbox', { name: /^P1 High/ })
+      await expect(high).toBeVisible()
+      for (const control of [...await modes.getByRole('button').all(), search, filters, create, priority, high]) {
+        await expect.poll(() => control.evaluate(el => {
+          const box = el.getBoundingClientRect()
+          return box.height >= 44 && box.width >= 44 && box.left >= 0 && box.right <= innerWidth
+        })).toBe(true)
+      }
+      await high.tap()
+      await page.keyboard.press('Escape')
+      await filters.tap()
+      await expect(filters).toHaveAccessibleName('Filters, active')
+      await expect(filters).toHaveAttribute('aria-expanded', 'false')
+      await search.fill('nothing matches')
+      const rows = page.locator('[data-issue-row]')
+      await expect(rows).toHaveCount(0)
+      await page.getByRole('button', { name: 'Clear search', exact: true }).tap()
+      await expect(search).toBeFocused()
+      await expect(search).toHaveValue('')
+      await expect(rows).toHaveCount(1)
+      await expect(rows).toHaveAttribute('data-issue-row', 'H-1')
+      await modes.getByRole('button', { name: 'Board' }).tap()
+      await expect(page.locator('[data-mobile-board]')).toBeVisible()
+      await filters.tap()
+      await expect(page.getByRole('button', { name: /^Columns:/ })).toBeVisible()
+      await expect(create).toBeEnabled({ enabled: editor })
+      expect(writes).toEqual([])
+    })
+
     test(`List touch actions target one issue as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor)
       await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))

@@ -44,7 +44,7 @@ export function GroupByDropdown({ allTasks, visibleTasks }: { allTasks: Task[]; 
           <Icon name="Group" size="sm" className="h-3 w-3" />
           <span>Group</span>
           {isActive && (
-            <span className="rounded-sm bg-(--color-accent) px-1.5 text-2xs font-semibold leading-4 text-(--color-accent-fg)">
+            <span className="max-sm:max-w-32 max-sm:truncate rounded-sm bg-(--color-accent) px-1.5 text-2xs font-semibold leading-4 text-(--color-accent-fg)">
               {getGroupByLabel(config)}
             </span>
           )}
@@ -57,7 +57,7 @@ export function GroupByDropdown({ allTasks, visibleTasks }: { allTasks: Task[]; 
       </Popover.Trigger>
 
       {open && (
-        <Popover.Content align="start" className="min-w-44 p-0">
+        <Popover.Content align="start" collisionPadding={8} className="min-w-44 p-0 max-sm:w-56 max-sm:[&_button]:min-h-(--target-touch)">
           <GroupByOptions allTasks={allTasks} visibleTasks={visibleTasks} config={config} close={() => setOpen(false)} />
         </Popover.Content>
       )}

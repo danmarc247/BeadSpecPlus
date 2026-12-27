@@ -12,6 +12,7 @@ import {
   DUE_FILTER,
   OWN_FILTERS,
 } from '../../lib/filterParser'
+import { useWorkspaceStore } from '../../stores/workspace'
 import { useAppState } from '../../contexts/HashStateContext'
 import { useGroupConfig } from '../../hooks/useGroupConfig'
 import { useActiveProject, useWorkspaceContext } from '../../hooks/useProject'
@@ -34,6 +35,7 @@ const FiltersPopover = onDemand(async () => (await import('./FiltersPopover')).F
 
 type TaskView = ReturnType<typeof useTaskView>
 
+const NO_TASKS: TaskView['projectTasks'] = []
 const PRIORITY_OPTIONS = PRIORITIES.map(p => ({ value: String(p.value), label: priorityLabel(p.value) }))
 const DUE_OPTIONS = DUE_GROUPS.map(value => ({ value, label: DUE_GROUP_LABELS[value] }))
 const CLUSTER_CHIP_CLASS = 'bg-(--color-surface-hi) text-(--color-fg-muted) border-(--color-border)'
@@ -44,7 +46,8 @@ interface FilterBarProps {
 }
 
 /** Keeps fast local input state and defers heavy filter updates via useDeferredValue. */
-function SearchInput({ value, onCommit }: { value: string; onCommit: (next: string) => void }) {
+function SearchInput({ mobile, value, onCommit }: { mobile: boolean; value: string; onCommit: (next: string) => void }) {
+  const input = useRef<HTMLInputElement>(null)
   const [draft, setDraft] = useState(value)
   const lastCommittedRef = useRef(value)
   const onCommitRef = useRef(onCommit)
@@ -66,15 +69,34 @@ function SearchInput({ value, onCommit }: { value: string; onCommit: (next: stri
   }, [deferred])
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-(--space-inline) rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 py-1 transition-colors focus-within:border-(--color-accent-text)">
-      <Icon name="Search" size="sm" className="h-3 w-3 shrink-0 text-(--color-fg-subtle)" />
+    <div className="flex min-w-0 flex-1 items-center gap-(--space-inline) rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 py-1 max-sm:py-0 max-sm:pr-0 max-sm:gap-1 transition-colors focus-within:border-(--color-accent-text)">
+      <Icon name="Search" size="sm" className="h-3 w-3 shrink-0 max-[360px]:hidden text-(--color-fg-subtle)" />
       <input
+        ref={input}
         id="filter-search"
+        aria-label="Search issues"
+        enterKeyHint="search"
+        onKeyDown={event => {
+          if (mobile && event.key === 'Enter' && !event.nativeEvent.isComposing) event.currentTarget.blur()
+        }}
         placeholder="Search…"
         value={draft}
         onChange={e => setDraft(e.target.value)}
-        className="min-w-0 flex-1 bg-transparent text-xs text-(--color-fg) placeholder:text-(--color-fg-subtle) outline-none"
+        className="min-w-0 flex-1 bg-transparent text-xs text-(--color-fg) placeholder:text-(--color-fg-subtle) outline-none max-sm:min-h-(--target-touch)"
       />
+      {mobile && draft && (
+        <Button
+          variant="ghost"
+          aria-label="Clear search"
+          className="size-(--target-touch) px-0"
+          onClick={() => {
+            setDraft('')
+            input.current?.focus()
+          }}
+        >
+          <Icon name="X" size="sm" />
+        </Button>
+      )}
     </div>
   )
 }
@@ -82,7 +104,12 @@ function SearchInput({ value, onCommit }: { value: string; onCommit: (next: stri
 export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
   const project = useActiveProject()
   const { state, setState } = useAppState()
-  const { filters: activeFilters, candidates, projectTasks, visible, facets } = view
+  const { filters: activeFilters, candidates, visible, facets } = view
+  const mobile = useWorkspaceStore(state => state.isMobile)
+  const [expanded, setExpanded] = useState(false)
+  // Skip project-wide label, status and due date scans until the phone filters are visible.
+  const showControls = !mobile || expanded
+  const projectTasks = showControls ? view.projectTasks : NO_TASKS
   const [filtersOpen, setFiltersOpen] = useState(false)
   const workspaceContext = useWorkspaceContext()
   const rufloEnabled = useFeatureFlag('ruflo')
@@ -130,6 +157,8 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
   const clearAll = () => setState({ filters: {}, changedOnly: undefined, ...(layout === 'list' && { groupBy: null }) })
   const groupByConfig = useGroupConfig()
   const isGrouped = layout === 'list' && groupByConfig !== null
+  const filtered = isGrouped || state.changedOnly === 'on' ||
+    Object.entries(activeFilters).some(([key, value]) => key !== 'search' && !!value?.length)
   const searchValue = typeof activeFilters.search === 'string' ? activeFilters.search : ''
 
   const secondaryActive = useMemo(() => {
@@ -154,7 +183,6 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
 
   return (
     <div className="flex-shrink-0 border-b border-(--color-border)">
-      {/* Row A: Scope + Search + New issue (uniform --control-h height) */}
       <div className="flex items-center gap-(--space-inline) px-3 pt-2 pb-1">
         {enableGitCodeViews && workspaceContext !== null && view.scopeUsable && (
           <Tooltip
@@ -167,17 +195,18 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
             <Button
               variant="secondary"
               size="md"
+              aria-label="Workspace scope"
               onClick={toggleWorkspaceScope}
               aria-pressed={workspaceScope === 'on'}
               className={[
-                'shrink-0 gap-1.5 rounded-md px-2.5 text-xs',
+                'shrink-0 gap-1.5 rounded-md px-2.5 text-xs max-sm:size-(--target-touch) max-sm:px-0',
                 workspaceScope === 'on'
                   ? 'border-(--color-accent-border) bg-(--color-accent-subtle) text-(--color-accent-text) hover:bg-(--color-accent-subtle)'
                   : 'border-(--color-border) bg-(--color-surface-hi) text-(--color-fg-subtle) hover:text-(--color-fg)',
               ].join(' ')}
             >
               <Icon name="Crosshair" size="sm" className="h-3 w-3 shrink-0" />
-              <span className={workspaceScope === 'off' ? 'line-through' : ''}>
+              <span className={mobile ? 'sr-only' : workspaceScope === 'off' ? 'line-through' : ''}>
                 Workspace scope
               </span>
             </Button>
@@ -185,6 +214,7 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
         )}
 
         <SearchInput
+          mobile={mobile}
           value={searchValue}
           onCommit={next => {
             const updated = { ...state.filters }
@@ -193,7 +223,21 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
             setState({ filters: updated })
           }}
         />
+        {mobile && (
+          <Button
+            variant="secondary"
+            aria-expanded={expanded}
+            aria-label={filtered ? 'Filters, active' : 'Filters'}
+            className="h-(--target-touch) gap-1 px-2 text-xs"
+            onClick={() => setExpanded(!expanded)}
+          >
+            <Icon name="ListFilter" size="sm" className="max-[360px]:hidden" />
+            Filters
+            {filtered && <span className="size-2 rounded-full bg-(--color-accent)" />}
+          </Button>
+        )}
         <IconButton
+          className="max-sm:size-(--target-touch)"
           label="New issue"
           shortcut={shortcutLabel('newIssue')}
           data-tour="new-issue-button"
@@ -206,8 +250,10 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
         </IconButton>
       </div>
 
-      {/* Row B: Compact filter controls */}
-      <div className="flex flex-wrap items-center gap-1 px-3 pt-1 pb-2">
+      <div
+        hidden={!showControls}
+        className="flex flex-wrap items-center gap-1 px-3 pt-1 pb-2 max-sm:max-h-[28dvh] max-sm:overflow-y-auto max-sm:[&>button]:min-h-(--target-touch)"
+      >
         <FilterPill
           label="Status"
           options={statusOptions}
@@ -242,7 +288,7 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
                 ].join(' ')}
               >
                 <Icon name="ListFilter" size="sm" className="h-3 w-3" />
-                <span>Filters</span>
+                <span>{mobile ? 'Labels' : 'Filters'}</span>
                 {activeSecondaryDimCount > 0 && (
                   <span className="rounded-sm bg-(--color-accent) px-1.5 text-2xs font-semibold leading-4 text-(--color-accent-fg)">
                     {activeSecondaryDimCount}
@@ -257,7 +303,7 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
             </Popover.Trigger>
 
             {filtersOpen && (
-              <Popover.Content align="start" className="p-0">
+              <Popover.Content align="start" collisionPadding={8} className="p-0 max-sm:w-[calc(100vw-1rem)]">
                 <FiltersPopover
                   groups={groups}
                   activeFilters={activeFilters}
@@ -289,7 +335,7 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
         })()}
       </div>
 
-      {secondaryActive.length > 0 && (
+      {showControls && secondaryActive.length > 0 && (
         <div data-scroll-row className="flex items-center gap-1.5 overflow-x-auto overflow-y-hidden px-3 pb-2 scrollbar-none">
           {secondaryActive.map(({ dim, value }) => (
             <span
@@ -302,7 +348,7 @@ export function FilterBar({ view, layout = 'list' }: FilterBarProps) {
                 label={`Remove ${dim}:${value}`}
                 size="sm"
                 onClick={() => removeChip(dim, value)}
-                className="ml-0.5 h-5 w-5 shrink-0"
+                className="ml-0.5 h-5 w-5 shrink-0 max-sm:size-(--target-touch)"
               >
                 <Icon name="X" size="sm" className="h-2.5 w-2.5" />
               </IconButton>

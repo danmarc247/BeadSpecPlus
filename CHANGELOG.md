@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- On phones, **Filters** reveals list grouping and Board columns. Clear the search text without resetting filters. Work modes and filter controls have larger touch targets. The toolbar waits until you open Filters to scan project labels, statuses and due dates.
 - In All, Focus and Ready on phones, tap **…** to act on one issue even when several are selected. The checkbox has a larger touch target. Pressing Space in a view-only list shows available actions.
 - On phones, each Board issue has a menu for that card alone. Browser editors can update a card in place. The Board checks project access before a drag or keyboard move, and direct action menus check it again before showing choices.
 - Both Web View roles can review finished and nearly finished plans and browse archives by age. Clean up loads the full issue list only on request. Opening an issue no longer reloads a visible list just because it is over 30 seconds old.

@@ -256,3 +256,14 @@ On phones, All, Focus and Ready SHALL provide separate 44-pixel targets for sele
 #### Scenario: Reader status shortcut
 - **WHEN** a reader taps the actions button or presses Space on a list row
 - **THEN** no status choices are offered and no change is sent
+
+### Requirement: Phone search and filters
+The shared list and Board toolbar SHALL keep all four work modes, search and issue creation visible at 320 pixels. Work modes and phone toolbar buttons SHALL have at least 44-pixel targets. A Filters button SHALL reveal the existing filters and grouping or column controls and indicate active filters when collapsed.
+
+#### Scenario: Refine a filtered list
+- **WHEN** a reader or editor picks a priority, collapses the controls and clears a search using the search field's button
+- **THEN** the priority remains selected, the search regains focus and the matching rows return
+
+#### Scenario: Change work modes
+- **WHEN** a phone user opens the Board filters
+- **THEN** Columns is available in place of Group and New issue remains disabled for readers
