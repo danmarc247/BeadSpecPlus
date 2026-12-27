@@ -27,6 +27,8 @@ import { useCurrentIssue } from '../actions/uiState'
 import { useShortcut } from '../../hooks/useShortcut'
 import { useToast } from '../../stores/toasts'
 import { CardFace, type CardActions, type CardPlace } from './Card'
+import { CHOICE_PAGE_SIZE } from '../ui/PagedChoices'
+import { ColumnFinder } from './ColumnFinder'
 import { Column, FOLDED_WIDTH } from './Column'
 
 const CARD_HEIGHT: Record<Density, number> = { compact: 68, default: 76, comfortable: 88 }
@@ -80,16 +82,34 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
   /** Runs that the user opened, or closed during a search. The one says nothing about the other. */
   const [toggledRuns, setToggledRuns] = useState<ReadonlySet<string>>(new Set())
   const toggleKey = (key: string) => `${isSearching ? 'search' : 'board'}/${key}`
-  const cards = useMemo(
-    () => columns.map(column => columnCards(column, runs, key => toggledRuns.has(`${isSearching ? 'search' : 'board'}/${key}`) !== isSearching)),
-    [columns, runs, toggledRuns, isSearching],
-  )
+  const isMobile = useWorkspaceStore(state => state.isMobile)
+  const [mobileColumnKey, setMobileColumnKey] = useState<string | null>(null)
+  const mobileIndex = useMemo(() => {
+    if (!isMobile) return 0
+    const chosen = columns.findIndex(column => column.key === mobileColumnKey)
+    return chosen >= 0 ? chosen : Math.max(0, columns.findIndex(column => column.tasks.length > 0))
+  }, [columns, isMobile, mobileColumnKey])
+  const mobileColumn = columns[mobileIndex]
+  const largeBoard = columns.length > CHOICE_PAGE_SIZE
+  // Build cards only for columns that are drawn or reached by keyboard.
+  const cardsAt = useMemo(() => {
+    const cache = new Map<number, BoardCard[]>()
+    return (at: number) => {
+      if (!columns[at]) return NO_CARDS
+      const cached = cache.get(at)
+      if (cached) return cached
+      const cards = columnCards(columns[at], runs, key => toggledRuns.has(`${isSearching ? 'search' : 'board'}/${key}`) !== isSearching)
+      cache.set(at, cards)
+      return cards
+    }
+  }, [columns, runs, toggledRuns, isSearching])
   const toggleRun = (key: string) => setToggledRuns(previous => {
     const next = new Set(previous)
     if (!next.delete(toggleKey(key))) next.add(toggleKey(key))
     return next
   })
-  const isFolded = (key: string) => folds.includes(`${by}:${key}`)
+  const folded = useMemo(() => new Set(folds), [folds])
+  const isFolded = useCallback((key: string) => folded.has(`${by}:${key}`), [by, folded])
   const fold = useCallback((key: string) => useBoard.getState().toggleFolded(`${by}:${key}`), [by])
 
   // ── The highlighted card ─────────────────────────────────────────────────────
@@ -99,17 +119,27 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
   const focused = useMemo(() => {
     const key = shownId ?? focus?.key
     if (!key) return null
-    const before = columns.findIndex(column => column.key === focus?.column)
-    const order = [before, ...columns.keys()].filter((at, i) => at !== -1 && (i === 0 || at !== before))
-    for (const at of order) {
-      const row = cards[at].findIndex(card => card.key === key)
-      if (row !== -1) return { at, row, card: cards[at][row] }
+    if (isMobile && !panelAlone) {
+      if (focus?.column !== mobileColumn?.key) return null
+      const visible = cardsAt(mobileIndex)
+      const row = visible.findIndex(card => card.key === key)
+      return row < 0 ? null : { at: mobileIndex, row, card: visible[row] }
     }
-    const left = cards[before] ?? NO_CARDS
+    const before = columns.findIndex(column => column.key === focus?.column)
+    const left = cardsAt(before)
+    const previousRow = left.findIndex(card => card.key === key)
+    if (previousRow >= 0) return { at: before, row: previousRow, card: left[previousRow] }
+    // A moved issue can be offscreen. Locate it without building every column's cards.
+    const at = columns.findIndex(column => column.tasks.some(task => task.id === key))
+    if (at >= 0 && at !== before) {
+      const moved = cardsAt(at)
+      const row = moved.findIndex(card => card.key === key)
+      if (row >= 0) return { at, row, card: moved[row] }
+    }
     if (!focus || shownId || left.length === 0) return null
     const row = Math.min(focus.row, left.length - 1)
     return { at: before, row, card: left[row] }
-  }, [focus, columns, cards, shownId])
+  }, [focus, columns, cardsAt, shownId, isMobile, mobileColumn, mobileIndex, panelAlone])
   const focusedKey = focused?.card.key ?? null
   const focusedId = focused ? idOf(focused.card) : null
 
@@ -124,6 +154,11 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
 
   // ── Columns, drawn only when they are on screen ──────────────────────────────
   const scroller = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    if (isMobile && !largeBoard) {
+      scroller.current?.querySelector('[role="tab"][aria-selected="true"]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [isMobile, largeBoard, mobileIndex])
   const [space, setSpace] = useState(0)
   useLayoutEffect(() => {
     const element = scroller.current
@@ -132,11 +167,14 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
     observer.observe(element)
     setSpace(element.clientWidth)
     return () => observer.disconnect()
-  }, [])
-  const open = columns.filter(column => !isFolded(column.key)).length
+  }, [isMobile])
+  const open = useMemo(() => isMobile || !folded.size ? columns.length
+    : columns.reduce((total, column) => total + Number(!isFolded(column.key)), 0),
+  [columns, folded, isFolded, isMobile])
   const forOpen = space - 2 * PADDING - (columns.length - 1) * COLUMN_GAP - (columns.length - open) * FOLDED_WIDTH
   const width = Math.max(MIN_WIDTH, Math.min(MAX_WIDTH, Math.floor(forOpen / Math.max(open, 1))))
   const across = useVirtualizer({
+    enabled: !isMobile,
     horizontal: true,
     count: columns.length,
     getScrollElement: () => scroller.current,
@@ -222,29 +260,32 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
 
   // ── Keys ─────────────────────────────────────────────────────────────────────
   const goTo = (at: number, row: number, preview: boolean) => {
-    const card = cards[at][row]
+    const card = cardsAt(at)[row]
     highlight(card, { column: columns[at].key, row })
-    across.scrollToIndex(at)
+    if (isMobile) setMobileColumnKey(columns[at].key)
+    else across.scrollToIndex(at)
     if (preview && showsPanel && !card.run) openTask(card.key)
     if (!panelAlone) focusCard(card.key)
   }
-  const canStop = (at: number) => columns[at].tasks.length > 0 && !isFolded(columns[at].key)
+  const canStop = (at: number) => columns[at].tasks.length > 0 && (isMobile || !isFolded(columns[at].key))
   const goAcross = (step: 1 | -1) => {
-    for (let at = focused ? focused.at + step : 0; at >= 0 && at < columns.length; at += step) {
-      if (canStop(at)) return goTo(at, Math.min(focused?.row ?? 0, cards[at].length - 1), true)
+    const start = focused ? focused.at + step : isMobile ? mobileIndex + step : 0
+    for (let at = start; at >= 0 && at < columns.length; at += step) {
+      if (canStop(at)) return goTo(at, Math.min(focused?.row ?? 0, cardsAt(at).length - 1), true)
     }
   }
   const goDown = (step: 1 | -1, preview: boolean) => {
+    if (!focused && isMobile && !panelAlone && canStop(mobileIndex)) return goTo(mobileIndex, 0, preview)
     if (!focused) return panelAlone ? undefined : goAcross(1)
     const row = focused.row + step
-    if (row >= 0 && row < cards[focused.at].length) goTo(focused.at, row, preview)
+    if (row >= 0 && row < cardsAt(focused.at).length) goTo(focused.at, row, preview)
   }
   const moveAcross = (step: 1 | -1) => {
     if (!focused) return
     const to = nextColumn(by, columns, focused.at, step)
     if (to === null) return
     moveTo(focused.card, columns[to].key, cardPoint(focused.card.key))
-    across.scrollToIndex(to)
+    if (!isMobile) across.scrollToIndex(to)
   }
 
   const openMenu = (actionId?: string) => {
@@ -282,7 +323,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
         const { row, column } = place
         // A range stays inside its column.
         if (event.shiftKey && focused && columns[focused.at].key === column) {
-          const range = cards[focused.at].slice(Math.min(row, focused.row), Math.max(row, focused.row) + 1)
+          const range = cardsAt(focused.at).slice(Math.min(row, focused.row), Math.max(row, focused.row) + 1)
           useSelection.getState().select(project, [...selectedIds, ...range.flatMap(({ tasks }) => tasks.map(({ id }) => id))])
         } else toggleSelected(card)
       },
@@ -300,47 +341,60 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
     toggleSelected: (...args) => latest.current.toggleSelected(...args),
   }))
 
-  const isMobile = useWorkspaceStore(state => state.isMobile)
-  const [mobileColumnKey, setMobileColumnKey] = useState<string | null>(null)
-  const mobileIndex = Math.max(0, columns.findIndex(col => col.key === mobileColumnKey))
-  const mobileColumn = columns[mobileIndex] ?? columns[0]
+  const chooseColumn = (at: number) => {
+    const key = columns[at].key
+    setFocus(null)
+    if (useCurrentIssue.getState().from === 'list') useCurrentIssue.setState({ id: null })
+    if (isMobile) setMobileColumnKey(key)
+    else {
+      if (isFolded(key)) fold(key)
+      const first = cardsAt(at)[0]
+      if (first) highlight(first, { column: key, row: 0 })
+      across.scrollToIndex(at, { align: 'start' })
+    }
+  }
 
   if (isMobile && mobileColumn) {
     return (
       <div data-mobile-board ref={scroller} className="flex min-h-0 flex-1 flex-col overflow-hidden">
-        <div
-          role="tablist"
-          aria-label="Board columns"
-          className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-(--color-border) px-3 py-2"
-        >
-          {columns.map((column, index) => {
-            const active = index === mobileIndex
-            return (
-              <Button
-                key={column.key}
-                role="tab"
-                aria-selected={active}
-                variant="ghost"
-                size="xs"
-                onClick={() => setMobileColumnKey(column.key)}
-                className={[
-                  'h-auto min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs',
-                  active
-                    ? 'border-(--color-accent-border) bg-(--color-accent-subtle) text-(--color-accent-text)'
-                    : 'border-(--color-border) bg-(--color-surface) text-(--color-fg-muted)',
-                ].join(' ')}
-              >
-                <span className="max-w-[60vw] truncate" title={column.label}>{column.label}</span>
-                <span className="ml-1.5 text-2xs tabular-nums opacity-75">{cards[index]?.length ?? 0}</span>
-              </Button>
-            )
-          })}
-        </div>
+        {largeBoard ? (
+          <ColumnFinder columns={columns} index={mobileIndex} onChoose={chooseColumn} />
+        ) : (
+          <div
+            role="tablist"
+            aria-label="Board columns"
+            className="flex shrink-0 items-center gap-1.5 overflow-x-auto border-b border-(--color-border) px-3 py-2"
+          >
+            {columns.map((column, index) => {
+              const active = index === mobileIndex
+              return (
+                <Button
+                  key={column.key}
+                  role="tab"
+                  aria-selected={active}
+                  variant="ghost"
+                  size="xs"
+                  onClick={() => chooseColumn(index)}
+                  className={[
+                    'h-auto min-h-11 shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs',
+                    active
+                      ? 'border-(--color-accent-border) bg-(--color-accent-subtle) text-(--color-accent-text)'
+                      : 'border-(--color-border) bg-(--color-surface) text-(--color-fg-muted)',
+                  ].join(' ')}
+                >
+                  <span className="max-w-[60vw] truncate" title={column.label}>{column.label}</span>
+                  <span className="ml-1.5 text-2xs tabular-nums opacity-75">{column.tasks.length.toLocaleString()}</span>
+                </Button>
+              )
+            })}
+          </div>
+        )}
         <div className="min-h-0 flex-1 overflow-hidden px-3 py-2">
           <Column
+            key={mobileColumn.key}
             by={by}
             column={mobileColumn}
-            cards={cards[mobileIndex] ?? []}
+            cards={cardsAt(mobileIndex)}
             isFolded={false}
             costByIssue={costByIssue}
             cardHeight={Math.max(88, CARD_HEIGHT[density])}
@@ -371,6 +425,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
       onDragEnd={endDrag}
       onDragCancel={() => setDragged(null)}
     >
+      {largeBoard && <ColumnFinder columns={columns} onChoose={chooseColumn} />}
       <div
         ref={scroller}
         data-tour="board-columns"
@@ -388,7 +443,7 @@ export function Board({ tasks, by, filters, runs, isSearching, showsPanel, panel
                 <Column
                   by={by}
                   column={column}
-                  cards={cards[index]}
+                  cards={cardsAt(index)}
                   isFolded={isFolded(column.key)}
                   onFold={fold}
                   cardHeight={CARD_HEIGHT[density]}

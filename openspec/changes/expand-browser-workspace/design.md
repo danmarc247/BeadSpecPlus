@@ -94,3 +94,9 @@ Compared 24718106 with borrowed list serialization and two response slots, in re
 | External update completion to visible title | 14.221 s | 13.973 s | 13.596 s | 13.692 s |
 
 All four responses in each run matched the warm list byte for byte by digest. Peak RSS is Linux VmHWM for the server process only, including the cold read. The change roughly halved peak memory here. The 38.6 MB initial transfer and delay after edits remain open problems. Unchanged refresh skipped the list and rechecked permissions in every run.
+
+## Board columns on a phone
+
+The Board groups all filtered issues, then builds cards on demand. A short Board uses tabs. Above eight columns, the Board and the new-issue plan selector share a local search and eight-row pager. Counts use the number of issues so expanding workflow steps leaves them stable.
+
+The Web View UI test “Find a column across thousands of plans” exercises 2,048 issues in separate plans and one empty column. Set `BOARD_STRESS=1` to exercise the larger fixture. A stress run used 100,000 issues in separate plans and the empty column on the production frontend in WebKit at 320 × 568. One column was mounted. From navigation to the visible finder took 2.652 s. Filling the search with `arrival` and rendering two matches took 41 ms. The test jumped to the last column without a second list request. This single run used an intercepted API response. It excludes Beads database reads and does not establish a time budget for real projects.

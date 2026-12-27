@@ -477,3 +477,16 @@ Desktop and Web View SHALL protect unfinished merges and restored drafts on navi
 #### Scenario: An editor reviews a merge on a short phone
 - **WHEN** the issue header and comparison compete for space in portrait Details
 - **THEN** the header scrolls out of the way so the editor can see the comparison and reach the save controls
+
+### Requirement: Navigate large Boards by column
+The shared Board SHALL let desktop and phone users find columns in the filtered issues without loading more project data.
+
+#### Scenario: Many plans or assignees
+- **WHEN** more than eight columns are available
+- **THEN** a searchable picker matches names and plan identifiers, pages results with issue counts and jumps directly to a chosen column
+- **AND** phone navigation renders bounded controls regardless of the total
+
+#### Scenario: A narrow Board
+- **WHEN** a phone opens a board with empty leading columns
+- **THEN** it starts on the first populated column and respects an explicit choice of an empty column
+- **AND** keyboard navigation tracks the visible column and cannot act on a card left in another column

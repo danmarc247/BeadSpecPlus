@@ -373,6 +373,96 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     return writes
   }
 
+  test('Board starts with assigned work and leaves hidden cards alone after a tab switch', async ({ page }) => {
+    const writes = await mockTouchIssues(page, true)
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.addInitScript(() => localStorage.setItem('beadspec:board', JSON.stringify({
+      state: { by: 'assignee', folded: [] }, version: 0,
+    })))
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'board' })))
+    const board = page.locator('[data-mobile-board]')
+    const unassigned = board.getByRole('tab', { name: /Not assigned/ })
+    await expect(unassigned).toHaveAttribute('aria-selected', 'false')
+    await expect(board.locator('[data-board-card]')).toHaveCount(2)
+    await board.locator('[data-issue-row]').first().focus()
+    await unassigned.tap()
+    await expect(unassigned).toHaveAttribute('aria-selected', 'true')
+    await expect(board.locator('[data-board-card]')).toHaveCount(0)
+    await page.keyboard.press('Shift+ArrowRight')
+    await board.getByRole('tab', { name: /^Sam/ }).tap()
+    await expect(board.locator('[data-board-card="H-2"]')).toBeVisible()
+    expect(writes).toEqual([])
+  })
+
+  for (const phone of [true, false]) {
+    test(`Find a column across thousands of plans on ${phone ? 'phone' : 'desktop'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, false)
+      await page.setViewportSize(phone ? { width: 320, height: 568 } : { width: 1280, height: 800 })
+      await page.addInitScript(() => localStorage.setItem('beadspec:board', JSON.stringify({
+        state: { by: 'plan', folded: ['plan:verify-arrival-times'] }, version: 0,
+      })))
+      const slugs = ['accept-reservations', 'confirm-berth', 'send-arrival-reminders', 'verify-arrival-times']
+      const size = process.env.BOARD_STRESS === '1' ? 100_000 : 2048
+      const tasks = Array.from({ length: size }, (_, index) => {
+        const slug = slugs[index] ?? 'review-dock-' + String(index).padStart(4, '0')
+        return {
+          id: 'H-' + (index + 1), title: 'Check the booking window', issue_type: 'task', task_type: 'task',
+          status: 'open', priority: 2, run_id: null, is_system: false, due_at: null, worker_provenance: null,
+          assignee: 'Sam', created_at: '2026-01-02T03:04:05Z', updated_at: '2026-01-02T03:04:05Z',
+          labels: ['openspec:' + slug], dependencies: [], dependents: [], links: [],
+        }
+      })
+      let loads = 0
+      await page.route('**/api/invoke/list_tasks', route => {
+        loads++
+        return route.fulfill({ json: { status: 'ok', data: { tasks, total_count: tasks.length, revision: 1 } } })
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'board' })))
+      const find = page.getByRole('button', { name: /^Find column/ })
+      const dialog = page.getByRole('dialog', { name: 'Find column' })
+      const search = dialog.getByRole('searchbox', { name: 'Search columns' })
+      const columns = page.locator('[data-board-column]')
+      await expect(find).toBeVisible()
+      const initial = loads
+      expect(await columns.count()).toBeLessThan(12)
+      if (phone) {
+        await expect(columns).toHaveAttribute('data-board-column', 'accept-reservations')
+        await expect(page.locator('[data-mobile-board] [role=tab]')).toHaveCount(0)
+        await page.getByRole('button', { name: 'Previous column' }).tap()
+        await expect(columns).toHaveAttribute('data-board-column', '')
+        await page.getByRole('button', { name: 'Next column' }).tap()
+      }
+      await find.tap()
+      await expect(dialog.getByRole('listitem')).toHaveCount(8)
+      await dialog.getByRole('button', { name: 'Next' }).tap()
+      await expect(dialog).toContainText(`9–16 of ${size + 1}`)
+      await search.fill('missing plan')
+      await expect(dialog).toContainText('No matching columns')
+      await search.fill('arrival')
+      await expect(dialog.getByRole('listitem')).toHaveCount(2)
+      expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await search.fill('VERIFY-ARRIVAL')
+      await dialog.getByRole('button', { name: /Verify arrival times/ }).tap()
+      await expect(page.locator('[data-board-card="H-4"]')).toBeInViewport()
+      if (phone) {
+        await page.locator('[data-issue-row="H-4"]').focus()
+        await page.keyboard.press('ArrowLeft')
+        await expect(columns).toHaveAttribute('data-board-column', 'send-arrival-reminders')
+        await expect(page.locator('[data-issue-row="H-3"]')).toBeFocused()
+        await page.getByRole('button', { name: 'Next column' }).tap()
+        await page.keyboard.press('Shift+ArrowLeft')
+        await expect(page.getByText('This project is view only.')).toHaveCount(0)
+        await expect(columns).toHaveAttribute('data-board-column', 'verify-arrival-times')
+      }
+      await find.tap()
+      await expect(search).toHaveValue('')
+      await expect(dialog.getByRole('listitem')).toHaveCount(8)
+      await dialog.getByRole('button', { name: 'Cancel' }).tap()
+      expect(loads).toBe(initial)
+      expect(writes).toEqual([])
+    })
+  }
+
   test('Review a refused close, retry normally and follow a child issue', async ({ page }) => {
     await mockTouchIssues(page, true)
     await page.setViewportSize({ width: 320, height: 568 })
