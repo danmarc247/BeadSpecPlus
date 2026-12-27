@@ -28,6 +28,7 @@ export const TOKENS = {
     '--control-h': 'Buttons, fields and menus',
     '--control-h-lg': 'Setup, main action of a page',
     '--target-min': 'Smallest area that can be pressed',
+    '--target-touch': 'Phone controls and the space reserved beside issue titles',
     '--row-h': 'Rows with one line',
     '--row2-h': 'Rows with two lines',
     '--icon-sm': 'Small icons',
