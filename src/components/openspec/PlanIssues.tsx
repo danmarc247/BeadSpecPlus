@@ -16,11 +16,14 @@ type Props = Omit<LinkedPosition, 'search' | 'filter' | 'issue' | 'returning'> &
 
 export function PlanIssues(props: Props) {
   const [open, setOpen] = useState(false)
+  // A fast reopen can interrupt the exit animation before the old list unmounts.
+  const [session, setSession] = useState(0)
   const saved = useNavigationHistory(s => s.linked)
   // Browser Back remounts this document. On desktop it can remain visible in another pane.
   const resume = saved && (props.browser || saved.returning) && saved.project === props.project &&
     saved.change === props.change && saved.artifact === props.artifact ? saved : null
   function toggle(next: boolean) {
+    if (next) setSession(value => value + 1)
     if (!next && resume) useNavigationHistory.setState({ linked: null })
     setOpen(next)
   }
@@ -28,7 +31,7 @@ export function PlanIssues(props: Props) {
     <Dialog.Root open={open || !!resume} onOpenChange={toggle}>
       <Button size="xs" className="min-h-11" aria-haspopup="dialog" onClick={() => toggle(true)}>Linked issues</Button>
       <Dialog.Content className="h-[80dvh]" aria-describedby={undefined}>
-        <IssueList {...props} resume={resume} close={() => toggle(false)} />
+        <IssueList key={session} {...props} resume={resume} close={() => toggle(false)} />
       </Dialog.Content>
     </Dialog.Root>
   )
