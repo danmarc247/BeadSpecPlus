@@ -100,3 +100,22 @@ All four responses in each run matched the warm list byte for byte by digest. Pe
 The Board groups all filtered issues, then builds cards on demand. A short Board uses tabs. Above eight columns, the Board and the new-issue plan selector share a local search and eight-row pager. Counts use the number of issues so expanding workflow steps leaves them stable.
 
 The Web View UI test “Find a column across thousands of plans” exercises 2,048 issues in separate plans and one empty column. Set `BOARD_STRESS=1` to exercise the larger fixture. A stress run used 100,000 issues in separate plans and the empty column on the production frontend in WebKit at 320 × 568. One column was mounted. From navigation to the visible finder took 2.652 s. Filling the search with `arrival` and rendering two matches took 41 ms. The test jumped to the last column without a second list request. This single run used an intercepted API response. It excludes Beads database reads and does not establish a time budget for real projects.
+
+## Reusing priority order across desktop and Web View
+
+The snapshot keeps issues in ascending priority groups. Each group uses descending creation time and ascending ID. Filtering keeps that order. For descending priority, the selector reverses the result and then each group. Missing or invalid dates require the original comparator. Desktop copies selected rows on a blocking worker. Web View serializes borrowed rows.
+
+Compared e3851803 with the new selector on AILAB. Each Linux release process read the same embedded database with 100,033 issues, 3,000 generated changes and 3,000 main specs. The first pair overlapped Rust tests. The second pair reversed the order.
+
+| Measurement | Previous | New | New | Previous |
+| --- | ---: | ---: | ---: | ---: |
+| First list including client decoding and digest | 12.754 s | 10.834 s | 10.026 s | 10.380 s |
+| Warm list | 313 ms | 275 ms | 267 ms | 265 ms |
+| Four concurrent warm lists, total | 328 ms | 301 ms | 321 ms | 297 ms |
+| Peak server RSS through four readers | 318 MiB | 245 MiB | 245 MiB | 318 MiB |
+
+Peak memory fell by about 23% in both pairs. Timings overlap. The server peak excludes the Beads subprocess and browser. The standalone `bd list` took 8.118 s and 7.396 s. The full response still contained 38,618,975 bytes.
+
+All four processes returned identical ordered issue data for the default list, ascending priority and 60,025 open or in-progress issues. The comparison excluded each process’s own revision. Within each process, the four concurrent replies also matched the warm response byte for byte by digest.
+
+In separate Chromium runs at 390 × 844, an unchanged refresh took 3.279 s on e3851803 and 3.258 s on 9a131bd8. Both rechecked reader access and skipped the full list and hidden panes. After an external `bd update` finished, the changed title appeared in 10.057 s and 10.039 s respectively. These single runs show that external edits still incur a substantial delay.

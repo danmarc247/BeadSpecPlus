@@ -184,6 +184,16 @@ The test creates 100,000 generated issues, 3,000 changes and 3,000 main specs. I
 
 Add `BEADSPEC_SCALE_PARALLEL=1` to the same command to request four copies of the warm issue list at once. The client compares each streamed response with the warm list and reports elapsed time and peak server memory. Use the same fixture size and release profile for comparisons. The peak includes the initial Beads import into server memory.
 
+To compare two Linux release builds on the same generated database, run
+
+```bash
+BEADSPEC_SCALE_BASELINE=/path/to/previous/beadspec-server \
+  BEADSPEC_SCALE_PARALLEL=1 \
+  node scripts/test-data/scale.ts /path/to/candidate/beadspec-server 2
+```
+
+The first pair starts with the previous build. The second pair starts with the candidate. Each server starts fresh and reports the first and subsequent reads. The comparison checks the count and a digest of every returned issue in order for the default list, ascending priority and a status filter. It excludes the server’s own revision number. Run the browser edit test separately so both builds read unchanged issues.
+
 ## Test Web View on a phone-sized screen
 
 Run `bunx playwright install webkit` once, then `bun run test:phone`. On Linux CI, `bunx playwright install --with-deps webkit` also installs the system libraries. The regular Chromium suite still runs these workflows at 390 × 844.

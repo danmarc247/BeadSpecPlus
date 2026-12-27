@@ -40,6 +40,8 @@ In the 0.7 preview, the [project picker](./features/projects.md#switch-projects)
 
 For each open project, the Rust backend maintains one in-memory snapshot of the project's issues. All views (**All**, **Focus**, **Ready**, **Board**, **Progress**, **Needs you**, and OpenSpec change progress) read from that shared snapshot instead of querying `bd` separately per view or per change.
 
+In the 0.7 preview, desktop and Web View reuse the snapshot’s priority order when you filter issues. Reversing priority keeps the newest issues first within each group. If a creation date is missing or unreadable, the app sorts the list again. Web View still downloads all matching issues.
+
 How the snapshot updates depends on the project configuration:
 
 - **With the Beads event journal enabled** (**Health → Checks → Turn on live updates**): incoming journal records patch the snapshot incrementally and renew its 15-second lease, avoiding full reloads on every edit.
@@ -57,7 +59,7 @@ In the 0.7 preview, **Linked issues** in a plan document requests only issues wi
 Long lists render only the rows currently visible in the viewport:
 
 - **Task list** (**All**, **Focus**, and **Ready**)
-- **Board** (columns and cards inside each column)
+- **Board** (columns and cards inside each column). In the 0.7 preview, the column picker shows eight results per page. Search by column name or plan ID. On a phone, the Board starts on a populated column when one is available.
 - **OpenSpec** change lists and requirement lists
 - **Needs you**
 - **Code flows**
