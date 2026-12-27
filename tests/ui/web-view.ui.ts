@@ -1054,6 +1054,130 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(unsupported).toEqual([])
   })
 
+  test('choose from thousands of active plans without submitting a draft', async ({ page }) => {
+    await mockTouchIssues(page, true)
+    const plans = Array.from({ length: 3001 }, (_, index) => ({
+      slug: ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-windows'][index] ?? 'review-dock-' + index,
+      is_archived: index === 3000,
+    }))
+    let reads = 0
+    const writes: unknown[] = []
+    await page.route('**/api/invoke/detect_project_capabilities', route =>
+      route.fulfill({ json: { status: 'ok', data: { has_beads: true, has_openspec: true } } }))
+    await page.route('**/api/invoke/list_changes', route => {
+      reads++
+      return route.fulfill({ json: { status: 'ok', data: plans } })
+    })
+    await page.route('**/api/invoke/create_issue', route => {
+      writes.push(route.request().postDataJSON().issue)
+      return route.fulfill({ json: { status: 'ok', data: 'H-52' } })
+    })
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.getByLabel('New issue', { exact: true }).tap()
+    const form = page.getByRole('dialog', { name: /New issue/ })
+    await form.getByLabel('Title', { exact: true }).fill('Check the tide')
+    const field = form.getByLabel('Part of plan', { exact: true })
+    await field.tap()
+    const picker = page.getByRole('dialog', { name: 'Choose a plan' })
+    const list = picker.getByRole('list', { name: 'Active plans' })
+    await expect(list.getByRole('listitem')).toHaveCount(8)
+    await expect(picker.getByRole('status')).toHaveText('1–8 of 3000')
+    await picker.getByRole('button', { name: 'Next' }).tap()
+    await expect(picker.getByRole('status')).toHaveText('9–16 of 3000')
+    const search = picker.getByRole('searchbox')
+    await search.fill('dock-3000')
+    await expect(picker.getByText('No matching plans')).toBeVisible()
+    await search.fill('DOCK-2999')
+    await search.press('Control+Enter')
+    await expect(list.getByRole('listitem')).toHaveCount(1)
+    expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await list.getByRole('button', { name: 'review-dock-2999' }).tap()
+    await expect(field).toHaveText('review-dock-2999')
+    await field.tap()
+    await expect(search).toHaveValue('')
+    await picker.getByRole('button', { name: 'Remove plan' }).tap()
+    await expect(field).toHaveText('None')
+    expect(reads).toBe(1)
+    expect(writes).toEqual([])
+  })
+
+  test('draft a linked issue from a plan and a missing test without fetching the issue list', async ({ page, context, baseURL }) => {
+    const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
+    const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
+    const change = planChanges[0].info.slug
+    const scenario = 'Release a cancelled hold'
+    const created: unknown[] = []
+    const unsupported: string[] = []
+    await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+    await page.route('**/api/**', route => {
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      const command = new URL(route.request().url()).pathname.split('/').pop()!
+      switch (command) {
+        case 'events': return route.continue()
+        case 'list_projects': return ok([project])
+        case 'connect_project': return ok(project)
+        case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
+        case 'web_project_permission': return ok('normal')
+        case 'list_change_summaries': return ok({ changes: planChanges, beads_error: null })
+        case 'read_change_artifact': return ok('# Reserve a berth\n\nHold the berth while a clerk confirms the arrival date.')
+        case 'find_similar_issues': return ok([])
+        case 'check_spec_coverage': return ok({
+          total: 1, pass_selector: 0, pass_similarity: 0, fail: 1, uncertain: 0, skip: 0,
+          baselined_failures: 0, scanned_test_files: 3, indexed_tests: 16, has_baseline: false,
+          rows: [{
+            id: 'scenario-1', spec_path: 'openspec/changes/reserve-a-berth/specs/reservations/spec.md',
+            requirement: 'Berth reservations', scenario, verdict: 'fail', selector: null, matched_test: null,
+            matched_file: null, matched_line: null, score_pct: 0, baselined: false, non_testable_reason: null,
+            detail: 'No matching test found',
+          }],
+        })
+        case 'create_issue': created.push(route.request().postDataJSON()); return ok('H-42')
+        default:
+          if (/list_tasks|list_changes|change_issues|add_comment|send_comment|answer_question|answer_city_session/.test(command)) unsupported.push(command)
+          return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { change } })))
+    const plan = page.getByRole('region', { name: 'Change documents' })
+    const start = plan.getByRole('button', { name: 'New issue', exact: true })
+    await expect(start).toBeVisible()
+    expect(await plan.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await start.tap()
+    const form = page.getByRole('dialog', { name: /New issue/ })
+    const title = form.getByLabel('Title', { exact: true })
+    const linked = form.getByRole('combobox', { name: 'Part of plan' })
+    await expect(linked).toHaveValue(change)
+    const draft = 'Check the arrival date before reserving a berth'
+    await title.fill(draft)
+    await form.getByRole('button', { name: 'Close', exact: true }).tap()
+    await start.tap()
+    const keep = page.getByRole('dialog', { name: 'Keep your draft?' })
+    await expect(keep.getByRole('button', { name: 'Discard and start' })).toBeVisible()
+    await keep.getByRole('button', { name: 'Continue draft' }).tap()
+    await expect(title).toHaveValue(draft)
+    await expect(linked).toHaveValue(change)
+    expect(created).toEqual([])
+    await form.getByRole('button', { name: 'Create issue' }).tap()
+    const success = page.getByRole('dialog', { name: 'H-42 was created' })
+    await expect(success).toBeVisible()
+    expect(await success.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await success.getByRole('button', { name: 'Done' }).tap()
+    await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    expect(created).toMatchObject([{ projectPath: PROJECT, issue: { title: draft, labels: ['openspec:' + change] } }])
+    await plan.getByRole('button', { name: 'Test coverage' }).tap()
+    const coverage = page.getByRole('dialog', { name: 'Test coverage' })
+    await coverage.getByRole('button', { name: 'Draft issue' }).tap()
+    await expect(title).toHaveValue('Test: ' + scenario)
+    await expect(form.getByLabel('Description', { exact: true })).toHaveValue(/\S/)
+    await expect(linked).toHaveValue(change)
+    expect(await form.locator('fieldset').evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    expect(created).toHaveLength(1)
+    expect(unsupported).toEqual([])
+    expect(unexpected).toEqual([])
+  })
+
   test('inspect plan test coverage on demand and search every page', async ({ page, context, baseURL }) => {
     const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
     const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
@@ -1108,6 +1232,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     const plan = page.getByRole('region', { name: 'Change documents' })
     await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
     expect(scans).toEqual([])
+    await expect(plan.getByRole('button', { name: 'New issue' })).toHaveCount(0)
     await plan.getByRole('button', { name: 'Test coverage' }).tap()
     const dialog = page.getByRole('dialog', { name: 'Test coverage' })
     await dialog.getByRole('button', { name: 'Try again' }).tap()
@@ -1121,6 +1246,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await dialog.getByRole('button', { name: 'Next', exact: true }).tap()
     await dialog.getByRole('button', { name: 'Needs attention (2)' }).tap()
     await expect(scenarios).toHaveCount(2)
+    await expect(dialog.getByRole('button', { name: 'Draft issue' })).toHaveCount(0)
     const search = dialog.getByRole('searchbox', { name: 'Search scenarios' })
     await search.fill('DUPLICATE')
     await search.blur()
@@ -1236,6 +1362,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { change: archive } })))
     await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
     await expect(plan.getByRole('button', { name: 'Test coverage' })).toHaveCount(0)
+    await expect(plan.getByRole('button', { name: 'New issue' })).toHaveCount(0)
     await plan.getByRole('button', { name: 'Linked issues' }).tap()
     await expect(dialog.getByText('No issues have this label.')).toBeVisible()
     expect(lists).toEqual([[PROJECT, ['openspec:reserve-a-berth']], [PROJECT, ['openspec:check-moorings']]])

@@ -2,6 +2,7 @@ import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useQuery } from '@tanstack/react-query'
 import { listChanges, readChangeArtifact } from '../../ipc'
 import { PlanCoverage } from '../openspec/SpecCoveragePanel'
+import { PlanIssueButton } from '../openspec/PlanIssueButton'
 import { PlanIssues } from '../openspec/PlanIssues'
 import { useActiveProject, useHasBeads } from '../../hooks/useProject'
 import { useWorkspaceStore } from '../../stores/workspace'
@@ -93,7 +94,10 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
         <OpenSpecDocReferenceNav references={browser ? references.filter(doc => doc.present) : references} onOpen={onOpen}>
           {projectPath && info && hasBeads && <PlanIssues key={JSON.stringify([projectPath, info.slug])} project={projectPath} slug={info.slug} />}
           {projectPath && info?.slug && !info.is_archived && (
-            <PlanCoverage key={JSON.stringify(["coverage", projectPath, info.slug])} project={projectPath} changeSlug={info.slug} />
+            <>
+              <PlanCoverage key={JSON.stringify([projectPath, info.slug])} project={projectPath} changeSlug={info.slug} />
+              <PlanIssueButton project={projectPath} slug={info.slug} />
+            </>
           )}
         </OpenSpecDocReferenceNav>
         {isLoading ? <LoadingSkeleton /> : isError ? (

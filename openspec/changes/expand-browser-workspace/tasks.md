@@ -51,3 +51,4 @@
 - [x] 2.45 Page the shared project picker and distinguish same-name projects with touch and keyboard.
 - [x] 2.46 Share opt-in active plan test coverage, search, bounded pages, retry and manual copy in Web View and desktop documents.
 - [x] 2.47 Restrict HTTP coverage scans to registered projects and local files.
+- [x] 2.48 Draft a single linked issue from active plan documents and scenario gaps, protect saved drafts and search large plan lists.

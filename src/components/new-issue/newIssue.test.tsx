@@ -89,6 +89,36 @@ describe('a new issue', () => {
     expect(field('Title').value).toBe('')
   })
 
+  it('protects another plan’s draft until explicitly discarded', async () => {
+    const { created } = await open({
+      handlers: { list_changes: () => [{ slug: 'first', is_archived: false }, { slug: 'second', is_archived: false }] },
+    })
+    await type(field('Title'), 'Keep the earlier work')
+    await pick('Part of plan', 'first')
+    await pick('Type', 'bug')
+    await press({ key: 'Escape', code: 'Escape' })
+    const { startPlanIssue, useNewIssue } = await import('../../stores/newIssue')
+    const propose = () => act(async () => startPlanIssue(PROJECT, 'second', 'Test: Later work', 'Scenario details'))
+    await propose()
+    await click(find('button', 'Cancel', dialog()!))
+    expect(dialog()).toBeNull()
+    expect(useNewIssue.getState().drafts[PROJECT]).toMatchObject({ change: 'first', issueType: 'bug', title: 'Keep the earlier work' })
+    await propose()
+    await click(find('button', 'Continue draft', dialog()!))
+    expect(field('Part of plan').value).toBe('first')
+    expect(field('Title').value).toBe('Keep the earlier work')
+    await press({ key: 'Escape', code: 'Escape' })
+    await propose()
+    await click(find('button', 'Discard and start', dialog()!))
+    expect(field('Title').value).toBe('Test: Later work')
+    expect(field('Part of plan').value).toBe('second')
+    expect(field('Type').value).toBe('task')
+    expect(created()).toEqual([])
+    await save()
+    expect(created()[0].issue).toMatchObject({ description: 'Scenario details', labels: expect.arrayContaining(['openspec:second']) })
+    expect(created()[0].issue.labels).not.toContain('openspec:first')
+  })
+
   it('keeps the draft when saving fails, and warns when the issue may exist', async () => {
     let error = 'validation failed: title'
     await open({ handlers: { create_issue: () => { throw error } } })

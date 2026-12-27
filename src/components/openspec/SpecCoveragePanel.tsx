@@ -8,6 +8,7 @@ import { ManualCopy } from '../shared/ManualCopy'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
+import { PlanIssueButton } from './PlanIssueButton'
 
 interface SpecCoveragePanelProps {
   project: string
@@ -91,10 +92,10 @@ function CoverageResults(props: SpecCoveragePanelProps) {
       </div>
     )
   }
-  return <Scenarios report={data} scanning={isFetching} refresh={() => void refetch()} />
+  return <Scenarios {...props} report={data} scanning={isFetching} refresh={() => void refetch()} />
 }
 
-function Scenarios({ report, scanning, refresh }: { report: SpecCoverageReport; scanning: boolean; refresh: () => void }) {
+function Scenarios({ report, scanning, refresh, project, changeSlug }: SpecCoveragePanelProps & { report: SpecCoverageReport; scanning: boolean; refresh: () => void }) {
   const [attention, setAttention] = useState(false)
   const [search, setSearch] = useState('')
   const [offset, setOffset] = useState(0)
@@ -134,14 +135,18 @@ function Scenarios({ report, scanning, refresh }: { report: SpecCoverageReport; 
         )}
       </div>
       <ul aria-label="Scenarios" className="divide-y divide-(--color-border) border-t border-(--color-border)">
-        {page.map(row => <Scenario key={JSON.stringify([row.id, row.matched_test])} row={row} />)}
+        {page.map(row => <Scenario key={JSON.stringify([row.id, row.matched_test])} row={row}>
+          {changeSlug && (row.verdict === 'fail' || row.verdict === 'uncertain') && (
+            <PlanIssueButton project={project} slug={changeSlug} scenario={row} />
+          )}
+        </Scenario>)}
       </ul>
       <Button className="my-2 min-h-11" loading={scanning} onClick={refresh}>Scan again</Button>
     </div>
   )
 }
 
-function Scenario({ row }: { row: ScenarioCoverageRow }) {
+function Scenario({ row, children }: { row: ScenarioCoverageRow; children: React.ReactNode }) {
   const badge = VERDICT_BADGE[row.verdict]
   const { copiedKey, copy } = useCopyFeedback()
   const [manual, setManual] = useState('')
@@ -167,6 +172,7 @@ function Scenario({ row }: { row: ScenarioCoverageRow }) {
             {copiedKey ? 'Copied directive' : 'Copy selector'}
           </Button>
         )}
+        {children}
         {manual && <ManualCopy text={manual} />}
       </div>
     </li>

@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
+import type { ChangeSummariesResponse } from '../../bindings'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useFeatureFlag, useSettings } from '../../contexts/SettingsContext'
+import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { invalidateProjectData } from '../../hooks/projectInvalidation'
 import { contextLabels, describeSaveProblem, useIssueForm } from '../../hooks/useIssueForm'
 import { useOpenTask } from '../../hooks/useOpenTask'
@@ -14,7 +16,7 @@ import { PRIORITIES, priorityLabel } from '../../lib/priority'
 import { formatCombo, isMac } from '../../lib/shortcuts'
 import { isGitContextLabel, useGitViews } from '../../stores/moduleSettings'
 import {
-  closeNewIssue, discardNewIssue, editNewIssue, EMPTY_DRAFT, ISSUE_TYPES, useNewIssue, type IssueDraft,
+  closeNewIssue, discardNewIssue, editNewIssue, EMPTY_DRAFT, ISSUE_TYPES, isUntouched, resolvePlanDraft, useNewIssue, type IssueDraft,
 } from '../../stores/newIssue'
 import { openCodeScan } from '../../stores/codeScan'
 import { useActionContext } from '../actions/useActionContext'
@@ -25,11 +27,13 @@ import { Dialog } from '../ui/Dialog'
 import { Field, TextInput } from '../ui/Field'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
+import { PlanPicker, PLAN_PAGE_SIZE } from './PlanPicker'
 import { SimilarIssues } from './SimilarIssues'
 
 /** The form for a new issue. It stays with the project it was opened in. */
 export function NewIssueDialog() {
   const openFor = useNewIssue(state => state.openFor)
+  const proposed = useNewIssue(state => state.proposed)
   const active = useActiveProject()
   const readOnly = useIsIssueViewOnly(openFor)
   const isHere = openFor !== null && openFor === active && !readOnly
@@ -37,12 +41,27 @@ export function NewIssueDialog() {
   // The draft is kept for when the user comes back to that project.
   useEffect(() => { if (openFor !== null && !isHere) closeNewIssue() }, [openFor, isHere])
 
+  if (isHere && proposed) {
+    return (
+      <Dialog.Root open onOpenChange={open => { if (!open) closeNewIssue() }}>
+        <Dialog.Content size="confirm">
+          <Dialog.Header>Keep your draft?</Dialog.Header>
+          <Dialog.Body className="wrap-anywhere">
+            You have an unfinished issue in {projectBaseName(openFor)}. Continue it unchanged or discard it to start a new issue for {proposed.change}.
+          </Dialog.Body>
+          <Dialog.Footer className="flex-wrap [&>button]:min-h-11">
+            <Button variant="ghost" onClick={closeNewIssue}>Cancel</Button>
+            <Button variant="danger" onClick={() => resolvePlanDraft(openFor, 'replace')}>Discard and start</Button>
+            <Button variant="primary" onClick={() => resolvePlanDraft(openFor, 'keep')}>Continue draft</Button>
+          </Dialog.Footer>
+        </Dialog.Content>
+      </Dialog.Root>
+    )
+  }
   return isHere && <NewIssueForm key={openFor} project={openFor} />
 }
 
 const SELECT = 'h-(--control-h) w-full rounded-md border border-(--color-border-control) bg-(--color-bg) px-1.5 text-sm text-(--color-fg)'
-
-const isUntouched = (draft: IssueDraft) => JSON.stringify(draft) === JSON.stringify(EMPTY_DRAFT)
 
 function NewIssueForm({ project }: { project: string }) {
   const id = useId()
@@ -53,6 +72,8 @@ function NewIssueForm({ project }: { project: string }) {
   const [known] = useState(() => getContext().known())
   const draft = useNewIssue(state => state.drafts[project] ?? EMPTY_DRAFT)
   const edit = (patch: Partial<IssueDraft>) => editNewIssue(project, patch)
+  const [linkedAtOpen] = useState(Boolean(draft.change))
+  const plan = <ChangeField id={`${id}-change`} project={project} value={draft.change} onChange={change => edit({ change })} />
   const gitViews = useGitViews()
   // They keep the issue in the list, which shows this workspace only.
   const workspace = contextLabels(useWorkspaceContext()).filter(label => !draft.withoutLabels.includes(label))
@@ -94,7 +115,7 @@ function NewIssueForm({ project }: { project: string }) {
         <Dialog.Content size="confirm" aria-describedby={undefined}>
           <Dialog.Header>{created.id} was created</Dialog.Header>
           <p className="px-5 py-4 text-sm break-words text-(--color-fg-muted)">{created.title}</p>
-          <Dialog.Footer>
+          <Dialog.Footer className="flex-wrap [&>button]:min-h-11">
             <Button variant="ghost" className="mr-auto" onClick={finish}>Done</Button>
             <Button onClick={() => { setCreated(null); form.reset() }}>Create another</Button>
             <Button ref={openButton} variant="primary" onClick={() => { finish(); openTask(created.id, { pin: true }) }}>Open it</Button>
@@ -136,6 +157,7 @@ function NewIssueForm({ project }: { project: string }) {
                   onChange={event => edit({ title: event.target.value })}
                 />
               </Field>
+              {linkedAtOpen && plan}
               <SimilarIssues issues={similar} onOpen={id => { closeNewIssue(); openTask(id, { pin: true }) }} />
 
               <div>
@@ -183,7 +205,7 @@ function NewIssueForm({ project }: { project: string }) {
                   </div>
                   {draft.parent && <p className="text-xs text-(--color-fg-subtle)">Beads may also add the labels of the parent.</p>}
                 </div>
-                <ChangeField id={`${id}-change`} project={project} value={draft.change} onChange={change => edit({ change })} />
+                {!linkedAtOpen && plan}
               </div>
             </fieldset>
           </div>
@@ -251,15 +273,31 @@ function LabelsField({ id, labels, known, onAdd, onRemove }: LabelsFieldProps) {
 function ChangeField({ id, project, value, onChange }: { id: string; project: string; value: string | null; onChange: (slug: string | null) => void }) {
   const enabled = useFeatureFlag('openspec')
   const hasOpenSpec = useProjectCapabilities()?.has_openspec ?? true
-  const { data } = useQuery({ queryKey: ['openspec-changes', project], queryFn: () => listChanges(project), enabled: enabled && hasOpenSpec, retry: false })
-  const open = data?.filter(change => !change.is_archived) ?? []
+  const client = useQueryClient()
+  // Follow the plan already on screen through invalidations after a save. Elsewhere
+  // the lighter list of names is enough and needs no issue progress calculations.
+  const [hasSummaries] = useState(() => !!client.getQueryData<ChangeSummariesResponse>(['openspec-change-summaries', project])?.changes.length)
+  const available = enabled && hasOpenSpec
+  const { data: summaries } = useChangeSummaries(available && hasSummaries ? project : null)
+  const { data } = useQuery({
+    queryKey: ['openspec-changes', project],
+    queryFn: () => listChanges(project),
+    enabled: available && !hasSummaries,
+    staleTime: 30_000,
+    retry: false,
+  })
+  const open = useMemo(() => {
+    const changes = summaries?.changes.map(row => row.info) ?? data ?? []
+    return changes.filter(change => !change.is_archived).map(change => change.slug)
+  }, [data, summaries])
   if (!enabled || (open.length === 0 && value === null)) return null
+  if (open.length > PLAN_PAGE_SIZE) return <PlanPicker id={id} plans={open} value={value} onChange={onChange} />
   return (
     <Field id={id} label="Part of plan" helper="Links the issue to an OpenSpec change.">
       <select id={id} aria-describedby={`${id}-helper`} className={SELECT} value={value ?? ''} onChange={event => onChange(event.target.value || null)}>
         <option value="">None</option>
-        {value !== null && !open.some(change => change.slug === value) && <option value={value}>{value}</option>}
-        {open.map(change => <option key={change.slug} value={change.slug}>{change.slug}</option>)}
+        {value !== null && !open.includes(value) && <option value={value}>{value}</option>}
+        {open.map(slug => <option key={slug} value={slug}>{slug}</option>)}
       </select>
     </Field>
   )

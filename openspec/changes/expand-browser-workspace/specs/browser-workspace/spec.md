@@ -366,3 +366,14 @@ Desktop and Web View plan documents SHALL offer a read-only test coverage report
 #### Scenario: Check the project before scanning
 - **WHEN** Web View requests coverage
 - **THEN** the server SHALL require a registered project and a single change name or the main specs, and omit linked files and directories from the scan
+
+### Requirement: Draft one issue from an active change
+In Beads projects, desktop users with write access and Web View editors SHALL be able to start one linked issue from an active plan document or from an unlinked or uncertain scenario in that plan. The shared form SHALL require explicit submission. Read-only and archived plans SHALL omit the actions.
+
+#### Scenario: Preserve an existing draft
+- **WHEN** a project already has a draft
+- **THEN** the user can resume it without changing its fields, cancel, or explicitly discard it to start the proposed issue
+
+#### Scenario: Link a plan in a large workspace
+- **WHEN** more than eight plans are active
+- **THEN** the shared form allows searching all active plans with bounded results and reuses loaded summaries without loading the complete issue list
