@@ -618,6 +618,45 @@ async fn scoped_edits_reuse_desktop_conflicts_and_reject_stale_answers() {
     registry.stop_all().await;
 }
 
+#[test]
+fn recent_issues_limit_by_instant_then_id_and_return_only_public_fields() {
+    use serde_json::json;
+    let mut rows: Vec<_> = (0..1002)
+        .map(|i| {
+            json!({
+                "id": format!("B-{i:04}"), "updated_at": "2026-01-02T10:00:00Z",
+                "status":"open", "priority": 1,
+            })
+        })
+        .collect();
+    // Higher priority numbers come later in the snapshot. These must evict
+    // older rows, even when the local time sorts before 10:00.
+    rows.extend([
+        json!({"id":"B-last", "updated_at":"2026-01-02T09:00:00-02:00", "priority":3,
+            "title":"Book a berth", "status":"closed", "issue_type":"feature",
+            "assignee":"private", "labels":["private"], "description":"private", "notes":"private"}),
+        json!({"id":"A-first", "updated_at":"2026-01-02T11:00:00Z", "priority":3}),
+        json!({"id":"A-invalid", "updated_at":"yesterday"}),
+        json!({"id":"A-system", "updated_at":"2026-01-03T11:00:00Z", "issue_type":"agent"}),
+        json!({"id":"A-deleted", "updated_at":"2026-01-03T11:00:00Z", "status":"deleted"}),
+    ]);
+    let snapshot = crate::bd::snapshot::IssueSnapshot::from_values(&rows);
+    let result = api::recent_issues(&snapshot);
+    let issues = result.as_array().unwrap();
+    assert_eq!(issues.len(), 1000);
+    assert_eq!(issues[0]["id"], "A-first");
+    assert_eq!(
+        issues[1],
+        json!({
+            "id":"B-last", "title":"Book a berth", "status":"closed", "task_type":"feature",
+            "priority":3, "updated_at":"2026-01-02T09:00:00-02:00",
+        })
+    );
+    for (i, issue) in issues[2..].iter().enumerate() {
+        assert_eq!(issue["id"], format!("B-{i:04}"));
+    }
+}
+
 #[tokio::test]
 async fn metadata_requires_a_host_project_even_after_http_observer_addition() {
     let project = tempfile::tempdir().unwrap();
@@ -630,6 +669,7 @@ async fn metadata_requires_a_host_project_even_after_http_observer_addition() {
     invoke(addr, &reader, "add_observed_project", &args).await;
     for command in [
         "web_run_costs",
+        "web_recent_issues",
         "read_change_artifact",
         "check_spec_coverage",
         "web_city_overview",
@@ -645,6 +685,8 @@ async fn metadata_requires_a_host_project_even_after_http_observer_addition() {
         );
     }
     companion.add_observed_project(&path).await.unwrap();
+    let recent = invoke(addr, &reader, "web_recent_issues", &args).await;
+    assert!(recent.contains(r#""data":[]"#), "{recent}");
     std::fs::write(
         project.path().join("city.toml"),
         include_str!("../../tests/fixtures/gascity/files/city.toml"),

@@ -403,3 +403,14 @@ Progress SHALL page plans, groups and closed plans in both clients, leave report
 #### Scenario: Print a large overview
 - **WHEN** a user prints from any page of results
 - **THEN** the printout includes all pages of the displayed lists and returns to the selected page afterward
+
+### Requirement: Inspect recent project issues
+Activity SHALL offer Recent issues on desktop and in Web View for Beads projects. The browser SHALL request at most 1,000 recently updated non-system issues from a registered project. The response SHALL include only ID, title, status, type, priority and update time. Activity SHALL support local search and filtering, opening an issue, refreshing and switching projects. Desktop workflow events SHALL remain desktop-only.
+
+#### Scenario: Review updates in a large project
+- **WHEN** a reader opens Activity in a registered Beads project
+- **THEN** the browser shows the newest issue updates first without fetching the full issue list, individual histories, hooks or agent logs
+
+#### Scenario: Compare folders
+- **WHEN** the user switches projects from Activity
+- **THEN** only the selected project's rows are shown and a project without Beads does not offer Activity

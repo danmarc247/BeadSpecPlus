@@ -263,6 +263,43 @@ pub(super) async fn scoped_project(
     })
 }
 
+pub(super) fn recent_issues(snapshot: &crate::bd::snapshot::IssueSnapshot) -> serde_json::Value {
+    use std::{cmp::Reverse, collections::BinaryHeap};
+
+    const LIMIT: usize = 1_000;
+    // The heap root is the oldest retained issue, breaking ties by largest ID.
+    // Keep only borrowed keys while scanning the snapshot.
+    let mut newest = BinaryHeap::with_capacity(LIMIT);
+    for row in snapshot.rows() {
+        if row.task.is_system || row.is_deleted() {
+            continue;
+        }
+        let Ok(updated) = chrono::DateTime::parse_from_rfc3339(&row.task.updated_at) else {
+            continue;
+        };
+        let key = (Reverse(updated), row.task.id.as_str());
+        if newest.len() < LIMIT {
+            newest.push(key);
+        } else if let Some(mut oldest) = newest.peek_mut() {
+            if key < *oldest {
+                *oldest = key;
+            }
+        }
+    }
+
+    let issues = newest.into_sorted_vec().into_iter()
+        .filter_map(|(_, id)| snapshot.get(id))
+        .map(|row| {
+            let task = &row.task;
+            serde_json::json!({
+                "id": task.id, "title": task.title, "status": task.status,
+                "task_type": task.task_type, "priority": task.priority, "updated_at": task.updated_at,
+            })
+        })
+        .collect();
+    serde_json::Value::Array(issues)
+}
+
 async fn issue_lookup(
     ctx: &ServerContext,
     command: &str,
@@ -273,6 +310,7 @@ async fn issue_lookup(
 
     let project = scoped_project(ctx, &args).await?;
     enum Lookup {
+        Recent,
         Search(String),
         Similar(String),
         Summaries(Vec<String>),
@@ -285,6 +323,7 @@ async fn issue_lookup(
             .ok_or("Expected up to 4096 bytes of text.")
     };
     let lookup = match command {
+        "web_recent_issues" => Lookup::Recent,
         "search_tasks" => Lookup::Search(text("query")?),
         "find_similar_issues" => Lookup::Similar(text("title")?),
         "get_task_summaries" => {
@@ -313,6 +352,7 @@ async fn issue_lookup(
     };
     let snapshot = source.snapshot().await?;
     tokio::task::spawn_blocking(move || match lookup {
+        Lookup::Recent => recent_issues(&snapshot),
         Lookup::Search(query) => json!(read::best_matches(
             snapshot.rows().map(|row| &row.task),
             &query
@@ -330,7 +370,7 @@ async fn dispatch_invoke(
     ctx: &ServerContext,
 ) -> Result<serde_json::Value, String> {
     match command {
-        "search_tasks" | "find_similar_issues" | "get_task_summaries" => {
+        "search_tasks" | "find_similar_issues" | "get_task_summaries" | "web_recent_issues" => {
             issue_lookup(ctx, command, args).await
         }
         "web_git_summary" => super::git::summary(ctx, args).await,
