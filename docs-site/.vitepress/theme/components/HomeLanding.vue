@@ -477,18 +477,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the issue discussion"
-                @click="openLightbox('/screenshots/mobile-comments.webp', 'Search 43 comments on issue H-1')"
+                aria-label="Enlarge the copy options"
+                @click="openLightbox('/screenshots/mobile-copy.webp', 'Four ways to copy issue H-1')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-comments.webp')"
-                  alt="Search 43 comments on issue H-1"
+                  :src="withBase('/screenshots/mobile-copy.webp')"
+                  alt="Four ways to copy issue H-1"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Find a comment</strong>
-                <span>Search by author or text. Jump straight to a reply.</span>
+                <strong>Copy an issue reference</strong>
+                <span>Tap the ID to copy it alone or with the title.</span>
               </figcaption>
             </figure>
 

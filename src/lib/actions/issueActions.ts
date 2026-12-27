@@ -1,4 +1,5 @@
 import type { IssueChange } from '../../bindings'
+import { formatIssueReference } from '../usability/helpers'
 import { isDay } from '../dueDate'
 import { dayAfter, dueChoices, putOffChoices, willChange, type IssueInfo } from '../issueChanges'
 import { formatDay, formatUntil } from '../format/date'
@@ -194,7 +195,7 @@ const flag: SimpleAction = {
 const read = (id: string, label: string, icon: SimpleAction['icon'], run: SimpleAction['run'], more: Partial<SimpleAction> = {}): SimpleAction =>
   ({ id: `issue.${id}`, group: 'issue', label, icon, level: 'A', undo: 'nothing', applies: one, run, ...more })
 
-const link = (issue: IssueInfo) => `[${issue.id}: ${issue.title}]`
+const link = (issue: IssueInfo) => formatIssueReference(issue.id, issue.title, 'beadspec')
 
 export const ISSUE_ACTIONS: readonly Action[] = [
   read('open', 'Open in its own tab', 'PanelRightOpen', ({ issues: [issue], services }) => services.openIssue(issue.id, { pin: true }), { shortcut: 'pinFocused' }),
@@ -223,5 +224,5 @@ export const ISSUE_ACTIONS: readonly Action[] = [
   }),
   read('copyId', 'Copy the issue ID', 'Copy', ({ issues, services }) =>
     services.copy(issues.map(({ id }) => id).join('\n'), issues.length === 1 ? issues[0].id : `${issues.length} issue IDs`), { applies: some }),
-  read('copyLink', 'Copy as a link with title', 'Link', ({ issues, services }) => services.copy(issues.map(link).join('\n'), 'the link'), { applies: some }),
+  read('copyLink', 'Copy BeadSpec+ reference', 'Link', ({ issues, services }) => services.copy(issues.map(link).join('\n'), 'the BeadSpec+ reference'), { applies: some }),
 ]

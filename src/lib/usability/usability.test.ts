@@ -29,6 +29,8 @@ describe('8 usability optimization helpers (TDD)', () => {
     expect(formatIssueReference('BEADSPEC-42', 'Fix OAuth refresh timeout', 'markdown')).toBe(
       '`BEADSPEC-42` — Fix OAuth refresh timeout',
     )
+    expect(formatIssueReference('H-1', 'Fix [dock] display', 'beadspec')).toBe('[H-1: Fix (dock) display]')
+    expect(formatIssueReference('H-1', '  ', 'beadspec')).toBe('H-1')
     expect(formatIssueReference('BEADSPEC-42', '   ')).toBe('BEADSPEC-42')
   })
 

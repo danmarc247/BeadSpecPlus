@@ -8,6 +8,10 @@ On a phone, tap [**Labels**](./web-companion.md#manage-labels-on-a-phone) in **D
 
 ![Task detail panel showing fields and description editor](../../public/screenshots/task-detail.webp)
 
+## Copy an issue reference
+
+In the 0.7 preview, select the ID in the header to [choose a format](./web-companion.md#copy-an-issue-reference). In a wide window, click the adjacent copy icon for plain text or hold **Shift** while clicking for Markdown. Use **BeadSpec+ reference** in another issue’s description to link the two without adding a dependency.
+
 ## Read the linked plan
 
 In the 0.7 preview, expand **OpenSpec** below the description of an issue with an `openspec:<slug>` label. The section waits until you open it. In [Web View](./web-companion.md#read-a-plan), choose a document to read it. If several archives share the label and there is no active plan, check the date above each set of files. On a phone, browser Back returns to the issue.

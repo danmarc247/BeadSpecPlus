@@ -93,7 +93,7 @@ In a host-authorized project, search by title or ID and follow dependencies from
 
 On a phone, tap **Filters** beside search to narrow the list or change Board columns. Tap **×** inside search to change the query without losing your filters.
 
-Tap **…** beside an issue in [**All**, **Focus** or **Ready**](./docs-site/guide/features/web-companion.md#using-beadspec-from-your-phone) or on a [**Board** card](./docs-site/guide/features/web-companion.md#use-the-board-on-a-phone). Copy the ID or, with editor access, change status, priority or assignee. Only that issue changes, even when several are checked.
+Tap **…** beside an issue in [**All**, **Focus** or **Ready**](./docs-site/guide/features/web-companion.md#using-beadspec-from-your-phone) or on a [**Board** card](./docs-site/guide/features/web-companion.md#use-the-board-on-a-phone). Copy the ID or a BeadSpec+ reference. Editors can also change status, priority or assignee. Only that issue changes, even when several are checked.
 
 In the 0.7 preview, choose **OpenSpec → Changes → Read plan** to [read a proposal, design, tasks or spec changes](./docs-site/guide/features/web-companion.md#read-a-plan) on a PC or phone. The browser requests one document at a time. In projects with Beads, choose **Linked issues** to search the plan’s issues and preview descriptions without loading the whole project. To go the other way, expand **OpenSpec** in a linked issue and choose a file. On a phone, use browser Back to return to the issue. Review decisions and plan edits stay on desktop.
 
@@ -110,6 +110,8 @@ The browser can also show [Git checkout details and saved run costs](./docs-site
 #### Web View in portrait
 
 In the 0.7 preview, tap **More → Search issues and actions** to find an issue by title or ID. Open an issue from **All**, then use your browser’s **Back** button to return to the same place in the filtered list. **Forward** reopens the issue. Editors can tap **+** in **All** to create an issue.
+
+Tap the issue ID in **Details** to [copy a reference](./docs-site/guide/features/web-companion.md#copy-an-issue-reference). Choose the ID alone, plain text, Markdown or a BeadSpec+ reference. If your browser blocks clipboard access, select the text and copy it manually.
 
 In **Details**, tap **Labels** to see all labels. [Find or edit a label](./docs-site/guide/features/web-companion.md#manage-labels-on-a-phone) without losing your place in the issue. Open [**Dependencies**](./docs-site/guide/features/dependency-graph.md#the-list) to search by title or ID and hide closed issues. The list includes matches outside the visible rows.
 

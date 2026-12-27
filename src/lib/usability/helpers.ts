@@ -20,14 +20,16 @@ export function filterProjects<T extends SwitchableProject>(projects: readonly T
   })
 }
 
-/** 2. Formats a copyable issue reference in plain text or Markdown style. */
+/** 2. Format an issue for text, Markdown or the BeadSpec+ reader. */
 export function formatIssueReference(
   id: string,
   title: string,
-  style: 'plain' | 'markdown' = 'plain',
+  style: 'plain' | 'markdown' | 'beadspec' = 'plain',
 ): string {
   const cleanTitle = title.trim()
   if (!cleanTitle) return id
+  // Nested brackets end the reference in the Markdown reader.
+  if (style === 'beadspec') return `[${id}: ${cleanTitle.replace(/\[/g, '(').replace(/\]/g, ')')}]`
   return style === 'markdown' ? `\`${id}\` — ${cleanTitle}` : `${id}: ${cleanTitle}`
 }
 

@@ -311,3 +311,14 @@ Desktop and Web View SHALL filter all shown dependency branches by title or ID a
 #### Scenario: Expand while offline
 - **WHEN** a request to expand a branch fails
 - **THEN** earlier rows remain readable and retry can display the requested branch
+
+### Requirement: Copy an issue reference without a keyboard
+Desktop and Web View SHALL offer the ID, plain text, Markdown and a BeadSpec+ reference from the issue header to readers and editors. The values SHALL use only the issue ID and title. Desktop click and Shift-click on the copy icon SHALL keep their existing formats. When clipboard access is unavailable the app SHALL offer selectable text.
+
+#### Scenario: Copy on a phone
+- **WHEN** a reader taps the issue ID and chooses a format
+- **THEN** the app copies the displayed format without requesting a project change or including browser session information
+
+#### Scenario: Clipboard access fails
+- **WHEN** the clipboard is missing or denies a copy from the header or issue actions
+- **THEN** the exact text remains available for manual copying without a false success message

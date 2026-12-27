@@ -50,6 +50,7 @@ import { formatWorkCostBadge, formatWorkCostDetail } from "../../lib/workCosts";
 import { findScopeChangeChild } from "../../lib/findScopeChangeChild";
 import { errorMessage } from "../../lib/errorMessage";
 import { formatIssueReference } from "../../lib/usability/helpers";
+import { showIssueCopy } from "../../stores/issueCopy";
 import { useCopyFeedback } from "../../lib/usability/useCopyFeedback";
 import { Button } from "../ui/Button";
 import { ActionMenu } from "../actions/ActionMenu";
@@ -179,18 +180,27 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
                   )}
                 </span>
               )}
-            <span className="text-2xs text-(--color-fg-subtle) font-mono select-all">
-              {task.id}
-            </span>
+            <Button
+              variant="ghost"
+              size="xs"
+              aria-label={`Copy options for ${task.id}`}
+              aria-haspopup="dialog"
+              className="min-w-0 max-w-full gap-2 px-1 font-mono text-2xs text-(--color-fg-muted) max-sm:min-h-(--target-touch)"
+              onClick={() => project && showIssueCopy({ project, id: task.id, title: task.title })}
+            >
+              <span className="truncate">{task.id}</span>
+              <Icon name="Copy" size="sm" className="sm:hidden" />
+            </Button>
             <IconButton
+              className="max-sm:hidden"
               size="sm"
-              label={copiedKey === "issue-ref" ? "Copied issue reference" : "Copy issue reference (Shift+click for Markdown)"}
-              onClick={(event) => {
-                const style = event.shiftKey ? "markdown" : "plain";
-                void copyReference("issue-ref", formatIssueReference(task.id, task.title, style));
+              label={copiedKey === task.id ? "Copied issue reference" : "Copy issue reference (Shift+click for Markdown)"}
+              onClick={async event => {
+                const text = formatIssueReference(task.id, task.title, event.shiftKey ? "markdown" : "plain");
+                if (!await copyReference(task.id, text) && project) showIssueCopy({ project, text });
               }}
             >
-              <Icon name={copiedKey === "issue-ref" ? "Check" : "Copy"} size="sm" />
+              <Icon name={copiedKey === task.id ? "Check" : "Copy"} size="sm" />
             </IconButton>
             <OpenInMenu issue={task} project={project ?? ""} />
             <TaskHeaderActions task={task} project={project ?? ""} />

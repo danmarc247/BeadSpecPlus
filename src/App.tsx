@@ -23,6 +23,7 @@ import { useAddProject } from './stores/addProject'
 import { useCityDispatch } from './stores/cityDispatch'
 import { useCodeScan } from './stores/codeScan'
 import { useChangeDialog } from './stores/changeDialog'
+import { useIssueCopy } from './stores/issueCopy'
 import { useChangePrompt } from './stores/changePrompt'
 import { useEditorChooser } from './stores/editorChooser'
 import { useLearnStore } from './stores/learn'
@@ -53,6 +54,8 @@ const CodeScanDialog = onDemand(async () => (await import('./components/code-sca
   { useWanted: () => useCodeScan(state => state.openFor !== null) })
 const LearnDialog = onDemand(async () => (await import('./components/learn/LearnDialog')).LearnDialog,
   { useWanted: () => useLearnStore(state => state.open) })
+const IssueCopyDialog = onDemand(async () => (await import('./components/task-detail/IssueCopyDialog')).IssueCopyDialog,
+  { useWanted: () => useIssueCopy(state => state.request !== null) })
 const ChangePromptDialog = onDemand(async () => (await import('./components/openspec/ChangePromptDialog')).ChangePromptDialog,
   { useWanted: () => useChangePrompt(state => state.about !== null) })
 const SampleProject = onDemand(async () => (await import('./components/learn/SampleProject')).SampleProject,
@@ -118,6 +121,7 @@ function Workspace({ bar }: { bar?: ReactNode }) {
               <DispatchDialog />
               <CreateConvoyDialog />
               <NewIssueDialog />
+              <IssueCopyDialog />
               <ChangePromptDialog />
               <CodeScanDialog />
               <ConnectingOverlay />

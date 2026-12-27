@@ -18,6 +18,8 @@ import type { ActionContext, ActionServices } from '../../lib/actions/registry'
 import { errorMessage } from '../../lib/errorMessage'
 import type { IssueInfo } from '../../lib/issueChanges'
 import { formatAbsolute } from '../../lib/format/date'
+import { writeClipboard } from '../../lib/usability/useCopyFeedback'
+import { showIssueCopy } from '../../stores/issueCopy'
 import { useChangeHistory } from '../../stores/changeHistory'
 import { draftKey, getDraft, startDraft } from '../../stores/fieldDrafts'
 import { openHelp, topicPage } from '../../stores/help'
@@ -189,8 +191,11 @@ export function useActionContext(): (issues?: readonly IssueInfo[]) => ActionCon
         focusWhenShown(fieldOf(issue.id, 'Add a comment'))
       },
       toggleSelected: ids => { if (project) for (const id of ids) useSelection.getState().toggle(project, id) },
-      copy: (text, what) => {
-        navigator.clipboard.writeText(text).then(() => toast(`Copied ${what}`), () => toast('Could not copy to the clipboard'))
+      copy: async (text, what) => {
+        const copied = await writeClipboard(text)
+        if (!project || useProjectStore.getState().activeProject !== project) return
+        if (copied) toast(`Copied ${what}`)
+        else showIssueCopy({ project, text })
       },
       newIssue: parent => openNewIssue(project, parent),
       // The palette gives the focus back when it closes, so the dialog comes after that.

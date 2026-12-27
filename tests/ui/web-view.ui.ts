@@ -466,6 +466,71 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await expect(detail.getByText(/Use the desktop app to add links/)).toBeVisible()
   })
 
+  test('Copy a reference by touch and recover when clipboard access fails', async ({ page }) => {
+    const writes = await mockTouchIssues(page, false)
+    const copied: string[] = []
+    await page.exposeFunction('recordReference', (text: string) => copied.push(text))
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true, value: { writeText: Reflect.get(window, 'recordReference') },
+      })
+    })
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.locator('[data-issue-row="H-1"]').tap()
+    const trigger = page.getByRole('button', { name: 'Copy options for H-1' })
+    await trigger.tap()
+    const dialog = page.getByRole('dialog', { name: 'Copy issue reference' })
+    const plain = 'H-1: Hold a berth during booking'
+    const markdown = '`H-1` — Hold a berth during booking'
+    const choices = [
+      ['Issue ID', 'H-1'], ['Plain text', plain], ['Markdown', markdown], ['BeadSpec+ reference', '[' + plain + ']'],
+    ]
+    for (const [label, value] of choices) {
+      const button = dialog.getByRole('button', { name: 'Copy ' + label })
+      await expect(button).toContainText(value)
+      await button.tap()
+      await expect(dialog.getByRole('status')).toHaveText('Copied ' + label)
+    }
+    expect(copied).toEqual(choices.map(([, value]) => value))
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: () => Promise.reject(new Error('Denied')) },
+    }))
+    await dialog.getByRole('button', { name: 'Copy Markdown' }).tap()
+    const manual = page.getByLabel('Text to copy')
+    await expect(manual).toHaveValue(markdown)
+    await expect(manual).toBeFocused()
+    await expect(dialog.getByRole('status')).toBeEmpty()
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await dialog.getByRole('button', { name: 'Close' }).tap()
+    await expect(dialog).toHaveCount(0)
+    await page.setViewportSize({ width: 1024, height: 800 })
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: Reflect.get(window, 'recordReference') },
+    }))
+    const quickCopy = page.getByRole('button', { name: /Copy issue reference .*Shift|Copied issue reference/ })
+    await quickCopy.click()
+    await expect.poll(() => copied[4]).toBe(plain)
+    await quickCopy.click({ modifiers: ['Shift'] })
+    await expect.poll(() => copied[5]).toBe(markdown)
+    await page.evaluate(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+    await quickCopy.click({ modifiers: ['Shift'] })
+    await expect(manual).toHaveValue(markdown)
+    expect(writes).toEqual([])
+  })
+
+  test('Copy an issue from the list without a clipboard', async ({ page }) => {
+    const writes = await mockTouchIssues(page, true)
+    await page.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { value: undefined }))
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.getByRole('button', { name: 'Actions for H-1' }).tap()
+    await page.getByRole('menuitem', { name: 'Copy BeadSpec+ reference' }).tap()
+    await expect(page.getByLabel('Text to copy')).toHaveValue('[H-1: Hold a berth during booking]')
+    await page.getByRole('dialog', { name: 'Copy manually' }).getByRole('button', { name: 'Close' }).tap()
+    await expect(page.getByLabel('Text to copy')).toHaveCount(0)
+    expect(writes).toEqual([])
+  })
+
   test('Phone label filters keep long lists searchable and rows separate', async ({ page }) => {
     await mockTouchIssues(page, false, Array.from({ length: 60 }, (_, i) => `area:dock-${i}`))
     await page.setViewportSize({ width: 320, height: 568 })

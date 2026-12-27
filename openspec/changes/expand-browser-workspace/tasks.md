@@ -45,3 +45,4 @@
 - [x] 2.39 Show supported issue references in Web View and omit the desktop field menu.
 - [x] 2.40 Share paged issue history, search long discussions and guard drafts and comment sends.
 - [x] 2.41 Search and filter the full dependency list, keep earlier results on errors and retry expansions.
+- [x] 2.42 Share touch issue reference formats and manual copy recovery across desktop and Web View.

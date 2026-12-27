@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
+import { formatIssueReference } from '../../lib/usability/helpers'
 import { MarkdownView } from '../markdown/MarkdownView'
 import { Button } from '../ui/Button'
 import { Icon, type IconName } from '../ui/Icon'
@@ -113,7 +114,7 @@ export function MarkdownField({ id, label, value, onChange, project, placeholder
             setPickingIssue(false)
           }}
           onSelect={issue => {
-            setPickedIssue(`[${issue.id}: ${issue.title}]`)
+            setPickedIssue(formatIssueReference(issue.id, issue.title, 'beadspec'))
             setPickingIssue(false)
           }}
         />

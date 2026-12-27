@@ -139,7 +139,7 @@ To try a different search with the same filters, tap **×** inside search. To re
 
 <img src="../../public/screenshots/mobile-filters.webp" alt="The phone priority menu shows how many issues match each priority from P0 to P4" width="300" />
 
-In **All**, **Focus** or **Ready**, tap the title to read an issue, the checkbox to select it or **…** to act on that issue alone. You can copy its ID or link. With editor access, choose **Set status**, **Set priority** or **Assign** to update it without leaving the list. Other checked issues stay unchanged.
+In **All**, **Focus** or **Ready**, tap the title to read an issue, the checkbox to select it or **…** to act on that issue alone. You can copy its ID or a [BeadSpec+ reference](#copy-an-issue-reference). With editor access, choose **Set status**, **Set priority** or **Assign** to update it without leaving the list. Other checked issues stay unchanged.
 
 <img src="../../public/screenshots/mobile-list-menu.webp" alt="Editor menu for H-1, Hold a berth during booking, with Set status, Set priority and Assign" width="300" />
 
@@ -152,6 +152,25 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 | ![Harbor issue list](../../public/screenshots/mobile-work.webp) | ![Back to the list above the open reservation issue](../../public/screenshots/mobile-detail.webp) | ![A matching reservation issue appears while typing](../../public/screenshots/mobile-create.webp) |
 
 [Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
+
+### Copy an issue reference
+
+In the 0.7 preview, open **Details** and tap the issue ID below the title. Readers and editors have the same four choices. Each button previews the text it copies.
+
+| Format | Where to use it |
+|---|---|
+| **Issue ID** | Paste `H-1` into search or a Beads command. |
+| **Plain text** | Include the ID and title in a message. |
+| **Markdown** | Format the ID as inline code before the title. |
+| **BeadSpec+ reference** | Paste `[H-1: Hold a berth during booking]` into another issue’s description in the same project. Open the reference in the rendered description. |
+
+These formats use only the issue ID and title. They don’t include a server address or sign-in token. The BeadSpec+ format replaces square brackets inside the title with parentheses so the reference stays intact.
+
+If your browser blocks clipboard access, select the text in **Text to copy** and choose **Copy** on your device. The same fallback works from the list and Board menus.
+
+| Choose a format | Copy manually |
+|---|---|
+| ![Four copy formats for a reservation issue](../../public/screenshots/mobile-copy.webp) | ![Markdown text ready to select after a blocked copy](../../public/screenshots/mobile-manual.webp) |
 
 ### Read and send comments
 
@@ -192,7 +211,7 @@ In the 0.7 preview, search the list by title or issue ID. **Hide closed** keeps 
 
 In the 0.7 preview, tap **Board** in the bottom bar. Use **Filters → Columns** to switch between status, assignee, priority and plan when available. Swipe across the column names to find one, then tap it to see its cards. Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
 
-Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or link. With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
+Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or a [BeadSpec+ reference](#copy-an-issue-reference). With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
 
 | Board | Editor actions |
 |---|---|

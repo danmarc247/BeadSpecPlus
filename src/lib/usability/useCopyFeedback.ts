@@ -1,9 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-/**
- * 5. Timer-safe clipboard copy hook with auto-resetting accessible feedback
- * and automatic timeout cleanup on unmount.
- */
+/** Insecure browser contexts can omit the clipboard entirely. */
+export async function writeClipboard(text: string): Promise<boolean> {
+  try {
+    await navigator.clipboard.writeText(text)
+    return true
+  } catch {
+    return false
+  }
+}
+
 export function useCopyFeedback(resetMs = 2000) {
   const [copiedKey, setCopiedKey] = useState<string | null>(null)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -13,19 +19,16 @@ export function useCopyFeedback(resetMs = 2000) {
   }, [])
 
   const copy = useCallback(async (key: string, value: string): Promise<boolean> => {
-    try {
-      await navigator.clipboard.writeText(value)
-      setCopiedKey(key)
-      if (timerRef.current !== null) clearTimeout(timerRef.current)
+    const copied = await writeClipboard(value)
+    if (timerRef.current !== null) clearTimeout(timerRef.current)
+    setCopiedKey(copied ? key : null)
+    if (copied) {
       timerRef.current = setTimeout(() => {
-        setCopiedKey(prev => (prev === key ? null : prev))
+        setCopiedKey(null)
         timerRef.current = null
       }, resetMs)
-      return true
-    } catch {
-      setCopiedKey(null)
-      return false
     }
+    return copied
   }, [resetMs])
 
   return { copiedKey, copy }
