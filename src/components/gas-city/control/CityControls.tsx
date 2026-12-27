@@ -6,8 +6,9 @@ import { commands, unwrap } from '../../../ipc'
 import { errorMessage } from '../../../lib/errorMessage'
 import { useToast } from '../../../stores/toasts'
 import { SessionDialog } from '../session/SessionDialog'
+import { useAppState } from '../../../contexts/HashStateContext'
 import { useCity } from '../shared/cityContext'
-import { GAS_CITY_KEY } from '../useGasCity'
+import { GAS_CITY_KEY, useAgents } from '../useGasCity'
 import { isPower, type CityAction } from './cityActions'
 import { ControlsContext } from './controls'
 import { powerCity } from './power'
@@ -20,6 +21,19 @@ export function CityControls({ children }: { children: ReactNode }) {
   const { toast } = useToast()
   const [asked, ask] = useState<CityAction | null>(null)
   const [session, openSession] = useState<SessionRow | null>(null)
+  const { state: { gasCitySession: linked }, setState } = useAppState()
+  const { data: agents } = useAgents(linked !== undefined)
+  const [shownLink, setShownLink] = useState<string>()
+  // A link names the session. Once it is open it stays, also when the agent ends in the meantime.
+  if (linked !== shownLink) {
+    const found = linked && agents?.agents.find(({ session: row }) => row?.id === linked)?.session
+    if (found || !linked) setShownLink(linked)
+    if (found) openSession(found)
+  }
+  const closeSession = () => {
+    openSession(null)
+    if (linked) setState({ gasCitySession: undefined })
+  }
   const isViewOnly = useIsViewOnly(city.path)
   const canChange = city.state === 'running' && !isViewOnly
 
@@ -54,13 +68,13 @@ export function CityControls({ children }: { children: ReactNode }) {
     }
     ask(null)
     // The conversation is gone, so there is nothing left to look at.
-    if (change.kind === 'close_session') openSession(null)
+    if (change.kind === 'close_session') closeSession()
   }
 
   return (
     <ControlsContext.Provider value={controls}>
       {children}
-      {session && <SessionDialog key={session.id} opened={session} onClose={() => openSession(null)} />}
+      {session && <SessionDialog key={session.id} opened={session} onClose={closeSession} />}
       {asked?.question && <QuestionDialog question={asked.question} command={asked.command} onConfirm={() => confirm(asked)} onClose={() => ask(null)} />}
     </ControlsContext.Provider>
   )

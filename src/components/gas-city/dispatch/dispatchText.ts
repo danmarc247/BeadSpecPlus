@@ -30,9 +30,9 @@ export function waitsText(issue: DispatchIssue, chosen: ReadonlySet<string>): st
   return `Starts after ${shown}${more}${note}`
 }
 
-/** What is chosen at first: everything an agent can take, without what the city has already. */
-export const chosenAtFirst = (issues: readonly DispatchIssue[]) =>
-  new Set(issues.filter(issue => issue.state !== 'left_out' && !issue.sent_to).map(issue => issue.id))
+/** What is chosen at first: everything an agent can take, without what the city has already unless it is meant to go again. */
+export const chosenAtFirst = (issues: readonly DispatchIssue[], again = false) =>
+  new Set(issues.filter(issue => issue.state !== 'left_out' && (again || !issue.sent_to)).map(issue => issue.id))
 
 export function capacityText({ max, running, busy }: DispatchTarget): string {
   const size = max === 1 ? 'One agent' : max === null ? 'Several agents' : `Up to ${max} agents at a time`

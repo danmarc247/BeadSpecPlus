@@ -19,6 +19,7 @@ import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { ErrorState } from '../ui/ErrorState'
 import { Icon } from '../ui/Icon'
+import { IssueAgentButton } from '../gas-city/dispatch/IssueAgentButton'
 import { Tooltip } from '../ui/Tooltip'
 import { useToast } from '../../stores/toasts'
 
@@ -188,6 +189,7 @@ function EpicTaskRow({ task, paused, project, onClaimed }: { task: Task; paused:
           Claim
         </Button>
       )}
+      <IssueAgentButton project={project} issue={task} />
     </div>
   )
 }

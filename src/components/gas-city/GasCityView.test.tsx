@@ -138,6 +138,7 @@ describe('a running city', () => {
     expect(text()).toContain('Gas City does not report a reason.')
     expect(text()).toContain('session peek dc-wisp-rf78')
     expect(text()).not.toMatch(/All quiet|Codex sandbox/)
+    expect(button('Send to another agent…')).toBeTruthy()
   })
 
   it('lists the same mail once', async () => {
@@ -233,6 +234,15 @@ describe('a running city', () => {
       expect(text()).toContain('Last result: failed')
       expect(text()).not.toContain('An older reason')
     })
+  })
+
+  it('opens the session that a link names, and forgets it when it is closed', async () => {
+    const { session } = running.list_city_agents.agents.find(row => row.name === 'alpha/worker-1')!
+    await show({ ...running, look_at_session: null }, { view: 'gascity', gasCityTab: 'agents', gasCitySession: session!.id })
+    expect(document.querySelector('[role="dialog"]')?.textContent).toContain('alpha/worker-1')
+    await click(button('Close'))
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(hash().gasCitySession).toBeUndefined()
   })
 
   it('shows each agent on one line, and the rest when it is opened', async () => {

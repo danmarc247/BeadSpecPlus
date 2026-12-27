@@ -10,6 +10,7 @@ import type { NeedItem } from '../../lib/needs-you/items'
 import { useModuleSettingsStore } from '../../stores/moduleSettings'
 import { useTextDraft } from '../../stores/textDrafts'
 import { visibleCommand } from '../../lib/visibleText'
+import { SendAgainButton } from '../gas-city/dispatch/SendAgainButton'
 import { CopyCommand } from '../gas-city/shared/CopyCommand'
 import { gcCommand } from '../gas-city/shared/commands'
 import { WorkerCauses } from '../gas-city/shared/WorkerCauses'
@@ -159,6 +160,7 @@ export function CityProblemDetail({ item, actions }: DetailProps<NeedItem & { ki
   return (
     <DetailLayout footer={
       <div className="flex flex-wrap items-center gap-2">
+        {item.kind === 'stuck' && !actions.isViewOnly && !actions.webEditor && <SendAgainButton item={item.attention} />}
         <OpenCityButton path={item.city.path} tab={item.kind === 'stuck' && item.attention.kind === 'rig' ? 'rigs' : 'overview'}>Open in Gas City</OpenCityButton>
         {item.issueId && <OpenIssueButton id={item.issueId} />}
         <Button variant="ghost" onClick={() => actions.hide(item, 'Hidden here. Nothing was changed in Gas City.')}>I have seen to it</Button>
@@ -174,7 +176,7 @@ export function CityProblemDetail({ item, actions }: DetailProps<NeedItem & { ki
       )}
       {item.kind === 'stuck' && item.attention.bead?.title && <p><span className="font-mono text-xs">{item.attention.bead.id}</span> {item.attention.bead.title}</p>}
       {item.kind === 'stuck' && item.attention.worker && <WorkerCauses worker={item.attention.worker} cityPath={item.city.path} session={item.attention.target} />}
-      <p className="text-(--color-fg-muted)">BeadSpec+ cannot repair this itself. {isManager ? 'Ask a developer to look at it. The Gas City view shows the agents.' : 'The Gas City view shows the agents and the commands that help.'}</p>
+      <p className="text-(--color-fg-muted)">BeadSpec+ cannot repair the cause itself. {isManager ? 'Ask a developer to look at it. The Gas City view shows the agents.' : 'The Gas City view shows the agents and the commands that help.'}</p>
     </DetailLayout>
   )
 }

@@ -7,6 +7,8 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ### Added
 - Copy checked issue IDs or BeadSpec+ references from Web View lists and the Board. The toolbar counts hidden selections and lets you deselect them. Browser action menus show only available actions.
 - On narrow Web View screens, open the project picker and tap **Issue counts** to load totals. Tap a status or OpenSpec paused to see matching issues in All.
+- In a project of a Gas City, an open issue has **Send to agent…** beside **Claim**. An issue that an agent works on has **Look at the session**.
+- A task that its agent never picked up has **Send to another agent…** in Needs you and on the Gas City overview. The new agent replaces the earlier one.
 - The **Agents** tab of Gas City shows each agent on one line with its state, its issue and when it was last active. Click a name for the description, session and tools.
 - The Gas City overview says why an order failed and has **Run again…** beside it. **Mail** is now the third tab and shows how many messages are unread.
 - Web View Costs highlights up to five active plans below 35% checklist completion, ranked by estimated spend. Open a plan directly from the list.

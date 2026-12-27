@@ -47,6 +47,34 @@ test('sends one issue from its menu with the keyboard, in a narrow window', asyn
   await expect(dialog(page).getByRole('button', { name: 'Done' })).toBeFocused()
 })
 
+test('hands a task that nobody picks up to another agent', async ({ page, openDemo }) => {
+  await openDemo()
+  await openView(page, 'Gas City')
+  const problem = page.getByRole('listitem').filter({ hasText: 'harbor-h1w is not picked up' })
+  await problem.getByRole('button', { name: 'Send to another agent…' }).click()
+  await expect(dialog(page).getByText(/Sent to harbor\/tester before/)).toBeVisible()
+  await dialog(page).getByRole('radio', { name: /^harbor\/coder/ }).check({ force: true })
+  await dialog(page).getByRole('button', { name: 'Send 1 issue' }).click()
+  await expect(dialog(page).getByText('1 of 1 issue sent to harbor/coder')).toBeVisible()
+  await dialog(page).getByRole('button', { name: 'Done' }).click()
+  await expect(problem).toHaveCount(0)
+})
+
+test('leads from an issue to an agent, and to the session of the agent at work', async ({ page, openDemo }) => {
+  await openDemo()
+  await openView(page, 'All')
+  await issueRow(page, 'Outdated image decoder has a known vulnerability').click()
+  await page.getByRole('button', { name: 'Send to agent…' }).click()
+  await expect(dialog(page).getByRole('button', { name: 'Send 1 issue' })).toBeVisible()
+  await dialog(page).getByRole('button', { name: 'Cancel' }).click()
+  await issueRow(page, 'Show the berth number in the reservation email').click()
+  await page.getByRole('button', { name: 'Look at the session' }).click()
+  await expect(page.getByRole('dialog', { name: 'harbor/coder-1' })).toBeVisible()
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('tab', { name: 'Agents' })).toHaveAttribute('aria-selected', 'true')
+})
+
 test('explains why a city that is off gets no work', async ({ page, openDemo }) => {
   await openDemo({ gascity: 'off' })
   await openView(page, 'All')

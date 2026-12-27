@@ -38,7 +38,7 @@ it('takes nothing of the last project along: no open change, tracker entry or me
   const before: Required<AppHashState> = {
     view: 'changes', processId: 'p', symbolId: 's', memoryNamespace: 'notes',
     impactSymbol: 'i', filters: { search: 'dock' }, groupBy: 'field:status', healthTab: 'reviews',
-    openspec: { change: 'add-berths' }, gasCity: '/city', gasCityPack: 'gastown', gasCityMail: 'm-1', gasCityTab: 'agents', trackerRow: 'bead:hb-1',
+    openspec: { change: 'add-berths' }, gasCity: '/city', gasCityPack: 'gastown', gasCityMail: 'm-1', gasCitySession: 's-1', gasCityTab: 'agents', trackerRow: 'bead:hb-1',
     workspaceScope: 'off', systemItems: 'on', workflowSteps: 'separate', changedOnly: 'on', sessions: { text: 'berth' },
   }
   window.location.hash = encodeHash(before)

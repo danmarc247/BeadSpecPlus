@@ -7,6 +7,7 @@ import { Card } from '../../ui/Card'
 import { Icon, type IconName } from '../../ui/Icon'
 import { BeadButton } from '../shared/BeadButton'
 import { useCityControls } from '../control/controls'
+import { SendAgainButton } from '../dispatch/SendAgainButton'
 import { RunOrder } from '../orders/RunOrder'
 import { useCity } from '../shared/cityContext'
 import { gcCommand } from '../shared/commands'
@@ -120,6 +121,7 @@ function AttentionRow({ item }: { item: Problem }) {
         {session && canChange && <Button size="sm" className="mt-2" onClick={() => openSession(session)}>Look at the session</Button>}
         {item.order?.enabled && canChange && <Button size="sm" className="mt-2" aria-label={`Run again… ${item.order.name}`} onClick={() => setRunning(true)}>Run again…</Button>}
         {item.order && isRunning && <RunOrder order={item.order} onClose={() => setRunning(false)} />}
+        {canChange && <SendAgainButton item={item} className="mt-2" />}
         {item.kind === 'question' && item.target && (
           <CopyCommand className="mt-2" label="Answer in its terminal" command={gcCommand(city.path, 'session', 'attach', item.target)} />
         )}

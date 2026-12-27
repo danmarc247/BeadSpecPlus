@@ -155,7 +155,7 @@ export function createGasCityHandlers(option: DemoOptions['gascity'], packs: Dem
     }
   }
   const convoys = CONVOYS.map(convoy => ({ ...convoy, looks: 0 }))
-  const sentTo = new Map<string, string>()
+  const sentTo = new Map([['harbor-h1w', 'harbor/tester']])
   const dispatchIssue = (id: string): DispatchIssue => {
     const task = project.tasks.get(id)
     const isGroup = [...project.tasks.values()].some(({ parent }) => parent === id)
@@ -266,7 +266,7 @@ export function createGasCityHandlers(option: DemoOptions['gascity'], packs: Dem
   /** Codex in its sandbox: it is started, finds no work and stops, again and again. */
   const notPickedUp = (): AttentionItem[] => {
     const task = project.tasks.get('harbor-h1w')
-    if (task?.status !== 'open' || task.assignee) return []
+    if (task?.status !== 'open' || task.assignee || sentTo.get(task.id) !== 'harbor/tester') return []
     return [{
       kind: 'worker', title: `${task.id} is not picked up`, at: minutesAgo(26), target: 'pc-harbor-tester', bead: bead(task.id),
       detail: 'It was given to harbor/tester, which stopped 6 times in 15 minutes without claiming it.',

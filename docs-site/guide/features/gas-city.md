@@ -95,6 +95,7 @@ Use the Gas City CLI for extension-specific setup beyond the [chat controls](./g
 **Send to Gas City…** hands issues to an agent. You find it:
 
 - in an OpenSpec change, under **Linked issues**, for all issues of the change
+- as **Send to agent…** beside **Claim**, in an open issue that nobody has
 - in the menu of an issue (right click, or `.`), and in the menu for several selected issues
 
 The project must be a rig of a city that is running on this computer. For a project over SSH, run `gc sling` on that computer.
@@ -117,11 +118,11 @@ BeadSpec+ first groups the issues in a convoy, then sends them one after another
 
 Afterwards the dialog shows which issues are taken, in progress or done, and looks again every 10 seconds. You can close it; the convoy stays in the **Convoys** tab. **Sent** means that Gas City has the issue, not that an agent works on it.
 
-An issue that was sent cannot be called back from BeadSpec+.
+An issue that was sent cannot be called back from BeadSpec+. While no agent has claimed it, you can send it again: the new agent replaces the earlier one.
 
 ## Look into a session
 
-Click the name of an agent on the map in **Overview**, or **Look at the session** in **Agents**. Activity and sessions listen for live updates. Periodic snapshots keep the terminal current and cover interruptions to the stream. The session window shows the following details.
+Click the name of an agent on the map in **Overview**, or **Look at the session** in **Agents** or in an issue that an agent works on. Activity and sessions listen for live updates. Periodic snapshots keep the terminal current and cover interruptions to the stream. The session window shows the following details.
 
 - **Conversation:** what was said, by you, by Gas City and by the agent. Long texts are folded. **Show older messages** adds earlier parts.
 - **Terminal:** the last lines of its terminal, and **Open its terminal**, which opens it in your terminal program.
@@ -207,7 +208,7 @@ Gas City shows an agent as active or idle, also when it makes no progress. BeadS
 
 Tasks that are blocked, put off or not given to an agent are left out. So is an agent that works on something else or waits for your permission. If several tasks wait for the same idle agent, only the oldest is listed.
 
-Each entry names the likely causes and what to do. A cause is marked **found in the data** only if Gas City or the agent’s own mail says so. All others are **possible**.
+**Send to another agent…** gives a task that is not picked up to an agent that you choose. A claimed task stays with its agent. Each entry names the likely causes and what to do. A cause is marked **found in the data** only if Gas City or the agent’s own mail says so. All others are **possible**.
 
 | Cause | How to tell | What to do |
 |---|---|---|

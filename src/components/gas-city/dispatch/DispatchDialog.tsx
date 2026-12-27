@@ -34,6 +34,8 @@ export function DispatchDialog() {
 
 function OpenDispatchDialog({ request }: { request: DispatchRequest }) {
   const { project, change, issues, title, convoy } = request
+  // Whoever sends one issue means that one, also when it went to an agent before.
+  const isOneAskedFor = change === null && issues.length === 1
   const active = useActiveProject()
   const [openedIn] = useState(active)
   const setState = useSetAppState()
@@ -62,7 +64,7 @@ function OpenDispatchDialog({ request }: { request: DispatchRequest }) {
   const catalogue = useCityFormulas(!delivery && agents.length && targets.data?.info.state === 'running' ? targets.data.info.city_path : null, targets.data?.rig ?? null)
   const formulas = catalogue.data?.formulas ?? []
   const target = agents.find(agent => agent.name === targetName) ?? (agents.length === 1 ? agents[0] : undefined)
-  const chosen = picked ?? chosenAtFirst(plan.data?.issues ?? [])
+  const chosen = picked ?? chosenAtFirst(plan.data?.issues ?? [], isOneAskedFor)
   const sending = (plan.data?.issues ?? []).filter(issue => issue.state !== 'left_out' && chosen.has(issue.id))
 
   // What was not confirmed yet must not follow the user into another project.
@@ -314,7 +316,7 @@ function IssueRow({ issue, chosen, onToggle }: { issue: DispatchIssue; chosen: R
         <input type="checkbox" checked={chosen.has(issue.id)} onChange={() => onToggle(issue.id)} className="mt-0.5 h-4 w-4 shrink-0 accent-(--color-accent)" />
         <span className="min-w-0 flex-1">
           <IssueName issue={issue} />
-          <span className="block text-xs text-(--color-fg-muted)">{issue.sent_to ? `Sent to ${issue.sent_to} before. ${when}` : when}</span>
+          <span className="block text-xs text-(--color-fg-muted)">{issue.sent_to ? `Sent to ${issue.sent_to} before. If you send it again, the new agent replaces that one. ${when}` : when}</span>
         </span>
       </label>
     </li>

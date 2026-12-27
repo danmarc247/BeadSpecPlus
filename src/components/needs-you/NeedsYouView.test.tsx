@@ -571,6 +571,18 @@ describe('Gas City', () => {
     expect(detail).toContain('session attach s-9')
   })
 
+  it('offers another agent for a task that was not claimed, and only for that', async () => {
+    const claimed = { ...attention, title: 'h-8 is not finished', bead: { ...attention.bead!, id: 'h-8' }, worker: { ...attention.worker!, problem: 'unfinished' as const } }
+    await renderApp({ hash: VIEW, handlers: handlers({ get_city_needs: () => ({ ...cityNeeds, questions: [], stuck: [attention, claimed] }) }) })
+    const offers = async (title: string) => {
+      const row = [...document.querySelectorAll<HTMLElement>('button, [role=option], li')].find(el => el.textContent?.includes(title))!
+      await click(row)
+      return document.querySelector('article')?.textContent?.includes('Send to another agent…')
+    }
+    expect(await offers('h-7 is not picked up')).toBe(true)
+    expect(await offers('h-8 is not finished')).toBe(false)
+  })
+
   it('keeps commands behind a click for managers', async () => {
     await renderApp({ hash: VIEW, modules: { preset: 'pm', role: 'manager', enableGitCodeViews: false }, handlers: handlers({ get_city_needs: () => ({ ...cityNeeds, questions: [], stuck: [attention] }) }) })
     const visible = document.querySelector('article')!.cloneNode(true) as HTMLElement

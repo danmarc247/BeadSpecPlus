@@ -19,6 +19,10 @@ describe('texts of a delivery', () => {
     expect([...chosen]).toEqual(['a', 'b'])
   })
 
+  it('chooses what was sent before when it is sent again', () => {
+    expect([...chosenAtFirst([issue('c', { sent_to: 'web/builder' }), issue('d', { state: 'left_out', reason: 'taken' })], true)]).toEqual(['c'])
+  })
+
   it('says when an issue waits for one that is not sent', () => {
     const waiting = issue('c', { state: 'waits', waits_for: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }] })
     expect(waitsText(waiting, new Set(['a', 'b', 'c']))).toBe('Starts after a, b')

@@ -57,6 +57,7 @@ import { ActionMenu } from "../actions/ActionMenu";
 import { Icon } from "../ui/Icon";
 import { IconButton } from "../ui/IconButton";
 import { Tabs } from "../ui/Tabs";
+import { IssueAgentButton } from "../gas-city/dispatch/IssueAgentButton";
 import { useToast } from "../../stores/toasts";
 
 const DependencyGraphTab = onDemand(async () => (await import("./DependencyGraphTab")).DependencyGraphTab);
@@ -404,6 +405,7 @@ function TaskHeaderActions({ task, project }: { task: TaskDetail; project: strin
           Claim
         </Button>
       )}
+      <IssueAgentButton project={project} issue={task} />
       <Button
         variant="secondary"
         size="xs"

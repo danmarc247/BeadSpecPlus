@@ -43,6 +43,7 @@ export interface AppHashState {
   gasCityTab?: string // tab id from gas-city/tabs.ts
   gasCityPack?: string // open pack, by its name in the registry
   gasCityMail?: string // open message, by the ID of its bead
+  gasCitySession?: string // open session, by its ID
   trackerRow?: string // selected entry of the issue tracker view: `bead:<id>` or `issue:<key>`
   sessions?: SessionSearchState
   workspaceScope?: 'off'  // omit from hash when 'on' (default); include as 'off' when disabled
@@ -68,6 +69,7 @@ export const NEW_PROJECT_STATE = {
   gasCityTab: undefined,
   gasCityPack: undefined,
   gasCityMail: undefined,
+  gasCitySession: undefined,
   trackerRow: undefined,
   sessions: undefined,
   workspaceScope: undefined,

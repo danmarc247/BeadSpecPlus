@@ -77,7 +77,7 @@ function useLastOverview() {
 export const useCityPaused = (): boolean => useLastOverview()?.suspended === true
 
 export const useUnreadMail = (): number => useLastOverview()?.unread_mail ?? 0
-export const useAgents = () => useCityQuery('agents', 'city', (path, load) => unwrap(commands.listCityAgents(path, load)))
+export const useAgents = (enabled = true) => useCityQuery('agents', 'city', (path, load) => unwrap(commands.listCityAgents(path, load)), undefined, enabled)
 export const useRigs = () => useCityQuery('rigs', 'city', (path, load) => unwrap(commands.listCityRigs(path, load)))
 export const useConvoys = () => useCityQuery('convoys', 'all', (path, load) => unwrap(commands.listCityConvoys(path, load)))
 export const useConvoy = (id: string) => useCityQuery('convoy', 'all', (path, load) => unwrap(commands.getCityConvoy(path, id, load)), id)

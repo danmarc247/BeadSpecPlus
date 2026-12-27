@@ -137,7 +137,7 @@ function City({ city, list, project, updatedAt }: { city: CitySummary; list: Gas
   // It covered a city that was off. When it stops again, the databases would too.
   if (city.state === 'running' && consent !== 'none') allow('none')
   const dashboardUrl = list.supervisor.dashboard_url
-  const openTab = (tab: string, mail?: string) => setState({ gasCityTab: tab, gasCityPack: undefined, gasCityMail: mail })
+  const openTab = (tab: string, mail?: string) => setState({ gasCityTab: tab, gasCityPack: undefined, gasCityMail: mail, gasCitySession: undefined })
   const chat = useChatSettings(settings => settings.enabled)
   const tabs = useMemo(() => CITY_TABS.filter(tab => !tab.chat || chat), [chat])
   const active = tabs.find(tab => tab.id === state.gasCityTab) ?? tabs[0]
