@@ -66,9 +66,13 @@ In the 0.7 preview, open **OpenSpec → Changes**. On a phone, find **OpenSpec**
 
 Use the document buttons to switch between the proposal, design, tasks and proposed changes to individual specs. **Changes** takes you back to the list. Bookmark a file after connecting and select the same project when you return. The bookmark does not grant access.
 
-| Changes | Proposal |
-|---|---|
-| ![Quay change cards with separate plan and issue progress](../../public/screenshots/mobile-changes.webp) | ![The reservation proposal with design, tasks and spec buttons above it](../../public/screenshots/mobile-plan.webp) |
+If the project uses Beads, choose **Linked issues**. The list includes every issue with the plan’s `openspec:<slug>` label, including the epic if it carries that label. Archived plans use the name without the archive date. Search by title, ID or assignee, or select **Hide closed** to see unfinished work.
+
+Tap a title to read its description. **Done** returns to the document. **Open issue** takes you to the issue workspace, where the full list can load. Your link and the project’s permissions still determine what you can edit.
+
+| Changes | Proposal | Linked issues |
+|---|---|---|
+| ![Quay change cards with separate plan and issue progress](../../public/screenshots/mobile-changes.webp) | ![The reservation proposal with design, tasks and spec buttons above it](../../public/screenshots/mobile-plan.webp) | ![Linked issues with a booking description expanded](../../public/screenshots/mobile-plan-issues.webp) |
 
 Reader and editor links both give read-only access to these files. The server reads one UTF-8 Markdown file at a time, up to 8 MiB, from an active or archived change under the approved project’s local `openspec/changes/` directory. It supports `proposal.md`, `design.md`, `tasks.md`, Markdown task files below `tasks/` and `specs/<capability>/spec.md`. Linked files and folders are excluded.
 

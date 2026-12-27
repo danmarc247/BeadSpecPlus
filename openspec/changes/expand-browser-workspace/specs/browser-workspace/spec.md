@@ -202,3 +202,10 @@ The shared issue form SHALL open the chosen field after the add menu finishes re
 #### Scenario: Focus under load
 - **WHEN** a person chooses Design and the menu takes longer than usual to close
 - **THEN** the Design editor receives focus and Escape dismisses an empty field
+
+### Requirement: Linked issues in plan documents
+Desktop and Web View SHALL offer linked issues in projects with Beads. The reader SHALL request the plan label only on demand and allow search, hiding closed issues, description previews and opening an issue.
+
+#### Scenario: Preview an archived plan's issue
+- **WHEN** a reader chooses Linked issues in a dated archive and expands a result
+- **THEN** the query uses the original slug, the description loads for that issue and closing the preview keeps the document open without downloading the project issue list

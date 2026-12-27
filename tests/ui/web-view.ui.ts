@@ -321,8 +321,17 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   test('read a plan and reopen a document without loading the issue list', async ({ page, context, baseURL }) => {
     const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
+    const archive = '2026-01-02-check-moorings'
+    const archived = { ...planChanges[0], info: { ...planChanges[0].info, name: archive, slug: 'check-moorings', is_archived: true } }
     const documents: string[] = []
-    const lists: string[] = []
+    const lists: unknown[] = []
+    const details: string[] = []
+    const issues = Array.from({ length: 1000 }, (_, i) => ({
+      id: 'H-' + (i + 1), labels: ['openspec:reserve-a-berth'],
+      title: ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'][i] ?? 'Check berth ' + i,
+      status: i === 1 ? 'closed' : i === 0 ? 'in_progress' : 'open',
+      assignee: i === 999 ? 'Lee' : i % 2 ? 'Sam' : 'Alex',
+    }))
     await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
     await page.route('**/api/**', route => {
       const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
@@ -334,16 +343,26 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         case 'connect_project': return ok(project)
         case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
         case 'web_project_permission': return ok('normal')
-        case 'list_change_summaries': return ok({ changes: planChanges, beads_error: null })
+        case 'list_change_summaries': return ok({ changes: [...planChanges, archived], beads_error: null })
         case 'read_change_artifact': {
           const { change, artifact } = route.request().postDataJSON()
           documents.push([path, change, artifact].join('/'))
-          if (artifact === 'proposal.md') return ok('# Reserve a berth')
+          if (artifact === 'proposal.md') return ok('# Reserve a berth\n\nTwo clerks can pick the same berth before either saves a reservation.\n\n## What changes\n\nHold the berth while a clerk confirms the arrival date. Release it if the booking is cancelled.\n\n## Who benefits\n\nThe next clerk sees which berths are still available.')
           if (artifact === 'tasks.md') return ok('# Booking tasks\n\n- [x] Show available berths')
           if (artifact === 'specs/reservations/spec.md') return ok('# Reservation rules')
           return route.fulfill({ json: { status: 'error', error: 'Unavailable' } })
         }
-        case 'list_tasks': lists.push(path); return ok({ tasks: [], total_count: 0, revision: 1 })
+        case 'list_tasks':
+          lists.push([path, route.request().postDataJSON().labelFilter])
+          if (route.request().postDataJSON().labelFilter?.[0] === 'openspec:check-moorings') {
+            return ok({ tasks: [], total_count: 0, revision: 1 })
+          }
+          return ok({ tasks: issues, total_count: issues.length, revision: 1 })
+        case 'get_task': {
+          const id = route.request().postDataJSON().issueId
+          details.push(id)
+          return ok({ ...issues.find(issue => issue.id === id), description: 'Keep the berth on hold until the clerk confirms the arrival date.' })
+        }
         default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
       }
     })
@@ -353,6 +372,26 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await title.tap()
     const plan = page.getByRole('region', { name: 'Change documents' })
     await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    expect(lists).toEqual([])
+    await plan.getByRole('button', { name: 'Linked issues' }).tap()
+    const dialog = page.getByRole('dialog', { name: 'Linked issues' })
+    await expect(dialog.getByText('1000 of 1000')).toBeVisible()
+    expect(await dialog.getByRole('listitem').count()).toBeLessThan(30)
+    expect(details).toEqual([])
+    await dialog.getByRole('button', { name: /Hold a berth/ }).tap()
+    await expect(dialog.getByText(/Keep the berth/)).toBeVisible()
+    await dialog.getByLabel('Hide closed').check()
+    await expect(dialog.getByText('999 of 1000')).toBeVisible()
+    const search = dialog.getByRole('searchbox')
+    await search.fill('H-1000')
+    await expect(dialog.getByText('1 of 1000')).toBeVisible()
+    await search.fill('missing')
+    await expect(dialog.getByText('No matching issues.')).toBeVisible()
+    await search.fill('lee')
+    await expect(dialog.getByRole('button', { name: /H-1000/ })).toBeVisible()
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await dialog.getByRole('button', { name: 'Done' }).tap()
+    expect(details).toEqual(['H-1'])
     expect(documents).toEqual(['/work/harbor/reserve-a-berth/proposal.md'])
     const tasks = plan.getByRole('button', { name: 'tasks.md' })
     expect(await tasks.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
@@ -373,7 +412,10 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await card.getByRole('button', { name: 'proposal', exact: true }).tap()
     await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
     await plan.getByRole('button', { name: 'Changes', exact: true }).tap()
-    expect(lists).toEqual([])
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { change: archive } })))
+    await plan.getByRole('button', { name: 'Linked issues' }).tap()
+    await expect(dialog.getByText('No issues have this label.')).toBeVisible()
+    expect(lists).toEqual([[PROJECT, ['openspec:reserve-a-berth']], [PROJECT, ['openspec:check-moorings']]])
     expect(unexpected).toEqual([])
   })
 

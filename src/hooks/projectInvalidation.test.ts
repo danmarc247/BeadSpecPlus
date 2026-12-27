@@ -8,7 +8,7 @@ describe('project reconciliation', () => {
     const client = new QueryClient()
     const families = [
       'tasks', 'ready', 'task', 'task-history', 'doltHistory', 'task-summaries', 'store-health',
-      'dep-graph', 'epicSnapshot', 'epicChildren', 'progress', 'reviews',
+      'dep-graph', 'epicSnapshot', 'progress', 'reviews',
       'openspec-change-summaries', 'openspec-beads-progress', 'openspec-progress',
       'openspec-changes', 'openspec-artifact', 'openspec-doc',
       'worker-findings', 'activity-feed', 'gitnexus-process-issues', 'search', 'breadcrumb-titles', 'needs-you', 'needs-you-replies', 'needs-you-waiting',

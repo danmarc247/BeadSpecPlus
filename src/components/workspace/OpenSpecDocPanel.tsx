@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { listChangeSummaries, listChanges, readChangeArtifact } from '../../ipc'
-import { useActiveProject } from '../../hooks/useProject'
+import { PlanIssues } from '../openspec/PlanIssues'
+import { useActiveProject, useHasBeads } from '../../hooks/useProject'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { MarkdownView } from '../markdown/MarkdownView'
 import { buildOpenSpecDocReferences } from './openSpecDocReferences'
@@ -82,6 +83,7 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
     enabled: !!projectPath,
     retry: false,
   })
+  const hasBeads = useHasBeads()
   const references = buildOpenSpecDocReferences(info, artifact)
   return (
     <div data-scroller tabIndex={-1} className={browser ? 'min-h-0 flex-1 overflow-y-auto p-4 outline-none @2xl:p-6' : 'h-full overflow-y-auto p-6 outline-none'}>
@@ -90,7 +92,9 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
           <div className="min-w-0 font-mono text-xs break-words text-(--color-fg-subtle)">{change}/{artifact}</div>
           {projectPath && <OpenInEditor project={projectPath} root="project" path={`openspec/changes/${info?.is_archived ? 'archive/' : ''}${info?.name ?? change}/${artifact}`} />}
         </div>}
-        <OpenSpecDocReferenceNav references={browser ? references.filter(doc => doc.present) : references} onOpen={onOpen} />
+        <OpenSpecDocReferenceNav references={browser ? references.filter(doc => doc.present) : references} onOpen={onOpen}>
+          {projectPath && info && hasBeads && <PlanIssues key={JSON.stringify([projectPath, info.slug])} project={projectPath} slug={info.slug} />}
+        </OpenSpecDocReferenceNav>
         {isLoading ? <LoadingSkeleton /> : isError ? (
           <div role="alert">Could not load this document. <Button onClick={() => void refetch()}>Retry</Button></div>
         ) : content ? <MarkdownView source={content} project={projectPath} /> : <p>This document is empty.</p>}
@@ -100,9 +104,11 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
 }
 
 function OpenSpecDocReferenceNav({
+  children,
   references,
   onOpen,
 }: {
+  children: React.ReactNode
   references: OpenSpecDocReference[]
   onOpen: (artifact: string) => void
 }) {
@@ -144,6 +150,7 @@ function OpenSpecDocReferenceNav({
           </Button>
         )
       })}
+      {children}
     </div>
   )
 }

@@ -7,7 +7,7 @@ import { invalidateProjectData } from '../../hooks/projectInvalidation'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { useTaskFiles } from '../../hooks/useSpecReview'
-import { commands, unwrap } from '../../ipc'
+import { usePlanIssues } from '../../hooks/usePlanIssues'
 import { claimTask, getEpicReadySnapshot, runOpenspecValidate } from '../../ipc'
 import type { Task } from '../../bindings'
 import { errorMessage } from '../../lib/errorMessage'
@@ -37,16 +37,9 @@ export function EpicDashboard({ change, epicId }: { change: string; epicId: stri
     queryFn: () => getEpicReadySnapshot(project!, epicId),
     enabled: !!project,
   })
-  const childQuery = useQuery({
-    queryKey: ['epicChildren', project, change],
-    queryFn: async () => {
-      const response = await unwrap(commands.listTasks(project!, null, null, [`openspec:${change}`], null, null))
-      return response.tasks
-    },
-    enabled: !!project,
-  })
+  const childQuery = usePlanIssues(project, change.replace(/^\d{4}-\d\d-\d\d-/, ''))
   const taskFiles = useTaskFiles(project, change)
-  const children = useMemo(() => (childQuery.data ?? []).filter(t => t.id !== epicId), [childQuery.data, epicId])
+  const children = useMemo(() => (childQuery.data?.tasks ?? []).filter(t => t.id !== epicId), [childQuery.data, epicId])
   const workCosts = useChangeCosts(project)
   const epicCost = workCosts.byChange.get(change) ?? workCosts.byIssue.get(epicId)
   const grouped = groupChildren(children, snapshot.data?.ready ?? [])

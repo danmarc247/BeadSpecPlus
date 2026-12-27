@@ -1,9 +1,8 @@
 import { useState, type ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import type { Task } from '../../bindings'
 import { useHasBeads } from '../../hooks/useProject'
 import { useChangePlan, useChangeReview, useTaskFiles } from '../../hooks/useSpecReview'
-import { commands, unwrap } from '../../ipc'
+import { usePlanIssues } from '../../hooks/usePlanIssues'
 import { errorMessage } from '../../lib/errorMessage'
 import { ENVIRONMENTS } from '../../lib/agentEnvironments/facts'
 import { openAction } from '../../lib/agentEnvironments/open'
@@ -86,11 +85,7 @@ function Content({ project, change, kind, refusal }: { project: string; change: 
   const taskFiles = useTaskFiles(project, change)
   const hasBeads = useHasBeads()
   const slug = change.replace(/^\d{4}-\d\d-\d\d-/, '')
-  const issues = useQuery({
-    queryKey: ['tasks', project, 'change', slug],
-    queryFn: () => unwrap(commands.listTasks(project, null, null, [`openspec:${slug}`], null, null)),
-    enabled: hasBeads,
-  })
+  const issues = usePlanIssues(project, slug, hasBeads)
   const error = review.error ?? plan.error
   const isReady = review.source && plan.data && taskFiles && (!hasBeads || issues.data || issues.error)
 

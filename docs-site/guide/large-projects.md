@@ -14,6 +14,8 @@ How the snapshot updates depends on the project configuration:
 
 When a project has hundreds of imported OpenSpec changes, opening **OpenSpec** or **Progress** reads the shared issue snapshot once instead of running separate Beads queries for each change.
 
+In the 0.7 preview, **Linked issues** in a plan document requests only issues with that plan’s label. The browser receives all matches in one response, searches them locally and renders the visible rows plus a small buffer. Expanding a row requests one issue for its description. Opening the full issue can load the project list.
+
 ## Virtualization and folding
 
 Long lists render only the rows currently visible in the viewport:

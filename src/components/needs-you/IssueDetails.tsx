@@ -1,13 +1,10 @@
+import { IssueDescription } from '../shared/IssueDescription'
 import { useState, type ReactNode } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import type { IssueChange } from '../../bindings'
 import { useOpenTask } from '../../hooks/useOpenTask'
-import { commands, unwrap } from '../../ipc'
-import { errorMessage } from '../../lib/errorMessage'
 import { dayAfter, dueChoices } from '../../lib/issueChanges'
 import type { NeedItem } from '../../lib/needs-you/items'
 import { useTextDraft } from '../../stores/textDrafts'
-import { MarkdownView } from '../markdown/MarkdownView'
 import { DayChoices } from '../shared/DayChoices'
 import { Button } from '../ui/Button'
 import { Popover } from '../ui/Popover'
@@ -92,7 +89,7 @@ export function IssueDetail({ item, project, actions }: DetailProps<IssueItem>) 
     }>
       <p>{webEditor ? WEB_HINTS[item.kind] ?? EXPLAIN[item.kind] : EXPLAIN[item.kind]}</p>
       {item.kind === 'circle' && <Circle item={item} />}
-      <Description project={project} id={id} />
+      <IssueDescription project={project} id={id} />
       <Conversation project={project} id={id} />
       {item.kind !== 'circle' && <OpenIssueButton id={id} />}
     </DetailLayout>
@@ -130,21 +127,4 @@ function Circle({ item }: { item: Extract<IssueItem, { issue: unknown }> }) {
       ))}
     </ul>
   )
-}
-
-function Description({ project, id }: { project: string; id: string }) {
-  const { data, error, refetch } = useQuery({
-    queryKey: ['task', project, id],
-    queryFn: () => unwrap(commands.getTask(project, id)),
-    retry: false,
-  })
-  if (error) {
-    return (
-      <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-(--color-danger-fg)">
-        The description could not be loaded: {errorMessage(error)}
-        <Button size="xs" onClick={() => void refetch()}>Try again</Button>
-      </div>
-    )
-  }
-  return data?.description ? <MarkdownView source={data.description} project={project} /> : null
 }

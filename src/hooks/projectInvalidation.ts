@@ -11,7 +11,7 @@ const PER_TASK_FAMILIES = new Set([
 export const ISSUE_QUERY_FAMILIES: ReadonlySet<string> = new Set([
   'tasks', 'ready', 'task', 'task-history', 'doltHistory', 'task-summaries', 'store-health',
   'search', 'breadcrumb-titles', 'dep-graph',
-  'epicSnapshot', 'epicChildren',
+  'epicSnapshot',
   'progress', 'reviews',
   'openspec-change-summaries', 'openspec-beads-progress',
   'openspec-progress', 'openspec-changes', 'openspec-artifact', 'openspec-doc',

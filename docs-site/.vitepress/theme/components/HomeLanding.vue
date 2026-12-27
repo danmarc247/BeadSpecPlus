@@ -497,17 +497,17 @@ onBeforeUnmount(() => {
                 type="button"
                 class="ds-phone-bezel"
                 aria-label="Enlarge the OpenSpec proposal"
-                @click="openLightbox('/screenshots/mobile-plan.webp', 'Reservation proposal with links to design, tasks and spec changes')"
+                @click="openLightbox('/screenshots/mobile-plan.webp', 'Reservation proposal with document buttons and Linked issues')"
               >
                 <img
                   :src="withBase('/screenshots/mobile-plan.webp')"
-                  alt="Reservation proposal with links to design, tasks and spec changes"
+                  alt="Reservation proposal with document buttons and Linked issues"
                   loading="lazy"
                 />
               </button>
               <figcaption>
                 <strong>Read a plan</strong>
-                <span>Compare the proposal with its tasks and spec changes.</span>
+                <span>Read the proposal and preview linked issues without leaving it.</span>
               </figcaption>
             </figure>
           </div>
