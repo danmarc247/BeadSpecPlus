@@ -2,6 +2,8 @@
  * Filters per project and view, kept in layout.json. Components use hooks/useViewFilters.
  */
 import { create } from 'zustand'
+import { isWebCompanionBrowser } from '../lib/ipcTransport'
+import { browserStoreKey } from '../lib/browserStore'
 import { getStore } from '../lib/storeCache'
 import { isRecord } from '../lib/isRecord'
 import type { SavedFilterState } from '../lib/view-filters'
@@ -62,22 +64,35 @@ async function readFile() {
   })
 }
 
+function parsePresets(raw: unknown): SavedViewLists {
+  const saved: SavedViewLists = {}
+  if (!isRecord(raw)) return saved
+  for (const [project, views] of Object.entries(raw)) {
+    if (!isRecord(views)) continue
+    saved[project] = Object.fromEntries(Object.entries(views).map(([id, list]) => [id, parseSavedViewList(list)]))
+  }
+  return saved
+}
+
+type PresetEdit = (current: SavedViewLists) => SavedViewLists
+const pending: PresetEdit[] = []
+
+function withPending(saved: SavedViewLists) {
+  return pending.reduce((current, edit) => edit(current), saved)
+}
+
 async function readPresetsFile() {
   const store = await openFile()
-  const rawPresets = await store.get<unknown>(SAVED_VIEWS_KEY)
-  if (!isRecord(rawPresets)) return
-  useViewFilterStore.setState(({ savedViews }) => {
-    const mergedSavedViews = { ...savedViews }
-    for (const [project, views] of Object.entries(rawPresets)) {
-      if (!isRecord(views)) continue
-      const fromFile: Record<string, SavedFilterView[]> = {}
-      for (const [viewId, list] of Object.entries(views)) {
-        const parsed = parseSavedViewList(list)
-        if (parsed.length > 0) fromFile[viewId] = parsed
-      }
-      mergedSavedViews[project] = { ...fromFile, ...savedViews[project] }
+  const saved = parsePresets(await store.get(SAVED_VIEWS_KEY))
+  useViewFilterStore.setState({ savedViews: withPending(saved) })
+}
+
+// Events may arrive late. Read the current file instead of installing an old event payload.
+if (isWebCompanionBrowser()) {
+  window.addEventListener('storage', event => {
+    if (loadingPresets && (event.key === null || event.key === browserStoreKey(STORE_FILE))) {
+      void readPresetsFile().catch(warnSaveFailed)
     }
-    return { savedViews: mergedSavedViews }
   })
 }
 
@@ -131,18 +146,33 @@ async function save() {
   }
 }
 
-async function savePresets() {
-  try {
-    await loadPresetsOnce()
-    const store = await openFile()
-    await store.set(SAVED_VIEWS_KEY, useViewFilterStore.getState().savedViews)
-    // Named views are explicit changes. Report storage failures before the user leaves.
-    await store.save()
-    useViewFilterStore.setState({ presetsUnsaved: false })
-  } catch (error) {
+async function flushPresets() {
+  if (!pending.length) return
+  await loadPresetsOnce()
+  const store = await openFile()
+  const latest = parsePresets(await store.get(SAVED_VIEWS_KEY))
+  const count = pending.length
+  const saved = withPending(latest)
+  await store.set(SAVED_VIEWS_KEY, saved)
+  await store.save()
+  pending.splice(0, count)
+  useViewFilterStore.setState({ savedViews: withPending(saved), presetsUnsaved: false })
+}
+
+let saving = Promise.resolve()
+
+export function retrySavedViews() {
+  saving = saving.then(() => {
+    // A second tab may have committed between loading the menu and choosing Save.
+    if (isWebCompanionBrowser() && navigator.locks) {
+      return navigator.locks.request('beadspec:filter-presets', flushPresets)
+    }
+    return flushPresets()
+  }).catch(error => {
     useViewFilterStore.setState({ presetsUnsaved: true })
     warnSaveFailed(error)
-  }
+  })
+  return saving
 }
 
 export function setViewFilters(project: string, view: string, saved: SavedFilterState) {
@@ -152,7 +182,15 @@ export function setViewFilters(project: string, view: string, saved: SavedFilter
   void save()
 }
 
-let nextPresetId = 1
+function editPresets(project: string, view: string, update: (list: SavedFilterView[]) => SavedFilterView[]) {
+  const edit: PresetEdit = current => ({
+    ...current,
+    [project]: { ...current[project], [view]: update(current[project]?.[view] ?? []) },
+  })
+  pending.push(edit)
+  useViewFilterStore.setState(({ savedViews }) => ({ savedViews: edit(savedViews) }))
+  void retrySavedViews()
+}
 
 export function saveNamedFilterView(
   project: string,
@@ -162,35 +200,18 @@ export function saveNamedFilterView(
 ): SavedFilterView | null {
   const trimmed = name.trim()
   if (!trimmed) return null
-  const entry: SavedFilterView = { id: `view-${Date.now()}-${nextPresetId++}`, name: trimmed, state }
-  useViewFilterStore.setState(({ savedViews }) => {
-    const existing = savedViews[project]?.[view] ?? []
-    const lower = trimmed.toLowerCase()
-    const idx = existing.findIndex(item => item.name.toLowerCase() === lower)
-    const nextList = idx >= 0
+  const lower = trimmed.toLowerCase()
+  const matches = (item: SavedFilterView) => item.name.toLowerCase() === lower
+  const entry: SavedFilterView = { id: crypto.randomUUID(), name: trimmed, state }
+  editPresets(project, view, existing => {
+    const idx = existing.findIndex(matches)
+    return idx >= 0
       ? existing.map((item, i) => (i === idx ? { ...item, name: trimmed, state } : item))
       : [...existing, entry]
-    return {
-      savedViews: {
-        ...savedViews,
-        [project]: { ...savedViews[project], [view]: nextList },
-      },
-    }
   })
-  void savePresets()
-  return entry
+  return useViewFilterStore.getState().savedViews[project][view].find(matches) ?? null
 }
 
 export function deleteNamedFilterView(project: string, view: string, id: string) {
-  useViewFilterStore.setState(({ savedViews }) => {
-    const existing = savedViews[project]?.[view] ?? []
-    const nextList = existing.filter(item => item.id !== id)
-    return {
-      savedViews: {
-        ...savedViews,
-        [project]: { ...savedViews[project], [view]: nextList },
-      },
-    }
-  })
-  void savePresets()
+  editPresets(project, view, existing => existing.filter(item => item.id !== id))
 }

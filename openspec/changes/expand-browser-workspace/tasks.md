@@ -73,3 +73,4 @@
 - [x] 2.67 Compare saved usage by exact plan and driver, link known progress, sort locally by tokens and test both roles on narrow phones.
 - [x] 2.68 Add lazy contextual issue field filters for assignee and type, searchable bounded choices and both-role phone tests.
 - [x] 2.69 Share named issue filter views across work modes with local storage guidance, both-role tests and project isolation.
+- [x] 2.70 Merge browser saved view edits across tabs, retry storage failures, and bound searchable named views on desktop and phones.

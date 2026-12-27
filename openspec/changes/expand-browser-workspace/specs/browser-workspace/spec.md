@@ -584,3 +584,17 @@ Desktop and Web View SHALL allow readers and editors to explicitly save, restore
 - **AND** reusing the name irrespective of case replaces the previous selection
 - **AND** switching projects keeps saved views separate and no server write is made
 - **AND** the browser explains that saved filters remain in the profile after disconnect
+
+### Requirement: Keep saved views consistent across tabs
+Web View SHALL merge individual saved-view edits with current browser data and reflect other tabs’ changes without dropping pending edits. Both clients SHALL offer local search and bounded pages for long saved-view menus.
+
+#### Scenario: Another tab saves or deletes a view
+- **WHEN** two tabs open the same collection and save distinct names
+- **THEN** both names remain available in each tab
+- **AND** deleting a name in one tab and saving another in the other tab does not restore the deleted name
+- **AND** a failed local save stays visible and can be retried
+
+#### Scenario: Search many saved views on a phone
+- **WHEN** a collection contains more than eight named searches
+- **THEN** the menu offers search across the collection and pages of at most eight
+- **AND** applying a match restores its own filters without a server write

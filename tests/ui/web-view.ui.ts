@@ -911,7 +911,74 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     })
   }
 
-  test('Saved views warn when browser storage is full and recover on update', async ({ page }) => {
+  test('Saved view edits survive a second tab and deletions stay deleted', async ({ context, page }) => {
+    const other = await context.newPage()
+    const open = async (tab: Page) => {
+      await mockTouchIssues(tab, tab === other)
+      await tab.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      await tab.getByRole('button', { name: /^Filters/ }).tap()
+      await tab.getByRole('button', { name: 'Saved views' }).tap()
+      await expect(tab.getByText('No saved views yet.')).toBeVisible()
+    }
+    const save = async (tab: Page, name: string) => {
+      await tab.getByLabel('Filter view name').fill(name)
+      await tab.getByRole('button', { name: 'Save', exact: true }).tap()
+    }
+    const names = () => page.evaluate(() => {
+      const layout = JSON.parse(localStorage.getItem('beadspec:store:layout.json') ?? '{}')
+      return layout.viewFilterPresets?.['/work/harbor']?.['issue-filters']?.map((row: { name: string }) => row.name)
+    })
+    await open(page)
+    await open(other)
+    await save(page, 'Berths')
+    await expect.poll(names).toEqual(['Berths'])
+    await save(other, 'Sailings')
+    await expect.poll(names).toEqual(['Berths', 'Sailings'])
+    await page.getByRole('button', { name: 'Saved views' }).tap()
+    await expect(page.getByRole('button', { name: 'Sailings', exact: true })).toBeVisible()
+    await other.getByRole('button', { name: 'Saved views' }).tap()
+    await other.getByRole('button', { name: 'Delete saved view Berths' }).tap()
+    await expect(page.getByRole('button', { name: 'Berths', exact: true })).toHaveCount(0)
+    await save(page, 'Tides')
+    await expect.poll(names).toEqual(['Sailings', 'Tides'])
+    await page.getByRole('button', { name: 'Saved views' }).tap()
+    await Promise.all([save(page, 'North'), save(other, 'South')])
+    await expect.poll(async () => (await names()).sort()).toEqual(['North', 'Sailings', 'South', 'Tides'])
+  })
+
+  test('Find a saved view across hundreds of names on a phone', async ({ page }) => {
+    const writes = await mockTouchIssues(page, false)
+    await page.addInitScript(project => {
+      const views = Array.from({ length: 401 }, (_, i) => ({
+        id: 'v' + i, name: i === 400 ? 'Arrival dates' : 'Berth review ' + (i + 1),
+        state: { search: i === 400 ? 'arrival' : 'berth' },
+      }))
+      localStorage.setItem('beadspec:store:layout.json', JSON.stringify({
+        viewFilterPresets: { [project]: { 'issue-filters': views } },
+      }))
+    }, PROJECT)
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.getByRole('button', { name: /^Filters/ }).tap()
+    await page.getByRole('button', { name: 'Saved views' }).tap()
+    const menu = page.getByRole('dialog', { name: 'Saved views' })
+    const rows = menu.getByRole('listitem')
+    await expect(rows).toHaveCount(8)
+    await menu.getByRole('button', { name: 'Next' }).tap()
+    await expect(menu.getByRole('status')).toHaveText('9–16 of 401')
+    expect(await menu.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    const search = menu.getByRole('searchbox')
+    await search.fill('nowhere')
+    await expect(menu.getByRole('status')).toHaveText('No matching saved views')
+    await search.fill('ARRIVAL')
+    await expect(rows).toHaveCount(1)
+    await menu.getByRole('button', { name: 'Arrival dates', exact: true }).tap()
+    await expect(page.getByRole('textbox', { name: 'Search issues' })).toHaveValue('arrival')
+    await expect(page.locator('[data-issue-row]')).toHaveAttribute('data-issue-row', 'H-30')
+    expect(writes).toEqual([])
+  })
+
+  test('Saved views warn when browser storage is full and recover on retry', async ({ page }) => {
     await mockTouchIssues(page, false)
     await page.addInitScript(() => {
       const set = Storage.prototype.setItem
@@ -932,9 +999,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await page.getByLabel('Filter view name').fill('My work')
     await page.getByRole('button', { name: 'Save', exact: true }).tap()
     await expect(warning).toBeVisible()
-    await saved.tap()
-    await page.getByLabel('Filter view name').fill('My work')
-    await page.getByRole('button', { name: 'Update', exact: true }).tap()
+    await page.getByRole('button', { name: 'Retry saving' }).tap()
     await expect(warning).toHaveCount(0)
     await expect.poll(() => page.evaluate(() => localStorage.getItem('beadspec:store:layout.json'))).toContain('My work')
   })

@@ -3,11 +3,11 @@ import type { Store } from '@tauri-apps/plugin-store'
 /** What BeadSpec+ uses of a store. */
 export type AppStore = Pick<Store, 'get' | 'set' | 'delete' | 'save'>
 
-const PREFIX = 'beadspec:store:'
+export const browserStoreKey = (file: string) => 'beadspec:store:' + file
 
 /** Keeps in the browser what the app keeps in a file. Each browser has its own settings. */
 export function browserStore(file: string, storage: Storage = window.localStorage): AppStore {
-  const key = PREFIX + file
+  const key = browserStoreKey(file)
   // Read each time: another tab of the browser may have written since.
   const read = (): Record<string, unknown> => {
     try {
