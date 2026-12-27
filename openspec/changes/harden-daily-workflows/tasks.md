@@ -17,3 +17,4 @@
 - [x] 3.1 Restore the working service when an upgrade fails and exercise failed installs.
 - [x] 3.2 Build and smoke test a minimal non-root Linux container and configure publication on stable releases.
 - [x] 3.3 Update README, site, OLED screenshots and run docs checks for each workflow.
+- [x] 3.4 Preflight managed updates without shell-only dynamic library overrides before replacing the running server.

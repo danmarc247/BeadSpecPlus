@@ -118,11 +118,9 @@ wait_for_server() {
 # Keep the old symlink, unit and settings (including token permissions) private
 # until the replacement answers. A reinstall may replace the same version.
 save_installation() {
-  MANAGED=false
   WAS_ACTIVE=false
   WAS_ENABLED=false
-  if has_systemd; then
-    MANAGED=true
+  if "$MANAGED"; then
     if systemctl --user is-active --quiet "$NAME"; then WAS_ACTIVE=true; fi
     if systemctl --user is-enabled --quiet "$NAME"; then WAS_ENABLED=true; fi
   elif [ -f "$UNIT" ]; then
@@ -192,7 +190,16 @@ put_in_place() {
   mkdir "$work/files"
   tar -xzf "$work/archive.tar.gz" -C "$work/files" --strip-components=1 --no-same-owner
   [ -f "$work/files/dist/index.html" ] || fail "the archive has no web files"
-  new=$("$work/files/$NAME" --version) || fail "the program does not start on this system"
+  # The user service does not inherit library overrides from a build shell.
+  # Check before save_installation arms the rollback and restart trap.
+  MANAGED=false
+  if has_systemd; then
+    MANAGED=true
+    new=$(unset LD_LIBRARY_PATH LD_PRELOAD; "$work/files/$NAME" --version) ||
+      fail "the server cannot start without shell library overrides. Check the archive and its Linux dependencies"
+  else
+    new=$("$work/files/$NAME" --version) || fail "the program does not start on this system"
+  fi
   new=${new##* }
   valid_version "$new" || fail "invalid server version"
   if [ -e "$PROGRAM_DIR/$new" ] || [ -L "$PROGRAM_DIR/$new" ]; then

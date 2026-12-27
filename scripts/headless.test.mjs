@@ -18,7 +18,7 @@ const program = (path, text) => {
   chmodSync(path, 0o755)
 }
 const run = async (...args) => {
-  const env = { HOME: home, PATH: `${join(home, 'bin')}:/usr/bin:/bin`, LANG: 'C', http_proxy: 'http://127.0.0.1:0' }
+  const env = { HOME: home, LD_LIBRARY_PATH: join(home, 'shell-libs'), PATH: `${join(home, 'bin')}:/usr/bin:/bin`, LANG: 'C', http_proxy: 'http://127.0.0.1:0' }
   try {
     const { stdout, stderr } = await promisify(execFile)('bash', [script, ...args], { env })
     return { code: 0, stdout, stderr }
@@ -105,6 +105,20 @@ describe.runIf(process.platform === 'linux')('the script that installs BeadSpec+
       expect(existsSync(join(home, path)), path).toBe(false)
     }
     expect(existsSync(join(home, 'projects/app'))).toBe(true)
+  }, 30_000)
+
+  it('rejects a shell-dependent server before touching the running service', async () => {
+    const port = await withSystemd()
+    expect((await run('install', '--port', port, '--archive', archive('1.0.0'))).code).toBe(0)
+    const binary = join(home, 'shell-dependent')
+    program(binary, '[ -n "$LD_LIBRARY_PATH" ] || exit 127; echo "beadspec-server 1.0.1"')
+    const candidate = packHeadless(binary, join(home, 'dist'), '1.0.1', home)
+    const result = await run('update', '--archive', candidate)
+    expect(result.code).not.toBe(0)
+    expect(result.stderr).toContain('without shell library overrides')
+    expect(readFileSync(calls, 'utf8').match(/--user restart beadspec-server/g)).toHaveLength(1)
+    expect(readFileSync(join(home, '.local/share/beadspec-server/current/dist/index.html'), 'utf8')).toBe('1.0.0')
+    expect((await run('status')).code).toBe(0)
   }, 30_000)
 
   it('ignores curl configuration and rejects redirects, other services and missing web files', async () => {

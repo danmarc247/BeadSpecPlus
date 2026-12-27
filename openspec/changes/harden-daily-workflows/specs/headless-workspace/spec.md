@@ -10,6 +10,10 @@ The service SHALL finish stopping its listener before returning and recover a wo
 - **WHEN** a client is streaming events and the operator stops the service
 - **THEN** the listener task finishes before stop returns
 
+#### Scenario: A build needs libraries available only in the installer shell
+- **WHEN** a managed server candidate cannot report its version without shell library path and preload overrides
+- **THEN** the installer rejects the candidate before replacing any installed files or restarting the service
+
 #### Scenario: Failed update
 - **WHEN** a replacement fails its service health check
 - **THEN** the installer restores the previous executable and configuration and reports failure

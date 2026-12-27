@@ -150,7 +150,7 @@ For another location, add `--projects-in "$HOME/work"` to the install command. U
 ~/.local/share/beadspec-server/current/headless.sh uninstall  # keeps your projects
 ```
 
-The installer on `main` uses `flock` from util-linux to prevent simultaneous updates. For a managed service, it checks that the new server responds and can serve the web interface. If startup fails, it tries to restore the previous program, settings and service. If recovery fails, the error gives the backup location. Keep it private because it may contain your token.
+The installer on `main` uses `flock` from util-linux to prevent simultaneous updates. Before replacing a managed service, it runs the candidate’s `--version` without `LD_LIBRARY_PATH` or `LD_PRELOAD`. If the program needs those overrides, the installer stops before restarting the service. When building from source, keep the repository’s release profile with thin LTO so the headless binary can run without desktop libraries. After restarting, the installer checks that the new server responds and can serve the web interface. If startup fails, it tries to restore the previous program, settings and service. If recovery fails, the error gives the backup location. Keep it private because it may contain your token.
 
 The installer bundled with 0.6.1 predates those checks. The `update` command downloads the latest published release. It does not install the 0.7 development build or enable [browser editing](./features/web-companion.md#editor-access).
 
