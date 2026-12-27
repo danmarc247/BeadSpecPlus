@@ -41,7 +41,7 @@ export function SavedRuns({ runs, changes, openChange }: {
           <li key={key} className="px-3 py-2 text-sm tabular-nums">
             <div className="flex items-center justify-between gap-2 font-medium">
               {active.has(plan)
-                ? <button type="button" aria-label={`Open plan ${plan}`} className="min-h-11 text-left wrap-anywhere text-(--color-accent) hover:underline" onClick={() => openChange(plan)}>{plan}</button>
+                ? <Button variant="link" aria-label={`Open plan ${plan}`} className="h-auto min-h-11 min-w-0 shrink justify-start px-0 text-left whitespace-normal wrap-anywhere" onClick={() => openChange(plan)}>{plan}</Button>
                 : <span className="wrap-anywhere">{plan || 'No plan'}</span>}
               <span>{formatCostShort(cost.costUsd)}</span>
             </div>
