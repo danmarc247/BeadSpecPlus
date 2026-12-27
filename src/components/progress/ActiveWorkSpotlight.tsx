@@ -15,6 +15,8 @@ interface ActiveWorkSpotlightProps {
   activePlans: readonly PieceFigures[]
   activeItems: readonly ActiveItem[]
   totalActiveCount?: number
+  /** How many of these are in no plan or group. */
+  outsideActiveCount?: number
   window: ProgressWindow
   onOpenTask: (id: string) => void
   onOpenPlan: (fig: PieceFigures) => void
@@ -45,11 +47,18 @@ function LiveSyncStatus({ projectPath, intervalMs, lastSyncedAt, syncLabel }: {
   )
 }
 
+function activeText(inPlans: number, plans: number, outside: number): string {
+  if (inPlans === 0 || plans === 0) return plural(inPlans + outside, 'active item')
+  const text = `${plural(inPlans, 'active item')} in ${plural(plans, 'open plan or group', 'open plans and groups')}`
+  return outside > 0 ? `${text}, ${outside.toLocaleString('en-GB')} outside plans` : text
+}
+
 export const ActiveWorkSpotlight = memo(function ActiveWorkSpotlight({
   projectPath,
   activePlans,
   activeItems,
   totalActiveCount,
+  outsideActiveCount = 0,
   window: period,
   onOpenTask,
   onOpenPlan,
@@ -89,11 +98,7 @@ export const ActiveWorkSpotlight = memo(function ActiveWorkSpotlight({
             <p className="text-sm text-(--color-fg-muted)">
               {totalActive === 0
                 ? 'Nothing is in progress right now'
-                : `${plural(totalActive, 'active item')}${
-                    totalActivePlans > 0
-                      ? ` across ${plural(totalActivePlans, 'open plan or group', 'open plans and groups')}`
-                      : ''
-                  }`}
+                : activeText(totalActive - outsideActiveCount, totalActivePlans, outsideActiveCount)}
             </p>
           </div>
         </div>

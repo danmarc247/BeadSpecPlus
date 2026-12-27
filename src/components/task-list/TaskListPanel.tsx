@@ -35,7 +35,11 @@ function SelectableTaskList({ view, ...sort }: OrderProps & { view: ReturnType<t
   const readyNotes = useMemo(() => {
     if (mode !== 'ready') return undefined
     const tasksById = new Map(projectTasks.map(t => [t.id, t]))
-    return new Map(readyIssues.map(issue => [issue.task.id, readyNote(issue, tasksById)]))
+    // Only the issues with something to say, so that the list knows which rows are taller.
+    return new Map(readyIssues.flatMap(issue => {
+      const note = readyNote(issue, tasksById)
+      return note.text || note.unblockedBy.length > 0 || note.unblocks.length > 0 ? [[issue.task.id, note] as const] : []
+    }))
   }, [mode, readyIssues, projectTasks])
 
   return <TaskList {...sort} tasks={visible} runs={runs} isSearching={Boolean(filters.search) || view.changedOnly} readyNotes={readyNotes} />

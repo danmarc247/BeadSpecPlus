@@ -16,6 +16,17 @@ test('a narrow issue row shows whole labels only, and nothing over the priority'
   expect(cut).toEqual([])
 })
 
+test('a card of the board keeps its priority inside, also when it is paused', async ({ page, openDemo }) => {
+  await page.setViewportSize({ width: 1280, height: 860 })
+  await openDemo()
+  await openView(page, 'Board')
+  const card = page.locator('[data-board-card]').filter({ hasText: 'Upgrade to Postgres 18' }).first()
+  await expect(card.getByText('Paused')).toBeVisible()
+  const outer = (await card.boundingBox())!
+  const priority = (await card.getByText('P2', { exact: true }).boundingBox())!
+  expect(priority.x + priority.width).toBeLessThanOrEqual(outer.x + outer.width - 4)
+})
+
 test('the number of items leaves the icon of Needs you free on a phone', async ({ page, openDemo }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await openDemo()

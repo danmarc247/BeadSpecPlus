@@ -1563,7 +1563,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await expect(page.getByRole('button', { name: 'Actions for H-2' })).toHaveCount(0)
       await expect(actions).toBeVisible()
       await modes.getByRole('button', { name: 'Ready' }).tap()
-      await expect(page.getByText('No blockers').first()).toBeVisible()
+      await expect(modes.getByRole('button', { name: 'Ready' })).toHaveAttribute('aria-pressed', 'true')
+      await expect(actions).toBeVisible()
       for (const target of [actions, box.locator('..')]) {
         const bounds = await target.boundingBox()
         const issue = await row.boundingBox()

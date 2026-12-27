@@ -46,6 +46,19 @@ describe('exact IDs outside the filtered rows', () => {
   })
 })
 
+describe('a search that the filters leave empty', () => {
+  const closed = { ...TASKS[0], id: 'h-1', title: 'Reservation table is slow', labels: [], is_system: false, status: 'closed' }
+  const open = { ...closed, id: 'h-2', title: 'Print the plan', status: 'open' }
+
+  it('counts what fits the search alone', () => {
+    const tasks = [closed, open]
+    expect(build({ tasks, filters: { ...DEFAULT_FILTERS, search: 'table reservation' } }).hiddenByFilters).toBe(1)
+    expect(build({ tasks, filters: { ...DEFAULT_FILTERS, search: 'nothing' } }).hiddenByFilters).toBe(0)
+    expect(build({ tasks, filters: { ...DEFAULT_FILTERS, search: 'print' } }).hiddenByFilters).toBe(0)
+    expect(build({ tasks: [closed], filters: DEFAULT_FILTERS }).hiddenByFilters).toBe(0)
+  })
+})
+
 describe('system items', () => {
   it('are left out of the list, the total and the counts, but counted', () => {
     const view = build()
@@ -188,9 +201,9 @@ describe('readyNote', () => {
   const byId = new Map(TASKS.filter(t => !t.is_system).map(t => [t.id, t]))
   const note = (id: string) => readyNote(harbor.ready.find(r => r.task.id === id)!, byId)
 
-  it('says when nothing ever blocked it, and what waits for it', () => {
+  it('says what waits for it, and not that nothing blocked it', () => {
     expect(note('harbor-0ws')).toEqual({
-      text: 'No blockers',
+      text: null,
       unblockedBy: [],
       unblocks: [
         { id: 'harbor-yrh', title: 'Berth conflict report' },

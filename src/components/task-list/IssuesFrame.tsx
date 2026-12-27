@@ -200,6 +200,14 @@ function ListPlaceholder({ state, view }: { state: Exclude<ListState, 'list'>; v
         />
       )
     case 'no-match':
+      if (view.hiddenByFilters > 0) return (
+        <EmptyState
+          icon={<Icon name="Search" size="sm" />}
+          title="Hidden by your filters"
+          description={`${view.hiddenByFilters === 1 ? '1 issue fits' : `${view.hiddenByFilters.toLocaleString('en-GB')} issues fit`} your search, but not the other filters.`}
+          action={<Button variant="secondary" size="sm" onClick={() => setState({ filters: { search: view.filters.search ?? '' } })}>{view.hiddenByFilters === 1 ? 'Show it' : 'Show them'}</Button>}
+        />
+      )
       return (
         <EmptyState
           icon={<Icon name="Search" size="sm" />}

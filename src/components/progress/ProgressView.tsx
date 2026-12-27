@@ -412,6 +412,7 @@ export function ProgressView() {
             activePlans={summary.activePlans}
             activeItems={summary.activeItems}
             totalActiveCount={summary.activeTotalCount}
+            outsideActiveCount={summary.activeOutsideCount}
             window={time}
             onOpenTask={handleOpenTask}
             onOpenPlan={handleOpenActivePlan}

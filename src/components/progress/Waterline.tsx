@@ -231,7 +231,7 @@ export const Waterline = memo(function Waterline({
                 <strong className="font-semibold">
                   {summary.counts.active.toLocaleString('en-GB')}
                 </strong>{' '}
-                in progress right now
+                in progress in these plans
               </span>
             )}
 

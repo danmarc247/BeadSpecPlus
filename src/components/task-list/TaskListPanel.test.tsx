@@ -89,6 +89,14 @@ describe('states', () => {
     expect(rowIds()).toHaveLength(work.length)
   })
 
+  it('shows what fits the search when only the filters hide it, and keeps the search', async () => {
+    await renderApp({ hash: { ...EACH, filters: { status: ['open', 'in_progress'], search: 'work closed' } } })
+    expect(panel().textContent).toContain('1 issue fits your search')
+    await click(find('button', 'Show it', panel()))
+    expect(rowIds()).toEqual(['harbor-bdz'])
+    expect(hash().filters).toEqual({ search: 'work closed' })
+  })
+
   it('says that everything is finished, and shows the closed issues on request', async () => {
     const tasks = HARBOR.tasks.map(t => ({ ...t, status: 'closed' }))
     for (const view of ['all', 'ready'] as const) {
@@ -111,7 +119,7 @@ describe('the Ready view', () => {
   it('lists what Beads reports with a reason per row', async () => {
     const app = await renderApp({ hash: { ...EACH, view: 'ready' } })
     expect(rowIds()).toEqual(HARBOR.ready.map(r => r.task.id))
-    expect(panel().textContent).toContain('No blockers')
+    expect(panel().textContent).not.toMatch(/no block/i)
     expect(panel().textContent).toContain('Unblocked by:')
     expect(app.calls.find(c => c.command === 'list_ready_issues')?.args).toEqual({ projectPath: '/projects/harbor' })
   })

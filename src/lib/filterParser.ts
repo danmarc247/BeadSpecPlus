@@ -346,20 +346,21 @@ export function applyFilters<T extends Filterable>(
 type Filterable = { assignee?: string | null; task_type?: string; id: string; title: string; status: string; priority: number; labels: string[]; due_at?: string | null }
 
 /** Lower case title and id. Kept per issue, because each letter in the search compares every issue several times. */
-const searchTexts = new WeakMap<object, readonly [title: string, id: string]>()
+const searchTexts = new WeakMap<object, string>()
 
 function searchTextOf(task: Filterable) {
-  let texts = searchTexts.get(task)
-  if (!texts) searchTexts.set(task, texts = [task.title.toLowerCase(), task.id.toLowerCase()])
-  return texts
+  let text = searchTexts.get(task)
+  if (text === undefined) searchTexts.set(task, text = `${task.title}\n${task.id}`.toLowerCase())
+  return text
 }
 
 /** The test of one filter, worked out once for the whole list. Null when the filter is empty. */
 function testFor(dimension: string, selected: string[] | string | undefined, now = new Date()): ((task: Filterable) => boolean) | null {
   if (!selected?.length) return null
   if (dimension === 'search') {
-    const query = (selected as string).trim().toLowerCase()
-    return task => searchTextOf(task).some(text => text.includes(query))
+    // Each word on its own, in any order, as in the other views.
+    const words = (selected as string).toLowerCase().split(/\s+/).filter(Boolean)
+    return task => words.every(word => searchTextOf(task).includes(word))
   }
   const values = selected as string[]
   if (dimension === 'status') return task => values.includes(task.status)

@@ -94,6 +94,8 @@ export interface OverviewSummary {
   activeItems: ActiveItem[]
   /** True count of currently active items in scope (not truncated at the 40-item global display cap). */
   activeTotalCount: number
+  /** How many of them are in no plan or group. */
+  activeOutsideCount: number
   activePlans: PieceFigures[]
   /** Everything was created in the last 24 hours, and nothing is finished. */
   isJustPlanned: boolean
@@ -380,9 +382,8 @@ export function computeOverviewSummary(
     activeItems = overview.active_items
   }
 
-  const activeTotalCount = isFiltered
-    ? counts.active
-    : counts.active + overview.outside.counts.active
+  const activeOutsideCount = isFiltered ? 0 : overview.outside.counts.active
+  const activeTotalCount = counts.active + activeOutsideCount
   done = Math.min(done, total)
 
   return {
@@ -411,6 +412,7 @@ export function computeOverviewSummary(
     due,
     activeItems,
     activeTotalCount,
+    activeOutsideCount,
     activePlans,
     isJustPlanned,
     allDone: total > 0 && done === total,

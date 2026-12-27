@@ -333,6 +333,13 @@ describe('filterAndCountCoreFacets single-pass parity', () => {
     { id: 't4', title: 'Gamma', status: 'open', priority: 1, labels: ['area:api'], due_at: null },
   ]
 
+  it('finds words of the title and the ID in any order', () => {
+    const found = (search: string) => applyFilters(sample, { search }).map(({ id }) => id)
+    expect(found('two alpha')).toEqual(['t3'])
+    expect(found('  T1   ALPHA ')).toEqual(['t1'])
+    expect(found('alpha gamma')).toEqual([])
+  })
+
   it.each<ActiveFilters>([
     {},
     { status: ['open'] },

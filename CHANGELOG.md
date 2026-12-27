@@ -77,6 +77,9 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Dates and times are handled by `jiff`. It replaces `chrono`, which is no longer maintained.
 
 ### Fixed
+- The issue search finds words in any order. If only the filters hide what fits, the list says so and shows it without losing your search.
+- **Progress** counts items in progress in plans and outside plans separately, so both numbers on the page agree.
+- **Ready** no longer repeats “No blockers” under almost every issue, so more rows fit on the screen. Paused cards on the Board show their priority again.
 - Opening an issue list on a phone no longer starts a Git checkout request for the hidden desktop pane.
 - The daily spend cap of Gas City now works in every view while BeadSpec+ is open, not only on the Overview tab. If pausing a city fails, BeadSpec+ says so and tries again every minute.
 - A message under **Needs you** in Gas City opens that message instead of the newest one. Questions and stuck agents have a button that leads to the session.

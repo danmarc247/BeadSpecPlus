@@ -220,9 +220,13 @@ describe('progress measures', () => {
     const overview = makeOverview([p0, p1], { active_items: p0.active_items })
     const unfiltered = computeOverviewSummary(overview, [0, 1], windowOf())
     expect(unfiltered.activeTotalCount).toBe(3)
+    expect(unfiltered.activeOutsideCount).toBe(0)
+    const outside = { ...overview.outside, counts: { ...overview.outside.counts, active: 2 } }
+    expect(computeOverviewSummary({ ...overview, outside }, [0, 1], windowOf())).toMatchObject({ activeTotalCount: 5, activeOutsideCount: 2 })
 
     const filteredTail = computeOverviewSummary(overview, [1], windowOf())
     expect(filteredTail.activeTotalCount).toBe(2)
+    expect(filteredTail.activeOutsideCount).toBe(0)
     expect(filteredTail.activeItems.map((i) => i.id)).toEqual(['b-1'])
   })
 })

@@ -154,7 +154,6 @@ export function GroupHeaderRow({ label, count, collapsed, onToggle }: GroupHeade
 function ReadyNoteRow({ taskId, note }: { taskId: string; note: ReadyNote }) {
   const [expanded, setExpanded] = useState(false)
   const { text, unblockedBy, unblocks } = note
-  if (!text && unblockedBy.length === 0 && unblocks.length === 0) return null
 
   return (
     <div className="flex flex-col gap-1 bg-(--color-surface)/30 px-4 pb-2 pt-0.5 text-2xs leading-4 text-(--color-fg-subtle)">
@@ -438,7 +437,7 @@ export function TaskList({ order, onSort, tasks, runs, isSearching, readyNotes }
     estimateSize: (index) => {
       const item = virtualItems[index]
       if (item?.type === 'header') return 36
-      return hasNotes ? DENSITY_READY_HEIGHT[density] : DENSITY_ROW_HEIGHT[density]
+      return item?.type === 'task' && readyNotes?.has(item.task.id) ? DENSITY_READY_HEIGHT[density] : DENSITY_ROW_HEIGHT[density]
     },
     measureElement: hasNotes ? (el) => el.getBoundingClientRect().height : undefined,
     getItemKey: useCallback((index: number) => rowKey(virtualItems[index]), [virtualItems]),

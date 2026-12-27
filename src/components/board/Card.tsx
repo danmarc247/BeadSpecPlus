@@ -49,7 +49,8 @@ export function CardFace({ task, by, news, cost }: CardFaceProps) {
       <span className="line-clamp-2 pr-6 text-xs leading-4 whitespace-normal text-(--color-fg)" title={task.title}>{task.title}</span>
       <span className="flex min-w-0 items-center gap-1.5 text-2xs text-(--color-fg-subtle)">
         <span className="flex-shrink-0 font-mono">{task.id}</span>
-        {cost && (
+        {/* Next to a status and a name there is no room for it. The open issue shows it too. */}
+        {cost && !(showsStatus && showsAssignee) && (
           <span
             title={formatWorkCostDetail(cost)}
             className="flex-shrink-0 rounded-sm border border-(--color-border) bg-(--color-surface-hi) px-1 py-0 font-mono text-2xs leading-4 text-(--color-fg-muted) tabular-nums"

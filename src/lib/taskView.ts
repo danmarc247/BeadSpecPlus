@@ -36,6 +36,8 @@ export interface TaskView {
   visible: Task[]
   /** A direct ID hit outside the rows, never included in counts or selection. */
   hiddenMatch: { task: Task; reason: string } | null
+  /** How many fit the search while the other filters leave no row. */
+  hiddenByFilters: number
   /** Single-pass facet counts for status, priority, due, and paused across FilterBar and KpiBar. */
   facets: CoreFacetCounts
   /** The filters in force, which can be fewer than the ones stored. */
@@ -109,6 +111,7 @@ export function buildTaskView(input: TaskViewInput): TaskView {
     candidates,
     visible,
     hiddenMatch: hiddenMatch(),
+    hiddenByFilters: visible.length === 0 && filters.search ? applyFilters(candidates, { search: filters.search }).length : 0,
     facets,
     filters,
     scopeUsable,
@@ -177,6 +180,9 @@ export interface ReadyNote {
   unblocks: TaskRef[]
 }
 
+/** True of every issue in Ready that never had a blocker, so it is not worth a line. */
+const NOT_BLOCKED = 'no blocking dependencies'
+
 /** The short reason shown under a ready issue. Ids that are not listed anywhere are left out. */
 export function readyNote(issue: ReadyIssue, tasksById: ReadonlyMap<string, Task>): ReadyNote {
   const resolve = (ids: string[]) => ids.flatMap(id => {
@@ -186,7 +192,7 @@ export function readyNote(issue: ReadyIssue, tasksById: ReadonlyMap<string, Task
   const unblockedBy = resolve(issue.unblocked_by)
   return {
     // Naming the closed blockers says more than Beads' own sentence about them.
-    text: unblockedBy.length > 0 ? null : issue.reason === 'no blocking dependencies' ? 'No blockers' : issue.reason,
+    text: unblockedBy.length > 0 ? null : issue.reason === NOT_BLOCKED ? null : issue.reason,
     unblockedBy,
     unblocks: resolve(issue.unblocks),
   }
