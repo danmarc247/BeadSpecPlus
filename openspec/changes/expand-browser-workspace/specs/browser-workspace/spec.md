@@ -611,3 +611,16 @@ Desktop and Web View SHALL offer local sorting by title, last update, status and
 - **THEN** the most recently updated issue appears first within each group regardless of timestamp offset
 - **AND** choosing Updated again reverses the order without another issue request or a filter reset
 - **AND** unavailable dates remain last in either direction
+
+### Requirement: Navigate a long issue list
+Desktop and Web View SHALL show the visible range above lists with more than 100 navigable rows and support first, last and numbered row jumps without fetching issues.
+
+#### Scenario: Jump through a filtered list
+- **WHEN** a reader or editor requests a row by number
+- **THEN** the list scrolls to it, counting workflow rows and excluding group headers and collapsed children
+- **AND** an out-of-range entry stays editable without moving the list
+
+#### Scenario: Sort after navigating
+- **WHEN** a user explicitly changes order
+- **THEN** the list returns to the start, preserving checked issues and clearing stale keyboard and range anchors
+- **AND** an empty search followed by results restores the chosen order within the same project

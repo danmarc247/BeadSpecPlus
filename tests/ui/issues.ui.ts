@@ -24,6 +24,24 @@ test('a question opens its issue from a view without tabs', async ({ page, openD
   await expect(workspaceTabs(page)).toHaveCount(1)
 })
 
+test('jump by keyboard and keep checked issues when reordering a long list', async ({ page, openDemo }) => {
+  await openDemo({ issues: 10_000 })
+  const nav = page.getByRole('form', { name: 'Issue rows' })
+  const input = nav.getByRole('textbox')
+  await input.fill('4520')
+  await input.press('Enter')
+  await expect(nav).toContainText('4520–')
+  const target = page.locator('[data-index="4519"]')
+  await expect(target).toBeInViewport()
+  await target.getByRole('checkbox').check()
+  const selected = page.getByRole('toolbar', { name: 'Actions for the selected issues' })
+  await expect(selected).toContainText('1 selected')
+  await page.getByRole('button', { name: 'Sort Title ascending' }).click()
+  await expect(nav).toContainText(/^First1–/)
+  await page.keyboard.press('x')
+  await expect(selected).toContainText('1 selected')
+})
+
 for (const [density, height] of [['compact', 54], ['default', 60], ['comfortable', 68]] as const) {
   test(`rows do not overlap at ${density} density`, async ({ page, openDemo }) => {
     await openDemo({ density })

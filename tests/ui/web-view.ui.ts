@@ -1192,6 +1192,44 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       expect(writes).toEqual([])
     })
 
+    test(`Jump through long issue lists as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      const tasks = Array.from({ length: 10_000 }, (_, i) => ({
+        id: 'H-' + (i + 1), title: 'Inspect berth ' + String(i + 1).padStart(5, '0'),
+        run_id: null, status: 'open', priority: 2, labels: [], task_type: 'task', issue_type: 'task',
+        created_at: '2026-01-02T03:04:05Z', updated_at: '2026-01-02T03:04:05Z',
+      }))
+      let reads = 0
+      await page.route('**/api/invoke/list_tasks', route => {
+        reads++
+        return route.fulfill({ json: { status: 'ok', data: { tasks, total_count: tasks.length, revision: 1 } } })
+      })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      const nav = page.getByRole('form', { name: 'Issue rows' })
+      await expect(nav).toContainText(/1–\d+ of 10000/)
+      const baseline = reads
+      const input = nav.getByRole('textbox')
+      const go = nav.getByRole('button', { name: 'Go' })
+      await input.fill('10001')
+      await expect(go).toBeDisabled()
+      await expect(input).toHaveAttribute('aria-invalid', 'true')
+      await input.fill('5701')
+      await go.tap()
+      await expect(nav).toContainText('5701–')
+      await expect(page.locator('[data-issue-row="H-5701"]')).toBeInViewport()
+      await nav.getByRole('button', { name: 'First row' }).tap()
+      await expect(page.locator('[data-issue-row="H-1"]')).toBeInViewport()
+      await nav.getByRole('button', { name: 'Last row' }).tap()
+      await expect(page.locator('[data-issue-row="H-10000"]')).toBeInViewport()
+      expect(await nav.evaluate(el => el.scrollWidth <= el.clientWidth && el.clientHeight <= 46)).toBe(true)
+      await page.getByRole('button', { name: 'Sort Title ascending' }).tap()
+      await expect(page.locator('[data-issue-row="H-1"]')).toBeInViewport()
+      expect(await page.locator('[data-issue-row]').count()).toBeLessThan(60)
+      expect(reads).toBe(baseline)
+      expect(writes).toEqual([])
+    })
+
     test(`Sort recent issues as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor)
       const titles = ['Review tide tables', 'Review dock repairs', 'Review ferry schedule', 'Check moorings']
@@ -1224,6 +1262,11 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
           return rect.width >= 44 && rect.height >= 44 && rect.left >= 0 && rect.right <= window.innerWidth
         }))).toBe(true)
       }
+      await search.fill('no matching title')
+      await expect(rows).toHaveCount(0)
+      await search.fill('Review')
+      await expect(rows.first()).toContainText('ferry schedule')
+      await expect(header.getByRole('button', { name: 'Sort Updated descending' })).toHaveAttribute('aria-pressed', 'true')
       await header.getByRole('button', { name: 'Sort Priority ascending' }).tap()
       await expect(rows.first()).toContainText('tide tables')
       await expect(search).toHaveValue('Review')

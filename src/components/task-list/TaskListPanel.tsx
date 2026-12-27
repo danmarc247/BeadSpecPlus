@@ -1,4 +1,6 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
+import { useActiveProject } from '../../hooks/useProject'
+import type { IssueOrder } from './issueSort'
 import { useTaskView } from '../../hooks/useTasks'
 import { readyNote } from '../../lib/taskView'
 import { useSelectedIds, useSelection } from '../../stores/selection'
@@ -11,11 +13,21 @@ import { TaskList } from './TaskList'
 const BulkActionToolbar = onDemand(async () => (await import('./BulkActionToolbar')).BulkActionToolbar)
 
 export function TaskListPanel() {
-  const view = useTaskView()
-  return <IssuesFrame view={view} label="Issues"><SelectableTaskList view={view} /></IssuesFrame>
+  return <ProjectList key={useActiveProject()} />
 }
 
-function SelectableTaskList({ view }: { view: ReturnType<typeof useTaskView> }) {
+interface OrderProps {
+  order: IssueOrder
+  onSort: (order: IssueOrder) => void
+}
+
+function ProjectList() {
+  const [order, onSort] = useState<IssueOrder>({ field: 'priority', descending: false })
+  const view = useTaskView()
+  return <IssuesFrame view={view} label="Issues"><SelectableTaskList view={view} order={order} onSort={onSort} /></IssuesFrame>
+}
+
+function SelectableTaskList({ view, ...sort }: OrderProps & { view: ReturnType<typeof useTaskView> }) {
   const selectedIds = useSelectedIds()
   const { mode, readyIssues, projectTasks, visible, runs, filters } = view
   const isHidden = useWorkspaceStore(areTabsAlone)
@@ -29,7 +41,7 @@ function SelectableTaskList({ view }: { view: ReturnType<typeof useTaskView> }) 
   return (
     <>
       {selectedIds.size > 0 && <BulkActionToolbar visible={visible} />}
-      <TaskList tasks={visible} runs={runs} isSearching={Boolean(filters.search) || view.changedOnly} readyNotes={readyNotes} />
+      <TaskList {...sort} tasks={visible} runs={runs} isSearching={Boolean(filters.search) || view.changedOnly} readyNotes={readyNotes} />
       <ClearSelectionOnEscape enabled={selectedIds.size > 0 && !isHidden} onClear={useSelection.getState().clear} />
     </>
   )

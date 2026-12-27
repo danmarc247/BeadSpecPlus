@@ -76,3 +76,4 @@
 - [x] 2.70 Merge browser saved view edits across tabs, retry storage failures, and bound searchable named views on desktop and phones.
 - [x] 2.71 Expose chronological Updated sorting, fit touch controls at 320px and reuse priority-ordered lists.
 - [x] 2.72 Set the phone layout before initial rendering and check on-demand Git reads with a delayed resize callback.
+- [x] 2.73 Show row ranges and jumps for long lists, reset scroll and action targets on sort, and keep order through empty results.

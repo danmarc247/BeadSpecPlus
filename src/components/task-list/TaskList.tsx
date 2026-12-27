@@ -326,6 +326,8 @@ const TaskRow = memo(function TaskRow({ mobile, task, itemKey, flatIndex, height
 // ─── TaskList component ───────────────────────────────────────────────────────
 
 interface TaskListProps {
+  order: IssueOrder
+  onSort: (order: IssueOrder) => void
   tasks: Task[]
   /** Workflow runs to show as one row each. */
   runs: RunMap
@@ -335,7 +337,7 @@ interface TaskListProps {
   readyNotes?: ReadonlyMap<string, ReadyNote>
 }
 
-export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps) {
+export function TaskList({ order, onSort, tasks, runs, isSearching, readyNotes }: TaskListProps) {
   const hasNotes = readyNotes !== undefined
   const { openTask } = useOpenTask()
   const activeTaskId = useWorkspaceStore(activeTabId)
@@ -350,7 +352,6 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
   const { apply } = useIssueChanges()
   const density = useDensity()
 
-  const [order, setOrder] = useState<IssueOrder>({ field: 'priority', descending: false })
   const costByIssue = useIssueCosts(project)
   // Rows are remembered by key, because a refresh can move them while they are in use.
   const [lastClickedKey, setLastClickedKey] = useState<string | null>(null)
@@ -626,7 +627,24 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
       <ListSortHeader
         mobile={mobile}
         order={order}
-        onSort={setOrder}
+        onSort={next => {
+          setFocusedRow(null)
+          setLastClickedKey(null)
+          setQuickStatusKey(null)
+          const current = useCurrentIssue.getState()
+          if (current.from === 'list' && current.project === project) useCurrentIssue.setState({ id: null })
+          rowVirtualizer.scrollToOffset(0)
+          onSort(next)
+        }}
+        count={visibleRows.length}
+        items={virtualItems}
+        range={rowVirtualizer.range}
+        jump={index => {
+          const target = visibleRows[index]
+          highlight({ key: target.key, index })
+          setLastClickedKey(null)
+          rowVirtualizer.scrollToIndex(target.row, { align: 'start' })
+        }}
         collapsed={hasCollapsed}
         toggleGroups={groupConfig !== null ? toggleExpandCollapseAll : undefined}
       />
