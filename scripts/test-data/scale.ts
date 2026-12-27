@@ -35,10 +35,13 @@ async function browserRefresh(url: string, token: string, project: string, env: 
     let lists = 0
     page.on('request', request => { if (request.url().endsWith('/api/invoke/list_tasks')) lists++ })
     const first = page.waitForResponse('**/api/invoke/list_tasks')
-    await page.goto(url)
-    await page.getByRole('navigation', { name: 'Mobile views' }).getByRole('button', { name: 'All', exact: true }).tap()
-    await page.locator('[data-issue-row]').first().waitFor()
-    const bytes = (await (await first).body()).length
+    // Chromium can evict a 38 MB body from the inspector cache. Measure the
+    // transfer from network metadata and check the rendered row instead.
+    await page.goto(url + '/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all', filters: { search: issueId } })))
+    const row = page.locator(`[data-issue-row="${issueId}"]`).first()
+    await row.waitFor()
+    const bytes = (await (await first).request().sizes()).responseBodySize
+    if (bytes <= 0) throw new Error('Missing issue list transfer size')
     const refresh = page.getByTestId('web-companion-bar').getByRole('button', { name: 'Refresh' })
     const before = lists
     const start = performance.now()
@@ -51,14 +54,13 @@ async function browserRefresh(url: string, token: string, project: string, env: 
     console.log('Browser refresh to permission response', Math.round(performance.now() - start), 'ms, revision response',
       (await check.body()).length, 'bytes, skipped list', bytes, 'bytes')
     const title = `Changed outside the browser ${run}`
+    const updated = page.waitForResponse('**/api/invoke/list_tasks')
     execFileSync('bd', ['update', issueId, '--title', title], { cwd: project, env, timeout: 120_000 })
     const changed = performance.now()
-    const [response] = await Promise.all([page.waitForResponse('**/api/invoke/list_tasks'), refresh.tap()])
-    const { data } = await response.json()
-    if (data.tasks.length < 100_000 || !data.tasks.some((task: { id: string, title: string }) => task.id === issueId && task.title === title)) {
-      throw new Error('Browser refresh missed an external edit')
-    }
-    console.log('Browser refresh to updated list', Math.round(performance.now() - changed), 'ms')
+    const [response] = await Promise.all([updated, refresh.tap()])
+    if (!response.ok()) throw new Error('Browser refresh failed')
+    await row.getByText(title, { exact: true }).waitFor()
+    console.log('From bd update completion to visible title', Math.round(performance.now() - changed), 'ms')
   } finally {
     await browser.close()
   }
