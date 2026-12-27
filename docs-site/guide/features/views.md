@@ -14,7 +14,7 @@ The table lists desktop views. See [Web View access](./web-companion.md#what-it-
 | **Progress** | How far open plans and items are | With Beads or OpenSpec |
 | **Costs** | Search saved usage by plan or driver. Desktop also shows cache reuse and spend on stalled work. See [Cost Analysis](./cost-analysis.md) | With Beads or OpenSpec |
 | **Health** | Checks, worker findings, formulas, sessions and reviews | With Beads |
-| **Activity** | Recent events in the project | Always |
+| [**Activity**](#activity) | Workflow events and recently updated issues | Advanced views |
 | **Code flows** | How the code runs, from a GitNexus index. See [GitNexus](./gitnexus.md#code-flows) | When **Git & PR / Code views** is on |
 | **Memory** | Notes that agents saved with Ruflo. See [Ruflo Memory](./ruflo-memory.md) | When Ruflo is installed and switched on |
 | **OpenSpec** | Changes and specs. See [OpenSpec Browser](./openspec-browser.md) | When OpenSpec is switched on |
@@ -28,6 +28,16 @@ In a project without Beads, the views OpenSpec, Gas City and Code flows appear o
 
 - **Inline Work mode bar:** At the top of **All**, **Focus**, **Ready**, and **Board**, an inline mode bar lets you switch directly between all four work modes without leaving your current screen. In **Settings → Your view**, you can also turn on **Unified Work sidebar** to collapse those four sidebar items into a single **Work** entry.
 - **Dolt sync indicator:** When a Beads project has a configured Dolt remote (and Advanced mode is enabled), a quiet **Dolt** pill in the top bar summarizes ahead/behind status and offers confirmed **Pull** and **Push** actions.
+
+## Activity
+
+Turn on advanced views and open **Activity**. Desktop starts with **Workflow events**. Search the feed or filter by source, event or time. It shows up to 1,000 events from the past seven days. Events from before live updates started may be missing.
+
+![Desktop Activity with workflow events and the Recent issues button](../../public/screenshots/activity-feed.webp)
+
+In a Beads project, choose **Recent issues** to see one row per issue, ordered by the last update. Search by title or ID and filter by status, type or date. Choose **Workflow events** to return to the feed. [Web View](./web-companion.md#find-recent-issues) opens the issue list directly.
+
+![Desktop Recent issues with search, filters and page controls](../../public/screenshots/recent-issues.webp)
 
 ## Search and filters
 

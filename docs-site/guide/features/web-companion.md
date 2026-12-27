@@ -39,6 +39,7 @@ The development build adds the features below. An editor link includes reader ac
 | Task | Reader | Editor in a granted project | Desktop |
 | --- | --- | --- | --- |
 | Find an issue | Search by title or ID in the command palette | Same as reader | Same search |
+| Check [recent issues](#find-recent-issues) | Search and filter the latest updates | Same as reader | Also read workflow events |
 | Trace dependencies | Follow linked issues and expand the dependency graph or list | Same as reader | Also change dependency links |
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
@@ -52,13 +53,23 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 ### Open a view without downloading all issues
 
-In the 0.7 preview, open **Needs you**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+In the 0.7 preview, open **Needs you**, **Activity**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
 
 In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Choose [Read plan](#read-a-plan) to open the documents without loading all the issues. Opening the linked epic takes you to the issue workspace.
 
 In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
 
 When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+
+### Find recent issues
+
+In the 0.7 preview, turn on advanced views and open **Activity** in a Beads project. On a phone, look under **More**. Readers and editors see **Recent issues**. The project list shows one row per issue, newest update first. To see the individual changes, open the issue and choose its **Activity** tab.
+
+Search by issue ID or title, or filter by **Status**, **Type** and **Updated**. **Previous** and **Next** show 20 matches at a time. Search covers the entire set of up to 1,000 issues. Use **All** to find older work. Switch projects to compare folders. Each project remembers its own filters.
+
+Choose **Refresh issues** to check again. If a refresh fails, the previous results stay visible with a warning and **Retry**. Opening an issue can load the full issue list and details. The [desktop event feed](./views.md#activity) also shows workflow events from other tools.
+
+<img src="../../public/screenshots/mobile-recent-issues.webp" alt="Recent issues in Harbor with update times, statuses and priorities" width="390" />
 
 ### Compare progress
 
@@ -134,7 +145,7 @@ In the 0.7 preview, tap the project name at the top. If two names match, check t
 
 With four or more projects, **Filter projects** searches every page by name, folder path or source. Tap a result or [use the arrow keys and Enter](./projects.md#switch-projects). The next time you open the picker, the filter is empty.
 
-To compare projects, start in **Needs you**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
+To compare projects, start in **Needs you**, **Activity**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 

@@ -2,6 +2,12 @@
 
 BeadSpec+ handles repositories with thousands of Beads issues and hundreds of OpenSpec changes. This page documents what is loaded into memory, which lists are virtualized, the enforced limits, how to tune Live Mode and optional features, and how to compact a large Beads database safely.
 
+## Recent issues
+
+When you open [Activity](./features/web-companion.md#find-recent-issues) in Web View, the host scans the registered project’s issue snapshot and keeps the 1,000 most recently updated issues. It skips deleted records, system records and entries without a usable update time. The browser receives only the ID, title, status, type, priority and update time. Search, filters and paging work locally. Opening an issue can request the complete list.
+
+Desktop uses its existing issue cache for **Recent issues**. The separate workflow feed stays on desktop.
+
 ## Progress on large projects
 
 [Progress](./features/web-companion.md#compare-progress) requests a project overview. The host still reads issue data to calculate it. Opening Progress directly in Web View skips a separate download of every issue. On wide screens, **Show issue counts** requests that list.
@@ -95,7 +101,7 @@ On AILAB with 100,000 generated issues and 3,000 specifications, four simultaneo
 
 In the [Gas City browser view](./features/web-companion.md#explore-a-gas-city), the server reads the local `city.toml` file (up to 512 KiB) and returns the configured names together. Each group renders at most eight names. Searching or paging sends no extra requests.
 
-Opening a detail panel in Web View reuses the visible issue list even after its 30-second freshness window. Returning to a stale list after leaving it can refresh it. Opening **All** still transfers a complete list on first load (38.6 MB in this test). For a quick check, [switch between projects in the same view](./features/web-companion.md#switch-projects) or [open Needs you, Progress, Costs, Gas City, Changes, Specs or Clean up directly](./features/web-companion.md#open-a-view-without-downloading-all-issues). If the connection is slow, avoid opening the same large project in several new tabs at once.
+Opening a detail panel in Web View reuses the visible issue list even after its 30-second freshness window. Returning to a stale list after leaving it can refresh it. Opening **All** still transfers a complete list on first load (38.6 MB in this test). For a quick check, [switch between projects in the same view](./features/web-companion.md#switch-projects) or [open Needs you, Activity, Progress, Costs, Gas City, Changes, Specs or Clean up directly](./features/web-companion.md#open-a-view-without-downloading-all-issues). If the connection is slow, avoid opening the same large project in several new tabs at once.
 
 ## Live Mode and refresh intervals
 

@@ -534,6 +534,25 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
+                aria-label="Enlarge recent issues"
+                @click="openLightbox('/screenshots/mobile-recent-issues.webp', 'Recent issues with status, priority and update time')"
+              >
+                <img
+                  :src="withBase('/screenshots/mobile-recent-issues.webp')"
+                  alt="Recent issues with status, priority and update time"
+                  loading="lazy"
+                />
+              </button>
+              <figcaption>
+                <strong>Find recent issues</strong>
+                <span>Filter recent updates and open an issue to read its history.</span>
+              </figcaption>
+            </figure>
+
+            <figure class="ds-phone-item">
+              <button
+                type="button"
+                class="ds-phone-bezel"
                 aria-label="Enlarge plan progress"
                 @click="openLightbox('/screenshots/mobile-progress-plans.webp', 'Completion and recent activity for Harbor plans')"
               >

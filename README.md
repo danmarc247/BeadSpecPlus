@@ -34,6 +34,7 @@
 Open a repository that uses [Beads](https://github.com/gastownhall/beads), or try the **Harbor** sample project. You only need the `bd` command for issue tracking. Add other tools as you need them.
 
 - **Ready** lists issues you can start. Open an issue to see its dependencies, history and comments.
+- [**Activity**](docs-site/guide/features/web-companion.md#find-recent-issues) shows which issues changed most recently. Filter by status, type or date, then open an issue to see its history.
 - **Needs you** collects questions and approval requests from coding agents.
 - **OpenSpec** shows proposed changes beside the current requirements. Import a plan’s tasks into Beads to track them.
 - **Gas City** coordinates agents across repositories. A *rig* represents a project. A *session* is one agent working on it.
@@ -113,7 +114,7 @@ Open [**Git checkout**](./docs-site/guide/features/web-companion.md#check-the-cu
 |---|---|
 | ![Tools & Updates with pinned versions](docs-site/public/screenshots/tools-updates.webp) | ![Environments & Web View companion server](docs-site/public/screenshots/environments-web.webp) |
 
-**Large projects.** In the 0.7 preview, opening **Needs you**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs** directly in Web View skips the full issue download. [Switch projects](./docs-site/guide/features/web-companion.md#switch-projects) to compare the same view across folders. Choose **Show issue counts** in a wide window to load totals by status. Desktop and Web View check the issue revision when you choose **Refresh**. Web View also checks when you return to the tab. If the list is current, it stays in memory while other data updates. When several tabs open the same project, the server reads from a shared snapshot and prepares up to two issue lists at once. [How refresh works](./docs-site/guide/large-projects.md#refreshing-a-large-issue-list)
+**Large projects.** In the 0.7 preview, opening **Needs you**, **Activity**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs** directly in Web View skips the full issue download. [Switch projects](./docs-site/guide/features/web-companion.md#switch-projects) to compare the same view across folders. Choose **Show issue counts** in a wide window to load totals by status. Desktop and Web View check the issue revision when you choose **Refresh**. Web View also checks when you return to the tab. If the list is current, it stays in memory while other data updates. When several tabs open the same project, the server reads from a shared snapshot and prepares up to two issue lists at once. [How refresh works](./docs-site/guide/large-projects.md#refreshing-a-large-issue-list)
 
 #### Web View in portrait
 

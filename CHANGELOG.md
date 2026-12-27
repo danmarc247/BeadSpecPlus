@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Open **Activity** in Web View or choose **Recent issues** in desktop Activity. Search and filter the 1,000 most recently updated issues, 20 per page. The browser requests six fields per issue from a registered project. Workflow events stay on desktop.
 - Browse 14 plans at a time in **Progress** on desktop and in Web View. Printing includes all pages. Web View keeps Progress open when you switch projects and clears the old figures while loading the next overview.
 - Search saved runs by plan or driver in **Costs** on desktop and in Web View. Open an active plan from a result. Costs stays open when you switch projects. The browser skips the full issue list and keeps previous totals visible if a refresh fails.
 - Start a linked issue from an active OpenSpec document or from a scenario that needs a test. Desktop and Web View keep an existing draft until you choose what to do with it. Search active plans when more than eight are available.
