@@ -717,3 +717,16 @@ Both clients SHALL let a user return from a full issue to the originating plan d
 - **THEN** the same document, search and status return, with focus on the expanded issue if it still matches
 - **AND** a missing match is explained without opening another issue
 - **AND** the filters stay out of URLs and are discarded on dismissal, a new issue trail, project switch or disconnect
+
+### Requirement: Readable browser issue details
+Web View SHALL present recorded values without controls for unsupported changes and keep supported actions available.
+
+#### Scenario: Reader opens an issue on a narrow phone
+- **WHEN** a reader opens an issue
+- **THEN** the header shows status, priority, assignee and any human decision flag without edit buttons or a repeated permission notice
+- **AND** descriptions, dates, estimates and references remain readable and copying and navigation remain available
+
+#### Scenario: Editor opens an unassigned issue
+- **WHEN** a browser editor opens an unassigned issue
+- **THEN** supported changes remain available, including Close and assignee, without a desktop Claim button or edit controls for unsupported fields
+- **AND** desktop view-only projects retain their governance notice

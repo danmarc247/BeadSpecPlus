@@ -3,6 +3,7 @@ import type { TaskDetail } from '../../bindings'
 import { FIELD_LABELS, type TextField } from '../../lib/issueFields'
 import { useWebEditor } from '../../hooks/useWebEditor'
 import { useIsViewOnly } from '../../hooks/useProjectPermission'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { viewOnlyExplanation } from '../../lib/projectGovernance'
 import { formatCombo, isMac } from '../../lib/shortcuts'
 import type { FieldDraft } from '../../stores/fieldDrafts'
@@ -35,6 +36,7 @@ export function TextFieldEditor({ task, project, field, focusOnOpen = false, onO
   const isViewOnly = useIsViewOnly(project) && !editor
   const editing = useFieldDraft(task, project, field, isViewOnly)
   const { draft, current } = editing
+  const staticField = isViewOnly && isWebCompanionBrowser()
   const label = FIELD_LABELS[field]
   const editButton = useRef<HTMLButtonElement>(null)
   const wasEditing = useRef(draft !== null)
@@ -52,7 +54,7 @@ export function TextFieldEditor({ task, project, field, focusOnOpen = false, onO
       <div className="mb-3 flex h-7 items-center gap-3">
         <h3 className="text-xs font-semibold uppercase tracking-wide text-(--color-fg-subtle)">{label}</h3>
         <span role="status" className="text-xs text-(--color-fg-muted)">{editing.statusText}</span>
-        {!draft && current && (
+        {!staticField && !draft && current && (
           <Button
             ref={editButton} variant="ghost" size="xs" className="ml-auto"
             disabled={isViewOnly}
@@ -71,6 +73,8 @@ export function TextFieldEditor({ task, project, field, focusOnOpen = false, onO
         />
       ) : current ? (
         <MarkdownView source={current} project={project} onOpenImpact={onOpenImpact} />
+      ) : staticField ? (
+        <p className="text-sm text-(--color-fg-muted)">No description yet.</p>
       ) : (
         <Button
           ref={editButton} variant="secondary" size="sm"

@@ -256,7 +256,17 @@ function Fact({ name, children }: { name: string; children: ReactNode }) {
   )
 }
 
+function StaticValue({ urgent, children }: { urgent?: boolean; children: string }) {
+  return (
+    <span className={cn('inline-flex min-w-0 items-center gap-1 py-1 select-text wrap-anywhere', urgent && 'text-(--color-warning-fg)')}>
+      {urgent && <Icon name="TriangleAlert" size="sm" className="shrink-0" />}
+      {children}
+    </span>
+  )
+}
+
 function ValueButton({ name, isUrgent = false, disabled = false, children, ...props }: { name: string; isUrgent?: boolean; disabled?: boolean; children: string; onClick?: () => void }) {
+  if (disabled && isWebCompanionBrowser()) return <StaticValue urgent={isUrgent}>{children}</StaticValue>
   return (
     <Button
       variant="ghost" size="xs" disabled={disabled} title={disabled ? viewOnlyExplanation() : undefined} aria-label={`${name}: ${children}. Change`} {...props}
@@ -284,6 +294,7 @@ interface DayButtonProps {
 }
 
 function DayButton({ name, value, isUrgent, disabled = false, open, onOpenChange, ...choices }: DayButtonProps) {
+  if (disabled && isWebCompanionBrowser()) return value && <StaticValue urgent={isUrgent}>{value}</StaticValue>
   return (
     <Popover.Root open={!disabled && open} onOpenChange={onOpenChange}>
       <Popover.Trigger asChild>

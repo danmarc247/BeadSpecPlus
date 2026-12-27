@@ -7,7 +7,7 @@ import { useActiveProject, useProjectCapabilities } from "../../hooks/useProject
 import { useOpenIssueNews } from "../../hooks/useUnseen";
 import { issueNewsSentence } from "../../lib/unseen";
 import { NewsNote } from "../unseen/News";
-import { statusChange } from "../../lib/actions/issueActions";
+import { HUMAN_LABEL, statusChange } from "../../lib/actions/issueActions";
 import { useWorkspaceStore, type IssueTab as TabId } from "../../stores/workspace";
 import { ISSUE_TABS, shownTabs, tabKey } from "../../lib/tabs";
 import { HiddenTabNote, useTabMenu } from "../layout/useTabMenu";
@@ -40,8 +40,10 @@ import { useFeatureFlag } from "../../contexts/SettingsContext";
 import { useAppStateValue, useSetAppState } from "../../contexts/HashStateContext";
 import { useProjectIntegrations } from "../../hooks/useProjectIntegrations";
 import { isWebCompanionBrowser } from "../../lib/ipcTransport";
-import { useWebEditor } from "../../hooks/useWebEditor";
-import { useIsViewOnly } from "../../hooks/useProjectPermission";
+import { priorityName } from "../../lib/priority";
+import { PriorityChip } from "../ui/PriorityChip";
+import { StatusPill } from "../ui/StatusPill";
+import { useIsIssueViewOnly } from "../../hooks/useProjectPermission";
 import { viewOnlyExplanation } from "../../lib/projectGovernance";
 import { useModuleSettingsStore } from "../../stores/moduleSettings";
 import { useTasksValue } from "../../hooks/useTasks";
@@ -78,8 +80,8 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
   const desktop = !isWebCompanionBrowser();
   const enableGitCodeViews = desktop && integrations.git;
   const enableGitnexus = desktop && integrations.gitnexus;
-  const editor = useWebEditor(project);
-  const isViewOnly = useIsViewOnly(project) && !editor;
+  const isViewOnly = useIsIssueViewOnly(project);
+  const reader = !desktop && isViewOnly;
 
   // Per-tab inner sub-tab state (task 6.2): keyed by paneId:taskId.
   const storedTab = useWorkspaceStore(state => state.innerSubTab[`${paneId}:${taskId}`]) ?? "details";
@@ -205,7 +207,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
             </IconButton>
             <div className="flex items-center gap-(--space-inline)">
               <OpenInMenu issue={task} project={project ?? ""} />
-              <TaskHeaderActions task={task} project={project ?? ""} />
+              <TaskHeaderActions task={task} project={project ?? ""} desktop={desktop} isViewOnly={isViewOnly} />
             </div>
           </div>
         </div>
@@ -216,20 +218,35 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
 
         {/* Compact metadata strip: status · priority · assignee · type */}
         <div data-tour="issue-facts" className="flex items-center gap-(--space-inline) flex-wrap mt-3">
-          <StatusDropdown task={task} project={project ?? ""} />
-          <span aria-hidden="true" className="text-(--color-fg-subtle) text-xs">·</span>
-          <PrioritySelector task={task} project={project ?? ""} />
-          <span aria-hidden="true" className="text-(--color-fg-subtle) text-xs">·</span>
-          <AssigneePicker task={task} project={project ?? ""} />
-          {task.task_type && (
+          {reader ? (
             <>
-              <span aria-hidden="true" className="text-(--color-fg-subtle) text-xs">·</span>
-              <span className="text-xs text-(--color-fg-subtle) capitalize">
-                {task.task_type}
+              <StatusPill status={task.status} size="sm" />
+              <span className="inline-flex items-center gap-1 text-xs">
+                <PriorityChip value={task.priority} /> {priorityName(task.priority)}
               </span>
+              <span className="min-w-0 text-xs select-text wrap-anywhere">
+                {task.assignee ? `Assigned to ${task.assignee}` : "Unassigned"}
+              </span>
+              {task.labels?.includes(HUMAN_LABEL) && (
+                <span className="text-xs font-medium text-(--color-warning-fg)">Needs decision</span>
+              )}
+            </>
+          ) : (
+            <>
+              <StatusDropdown task={task} project={project ?? ""} />
+              <span aria-hidden="true" className="text-(--color-fg-subtle) text-xs">·</span>
+              <PrioritySelector task={task} project={project ?? ""} />
+              <span aria-hidden="true" className="text-(--color-fg-subtle) text-xs">·</span>
+              <AssigneePicker task={task} project={project ?? ""} />
             </>
           )}
-          <HumanQueueToggle task={task} project={project ?? ""} />
+          {task.task_type && (
+            <span className="inline-flex min-w-0 items-center gap-(--space-inline) text-xs text-(--color-fg-subtle) capitalize wrap-anywhere">
+              <span aria-hidden="true">·</span>
+              {task.task_type}
+            </span>
+          )}
+          {!reader && <HumanQueueToggle task={task} project={project ?? ""} />}
           {issueCost && (
             <>
               <span aria-hidden="true" className="text-(--color-fg-subtle) text-xs">·</span>
@@ -250,7 +267,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
           <LabelManager key={`${project}:${task.id}:${isViewOnly}`} task={task} project={project ?? ""} />
         </div>
 
-        {isViewOnly && (
+        {desktop && isViewOnly && (
           <p
             role="status"
             data-testid="issue-view-only-notice"
@@ -341,12 +358,12 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
   );
 }
 
-function TaskHeaderActions({ task, project }: { task: TaskDetail; project: string }) {
+function TaskHeaderActions({ task, project, desktop, isViewOnly }: {
+  task: TaskDetail; project: string; desktop: boolean; isViewOnly: boolean
+}) {
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const { apply } = useIssueChanges();
-  const isViewOnly = useIsViewOnly(project);
-  const editor = useWebEditor(project);
   const [menuOpen, setMenuOpen] = useState(false);
   const taskKey = ["task", project, task.id] as const;
 
@@ -381,7 +398,7 @@ function TaskHeaderActions({ task, project }: { task: TaskDetail; project: strin
       without={["issue.open"]}
       align="end"
       trigger={
-        <IconButton size="sm" label="More actions">
+        <IconButton size="sm" label="More actions" className="max-sm:min-h-(--target-touch) max-sm:min-w-(--target-touch)">
           <Icon name="Ellipsis" size="sm" />
         </IconButton>
       }
@@ -389,11 +406,11 @@ function TaskHeaderActions({ task, project }: { task: TaskDetail; project: strin
   );
 
   if (!project) return null;
-  if (task.status === "closed") return menu;
+  if (task.status === "closed" || (!desktop && isViewOnly)) return menu;
 
   return (
     <>
-      {task.status === "open" && !task.assignee && (
+      {desktop && task.status === "open" && !task.assignee && (
         <Button
           variant="primary"
           size="xs"
@@ -405,13 +422,14 @@ function TaskHeaderActions({ task, project }: { task: TaskDetail; project: strin
           Claim
         </Button>
       )}
-      <IssueAgentButton project={project} issue={task} />
+      {desktop && <IssueAgentButton project={project} issue={task} />}
       <Button
         variant="secondary"
         size="xs"
         data-tour="issue-close"
-        disabled={isViewOnly && !editor}
-        title={isViewOnly && !editor ? viewOnlyExplanation() : undefined}
+        className="max-sm:min-h-(--target-touch)"
+        disabled={isViewOnly}
+        title={isViewOnly ? viewOnlyExplanation() : undefined}
         onClick={() => void apply(project, [task], statusChange("closed"))}
       >
         Close

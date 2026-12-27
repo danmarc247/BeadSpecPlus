@@ -1115,6 +1115,50 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   })
 
   for (const editor of [false, true]) {
+    test(`Issue fields respect browser access as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      await page.route('**/api/invoke/get_task', route => {
+        const id = route.request().postDataJSON().issueId
+        return route.fulfill({ json: { status: 'ok', data: {
+          id, title: 'Review the booking window', task_type: 'task', priority: 2, status: 'open',
+          assignee: null, labels: ['human'], dependencies: [], dependents: [], links: [],
+          created_at: '2026-01-02T03:04:05Z', updated_at: '2026-01-03T03:04:05Z',
+          description: '', notes: 'The marina office opens at eight.', external_ref: 'GH-12',
+          due_at: '2025-01-01', estimated_minutes: 90,
+        } } })
+      })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      await page.locator('[data-issue-row="H-1"]').tap()
+      const detail = page.locator('[data-issue-detail="H-1"]')
+      await expect(detail.getByText('The marina office opens at eight.')).toBeVisible()
+      await expect(detail.getByRole('button', { name: /Claim|Edit notes|\. Change$/ })).toHaveCount(0)
+      await expect(detail.getByText('Needs decision')).toBeVisible()
+      await expect(detail.getByText('1h 30m')).toBeVisible()
+      await expect(detail.getByText('GH-12', { exact: true })).toBeVisible()
+      await expect(detail.getByText(/overdue/).first()).toBeVisible()
+      await expect(detail.getByTestId('issue-view-only-notice')).toHaveCount(0)
+      await expect(detail.getByRole('button', { name: 'Copy options for H-1' })).toBeVisible()
+      const close = detail.getByRole('button', { name: 'Close', exact: true })
+      const more = detail.getByRole('button', { name: 'More actions' })
+      expect(await more.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
+      const add = detail.getByRole('button', { name: 'Add a description' })
+      if (editor) {
+        await expect(close).toBeEnabled()
+        expect(await close.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+        await expect(add).toBeEnabled()
+        await expect(detail.getByRole('button', { name: '+ assignee' })).toBeEnabled()
+      } else {
+        await expect(close).toHaveCount(0)
+        await expect(add).toHaveCount(0)
+        await expect(detail.getByText('No description yet.')).toBeVisible()
+        await expect(detail.getByText('Unassigned')).toBeVisible()
+        await expect(detail.locator('[data-tour="issue-facts"] button')).toHaveCount(0)
+      }
+      expect(await detail.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(writes).toEqual([])
+    })
+
     test(`Phone issue tabs and labels as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const labels = Array.from({ length: 60 }, (_, i) => 'area:dock-' + i)
       const links = Array.from({ length: 150 }, (_, i) => 'H-' + (100 + i))
@@ -1123,6 +1167,10 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
       await page.locator('[data-issue-row="H-1"]').tap()
       const detail = page.locator('[data-issue-detail="H-1"]')
+      const description = detail.getByRole('region', { name: 'Description', exact: true })
+      await expect(description.getByText('Check the dock.')).toBeVisible()
+      await expect(description.getByRole('button', { name: 'Edit', exact: true })).toHaveCount(editor ? 1 : 0)
+      if (!editor) await expect(detail.getByText('Assigned to me', { exact: true })).toBeVisible()
       const reference = detail.getByRole('link', { name: 'https://example.org/harbor/reservations' })
       await expect(reference).toHaveAttribute('href', 'https://example.org/harbor/reservations')
       await expect(reference).toHaveAttribute('target', '_blank')
