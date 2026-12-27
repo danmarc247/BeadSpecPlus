@@ -527,3 +527,16 @@ Desktop and Web View SHALL identify checklist entries by an explicit dotted task
 - **WHEN** a reader or editor searches the checklist after a comparison
 - **THEN** Web View searches the loaded file locally by number or text and displays up to eight entries per page with line and checked state
 - **AND** search makes no requests or edits and does not change the automatic match
+
+### Requirement: Read a checklist entry in context
+Desktop and Web View SHALL share a searchable task finder in plan documents. Selecting a result SHALL bring the matching one-based source line into view and highlight it without changing the file. The desktop difference link SHALL target the given line in the existing or new document tab.
+
+#### Scenario: Jump from an issue to a checklist
+- **WHEN** a reader or editor follows a comparison or search result
+- **THEN** Web View opens the selected plan and file at that task, and Back returns to the issue
+- **AND** the link adds only a line number to the existing document address, without including task text
+
+#### Scenario: Large and stale documents
+- **WHEN** a task is outside the rendered window of a large checklist
+- **THEN** the reader reveals that task without mounting the entire checklist
+- **AND** missing or invalid lines cannot select an unrelated row by index, execute markup or request another file

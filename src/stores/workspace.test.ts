@@ -448,3 +448,14 @@ describe('the part that a narrow window shows', () => {
     expect(areTabsAlone(getStore())).toBe(false)
   })
 })
+
+it('retargets a checklist line in the existing document tab and clears it on a plain open', () => {
+  getStore().openDocTab('berth', 'tasks.md', 8)
+  const id = activeLeaf().activeTabId
+  expect(activeLeaf().tabs[0]).toMatchObject({ taskLine: 8 })
+  getStore().openDocTab('berth', 'tasks.md', 30)
+  expect(activeLeaf().tabs).toHaveLength(1)
+  expect(activeLeaf().tabs[0]).toMatchObject({ id, taskLine: 30 })
+  getStore().openDocTab('berth', 'tasks.md')
+  expect(activeLeaf().tabs[0]).toMatchObject({ id, taskLine: undefined })
+})

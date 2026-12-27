@@ -5,7 +5,7 @@
 
 // Discriminated tab identifier — task tabs or OpenSpec doc tabs.
 export type TaskTab = { kind: 'task'; id: string }
-export type DocTab  = { kind: 'doc';  id: string; change: string; artifact: string }
+export type DocTab  = { kind: 'doc';  id: string; change: string; artifact: string; taskLine?: number }
 export type EpicTab = { kind: 'epic'; id: string; change: string; epicId: string }
 export type TabId   = TaskTab | DocTab | EpicTab
 

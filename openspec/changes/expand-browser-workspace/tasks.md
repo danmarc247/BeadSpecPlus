@@ -68,3 +68,4 @@
 - [x] 2.62 Size Live mode touch controls for portrait and verify interval selection and toggling.
 - [x] 2.63 Compare a linked issue with one selected checklist in Web View using conservative desktop matching, and test both grants, split files and archives.
 - [x] 2.64 Search one loaded checklist locally and page results in portrait Web View without inferring a match.
+- [x] 2.65 Jump to checklist lines from desktop differences, document search and browser issue comparisons, including virtualized lists and browser history.

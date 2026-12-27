@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react'
 import { usePlanDocument } from '../../hooks/usePlanDocument'
-import { checklistEntries, matchChecklist, type ChecklistEntry } from '../../lib/openspec/checklist'
+import { matchChecklist } from '../../lib/openspec/checklist'
 import { statusLabel } from '../../lib/status'
-import { Dialog } from '../ui/Dialog'
-import { PagedChoices } from '../ui/PagedChoices'
+import { ChecklistFinder } from '../openspec/ChecklistFinder'
+import { useOpenTask } from '../../hooks/useOpenTask'
 import { Button } from '../ui/Button'
 
 interface Props {
@@ -16,6 +16,7 @@ interface Props {
 }
 
 export function ChecklistComparison({ project, change, files, title, labels, status }: Props) {
+  const { openDoc } = useOpenTask()
   const [selected, setSelected] = useState(files[0])
   const file = files.includes(selected) ? selected : files[0]
   const [checked, setChecked] = useState(false)
@@ -38,14 +39,7 @@ export function ChecklistComparison({ project, change, files, title, labels, sta
           {!checked ? 'Check task status' : isFetching ? 'Checking…' : isError ? 'Retry' : 'Check again'}
         </Button>
         {checked && data != null && !isError && (
-          <Dialog.Root>
-            <Dialog.Trigger asChild><Button variant="secondary" size="sm" className="min-h-11">Find task</Button></Dialog.Trigger>
-            <Dialog.Content aria-describedby={undefined}>
-              <Dialog.Header>Find task</Dialog.Header>
-              <ChecklistSearch file={file} data={data} />
-              <Dialog.Footer><Dialog.Close asChild><Button className="min-h-11">Done</Button></Dialog.Close></Dialog.Footer>
-            </Dialog.Content>
-          </Dialog.Root>
+          <ChecklistFinder file={file} data={data} onChoose={line => openDoc(change, file, line)} />
         )}
       </div>
       {checked && !isFetching && (isError ? (
@@ -54,7 +48,8 @@ export function ChecklistComparison({ project, change, files, title, labels, sta
         <div role="status" className="space-y-1 rounded border border-(--color-border) bg-(--color-surface) p-3">
           {match.kind === 'found' ? (
             <>
-              <p className="text-xs text-(--color-fg-muted)">{file}, line {match.line}</p>
+              <Button variant="link" size="sm" className="h-auto min-h-11 max-w-full px-0 text-left whitespace-normal"
+                onClick={() => openDoc(change, file, match.line)}>{file}, line {match.line}</Button>
               <p>{match.text}</p>
               <p>Issue · {statusLabel(status)} · Task {match.checked ? 'checked' : 'unchecked'}</p>
               {match.checked !== (status === 'closed') && (
@@ -69,23 +64,5 @@ export function ChecklistComparison({ project, change, files, title, labels, sta
         </div>
       ))}
     </div>
-  )
-}
-
-const includesTerm = (entry: ChecklistEntry, term: string) => entry.text.toLowerCase().includes(term)
-
-function ChecklistSearch({ file, data }: { file: string; data: string }) {
-  const items = useMemo(() => Array.from(checklistEntries(data)), [data])
-  return (
-    <>
-      <p className="px-3 text-xs wrap-anywhere text-(--color-fg-muted)">{file}</p>
-      <PagedChoices items={items} label="Checklist tasks" search="Search by number or text" empty="No matching tasks"
-        matchesTerm={includesTerm} renderItem={entry => (
-          <li key={entry.line} className="space-y-1 border-b border-(--color-border) py-2 text-sm wrap-anywhere">
-            <p className="text-xs text-(--color-fg-muted)">Line {entry.line} · {entry.checked ? 'Checked' : 'Unchecked'}</p>
-            <p>{entry.text}</p>
-          </li>
-        )} />
-    </>
   )
 }

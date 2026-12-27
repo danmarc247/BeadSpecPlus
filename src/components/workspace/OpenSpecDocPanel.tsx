@@ -1,7 +1,9 @@
+import { useState } from 'react'
 import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useQuery } from '@tanstack/react-query'
 import { listChanges } from '../../ipc'
 import { usePlanDocument } from '../../hooks/usePlanDocument'
+import { ChecklistFinder } from '../openspec/ChecklistFinder'
 import { PlanCoverage } from '../openspec/SpecCoveragePanel'
 import { PlanIssueButton } from '../openspec/PlanIssueButton'
 import { PlanIssues } from '../openspec/PlanIssues'
@@ -19,9 +21,10 @@ import { Button } from '../ui/Button'
 interface OpenSpecDocPanelProps {
   change: string
   artifact: string
+  taskLine?: number
 }
 
-export function OpenSpecDocPanel({ change, artifact }: OpenSpecDocPanelProps) {
+export function OpenSpecDocPanel({ change, artifact, taskLine }: OpenSpecDocPanelProps) {
   const projectPath = useActiveProject()
   const openDocTab = useWorkspaceStore((s) => s.openDocTab)
 
@@ -34,15 +37,16 @@ export function OpenSpecDocPanel({ change, artifact }: OpenSpecDocPanelProps) {
   const changeInfo = changes?.find((candidate) => (
     candidate.name === change || candidate.slug === change
   ))
-  return <PlanDocument projectPath={projectPath} change={change} artifact={artifact} info={changeInfo}
-    onOpen={next => openDocTab(change, next)} />
+  return <PlanDocument projectPath={projectPath} change={change} artifact={artifact} taskLine={taskLine} info={changeInfo}
+    onOpen={(next, line) => openDocTab(change, next, line)} />
 }
 
 /** Web View keeps the document in OpenSpec so reading it never mounts the issue list. */
-export function BrowserPlan({ project, change, selected, preferSpec, fromCleanup, onNavigate }: {
+export function BrowserPlan({ project, change, selected, taskLine, preferSpec, fromCleanup, onNavigate }: {
   project: string
   change: string
   selected?: string
+  taskLine?: number
   preferSpec: boolean
   fromCleanup: boolean
   onNavigate: (state: OpenSpecState) => void
@@ -64,21 +68,28 @@ export function BrowserPlan({ project, change, selected, preferSpec, fromCleanup
       ) : !info || !artifact || !files.some(doc => doc.artifact === artifact) ? (
         <p role="status" className="p-4">This plan document is no longer listed. Return to the list to choose another.</p>
       ) : (
-        <PlanDocument key={artifact} projectPath={project} change={change} artifact={artifact} info={info}
-          browser onOpen={next => onNavigate({ tab: fromCleanup ? 'cleanup' : undefined, change, artifact: next })} />
+        <PlanDocument key={artifact} projectPath={project} change={change} artifact={artifact} taskLine={taskLine} info={info}
+          browser onOpen={(next, line) => onNavigate({ tab: fromCleanup ? 'cleanup' : undefined, change, artifact: next, taskLine: line })} />
       )}
     </section>
   )
 }
 
-function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: OpenSpecDocPanelProps & {
+function PlanDocument({ projectPath, change, artifact, taskLine, info, onOpen, browser }: OpenSpecDocPanelProps & {
   projectPath: string | null
   info?: ChangeInfo
-  onOpen: (next: string) => void
+  onOpen: (next: string, line?: number) => void
   browser?: boolean
 }) {
   const { data: content, isLoading, isError, refetch } = usePlanDocument(projectPath, change, artifact)
   const hasBeads = useHasBeads()
+  const checklist = info?.has_tasks && (info.task_files.length ? info.task_files.includes(artifact) : artifact === 'tasks.md')
+  const target = checklist && taskLine && Number.isSafeInteger(taskLine) && taskLine > 0 ? taskLine : undefined
+  const [repeat, setRepeat] = useState(0)
+  const jump = (line: number) => {
+    if (line === target) setRepeat(value => value + 1)
+    else onOpen(artifact, line)
+  }
   const references = buildOpenSpecDocReferences(info, artifact)
   return (
     <div data-scroller tabIndex={-1} className={browser ? 'min-h-0 flex-1 overflow-y-auto p-4 outline-none @2xl:p-6' : 'h-full overflow-y-auto p-6 outline-none'}>
@@ -88,6 +99,9 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
           {projectPath && <OpenInEditor project={projectPath} root="project" path={`openspec/changes/${info?.is_archived ? 'archive/' : ''}${info?.name ?? change}/${artifact}`} />}
         </div>}
         <OpenSpecDocReferenceNav references={browser ? references.filter(doc => doc.present) : references} onOpen={onOpen}>
+          {checklist && content && !isError && (
+            <ChecklistFinder file={artifact} data={content} onChoose={jump} />
+          )}
           {projectPath && info && hasBeads && <PlanIssues key={JSON.stringify([projectPath, info.slug])} project={projectPath} slug={info.slug} />}
           {projectPath && info?.slug && !info.is_archived && (
             <>
@@ -98,7 +112,7 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
         </OpenSpecDocReferenceNav>
         {isLoading ? <LoadingSkeleton /> : isError ? (
           <div role="alert">Could not load this document. <Button onClick={() => void refetch()}>Retry</Button></div>
-        ) : content ? <MarkdownView source={content} project={projectPath} /> : <p>This document is empty.</p>}
+        ) : content ? <MarkdownView key={repeat} source={content} project={projectPath} taskLine={target} /> : <p>This document is empty.</p>}
       </div>
     </div>
   )

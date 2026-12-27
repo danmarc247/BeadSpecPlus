@@ -41,13 +41,13 @@ export function useOpenTask() {
     useWorkspaceStore.getState().openEpicTab(change, epicId)
   }, [showWorkspace])
 
-  const openDoc = useCallback((change: string, artifact: string) => {
+  const openDoc = useCallback((change: string, artifact: string, taskLine?: number) => {
     if (isWebCompanionBrowser()) {
-      setState({ view: 'changes', openspec: { change, artifact } })
+      setState({ view: 'changes', openspec: { change, artifact, taskLine } })
       return
     }
     showWorkspace()
-    useWorkspaceStore.getState().openDocTab(change, artifact)
+    useWorkspaceStore.getState().openDocTab(change, artifact, taskLine)
   }, [setState, showWorkspace])
 
   /** Return to an earlier issue of the trail; by default the previous one. */

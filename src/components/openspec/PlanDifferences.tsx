@@ -93,7 +93,7 @@ function Row({ project, difference, issues, from }: {
           {line === null ? 'No longer in the list of tasks' : (
             <>
               {isTicked && 'Ticked in '}
-              <Button variant="link" size="xs" className="h-6 px-0 text-sm" onClick={() => openDoc(change, file)}>{file}, line {line}</Button>
+              <Button variant="link" size="xs" className="h-6 px-0 text-sm" onClick={() => openDoc(change, file, line)}>{file}, line {line}</Button>
             </>
           )}
         </dd>

@@ -1308,6 +1308,15 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await page.goBack()
     await expect(section).toBeVisible()
     await expect(page.getByRole('button', { name: 'Back to the list' })).toBeVisible()
+    if (!await section.evaluate(el => el.hasAttribute('open'))) await section.locator('summary').tap()
+    await check.last().tap()
+    await section.getByRole('button', { name: 'tasks.md, line 3' }).last().tap()
+    const current = page.locator('.task-list-item[aria-current="location"]')
+    await expect(current).toContainText('1.1 Hold a berth during booking')
+    await expect(current).toBeInViewport()
+    expect(decodeURIComponent(page.url())).toContain('2025-09-10-reserve-a-berth')
+    await page.goBack()
+    await expect(section).toBeVisible()
     expect(unsupported).toEqual([])
   })
 
@@ -1358,10 +1367,58 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await expect(dialog.getByRole('listitem')).toHaveCount(1)
     await expect(dialog.getByText('1.2000 Send arrival reminders')).toBeVisible()
     expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
-    await dialog.getByRole('button', { name: 'Done' }).tap()
-    await expect(section.getByText(/No matching task/)).toBeVisible()
     expect(reads).toEqual([files[1], files[1], files[0]])
+    await dialog.getByText('1.2000 Send arrival reminders').tap()
+    const document = page.getByRole('region', { name: 'Change documents' })
+    const target = document.locator('.task-list-item[aria-current="location"]')
+    await expect(target).toContainText('1.2000 Send arrival reminders')
+    await expect(target).toBeInViewport()
+    await expect(target).toBeFocused()
+    expect(await document.locator('.task-list-item').count()).toBeLessThan(100)
+    expect(decodeURIComponent(page.url())).toContain('"taskLine":2000')
+    expect(decodeURIComponent(page.url())).not.toContain('arrival reminders')
+    const afterOpen = reads.length
+    await document.getByRole('button', { name: 'Find task' }).tap()
+    await dialog.getByRole('button', { name: /Line 2 ·/ }).tap()
+    await expect(target).toContainText('1.2 Hold a berth')
+    await expect(target).toBeInViewport()
+    expect(reads.length).toBe(afterOpen)
+    await page.goBack()
+    await expect(target).toContainText('1.2000 Send arrival reminders')
+    await page.goBack()
+    await expect(section).toBeVisible()
     expect(writes).toEqual([])
+  })
+
+  test('Document links target source lines across headings and skip fenced examples', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    const plan = planChanges[0]
+    const ok = (data: unknown) => ({ json: { status: 'ok', data } })
+    await page.route('**/api/invoke/detect_project_capabilities', route => route.fulfill(ok({ has_beads: true, has_openspec: true })))
+    await page.route('**/api/invoke/list_change_summaries', route => route.fulfill(ok({ changes: [plan], beads_error: null })))
+    const files: string[] = []
+    const data = ['# Dock tasks', '~~~', '- [ ] Example', '~~~', '- [ ] First real task', '## Bookings',
+      ...Array.from({ length: 130 }, (_, i) => '- [ ] Booking ' + (i + 1))].join('\n')
+    await page.route('**/api/invoke/read_change_artifact', route => {
+      files.push(route.request().postDataJSON().artifact)
+      return route.fulfill(ok(data))
+    })
+    const open = async (taskLine: unknown) => {
+      const openspec = { change: plan.info.name, artifact: 'tasks.md', taskLine }
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec })))
+      await expect(page.getByRole('heading', { name: 'Dock tasks' })).toBeVisible()
+    }
+    const current = page.locator('.task-list-item[aria-current="location"]')
+    await open(5)
+    await expect(current).toContainText('First real task')
+    await open(136)
+    await expect(current).toContainText('Booking 130')
+    await expect(current).toBeInViewport()
+    for (const line of [3, 137, '5', -1, 5.5]) {
+      await open(line)
+      await expect(current).toHaveCount(0)
+    }
+    expect(new Set(files)).toEqual(new Set(['tasks.md']))
   })
 
   test('Progress pages plans and clears the previous project while switching', async ({ page }) => {

@@ -42,7 +42,7 @@ export interface WorkspaceActions {
   openPreview: (taskId: string) => void
   openPinned:  (taskId: string) => void
   promoteToPinned: (taskId: string) => void
-  openDocTab:  (change: string, artifact: string) => void
+  openDocTab:  (change: string, artifact: string, taskLine?: number) => void
   openEpicTab: (change: string, epicId: string) => void
   // Tab close
   closeTab:    (paneId: string, taskId: string) => void
@@ -164,17 +164,19 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set,
       })
     },
 
-    openDocTab(change, artifact) {
+    openDocTab(change, artifact, taskLine) {
       set((s) => {
         const id = docTabId(change, artifact)
-        const docTab: DocTab = { kind: 'doc', id, change, artifact }
+        const docTab: DocTab = { kind: 'doc', id, change, artifact, taskLine }
 
         // Bring to focus if already open in any pane
         const existing = findTabInTree(s.root, id)
         if (existing) {
           return {
             side: 'tabs',
-            root: replaceLeaf(s.root, existing.paneId, (l) => ({ ...l, activeTabId: id })),
+            root: replaceLeaf(s.root, existing.paneId, (l) => ({
+              ...l, activeTabId: id, tabs: l.tabs.map(tab => tab.id === id ? docTab : tab),
+            })),
             activePaneId: existing.paneId,
           }
         }

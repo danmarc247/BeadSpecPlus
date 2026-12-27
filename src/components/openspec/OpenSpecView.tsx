@@ -63,7 +63,7 @@ function ProjectOpenSpec({ project }: { project: string }) {
   return (
     <div data-tour="openspec-workspace" className="@container h-full">
       {change && (isWebCompanionBrowser()
-        ? <BrowserPlan key={change} project={project} change={change} selected={state.openspec?.artifact} fromCleanup={tab === 'cleanup'} preferSpec={section === 'requirements'} onNavigate={navigate} />
+        ? <BrowserPlan key={change} project={project} change={change} selected={state.openspec?.artifact} taskLine={state.openspec?.taskLine} fromCleanup={tab === 'cleanup'} preferSpec={section === 'requirements'} onNavigate={navigate} />
         : <ChangePage key={change} project={project} change={change} section={section} requirement={requirement} onNavigate={navigate} />)}
       {/* The lists stay mounted below an open change, so going back keeps the search and position. */}
       <Tabs.Root

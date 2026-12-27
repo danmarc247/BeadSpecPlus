@@ -1,4 +1,4 @@
-import { memo, useContext, useMemo, useRef, type ComponentProps, type MouseEvent } from 'react'
+import { memo, useContext, useLayoutEffect, useMemo, useRef, type ComponentProps, type MouseEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { openUrl } from '@tauri-apps/plugin-opener'
@@ -26,40 +26,62 @@ interface Props {
   project: string | null
   onOpenImpact?: (symbol: string) => void
   className?: string
+  taskLine?: number
 }
 
 /**
  * Read-only markdown. Safe by construction: it builds React elements, never an HTML string,
  * and HTML in the source is shown as text.
  */
-export function MarkdownView({ source, project, onOpenImpact, className }: Props) {
+export function MarkdownView({ source, project, onOpenImpact, className, taskLine }: Props) {
   const symbols = useSymbols(source, project)
   const issues = useIssueIndex(project)
   const context = useMemo(() => ({ symbols, issues, onOpenImpact }), [symbols, issues, onOpenImpact])
   const chunks = useMemo(() => splitLargeChecklist(source), [source])
+  const root = useRef<HTMLDivElement>(null)
+  // Ordinary Markdown and short chunks already have their rows in the document.
+  // Virtualized chunks handle their own scrolling once the row is mounted.
+  useLayoutEffect(() => {
+    if (!taskLine || !Number.isSafeInteger(taskLine)) return
+    const row = root.current?.querySelector<HTMLElement>(`[data-task-line="${taskLine}"]`)
+    if (!row) return
+    row.setAttribute('aria-current', 'location')
+    row.tabIndex = -1
+    const frame = requestAnimationFrame(() => reveal(row))
+    return () => {
+      cancelAnimationFrame(frame)
+      row.removeAttribute('aria-current')
+      row.removeAttribute('tabindex')
+    }
+  }, [taskLine, source])
   return (
     <MarkdownContext.Provider value={context}>
-      <div className={cn('markdown', className)}>
+      <div ref={root} className={cn('markdown', className)}>
         {chunks ? (
           chunks.map((chunk, index) =>
             chunk.kind === 'markdown' ? (
               <MarkdownBody key={`md-${index}`} source={chunk.text} />
             ) : (
-              <VirtualChecklist key={`cl-${index}`} items={chunk.items} />
+              <VirtualChecklist key={`cl-${index}`} items={chunk.items} taskLine={taskLine} />
             ),
           )
         ) : (
-          <MarkdownBody source={source} />
+          <MarkdownBody source={source} withTaskLines={!!taskLine} />
         )}
       </div>
     </MarkdownContext.Provider>
   )
 }
 
+function reveal(row: HTMLElement) {
+  row.focus({ preventScroll: true })
+  row.scrollIntoView({ block: 'center', inline: 'nearest' })
+}
+
 const VIRTUAL_CHECKLIST_MIN = 40
 
 /** Virtualizes large checklists so 2,000+ item task lists mount in milliseconds instead of freezing. */
-const VirtualChecklist = memo(function VirtualChecklist({ items }: { items: ChecklistItem[] }) {
+const VirtualChecklist = memo(function VirtualChecklist({ items, taskLine }: { items: ChecklistItem[]; taskLine?: number }) {
   const scrollRef = useRef<HTMLDivElement>(null)
   const doneCount = useMemo(() => items.reduce((n, item) => n + (item.checked ? 1 : 0), 0), [items])
   const virtualizer = useVirtualizer({
@@ -84,12 +106,33 @@ const VirtualChecklist = memo(function VirtualChecklist({ items }: { items: Chec
     overscan: 10,
   })
 
+  // Each chunk is a contiguous run of Markdown lines. Never treat a file line as a row index.
+  const index = taskLine ? taskLine - 1 - items[0].lineIndex : -1
+  const target = items.length >= VIRTUAL_CHECKLIST_MIN && items[index]?.lineIndex === (taskLine ?? 0) - 1 ? index : -1
+  const pending = useRef(false)
+  useLayoutEffect(() => {
+    pending.current = target >= 0
+    if (pending.current) virtualizer.scrollToIndex(target, { align: 'center' })
+  }, [target, virtualizer, items])
+  useLayoutEffect(() => {
+    if (!pending.current) return
+    const row = scrollRef.current?.querySelector<HTMLElement>(`[data-index="${target}"]`)
+    if (!row) return
+    const frame = requestAnimationFrame(() => {
+      if (!row.isConnected) return
+      pending.current = false
+      reveal(row)
+    })
+    return () => cancelAnimationFrame(frame)
+  })
+
   if (items.length < VIRTUAL_CHECKLIST_MIN) {
     return (
       <ul className="contains-task-list">
         {items.map(item => (
           <li
             key={item.lineIndex}
+            data-task-line={item.lineIndex + 1}
             className="task-list-item flex items-start gap-2"
             style={item.indent > 0 ? { paddingLeft: `${item.indent * 1.25}rem` } : undefined}
           >
@@ -115,6 +158,8 @@ const VirtualChecklist = memo(function VirtualChecklist({ items }: { items: Chec
               <li
                 key={item.lineIndex}
                 data-index={row.index}
+                aria-current={row.index === target ? 'location' : undefined}
+                tabIndex={row.index === target ? -1 : undefined}
                 ref={virtualizer.measureElement}
                 className="task-list-item flex items-start gap-2 py-0.5"
                 style={{
@@ -182,8 +227,15 @@ const REHYPE_PLUGINS: Options['rehypePlugins'] = [rehypeReferences]
 
 const COMPONENTS: Components = { a: Link, img: Image, input: Checkbox, pre: Pre, span: Reference, table: Table }
 
-const MarkdownBody = memo(({ source }: { source: string }) => (
-  <Markdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} urlTransform={transformUrl} components={COMPONENTS}>
+const CHECKLIST_COMPONENTS: Components = {
+  ...COMPONENTS,
+  li: ({ node, ...props }) => (
+    <li {...props} data-task-line={props.className?.includes('task-list-item') ? node?.position?.start.line : undefined} />
+  ),
+}
+
+const MarkdownBody = memo(({ source, withTaskLines }: { source: string; withTaskLines?: boolean }) => (
+  <Markdown remarkPlugins={REMARK_PLUGINS} rehypePlugins={REHYPE_PLUGINS} urlTransform={transformUrl} components={withTaskLines ? CHECKLIST_COMPONENTS : COMPONENTS}>
     {source}
   </Markdown>
 ))

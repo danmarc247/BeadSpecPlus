@@ -101,3 +101,10 @@
   border-bottom: 1px dotted var(--color-accent);
   cursor: help;
 }
+
+.markdown .task-list-item[aria-current="location"] {
+  background: var(--color-accent-subtle);
+  outline: 2px solid var(--color-accent);
+  outline-offset: -1px;
+  border-radius: 0.25rem;
+}

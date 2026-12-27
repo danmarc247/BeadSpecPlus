@@ -66,7 +66,7 @@ function TitledTabBar({ paneId, tabs }: { paneId: string; tabs: TabId[] }) {
 }
 
 function ActiveTab({ tab, paneId }: { tab: TabId; paneId: string }) {
-  if (tab.kind === 'doc') return <OpenSpecDocPanel change={tab.change} artifact={tab.artifact} />
+  if (tab.kind === 'doc') return <OpenSpecDocPanel change={tab.change} artifact={tab.artifact} taskLine={tab.taskLine} />
   if (tab.kind === 'epic') return <EpicDashboard change={tab.change} epicId={tab.epicId} />
   const doc = parseDocTabId(tab.id)
   if (doc) return <OpenSpecDocPanel change={doc.change} artifact={doc.artifact} />

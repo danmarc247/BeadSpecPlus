@@ -160,6 +160,10 @@ test.describe('OpenSpec review workspace', () => {
     await panel.locator('summary').first().click()
     await expect(panel.getByRole('button', { name: 'tasks.md, line 8' })).toBeVisible()
     await expect(panel.getByText(/issue is closed, but the task is still unchecked/)).toHaveCount(0)
+    await panel.getByRole('button', { name: 'tasks.md, line 8' }).click()
+    const current = page.locator('.task-list-item[aria-current="location"]')
+    await expect(current).toContainText('2.1 Expose reservation search endpoint')
+    await expect(current).toBeInViewport()
   })
 
   for (const theme of THEMES) {
