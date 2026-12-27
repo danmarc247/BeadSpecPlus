@@ -1667,6 +1667,73 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   }
 
   for (const permission of ['view_only', 'normal']) {
+    test(`return to linked issues as ${permission}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, permission === 'normal', ['openspec:reserve-a-berth'])
+      const change = '2026-01-02-reserve-a-berth'
+      const archived = { ...planChanges[0], info: { ...planChanges[0].info, name: change, is_archived: true } }
+      await page.route('**/api/invoke/detect_project_capabilities', route =>
+        route.fulfill({ json: { status: 'ok', data: { has_beads: true, has_openspec: true } } }))
+      await page.route('**/api/invoke/list_change_summaries', route =>
+        route.fulfill({ json: { status: 'ok', data: { changes: [archived], beads_error: null } } }))
+      await page.route('**/api/invoke/read_change_artifact', route =>
+        route.fulfill({ json: { status: 'ok', data: '# Booking tasks' } }))
+      let removed = false
+      await page.route('**/api/invoke/list_tasks', route => {
+        if (!route.request().postDataJSON().labelFilter?.length) return route.fallback()
+        const tasks = Array.from({ length: 60 }, (_, i) => ({
+          id: 'B-' + i, status: 'open', title: 'Send reminders during booking',
+        }))
+        if (!removed) tasks.push({ id: 'H-1', status: 'open', title: 'Hold a berth during booking' })
+        return route.fulfill({ json: { status: 'ok', data: { tasks, total_count: tasks.length, revision: removed ? 2 : 1 } } })
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({
+        view: 'changes', openspec: { change, artifact: 'tasks.md', tab: 'cleanup' },
+      })))
+      const plan = page.getByRole('region', { name: 'Change documents' })
+      const linked = plan.getByRole('button', { name: 'Linked issues' })
+      await linked.tap()
+      const dialog = page.getByRole('dialog', { name: 'Linked issues' })
+      const search = dialog.getByRole('searchbox')
+      await search.fill('during booking')
+      const filter = dialog.getByLabel('Linked issue status')
+      await filter.selectOption('unfinished')
+      const issue = dialog.getByRole('button', { name: /H-1 / })
+      await dialog.getByRole('list').evaluate(el => { el.parentElement!.scrollTop = el.scrollHeight })
+      await issue.tap()
+      await dialog.getByRole('button', { name: 'Open issue' }).tap()
+      await expect(page.locator('[data-issue-detail="H-1"]')).toBeVisible()
+      const back = page.getByRole('button', { name: 'Back to linked issues' })
+      await expect(back).toBeVisible()
+      expect(await back.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+      expect(decodeURIComponent(page.url())).not.toContain('during booking')
+      if (permission === 'view_only') await page.goBack()
+      else await back.tap()
+      await expect(search).toHaveValue('during booking')
+      await expect(filter).toHaveValue('unfinished')
+      await expect(issue).toBeFocused()
+      await expect(issue).toBeInViewport()
+      await expect(dialog.getByText('Check the dock.')).toBeVisible()
+      if (permission === 'normal') {
+        await dialog.getByRole('button', { name: 'Open issue' }).tap()
+        await expect(back).toBeVisible()
+        removed = true
+        const refresh = page.getByRole('button', { name: 'Refresh', exact: true })
+        await refresh.tap()
+        await expect(refresh).toBeEnabled()
+        await back.tap()
+        await expect(dialog.getByText('H-1 no longer matches this list.')).toBeVisible()
+        await expect(dialog.getByRole('button', { expanded: true })).toHaveCount(0)
+      }
+      await dialog.getByRole('button', { name: 'Done' }).tap()
+      await expect(plan.getByRole('heading', { name: change })).toBeVisible()
+      await expect(plan.getByText('tasks.md', { exact: true })).toBeVisible()
+      await expect(plan.getByRole('button', { name: 'Clean up' })).toBeVisible()
+      await linked.tap()
+      await expect(search).toHaveValue('')
+      await expect(filter).toHaveValue('all')
+      expect(writes).toEqual([])
+    })
+
     test(`review Clean up as ${permission} and return to the same archive page`, async ({ page }) => {
       const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }
       const [booking, arrival] = planChanges

@@ -85,3 +85,4 @@
 - [x] 2.79 Copy checked issues across lists and Board, filter out hidden selections on request and show only permitted browser actions.
 - [x] 2.80 Review checked issues in both clients with local search, eight rows per page, hidden-only filtering and cancellable deselection.
 - [x] 2.81 Show full linked status counts, local filters and reset, and keep each epic child in one group including custom statuses.
+- [x] 2.82 Return from a full issue to its exact plan document, restoring linked issue filters, preview and focus within the project.

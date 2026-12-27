@@ -708,3 +708,12 @@ Both clients SHALL let readers narrow linked issues by status without loading ot
 - **WHEN** a reader combines a search with a status or hides closed issues
 - **THEN** the linked list shows the matches, keeps full status counts and offers a reset
 - **AND** desktop Epic Progress groups each child once, including deferred and custom statuses, with readiness taking precedence only for open children
+
+### Requirement: Return to linked issues
+Both clients SHALL let a user return from a full issue to the originating plan document and linked issue list within the current project.
+
+#### Scenario: Resume a filtered plan review
+- **WHEN** a reader or editor opens a full issue from a filtered preview and chooses Back to linked issues
+- **THEN** the same document, search and status return, with focus on the expanded issue if it still matches
+- **AND** a missing match is explained without opening another issue
+- **AND** the filters stay out of URLs and are discarded on dismissal, a new issue trail, project switch or disconnect

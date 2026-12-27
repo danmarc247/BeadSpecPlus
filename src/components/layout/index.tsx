@@ -389,15 +389,28 @@ function IssueBackButton({ tabsAlone }: { tabsAlone: boolean }) {
   const project = useActiveProject()
   const fromReview = useWorkspaceStore(s => review?.position.project === project && review?.issue === activeTabId(s))
   const setState = useSetAppState()
-  if (!tabsAlone && !fromReview) return null
+  const linked = useNavigationHistory(s => s.linked)
+  const fromPlan = useWorkspaceStore(s => linked?.project === project && linked?.issue === activeTabId(s))
+  if (!tabsAlone && !fromReview && !fromPlan) return null
+
+  function back() {
+    if (fromPlan && linked) {
+      const { change, artifact, taskLine, fromCleanup } = linked
+      if (linked.browser) {
+        setState({ view: 'changes', openspec: { change, artifact, taskLine, tab: fromCleanup ? 'cleanup' : undefined } })
+      } else {
+        useNavigationHistory.setState({ linked: { ...linked, returning: true } })
+        useWorkspaceStore.getState().openDocTab(change, artifact, taskLine)
+      }
+    } else if (fromReview) setState({ view: 'changes', openspec: { tab: 'cleanup' } })
+    else useWorkspaceStore.getState().showList()
+  }
 
   return (
     <div className="shrink-0 border-b border-(--color-border) px-2 py-1">
       <Button variant="ghost" size="xs" className="min-h-11" leadingIcon={<Icon name="ArrowLeft" size="sm" />}
-        onClick={() => fromReview
-          ? setState({ view: 'changes', openspec: { tab: 'cleanup' } })
-          : useWorkspaceStore.getState().showList()}>
-        {fromReview ? 'Back to Clean up' : 'Back to the list'}
+        onClick={back}>
+        {fromPlan ? 'Back to linked issues' : fromReview ? 'Back to Clean up' : 'Back to the list'}
       </Button>
     </div>
   )

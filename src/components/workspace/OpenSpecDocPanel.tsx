@@ -69,17 +69,18 @@ export function BrowserPlan({ project, change, selected, taskLine, preferSpec, f
         <p role="status" className="p-4">This plan document is no longer listed. Return to the list to choose another.</p>
       ) : (
         <PlanDocument key={artifact} projectPath={project} change={change} artifact={artifact} taskLine={taskLine} info={info}
-          browser onOpen={(next, line) => onNavigate({ tab: fromCleanup ? 'cleanup' : undefined, change, artifact: next, taskLine: line })} />
+          browser fromCleanup={fromCleanup} onOpen={(next, line) => onNavigate({ tab: fromCleanup ? 'cleanup' : undefined, change, artifact: next, taskLine: line })} />
       )}
     </section>
   )
 }
 
-function PlanDocument({ projectPath, change, artifact, taskLine, info, onOpen, browser }: OpenSpecDocPanelProps & {
+function PlanDocument({ projectPath, change, artifact, taskLine, info, onOpen, browser, fromCleanup }: OpenSpecDocPanelProps & {
   projectPath: string | null
   info?: ChangeInfo
   onOpen: (next: string, line?: number) => void
   browser?: boolean
+  fromCleanup?: boolean
 }) {
   const { data: content, isLoading, isError, refetch } = usePlanDocument(projectPath, change, artifact)
   const hasBeads = useHasBeads()
@@ -102,7 +103,8 @@ function PlanDocument({ projectPath, change, artifact, taskLine, info, onOpen, b
           {checklist && content && !isError && (
             <ChecklistFinder file={artifact} data={content} onChoose={jump} />
           )}
-          {projectPath && info && hasBeads && <PlanIssues key={JSON.stringify([projectPath, info.slug])} project={projectPath} slug={info.slug} />}
+          {projectPath && info && hasBeads && <PlanIssues key={JSON.stringify([projectPath, info.slug])} project={projectPath} slug={info.slug}
+            change={change} artifact={artifact} taskLine={taskLine} browser={browser} fromCleanup={fromCleanup} />}
           {projectPath && info?.slug && !info.is_archived && (
             <>
               <PlanCoverage key={JSON.stringify([projectPath, info.slug])} project={projectPath} changeSlug={info.slug} />
