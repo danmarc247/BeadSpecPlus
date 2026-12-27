@@ -22,7 +22,10 @@ const add = async (page: Page, name: string) => {
 test('an empty field is added with the keyboard alone, and taken back', async ({ page, openDemo }) => {
   await openDemo()
   await openBare(page)
-  await expect(detail(page).getByRole('region')).toHaveCount(1)
+  const texts = detail(page).locator('[data-tour^="issue-field-"]')
+  await expect(texts).toHaveCount(1)
+  await expect(texts).toHaveAccessibleName('Description')
+  await expect(facts(page).getByRole('term')).toHaveCount(0)
   await facts(page).getByRole('button', { name: 'Add a field' }).press('Enter')
   await expect(page.getByRole('menuitem', { name: 'Due date' })).toBeFocused()
   await page.keyboard.type('est')
