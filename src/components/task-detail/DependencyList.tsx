@@ -30,7 +30,7 @@ function VirtualDependencyRows({
   const virtualizer = useVirtualizer({
     count: rows.length,
     getScrollElement: () => scrollRef.current,
-    estimateSize: index => (rows[index].kind === 'header' ? 32 : 52),
+    estimateSize: index => (rows[index].kind === 'header' ? 32 : 68),
     initialRect: { width: 600, height: 480 },
     overscan: 8,
   })
@@ -42,7 +42,9 @@ function VirtualDependencyRows({
         return (
           <li
             key={vRow.key}
-            style={{ position: 'absolute', top: vRow.start, left: 0, right: 0, height: vRow.size }}
+            data-index={vRow.index}
+            ref={virtualizer.measureElement}
+            style={{ position: 'absolute', top: vRow.start, left: 0, right: 0 }}
           >
             {entry.kind === 'header' ? (
               <h3 className="pb-1 pt-3 text-xs text-(--color-fg-subtle)">{entry.title}</h3>
@@ -87,7 +89,7 @@ export function DependencyList({ items, others, actions }: DependencyListProps) 
 
   if (totalItems > VIRTUALIZE_THRESHOLD) {
     return (
-      <div ref={scrollRef} className="h-full overflow-y-auto px-6 pb-6">
+      <div ref={scrollRef} role="group" aria-label="Dependency list" className="h-full overflow-y-auto px-6 pb-6">
         <VirtualDependencyRows rows={flatRows} scrollRef={scrollRef} actions={actions} />
       </div>
     )

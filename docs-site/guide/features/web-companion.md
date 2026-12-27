@@ -153,6 +153,23 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 
 [Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
 
+### Manage labels on a phone
+
+In **Details**, tap **Labels**. The number counts labels visible in this view. If there are more than eight, type part of a name in **Find a label**. Readers can browse labels. Editors in a granted project can also make these changes.
+
+- Tap **+ Add label**, type a name and tap **Add**. **Cancel** discards the draft. If the server rejects an addition, the name stays in the field so you can retry.
+- Tap **Edit labels** and then **×** beside a label to remove it immediately. Tap **Done** to hide the remove buttons.
+
+<img src="../../public/screenshots/mobile-labels.webp" alt="Nine labels on H-1 with a search field and a remove button on each label" width="300" />
+
+### Follow an issue on a phone
+
+A web address in **Reference** opens in a new tab when you tap it. Other references stay as text. Use the desktop to change references or add dependency links.
+
+**Dependencies** and **Activity** hide the issue header to make room for the list. Tap **Details** to see it again. [Dependencies](./dependency-graph.md#the-list) starts in list view on a phone unless you chose the graph before. **Activity** shows the history reported by Beads. Dolt revisions are available on desktop.
+
+<img src="../../public/screenshots/mobile-dependencies.webp" alt="Dependencies tab listing the first of 150 issues that must be closed before H-1" width="300" />
+
 ### Use the Board on a phone
 
 In the 0.7 preview, tap **Board** in the bottom bar. Use **Filters → Columns** to switch between status, assignee, priority and plan when available. Swipe across the column names to find one, then tap it to see its cards. Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.

@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
               Run BeadSpec+ in WSL and open its private link in your Windows browser. If you see a token prompt, <a class="ds-link" :href="withBase('/guide/features/web-companion#where-do-i-get-a-token')">follow the sign-in instructions</a>. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
             </p>
             <p class="ds-lead">
-              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, <a class="ds-link" :href="withBase('/guide/features/web-companion#using-beadspec-from-your-phone')">filter the list and assign an issue</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#use-the-board-on-a-phone')">update a Board card</a> in place. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read a plan</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#review-finished-work')">review finished work</a> without downloading every issue.
+              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, <a class="ds-link" :href="withBase('/guide/features/web-companion#using-beadspec-from-your-phone')">filter the issue list</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#use-the-board-on-a-phone')">update a Board card</a> in place. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#manage-labels-on-a-phone')">find a label</a>, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read a plan</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#review-finished-work')">review finished work</a> without downloading every issue.
             </p>
 
             <div class="ds-remote-cmds">
@@ -477,18 +477,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the issue menu"
-                @click="openLightbox('/screenshots/mobile-list-menu.webp', 'Issue menu with Set status, Set priority and Assign')"
+                aria-label="Enlarge the label editor"
+                @click="openLightbox('/screenshots/mobile-labels.webp', 'Search and remove labels on issue H-1')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-list-menu.webp')"
-                  alt="Issue menu with Set status, Set priority and Assign"
+                  :src="withBase('/screenshots/mobile-labels.webp')"
+                  alt="Search and remove labels on issue H-1"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Update one issue</strong>
-                <span>Filter by priority, then tap … to assign an issue.</span>
+                <strong>Find a label</strong>
+                <span>Search by name. Editors can add or remove labels.</span>
               </figcaption>
             </figure>
 

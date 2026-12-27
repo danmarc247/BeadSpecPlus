@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- On phones, open **Labels** to search a long list or edit labels by touch. Issue tabs stay reachable, and long dependency lists measure each row to prevent overlap. Web View opens HTTP and HTTPS issue references in a new tab and omits desktop-only field controls and Dolt revision requests.
 - On phones, **Filters** reveals list grouping and Board columns. Clear the search text without resetting filters. Work modes and filter controls have larger touch targets. The toolbar waits until you open Filters to scan project labels, statuses and due dates.
 - In All, Focus and Ready on phones, tap **…** to act on one issue even when several are selected. The checkbox has a larger touch target. Pressing Space in a view-only list shows available actions.
 - On phones, each Board issue has a menu for that card alone. Browser editors can update a card in place. The Board checks project access before a drag or keyboard move, and direct action menus check it again before showing choices.

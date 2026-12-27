@@ -6,6 +6,7 @@ import { useIssueChanges } from '../../hooks/useIssueChanges'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { useIsViewOnly } from '../../hooks/useProjectPermission'
 import { getTaskSummaries } from '../../ipc'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { cn } from '../../lib/cn'
 import { dueLong, isOverdue } from '../../lib/dueDate'
 import { viewOnlyExplanation } from '../../lib/projectGovernance'
@@ -109,6 +110,7 @@ export function IssueFacts({ task, project, onWrite, onShowLinks }: Props) {
 
   const isClosed = task.status === 'closed'
   const overdue = isOverdue(task)
+  const web = isWebCompanionBrowser()
   const page = webAddress(reference.current)
   const emptyTexts = TEXT_FIELDS.filter(field => field !== 'description' && !task[field])
 
@@ -147,7 +149,11 @@ export function IssueFacts({ task, project, onWrite, onShowLinks }: Props) {
     ),
     (reference.current || reference.draft) && (
       <Fact key="reference" name={FIELD_LABELS.external_ref}>
-        {!isViewOnly && isTyping(reference)
+        {web && page ? (
+          <a href={page} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-(--target-touch) min-w-0 items-center break-all text-(--color-accent-text) underline">
+            {reference.current}
+          </a>
+        ) : !isViewOnly && isTyping(reference)
           ? <LineInput field="external_ref" editing={reference} placeholder="gh-9, or a web address" className="w-full max-w-lg text-sm" />
           : (
             <>
@@ -188,9 +194,12 @@ export function IssueFacts({ task, project, onWrite, onShowLinks }: Props) {
     )),
   ].filter(Boolean)
 
+  const facts = rows.length > 0 && <dl className="mb-1 grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5">{rows}</dl>
+  if (web) return facts || null
+
   return (
     <div data-tour="issue-fields" className="mb-5">
-      {rows.length > 0 && <dl className="mb-1 grid grid-cols-[minmax(5.5rem,auto)_minmax(0,1fr)] gap-x-3 gap-y-0.5">{rows}</dl>}
+      {facts}
       <Menu
         open={!isViewOnly && menuOpen}
         onOpenChange={next => { if (!isViewOnly) setMenuOpen(next) }}

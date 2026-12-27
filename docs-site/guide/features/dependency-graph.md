@@ -35,3 +35,7 @@ Every action also works with the keyboard: `Tab` moves from card to card, `Enter
 ## The list
 
 **Show as list** shows the same issues as text, in the same order. Your choice is saved. Until you choose, the list is used in a narrow or low pane and for more than 50 issues.
+
+On a phone, tap **Dependencies** to give the list more room. Tap an issue to open it, or **Details** to return to the current issue’s fields. Both Web View roles can follow dependencies. Add or remove links in the desktop app.
+
+<img src="../../public/screenshots/mobile-dependencies.webp" alt="A phone showing the Needed first section for an issue with 150 dependencies" width="300" />

@@ -41,3 +41,5 @@
 - [x] 2.35 Share touch Board actions and check browser permissions for direct moves and option menus.
 - [x] 2.36 Share phone issue actions across lists and Board, separate selection and guard status shortcuts.
 - [x] 2.37 Share a compact phone toolbar with accessible work modes, search clearing and expandable issue filters.
+- [x] 2.38 Keep issue tabs reachable, add phone label management and measure long dependency lists.
+- [x] 2.39 Show supported issue references in Web View and omit the desktop field menu.

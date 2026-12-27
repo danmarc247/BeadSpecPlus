@@ -8,6 +8,7 @@ import { EmptyState } from '../ui/EmptyState'
 import { ErrorState } from '../ui/ErrorState'
 import { useProjectBackendStatus } from '../../hooks/useProjectBackendStatus'
 import { onAppEvent } from '../../lib/appEvents'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { errorMessage } from '../../lib/errorMessage'
 import { interleaveByTimestamp } from '../../lib/interleave'
 import { DoltRevisionEntry } from './DoltRevisionEntry'
@@ -95,7 +96,7 @@ export function ActivityTimeline({ taskId, project, activeTab }: Props) {
         return []
       }
     },
-    enabled: !!project && !!taskId && activeTab === 'activity',
+    enabled: !isWebCompanionBrowser() && !!project && !!taskId && activeTab === 'activity',
     staleTime: 60_000,
     retry: false,
   })

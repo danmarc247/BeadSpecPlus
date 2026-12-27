@@ -318,13 +318,14 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
-  async function mockTouchIssues(page: Page, editor: boolean, labels: string[] = []) {
+  async function mockTouchIssues(page: Page, editor: boolean, labels: string[] = [], dependencies: string[] = []) {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
     const since = '2026-01-02T03:04:05Z'
     const tasks = ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'].map((title, i) => ({
       id: 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
       run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: i % 2 ? 'Sam' : 'me',
-      created_at: since, updated_at: since, labels: i === 0 ? labels : [], dependencies: [], dependents: [], links: [], description: 'Check the dock.',
+      created_at: since, updated_at: since, labels: i === 0 ? labels : [], dependencies: i === 0 ? dependencies : [],
+      external_ref: i === 0 ? 'https://example.org/harbor/reservations' : 'GH-12', dependents: [], links: [], description: 'Check the dock.',
     }))
     const writes: unknown[] = []
     await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
@@ -340,12 +341,24 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         case 'list_tasks': return ok({ tasks, total_count: tasks.length, revision: 1 + writes.length })
         case 'list_ready_issues': return ok(tasks.map(task => ({ task, reason: 'no blocking dependencies', unblocked_by: [], unblocks: [] })))
         case 'get_task': return ok(tasks.find(task => task.id === request.postDataJSON().issueId))
+        case 'get_task_summaries': return ok({
+          revision: 1, missing: [],
+          tasks: request.postDataJSON().ids.map((id: string) => ({
+            ...tasks[0], id, title: id === 'H-1' ? tasks[0].title : 'Prepare ' + id,
+            links: id === 'H-1' ? dependencies.map(other => ({ id: other, kind: 'blocks', outgoing: true })) : [],
+          })),
+        })
         case 'get_task_history': return ok([])
         case 'change_issues': {
           const args = request.postDataJSON()
           writes.push(args)
           const before = { ...tasks[0] }
-          tasks[0].status = args.change.status
+          const { kind, label, status } = args.change
+          if (kind === 'add_label') {
+            if (label === 'retry' && writes.length === 1) return ok([{ id: before.id, outcome: { kind: 'failed', error: 'Try again', refusal: null } }])
+            tasks[0].labels = [...before.labels, label]
+          } else if (kind === 'remove_label') tasks[0].labels = before.labels.filter(value => value !== label)
+          else tasks[0].status = status
           return ok([{ id: before.id, outcome: { kind: 'changed', before, after: tasks[0] } }])
         }
         default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
@@ -353,6 +366,18 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     })
     return writes
   }
+
+  test('Web View keeps plain references as text and explains where to add links', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.locator('[data-issue-row="H-2"]').tap()
+    const detail = page.locator('[data-issue-detail="H-2"]')
+    await expect(detail.getByText('GH-12', { exact: true })).toBeVisible()
+    await expect(detail.getByRole('link', { name: 'GH-12' })).toHaveCount(0)
+    await expect(detail.getByRole('button', { name: 'Open in the browser' })).toHaveCount(0)
+    await detail.getByRole('tab', { name: /Dependencies/ }).tap()
+    await expect(detail.getByText(/Use the desktop app to add links/)).toBeVisible()
+  })
 
   test('Phone label filters keep long lists searchable and rows separate', async ({ page }) => {
     await mockTouchIssues(page, false, Array.from({ length: 60 }, (_, i) => `area:dock-${i}`))
@@ -382,6 +407,78 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   })
 
   for (const editor of [false, true]) {
+    test(`Phone issue tabs and labels as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const labels = Array.from({ length: 60 }, (_, i) => 'area:dock-' + i)
+      const links = Array.from({ length: 150 }, (_, i) => 'H-' + (100 + i))
+      const writes = await mockTouchIssues(page, editor, labels, links)
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      await page.locator('[data-issue-row="H-1"]').tap()
+      const detail = page.locator('[data-issue-detail="H-1"]')
+      const reference = detail.getByRole('link', { name: 'https://example.org/harbor/reservations' })
+      await expect(reference).toHaveAttribute('href', 'https://example.org/harbor/reservations')
+      await expect(reference).toHaveAttribute('target', '_blank')
+      await expect(reference).toHaveAttribute('rel', 'noopener noreferrer')
+      await expect(detail.getByRole('button', { name: 'Add a field' })).toHaveCount(0)
+      const dependencies = detail.getByRole('tab', { name: /Dependencies/ })
+      await expect(dependencies).toBeInViewport()
+      await expect(detail.getByRole('tab', { name: 'Activity' })).toBeInViewport()
+      const show = detail.getByRole('button', { name: 'Labels (60)' })
+      await show.tap()
+      const dialog = page.getByRole('dialog', { name: 'Labels on H-1' })
+      const find = dialog.getByLabel('Find a label')
+      await find.fill('DOCK-59')
+      await expect(dialog.getByText('area:dock-59', { exact: true })).toBeVisible()
+      await expect(dialog.getByText('area:dock-1', { exact: true })).toHaveCount(0)
+      const add = dialog.getByRole('button', { name: '+ Add label' })
+      if (editor) {
+        await add.tap()
+        const input = dialog.getByLabel('New label')
+        const save = dialog.getByRole('button', { name: 'Add', exact: true })
+        await input.fill('area:dock-59')
+        await expect(save).toBeDisabled()
+        await dialog.getByRole('button', { name: 'Cancel' }).tap()
+        expect(writes).toEqual([])
+        await add.tap()
+        await input.fill('retry')
+        await save.tap()
+        await expect.poll(() => writes.length).toBe(1)
+        await expect(save).toBeEnabled()
+        await expect(input).toHaveValue('retry')
+        await save.tap()
+        await expect(add).toBeVisible()
+        await find.fill('retry')
+        await dialog.getByRole('button', { name: 'Edit labels' }).tap()
+        const remove = dialog.getByRole('button', { name: 'Remove retry' })
+        await remove.tap()
+        await expect(remove).toHaveCount(0)
+        await expect.poll(() => writes).toEqual(['add_label', 'add_label', 'remove_label'].map(kind =>
+          expect.objectContaining({ projectPath: PROJECT, issues: [expect.objectContaining({ id: 'H-1' })], change: { kind, label: 'retry' } })))
+      } else {
+        await expect(add).toHaveCount(0)
+        await expect(dialog.getByRole('button', { name: /Edit labels|Remove/ })).toHaveCount(0)
+        expect(writes).toEqual([])
+      }
+      await dialog.getByRole('button', { name: 'Close', exact: true }).tap()
+      await expect(show).toBeVisible()
+      await dependencies.tap()
+      const list = detail.getByRole('group', { name: 'Dependency list' })
+      await expect(list).toBeInViewport()
+      const rows = list.getByRole('button', { name: /^Prepare H-/ })
+      const separate = () => rows.evaluateAll(items => {
+        const boxes = items.map(el => el.getBoundingClientRect())
+        return boxes.length > 1 && boxes.length < 100 && boxes.every((box, i) => !i || boxes[i - 1].bottom <= box.top)
+      })
+      await expect.poll(separate).toBe(true)
+      await list.evaluate(el => { el.scrollTop = el.scrollHeight })
+      await expect(list.getByText('This item', { exact: true })).toBeInViewport()
+      await expect.poll(separate).toBe(true)
+      await detail.getByRole('tab', { name: 'Activity' }).tap()
+      await expect(detail.getByText('No activity yet')).toBeInViewport()
+      await detail.getByRole('tab', { name: 'Details' }).tap()
+      await expect(show).toBeVisible()
+    })
+
     test(`Phone filters survive clearing search as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor)
       await page.setViewportSize({ width: 320, height: 568 })

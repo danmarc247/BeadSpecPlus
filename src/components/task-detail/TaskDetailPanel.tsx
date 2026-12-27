@@ -157,7 +157,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
     <div data-issue-detail={taskId} className="h-full flex flex-col overflow-hidden">
       <BreadcrumbBar taskId={taskId} />
       {/* Header */}
-      <div className="flex-shrink-0 px-(--space-page-x) py-(--space-page-y) border-b border-(--color-border)">
+      <div className={`flex-shrink-0 max-h-[55%] overflow-y-auto px-(--space-page-x) py-(--space-page-y) border-b border-(--color-border) ${activeTab === "details" ? "" : "max-sm:hidden"}`}>
         <div className="flex flex-wrap items-start justify-between gap-x-(--space-inline) gap-y-1 mb-2">
           <InlineTitle key={`${project}:${task.id}`} task={task} project={project ?? ""} />
           <div className="flex min-w-0 max-w-full flex-wrap items-center gap-(--space-inline) mt-1">
@@ -234,7 +234,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
 
         {/* Label chips with inline management */}
         <div className="mt-2">
-          <LabelManager task={task} project={project ?? ""} />
+          <LabelManager key={`${project}:${task.id}:${isViewOnly}`} task={task} project={project ?? ""} />
         </div>
 
         {isViewOnly && (
@@ -261,7 +261,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
         <div className="@container flex-shrink-0">
           <Tabs.List className="flex-wrap gap-x-2 gap-y-0 px-2 @regular:gap-x-6 @regular:px-(--space-page-x)">
             {tabs.map((tab) => (
-              <Tabs.Trigger key={tab.id} value={tab.id} data-tour="issue-tab" data-tour-item={tab.id} className="px-0.5 py-2 text-2xs @compact:text-xs @regular:px-1 @regular:py-3 @regular:text-sm" {...tabProps(tabKey("issue", tab.id), tab.label, tab.id === "details")}>
+              <Tabs.Trigger key={tab.id} value={tab.id} data-tour="issue-tab" data-tour-item={tab.id} className="px-0.5 py-2 text-2xs max-sm:min-h-(--target-touch) @compact:text-xs @regular:px-1 @regular:py-3 @regular:text-sm" {...tabProps(tabKey("issue", tab.id), tab.label, tab.id === "details")}>
                 {tab.id === "dependencies" ? `${tab.label} (${links})` : tab.label}
               </Tabs.Trigger>
             ))}

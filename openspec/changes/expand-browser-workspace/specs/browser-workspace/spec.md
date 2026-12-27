@@ -267,3 +267,21 @@ The shared list and Board toolbar SHALL keep all four work modes, search and iss
 #### Scenario: Change work modes
 - **WHEN** a phone user opens the Board filters
 - **THEN** Columns is available in place of Group and New issue remains disabled for readers
+
+### Requirement: Reach issue tabs and labels on small screens
+A phone SHALL show a searchable label dialog with a count of visible labels, without rendering all chips in the header. Readers SHALL have no label mutation controls. A granted editor SHALL be able to submit or cancel by touch and remove a label after choosing to edit. A rejected addition SHALL preserve the draft. The header SHALL leave room for the tabs and content even with many labels.
+
+#### Scenario: An editor manages labels
+- **WHEN** an editor searches the labels of an issue, adds a new one and removes it
+- **THEN** only that issue changes, the count tracks visible labels and an empty or duplicate label sends no write
+
+#### Scenario: A reader checks a busy issue
+- **WHEN** a reader visits Dependencies and Activity on a phone
+- **THEN** a virtualized dependency list measures the rendered rows so they do not overlap, and Web View omits desktop-only linking instructions and Dolt revision requests
+
+### Requirement: Browser issue references
+Web View SHALL hide the desktop-only Add a field command and let a user follow an existing HTTP or HTTPS issue reference in a separate tab without sending a referrer or retaining an opener. Other references SHALL remain text.
+
+#### Scenario: An issue links to another site
+- **WHEN** a browser reader or editor views the reference
+- **THEN** the page shows a link without contacting the destination automatically or invoking the desktop opener

@@ -109,6 +109,8 @@ The browser can also show [Git checkout details and saved run costs](./docs-site
 
 In the 0.7 preview, tap **More → Search issues and actions** to find an issue by title or ID. Open an issue from **All**, then use your browser’s **Back** button to return to the same place in the filtered list. **Forward** reopens the issue. Editors can tap **+** in **All** to create an issue.
 
+In **Details**, tap **Labels** to see all labels. [Find or edit a label](./docs-site/guide/features/web-companion.md#manage-labels-on-a-phone) without losing your place in the issue. Switch to **Dependencies** or **Activity** to give the list or history more room.
+
 | Issue list | Issue details | Check for duplicates |
 |---|---|---|
 | <img src="docs-site/public/screenshots/mobile-work.webp" alt="Harbor issue list on a phone" width="240" /> | <img src="docs-site/public/screenshots/mobile-detail.webp" alt="Issue details with Back to the list above the title" width="240" /> | <img src="docs-site/public/screenshots/mobile-create.webp" alt="A similar reservation issue appears while typing" width="240" /> |

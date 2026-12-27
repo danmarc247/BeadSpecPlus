@@ -4,6 +4,7 @@ import { getTaskSummaries } from '../../ipc'
 import type { TaskDetail } from '../../bindings'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { onAppEvent } from '../../lib/appEvents'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { errorMessage } from '../../lib/errorMessage'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
@@ -101,7 +102,9 @@ export function DependencyGraphTab({ task, project }: Props) {
         <EmptyState
           icon={<Icon name="GitBranch" size="sm" />}
           title="No dependencies"
-          description="Nothing has to be done before this item, and nothing waits for it. Links are added in the Details tab, with “Add a field”."
+          description={isWebCompanionBrowser()
+            ? 'Nothing blocks this issue or waits for it. Use the desktop app to add links.'
+            : 'Nothing has to be done before this item, and nothing waits for it. Links are added in the Details tab, with “Add a field”.'}
         />
       ) : error && !map ? (
         <ErrorState title="Could not load the dependencies" details={errorMessage(error)} retry={() => void refetch()} />

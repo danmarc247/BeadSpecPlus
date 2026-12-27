@@ -4,6 +4,8 @@ Open an issue to see **Details**, **Dependencies** and **Activity**. On desktop,
 
 The editing and undo instructions below describe the desktop app. In the [0.7 Web View preview](./web-companion.md#what-it-shows), an editor link lets you change the title, description, status, priority, assignee and labels in selected projects. Use the desktop for other fields and undo.
 
+On a phone, tap [**Labels**](./web-companion.md#manage-labels-on-a-phone) in **Details** to search or edit labels. **Dependencies** and **Activity** hide the header until you return to **Details**. In the 0.7 Web View preview, tap a web address in **Reference** to open it in a new tab.
+
 ![Task detail panel showing fields and description editor](../../public/screenshots/task-detail.webp)
 
 ## Read the linked plan
@@ -24,7 +26,7 @@ Only fields with a value are shown. The others are in the menu **Add a field**.
 | Status | Click the status badge → pick from dropdown |
 | Priority | Click the priority indicator → pick P0–P4 |
 | Assignee | Click the assignee field → type a username |
-| Labels | Click **+** next to labels to add; click a label chip to remove |
+| Labels | Click **+ Add label**, type the name and press Enter. Hover over a label and click **×** to remove it. |
 | Due date | Click the date → pick a day or remove it. The date turns amber once the day has passed |
 | Put off until | Click the date → pick a day, or **Bring back now** |
 | Estimate | Click it and type, for example, `90m`, `1.5h` or `1h 30m` |
@@ -74,7 +76,7 @@ All changes to the issue, in order of time:
 - Comments added
 - Label changes
 
-**Dolt revisions** lists each Dolt commit that changed the issue, with the values of the fields before and after.
+On desktop, **Dolt revisions** lists each Dolt commit that changed the issue, with the values of the fields before and after.
 
 ![Activity tab showing status-change events and Dolt revision rows](../../public/screenshots/task-activity.webp)
 
