@@ -8,19 +8,20 @@ interface SelectBoxProps {
 }
 
 export function SelectBox({ mobile, label, checked, isMixed = false, onToggle }: SelectBoxProps) {
-  const input = (
-    <input
-      type="checkbox"
-      aria-label={label}
-      checked={checked}
-      ref={box => { if (box) box.indeterminate = isMixed }}
-      onChange={onToggle}
-      // The row and the X key reach it; a second tab stop per row would double the way through the list.
-      tabIndex={-1}
-      className={mobile ? 'h-4 w-4 cursor-pointer' : 'absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 cursor-pointer'}
-    />
+  return (
+    <label className={mobile
+      ? 'absolute top-1/2 left-0 grid place-items-center h-11 w-11 -translate-y-1/2 cursor-pointer'
+      : 'absolute top-1/2 left-2.5 flex -translate-y-1/2'}>
+      <input
+        type="checkbox"
+        aria-label={label}
+        checked={checked}
+        ref={box => { if (box) box.indeterminate = isMixed }}
+        onChange={onToggle}
+        // The row and the X key reach it; a second tab stop per row would double the way through the list.
+        tabIndex={-1}
+        className={mobile ? 'h-4 w-4 cursor-pointer' : 'h-3.5 w-3.5 cursor-pointer'}
+      />
+    </label>
   )
-  return mobile
-    ? <label className="absolute top-1/2 left-0 grid place-items-center h-11 w-11 -translate-y-1/2 cursor-pointer">{input}</label>
-    : input
 }
