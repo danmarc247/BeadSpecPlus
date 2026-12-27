@@ -913,6 +913,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
 
   test('Saved view edits survive a second tab and deletions stay deleted', async ({ context, page }) => {
     const other = await context.newPage()
+    await other.setViewportSize(page.viewportSize()!)
     const open = async (tab: Page) => {
       await mockTouchIssues(tab, tab === other)
       await tab.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
