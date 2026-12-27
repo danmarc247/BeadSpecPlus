@@ -76,7 +76,8 @@ export const NEW_PROJECT_STATE = {
 /** Browser views that can open without loading the complete issue list. */
 export function independentView(view: AppView | undefined, openspec?: OpenSpecState) {
   if (view === 'activity' || view === 'needs-you' || view === 'costs' || view === 'progress' || view === 'gascity') return view
-  if (view !== 'changes' || openspec?.change) return undefined
+  if (view !== 'changes') return undefined
+  if (openspec?.change) return 'changes'
   return openspec?.tab === 'cleanup' || openspec?.tab === 'specs' ? openspec.tab : 'changes'
 }
 

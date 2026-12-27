@@ -34,10 +34,20 @@ describe('Web View project switches', () => {
     expect(specs).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'specs' } })
   })
 
-  it('uses the normal start view for an open change or issue list', () => {
+  it('keeps Clean up and uses the normal start view for an issue list', () => {
     expect(browserProjectState({ view: 'changes', openspec: { tab: 'cleanup' } }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'cleanup' } })
     expect(browserProjectState({ ...dirty, view: 'all' }, available)).toStrictEqual(NEW_PROJECT_STATE)
-    expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs', change: 'old' } }, available)).toStrictEqual(NEW_PROJECT_STATE)
+  })
+
+  it('returns from a plan to Changes without carrying any document or filter into another project', () => {
+    for (const change of ['old', '2026-03-04-old']) {
+      const openspec = { tab: 'specs', change, artifact: 'tasks.md', requirement: 'r' } as const
+      const state = { ...dirty, view: 'changes', openspec } as const
+      expect(browserProjectState(state, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes' })
+      for (const caps of [null, { ...available, has_openspec: false }]) {
+        expect(browserProjectState(state, caps)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'needs-you' })
+      }
+    }
   })
 
   it('falls back to Needs you when the destination lacks the tool or detection fails', () => {

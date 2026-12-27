@@ -2250,6 +2250,7 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
     project_path: '/work/' + name, project_id: name, name, prefix: '', compatible: true, schema_message: '',
   }))
   const lists: string[] = []
+  const documents: string[] = []
   await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
   await page.route('**/api/**', route => {
     const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
@@ -2266,6 +2267,9 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
       case 'get_needs_you': return ok({ items: [], put_off: [], waiting_total: 0 })
       case 'list_replies': return ok({ items: [], unchecked: 0 })
       case 'web_city_overview': return ok({ name: project?.name, agents: [], providers: [], rigs: [] })
+      case 'read_change_artifact':
+        documents.push(path)
+        return ok('# Reserve a berth')
       case 'read_main_specs': return ok([])
       case 'list_change_summaries': return ok({ changes: project?.name === 'quay' ? planChanges : [], beads_error: null })
       case 'web_run_costs': return ok([{ driver: 'codex', change_name: planChanges[0].info.slug, input_tokens: 80, output_tokens: 20, turns: 2, cost_usd_estimate: 1.25 }])
@@ -2312,7 +2316,20 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
   await expect(page.getByRole('button', { name: /New change|Check all|OpenSpec tools|Import again/ })).toHaveCount(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   expect(lists).toEqual([])
+  await title.click()
+  const plan = page.getByRole('region', { name: 'Change documents' })
+  await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+  await choose('island')
+  await expect(page.getByText('No OpenSpec changes found')).toBeVisible()
+  expect(decodeURIComponent(page.url())).not.toContain('reserve-a-berth')
+  await page.goBack()
+  await expect(page.getByText('No OpenSpec changes found')).toBeVisible()
+  await choose('quay')
+  await title.click()
+  await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
   await choose('pier')
+  expect(documents.length).toBeGreaterThan(0)
+  expect(new Set(documents)).toEqual(new Set(['/work/quay']))
   const needs = page.getByRole('heading', { name: 'Needs you', exact: true })
   await expect(needs).toBeVisible()
   await choose('harbor')

@@ -59,3 +59,11 @@ Desktop and Web View SHALL share one selection path and reuse the indexed order 
 #### Scenario: Incomplete timestamps or custom sorting
 - **WHEN** a timestamp is unavailable or the caller sorts by another field
 - **THEN** the existing comparison rules still determine the order and the full result is available
+
+### Requirement: Switch from a document without loading the issue list
+Web View SHALL treat a plan as part of Changes for project switches and optional issue counts.
+
+#### Scenario: Switch projects while reading a plan
+- **WHEN** a reader or editor changes projects from an active or archived OpenSpec document
+- **THEN** Web View opens Changes if the destination has OpenSpec and Needs you otherwise
+- **AND** it clears the source document, filters and selected requirement without fetching that document or the full issue list from the destination
