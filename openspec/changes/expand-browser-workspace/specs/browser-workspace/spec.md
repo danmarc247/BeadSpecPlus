@@ -388,3 +388,7 @@ Costs SHALL distinguish pending, unavailable, stale and empty saved run data. Bo
 #### Scenario: Investigate a plan
 - **WHEN** a user searches saved costs by plan or driver
 - **THEN** only matching groups appear on bounded pages and project totals remain unchanged
+
+#### Scenario: Compare projects from Costs
+- **WHEN** a browser user chooses another project in Costs
+- **THEN** Costs stays open with the new project counters and a cleared search, without requesting the issue list

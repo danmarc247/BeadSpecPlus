@@ -53,3 +53,4 @@
 - [x] 2.47 Restrict HTTP coverage scans to registered projects and local files.
 - [x] 2.48 Draft a single linked issue from active plan documents and scenario gaps, protect saved drafts and search large plan lists.
 - [x] 2.49 Share searchable, paged saved run costs with active plan links and explicit loading, refresh and failure states. Limit browser metrics to available counters.
+- [x] 2.50 Keep Costs across browser project switches without carrying search or loading issues.

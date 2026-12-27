@@ -52,7 +52,7 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 ### Open a view without downloading all issues
 
-In the 0.7 preview, open **Needs you**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+In the 0.7 preview, open **Needs you**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
 
 In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Choose [Read plan](#read-a-plan) to open the documents without loading all the issues. Opening the linked epic takes you to the issue workspace.
 
@@ -122,7 +122,7 @@ In the 0.7 preview, tap the project name at the top. If two names match, check t
 
 With four or more projects, **Filter projects** searches every page by name, folder path or source. Tap a result or [use the arrow keys and Enter](./projects.md#switch-projects). The next time you open the picker, the filter is empty.
 
-To compare projects, start in **Needs you**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
+To compare projects, start in **Needs you**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 
@@ -161,7 +161,7 @@ In the 0.7 preview, expand **Missing a project?** on the start page if a folder 
 
 In the 0.7 preview, turn on advanced views and open **Costs**. On a phone, look under **More**. Readers and editors see the same counters. The totals cover BeadSpec+ runs saved for this project on the server. They exclude test runs, Gas City usage and personal coding-agent logs.
 
-Search for a plan name or a driver such as `codex`. Each row combines runs for one plan and driver. Results show the highest estimates first, 20 rows per page. Search leaves the project totals unchanged. Tap a linked plan name to read its documents. Dated archives and names without a matching active plan appear as plain text.
+Switch projects to compare totals. Costs stays open and clears the previous search. Search for a plan name or a driver such as `codex`. Each row combines runs for one plan and driver. Results show the highest estimates first, 20 rows per page. Search leaves the project totals unchanged. Tap a linked plan name to read its documents. Dated archives and names without a matching active plan appear as plain text.
 
 Choose **Refresh runs** to check for new data. If a refresh fails, a warning marks the previous results. Choose **Retry** to try again without losing your search. An empty view means the server returned no recorded usage.
 

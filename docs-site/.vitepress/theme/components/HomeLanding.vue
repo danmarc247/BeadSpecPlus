@@ -526,7 +526,7 @@ onBeforeUnmount(() => {
               </button>
               <figcaption>
                 <strong>Inspect saved runs</strong>
-                <span>Compare estimates and open the plan behind a charge.</span>
+                <span>Switch projects to compare estimates, then open a plan.</span>
               </figcaption>
             </figure>
           </div>

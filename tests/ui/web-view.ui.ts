@@ -1674,7 +1674,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   })
 })
 
-for (const view of ['needs-you', 'gascity', 'changes'] as const) {
+for (const view of ['needs-you', 'gascity', 'changes', 'costs'] as const) {
   test(`opening ${view} directly avoids hidden lists until requested`, { tag: '@phone' }, async ({ page, context, baseURL }) => {
     const origin = new URL(baseURL!).origin
     const unexpected = await guardOrigin(context, origin)
@@ -1693,6 +1693,7 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
         case 'get_needs_you': return ok({ items: [], put_off: [], waiting_total: 0 })
         case 'list_replies': return ok({ items: [], unchecked: 0 })
         case 'web_city_overview': return ok({ name: 'Harbor', agents: [], providers: [], rigs: [] })
+        case 'web_run_costs': return ok([])
         case 'read_main_specs': return ok([])
         case 'list_change_summaries': return ok({ changes: [], beads_error: null })
         case 'list_tasks':
@@ -1707,6 +1708,7 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
     await expect(page.getByTestId('project-permission-pill')).toBeVisible()
     if (view === 'changes') await expect(page.getByText('No specs yet')).toBeVisible()
     if (view === 'gascity') await expect(page.getByRole('heading', { name: 'Gas City · Harbor' })).toBeVisible()
+    if (view === 'costs') await expect(page.getByText('No cost or token usage recorded yet')).toBeVisible()
     if (view === 'needs-you') await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
     expect(lists).toBe(0)
     // The Needs you badge shares plan summaries. The Changes panel stays unmounted until first use.
@@ -1829,6 +1831,12 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
   await expect(needs).toBeVisible()
   await page.goBack()
   await expect(needs).toBeVisible()
+  await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'costs' })))
+  const search = page.getByRole('searchbox', { name: 'Search plans or drivers' })
+  await search.fill('old search')
+  await choose('quay')
+  await expect(search).toHaveValue('')
+  await expect(page.getByRole('button', { name: 'Open plan reserve-a-berth' })).toBeVisible()
   expect(lists).toEqual([])
   expect(unexpected).toEqual([])
 })
