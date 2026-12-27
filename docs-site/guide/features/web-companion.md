@@ -137,13 +137,14 @@ To compare the issue with a task, choose **Check task status** in the issue’s 
 
 You can also use **Find task** in an open checklist. **Back** returns to the previous selection or issue. A bookmark records the line number, so it may point to different work after someone edits the file. If the line no longer contains a task, use **Find task** again.
 
-If the project uses Beads, choose **Linked issues**. The list includes every issue with the plan’s `openspec:<slug>` label, including the epic if it carries that label. Archived plans use the name without the archive date. Search by title, ID or assignee, or select **Hide closed** to see unfinished work.
+If the project uses Beads, choose **Linked issues**. The list includes every issue with the plan’s `openspec:<slug>` label, including the epic if it carries that label. Archived plans use the name without the archive date.
+Open **All statuses** to see how many issues have each status. Pick a status or **Hide closed**, then search by title, ID or assignee. The matching count changes as you type. The closed total and the counts in the menu still cover the whole plan, including issues with custom statuses. **Reset** clears both filters. These counts describe Beads issues. The checklist in the plan tracks separate work.
 
 Tap a title to read its description. **Done** returns to the document. **Open issue** takes you to the issue workspace, where the full list can load. Your link and the project’s permissions still determine what you can edit.
 
 | Changes | Proposal | Linked issues |
 |---|---|---|
-| ![Quay change cards with separate plan and issue progress](../../public/screenshots/mobile-changes.webp) | ![The reservation proposal with design, tasks and spec buttons above it](../../public/screenshots/mobile-plan.webp) | ![Linked issues with a booking description expanded](../../public/screenshots/mobile-plan-issues.webp) |
+| ![Quay change cards with separate plan and issue progress](../../public/screenshots/mobile-changes.webp) | ![The reservation proposal with design, tasks and spec buttons above it](../../public/screenshots/mobile-plan.webp) | ![Status filter, closed count and an expanded booking issue](../../public/screenshots/mobile-plan-issues.webp) |
 
 Reader and editor links both give read-only access to these files. The server reads one UTF-8 Markdown file at a time, up to 8 MiB, from an active or archived change under the approved project’s local `openspec/changes/` directory. It supports `proposal.md`, `design.md`, `tasks.md`, Markdown task files below `tasks/` and `specs/<capability>/spec.md`. Linked files and folders are excluded.
 

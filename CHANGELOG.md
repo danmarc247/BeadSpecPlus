@@ -5,6 +5,8 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Filter **Linked issues** by status on desktop and in Web View. The menu shows counts for the whole plan. **Reset** clears both search and status.
+- Fixed overlapping plan issue previews on phones and missing or duplicate children in desktop **Epic Progress**.
 - Review checked issues in lists and Board on desktop and in Web View. Search by ID, title or assignee, show only hidden issues and confirm which checkmarks to remove.
 - Copy checked issue IDs or BeadSpec+ references from Web View lists and the Board. The toolbar counts hidden selections and lets you deselect them. Browser action menus show only available actions.
 - On narrow Web View screens, open the project picker and tap **Issue counts** to load totals. Tap a status or OpenSpec paused to see matching issues in All.
