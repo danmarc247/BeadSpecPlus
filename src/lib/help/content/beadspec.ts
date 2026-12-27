@@ -274,13 +274,13 @@ Compare cost per completed issue, spending on blocked work and prompt cache reus
       kind: 'explain',
       title: 'Open BeadSpec+ in a browser',
       text: {
-        manager: `Open the private link from the person running BeadSpec+ to view projects in your browser. With a reader link, tap an issue ID to copy a reference or tap **View only** for access details. You can read the status, priority and assignee without opening a menu. Keep the link private because it contains your access key.
+        manager: `Open your BeadSpec+ link in a browser. Keep it private because it contains your access key. Tap **View only** for access details or an issue ID to copy a reference.
 
-With an editor link you can create issues, change their status, priority, assignee or labels, edit titles and descriptions, comment and answer questions in **Needs you**. You can also resume work and close finished parents. The host chooses which projects you can edit.
+An editor link lets you create issues, change status, priority, assignee and labels, edit titles and descriptions, comment and answer questions in **Needs you**. You can also resume work and close finished parents. The host chooses which projects you can edit.
 
-Tap the title to edit it. Choose **Save** or **Cancel**. If someone changed the description, **Merge by hand** lets you finish later. Leaving the issue keeps the merge on this device until you save it.
+Tap a title to edit it. Choose **Save** or **Cancel**. If someone changed the description, **Merge by hand** keeps your draft on this device until you save it.
 
-On a phone, tap **More → Search issues and actions**. When you open an issue from a list, use your browser’s **Back** button to return to your place and **Forward** to reopen it.`,
+On a phone, tap **More → Search issues and actions**. Browser **Back** returns to your place in the list. **Forward** reopens the issue.`,
         developer: `Start **Web View** in **Settings > Environments & Web View** or run \`beadspec --server --port 7788 --project /path/to/repo\`. Use \`--projects-in\` to discover projects in a directory. The server listens on \`127.0.0.1\`. For remote access, use SSH port forwarding or Tailscale Serve.
 
 Reader links are read-only. Pair \`--write-project\` with \`--write-token-file\` for a separate editor link. Editors can create and update individual issues, comment, answer questions and resume work in **Needs you**. Agent approvals require access to the city root. Keep both links private.
