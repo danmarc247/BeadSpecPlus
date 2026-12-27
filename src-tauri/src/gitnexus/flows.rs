@@ -187,7 +187,20 @@ impl Gitnexus {
             "--",
         ];
         args.extend(&files);
-        let output = if let Some(wsl) = self.repo.wsl.as_ref() {
+        let output = if let Some(ssh) = self.repo.ssh.as_ref() {
+            let mut command = vec!["git", "--literal-pathspecs"];
+            command.extend_from_slice(&args);
+            let output = ssh
+                .run_truncating(&command, GIT_LOG_LIMIT)
+                .await
+                .map_err(|error| {
+                    GitnexusError::other(format!("git log over SSH failed: {error}"))
+                })?;
+            if output.truncated {
+                return Err(GitnexusError::other("git log returned too much text."));
+            }
+            output
+        } else if let Some(wsl) = self.repo.wsl.as_ref() {
             let mut command = vec!["git"];
             command.extend_from_slice(&args);
             wsl.run_with_options(

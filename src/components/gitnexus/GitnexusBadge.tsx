@@ -81,7 +81,7 @@ export function GitnexusBadge() {
             </p>
           )}
           {status.indexed_at && (
-            <p className="text-xs text-(--color-fg-subtle)">Uncommitted edits are not counted.</p>
+            <p className="text-xs text-(--color-fg-subtle)">Edits made after the last update are not counted.</p>
           )}
         </div>
         <AnalyzeButton

@@ -8,6 +8,7 @@ import type { ViewFilters } from '../../lib/view-filters'
 import { NoMatches } from '../filters/NoMatches'
 import { ViewFilterBar } from '../filters/ViewFilterBar'
 import { GitnexusProblem } from '../gitnexus/GitnexusSetup'
+import { MissedCallers } from '../gitnexus/MissedCallers'
 import { PathActions, sourceLocation } from '../gitnexus/PathActions'
 import { SymbolRow } from '../gitnexus/SymbolRow'
 import { Button } from '../ui/Button'
@@ -94,6 +95,7 @@ export function SymbolPage({ project, status, symbolId }: {
               <PathActions root={status.repo_root} file={query.data.symbol.file} line={query.data.start_line} />
             )}
           </header>
+          <MissedCallers reasons={query.data.missed} />
 
           {allRefs.length > 0 && (
             <ViewFilterBar view={view} className="rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-2" />

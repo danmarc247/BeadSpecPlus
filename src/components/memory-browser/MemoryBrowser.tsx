@@ -69,7 +69,6 @@ function Notes({ project }: { project: string }) {
   const [selected, setSelected] = useState<NoteRow | null>(null)
   const [storeOpen, setStoreOpen] = useState(false)
   const gitViews = useGitViews()
-  const { allTasks } = useTasks()
   const unsupported = place === 'project' && isSshProject(project)
   const query = useQuery({
     queryKey: listKey(project, place),
@@ -77,6 +76,7 @@ function Notes({ project }: { project: string }) {
     enabled: !unsupported,
     retry: false,
   })
+  const { allTasks } = useTasks(!!query.data?.length)
   // The list comes first. Reading all texts takes longer, and the list works without them.
   const lines = useQuery({
     queryKey: ['ruflo-memory', 'first-lines', project, place],

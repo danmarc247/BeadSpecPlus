@@ -12,7 +12,7 @@ for (const [name, viewport] of Object.entries(SIZES)) {
     await openDemo()
     await openView(page, 'Gas City')
     await openTab(page, 'Remote cities')
-    await page.getByRole('button', { name: 'Saved contexts' }).click()
+    await page.getByRole('button', { name: 'Show saved cities' }).click()
     await page.getByLabel('Sign-in').selectOption('Credential command')
     await page.getByLabel('Set certificate, server name or time limit').check()
     expect(await pastTheEdge(page)).toBe(0)

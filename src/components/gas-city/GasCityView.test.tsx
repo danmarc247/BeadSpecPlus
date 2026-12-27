@@ -290,7 +290,7 @@ describe('other situations', () => {
     expect(text()).toContain('You have no city yet')
     expect(findButton('Create a city…')).toBeTruthy()
     expect(findButton('Add an existing city…')).toBeTruthy()
-    expect(text()).toContain('Register open project')
+    expect(text()).toContain('Add a project…')
   })
 
   it.each([

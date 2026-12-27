@@ -68,6 +68,10 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 
 ### Fixed
 - Opening an issue list on a phone no longer starts a Git checkout request for the hidden desktop pane.
+- The daily spend cap of Gas City now works in every view while BeadSpec+ is open, not only on the Overview tab. If pausing a city fails, BeadSpec+ says so and tries again every minute.
+- A message under **Needs you** in Gas City opens that message instead of the newest one. Questions and stuck agents have a button that leads to the session.
+- GitNexus results say "at least" and give the reason when GitNexus could not follow every caller. **Find issues** in a code flow works for SSH projects.
+- **Clean up** shows finished changes in pages of 20 on the desktop. The selection is kept from page to page.
 - Leaving an issue no longer submits an unfinished merge or an untouched restored draft. Readers see the stored fields. On phones, scroll past the header to compare versions and use the title buttons to save, retry or cancel.
 - On phones, browser Back restores the last search even when you open an issue immediately after typing.
 - If a project changes between dependency reads, the graph keeps the previous results and offers a retry.

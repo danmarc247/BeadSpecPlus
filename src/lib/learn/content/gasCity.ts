@@ -85,8 +85,8 @@ export const gasCity: Introduction = {
       id: 'cost',
       title: 'What it costs, and how to stop it',
       text: {
-        manager: 'Gas City is free, but the AI models that its agents use cost money. **Usage** shows an estimate, here 14.20 dollars in 24 hours. It is not a bill, and it does not limit the cost. A limit has to be set with the provider of the model.',
-        developer: 'Gas City is free, but the models that its agents use cost money. **Usage** shows an estimate, here $14.20 in 24 hours. It is not a bill, and it does not limit the cost. Set a limit with the provider of the model.',
+        manager: 'Gas City is free, but the AI models that its agents use cost money. **Usage** shows an estimate, here 14.20 dollars in 24 hours. It is not a bill. BeadSpec+ can pause the city at a daily amount, but running agents can still cost money. So also set a limit with the provider of the model.',
+        developer: 'Gas City is free, but the models that its agents use cost money. **Usage** shows an estimate, here $14.20 in 24 hours. It is not a bill. BeadSpec+ can pause the city at a daily amount (**Set cap**), but running agents can still cost money. So also set a limit with the provider of the model.',
       },
       task: 'Select **Commands** at the top, and look for the one that stops the city.',
       done: {

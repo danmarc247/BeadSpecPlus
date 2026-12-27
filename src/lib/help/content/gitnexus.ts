@@ -30,7 +30,7 @@ export const GITNEXUS_HELP = {
       id: 'gitnexus.index',
       kind: 'explain',
       title: 'What is the code index?',
-      text: `The index is the map, stored as a database. It describes the code at one commit. After new commits it is out of date until you update it, and edits you have not committed are not counted.
+      text: `The index is the map, stored as a database. It describes the code at one commit. After new commits it is out of date until you update it. Edits made after the last update are not counted either.
 
 It is in \`.gitnexus/\` in your project. Git ignores that folder. The index also holds copies of your source text, so treat it like the source itself. GitNexus keeps a list of indexed projects in \`.gitnexus\` in your home folder.`,
       keywords: ['database', 'out of date', 'stale', 'up to date', 'behind', '.gitnexus', 'storage', 'privacy'],
@@ -167,8 +167,8 @@ To remove the program, use **Uninstall** in Settings > Tools & Updates.`,
       title: 'GitNexus with WSL and SSH projects',
       text: `**WSL:** it works. GitNexus has to be installed inside WSL, where the project is, and the setup page does that. A copy in Windows is not used.
 
-**SSH:** it is not available. BeadSpec+ reads the index on this computer only. Clone the project here to see its flows.`,
-      keywords: ['windows', 'linux', 'ubuntu', 'remote', 'server', 'not available for ssh projects'],
+**SSH:** it works too. GitNexus has to be installed on the other computer, where the project is. The index is made and kept there.`,
+      keywords: ['windows', 'linux', 'ubuntu', 'remote', 'server', 'ssh'],
       related: ['gitnexus.setup', 'beadspec.projects'],
     },
   ],

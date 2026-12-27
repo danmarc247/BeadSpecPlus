@@ -85,7 +85,7 @@ export function SetupPage({ tool, title, topic, project, tab, where, notice, chi
           <Section title="Set it up">
             {where && (
               <p className="text-sm text-(--color-fg-muted)">
-                {role === 'manager' ? `These steps happen ${where}. The later ones are usually done by a developer.` : `Run the commands in a terminal ${where}.`}
+                {role === 'manager' ? `These steps happen ${where}. The later ones are usually done by a developer.` : `Use the buttons, or run the commands in a terminal ${where}.`}
               </p>
             )}
             <ol className="flex flex-col gap-5 rounded-lg bg-(--color-surface) p-5 shadow-(--shadow-panel)">{children}</ol>

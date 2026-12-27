@@ -49,6 +49,8 @@ pub struct ImpactDirection {
     pub risk_note: Option<String>,
     /// Part of the analysis failed, so the numbers are a lower bound.
     pub partial: bool,
+    /// Why callers are missing, in the words of GitNexus. With a reason, the numbers are a lower bound.
+    pub missed: Vec<String>,
     pub depths: Vec<ImpactDepth>,
     pub flows: Vec<ImpactFlowGroup>,
     pub areas: Vec<ImpactArea>,
@@ -87,6 +89,8 @@ struct RawImpact {
     risk_note: Option<String>,
     #[serde(default)]
     partial: bool,
+    #[serde(default)]
+    boundaries: Vec<String>,
     #[serde(default)]
     by_depth_counts: BTreeMap<u32, u32>,
     #[serde(default)]
@@ -165,6 +169,7 @@ impl From<RawImpact> for ImpactDirection {
             },
             risk_note: raw.risk_note,
             partial: raw.partial,
+            missed: raw.boundaries,
             depths: counts
                 .into_iter()
                 .map(|(depth, total)| ImpactDepth {

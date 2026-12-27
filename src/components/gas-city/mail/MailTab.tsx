@@ -2,6 +2,7 @@ import { Inspect, Operations } from '../operations/Operations'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { CityMail, MailRow } from '../../../bindings'
+import { useAppState } from '../../../contexts/HashStateContext'
 import { useViewFilters } from '../../../hooks/useViewFilters'
 import type { ViewFilters } from '../../../lib/view-filters'
 import { cn } from '../../../lib/cn'
@@ -33,6 +34,10 @@ export function MailTab() {
   )
 }
 
+const together = (messages: MailRow[]) =>
+  groupRepeated(messages, ({ from, to, subject, created_at, bead }) => ({ between: [from, to], subject, at: created_at, id: bead.id }))
+const holds = (id: string | undefined) => ({ newest, earlier }: Repeated<MailRow>) => [newest, ...earlier].some(({ bead }) => bead.id === id)
+
 const person = (name: string) => name === 'human' ? 'you' : name
 
 const mailFilters: ViewFilters<MailRow> = {
@@ -61,14 +66,16 @@ function Mailbox({ data }: { data: CityMail }) {
   const place = useCityPlace()
   const client = useQueryClient()
   const [isWriting, setWriting] = useState(false)
-  const [box, setBox] = useState<'yours' | 'agents'>('yours')
-  const [selectedKey, select] = useState<string | null>(null)
+  const { state: { gasCityMail: openId }, setState } = useAppState()
+  const select = (id: string | undefined) => setState({ gasCityMail: id })
   const [picked, setPicked] = useState<ReadonlySet<string> | null>(null)
+  const [box, setBox] = useState<'yours' | 'agents'>(() => data.messages.some(({ bead, for_you }) => bead.id === openId && !for_you) ? 'agents' : 'yours')
   const inBox = useMemo(() => data.messages.filter(message => message.for_you === (box === 'yours')), [data.messages, box])
   const view = useViewFilters('gas-city-mail', mailFilters, inBox)
   const found = view.rows
-  const groups = groupRepeated(found, ({ from, to, subject, created_at, bead }) => ({ between: [from, to], subject, at: created_at, id: bead.id }))
-  const selected: Repeated<MailRow> | undefined = groups.find(group => group.key === selectedKey) ?? groups[0]
+  const groups = together(found)
+  // A link can lead to a message that the filters hide.
+  const selected: Repeated<MailRow> | undefined = groups.find(holds(openId)) ?? together(inBox).find(holds(openId)) ?? groups[0]
   const canArchive = canChange && box === 'yours'
   const ids = picked ? groups.filter(group => picked.has(group.key)).flatMap(({ newest, earlier }) => [newest, ...earlier].map(({ bead }) => bead.id)) : []
   const unreadIds = data.messages.filter(message => !message.read && ids.includes(message.bead.id))
@@ -87,7 +94,7 @@ function Mailbox({ data }: { data: CityMail }) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div role="group" aria-label="Mailbox" className="flex flex-wrap gap-1">
           {(data.only_yours ? boxes.slice(0, 1) : boxes).map(({ id, label }) => (
-            <Button key={id} size="sm" variant={box === id ? 'secondary' : 'ghost'} aria-pressed={box === id} onClick={() => { setBox(id); select(null); setPicked(null) }}>{label}</Button>
+            <Button key={id} size="sm" variant={box === id ? 'secondary' : 'ghost'} aria-pressed={box === id} onClick={() => { setBox(id); select(undefined); setPicked(null) }}>{label}</Button>
           ))}
         </div>
         <div className="flex items-center justify-end gap-2">
@@ -126,7 +133,7 @@ function Mailbox({ data }: { data: CityMail }) {
               {groups.map(group => (
                 <li key={group.key} className={cn(picked && 'flex items-start')}>
                   {picked && canArchive && <input type="checkbox" aria-label={`Select ${group.newest.subject}`} checked={picked.has(group.key)} onChange={() => toggle(group.key)} className="ml-3 mr-1 mt-3.5 h-4 w-4 shrink-0 accent-(--color-accent)" />}
-                  <div className="min-w-0 flex-1"><MessageRow group={group} selected={group === selected} onSelect={() => select(group.key)} /></div>
+                  <div className="min-w-0 flex-1"><MessageRow group={group} selected={group.key === selected.key} onSelect={() => select(group.newest.bead.id)} /></div>
                 </li>
               ))}
             </ul>

@@ -100,6 +100,7 @@ function impactOf(id: string, next: (id: string) => string[]): ImpactDirection {
       ? 'No callers resolved. Absence of edges is not evidence the symbol is unused. Confirm with a text search before treating the change as safe.'
       : null,
     partial: false,
+    missed: [],
     depths,
     flows: total === 0 ? [] : [...entries].map(([entry, flow_count]) => {
       const { name, file } = refOf(byId.get(entry)!)
@@ -197,7 +198,7 @@ export function createGitnexusHandlers(option: DemoOptions['gitnexus'], analyzeM
       const row = byId.get(symbolId) ?? missing(`Symbol '${symbolId}' not found`)
       return {
         symbol: refOf(row), start_line: row[2], end_line: row[2] + 18,
-        callers: refs(callersOf(symbolId)), callers_incomplete: false,
+        callers: refs(callersOf(symbolId)), callers_incomplete: false, missed: [],
         callees: refs(calleesOf(symbolId)), callees_incomplete: false,
         flows: FLOWS.flatMap(({ id, name, steps }) => {
           const step = steps.indexOf(row) + 1

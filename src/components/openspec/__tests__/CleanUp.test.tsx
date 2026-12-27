@@ -79,6 +79,17 @@ describe('CleanUp', () => {
     expect(host.textContent).toContain('Finished changes (1)')
   })
 
+  it('shows many finished changes in pages and keeps the selection between them', async () => {
+    const { host } = await open({ changes: Array.from({ length: 300 }, (_, i) => finished(`done-${String(i).padStart(3, '0')}`)) })
+    const boxes = () => [...host.querySelectorAll<HTMLInputElement>('li input[type=checkbox]')]
+    expect(host.textContent).toContain('Finished changes (300)')
+    expect(boxes()).toHaveLength(20)
+    await click(boxes()[0])
+    await click(button('Next'))
+    await click(boxes()[0])
+    expect(button('Archive 2 changes…')).toBeDefined()
+  })
+
   it('leaves out a change that OpenSpec refuses', async () => {
     const { archived } = await open({ changes: [finished('a'), finished('b')], refuse: 'a' })
     await click(box('Select all changes'))

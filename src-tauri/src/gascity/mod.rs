@@ -1301,6 +1301,7 @@ fn stuck(input: StuckInput<'_>) -> Vec<AttentionItem> {
         let agent = claim.agent_name.as_deref().unwrap_or(&claim.assignee);
         stuck.push(AttentionItem {
             bead: Some(claim.bead.clone()),
+            target: Some(claim.assignee.clone()),
             ..item(
                 AttentionKind::Claim,
                 format!("{agent} is not getting started"),

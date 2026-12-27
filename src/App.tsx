@@ -38,6 +38,7 @@ const WebCompanionBridge = onDemand(async () => (await import('./components/WebC
   { prefetch: false })
 
 const UpdateWatcher = onDemand(async () => (await import('./components/tools/UpdateWatcher')).UpdateWatcher)
+const SpendCapWatcher = onDemand(async () => (await import('./components/gas-city/SpendCapWatcher')).SpendCapWatcher)
 const CommandPalette = onDemand(async () => (await import('./components/CommandPalette')).CommandPalette,
   { useWanted: () => usePalette(state => state.open) })
 const ChangeDialog = onDemand(async () => (await import('./components/actions/ChangeDialog')).ChangeDialog,
@@ -114,6 +115,7 @@ function Workspace({ bar }: { bar?: ReactNode }) {
             </div>
             <FinishedWorkNotifier />
             <UpdateWatcher />
+            <SpendCapWatcher />
             <ToastContainer />
             <ErrorBoundary>
               <CommandPalette />

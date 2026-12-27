@@ -16,7 +16,7 @@ export interface CityContextValue {
   project: GasCityContext | null
   consent: Consent
   allow: (consent: Consent) => void
-  openTab: (tab: string) => void
+  openTab: (tab: string, mail?: string) => void
 }
 
 export const CityContext = createContext<CityContextValue | null>(null)

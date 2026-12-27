@@ -277,7 +277,7 @@ export function createGasCityHandlers(option: DemoOptions['gascity'], packs: Dem
     }]
   }
   const stuck = (): AttentionItem[] => [...notPickedUp(), ...working().filter(item => item.assignee === 'harbor/coder-2').map((item): AttentionItem => ({
-    kind: 'claim', worker: null, title: `${item.assignee} is not getting started`, at: minutesAgo(34), target: null, bead: item.bead,
+    kind: 'claim', worker: null, title: `${item.assignee} is not getting started`, at: minutesAgo(34), target: 'pc-harbor-coder-2', bead: item.bead,
     detail: 'It claimed this bead, then did nothing. Gas City restarts it.',
   }))]
   const runs = (): RunRow[] => live

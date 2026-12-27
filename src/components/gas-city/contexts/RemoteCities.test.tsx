@@ -19,7 +19,7 @@ describe('remote Gas City contexts', () => {
     })
     await renderApp(<RemoteCities />)
     expect(calls).toEqual([])
-    await click(button('Saved contexts'))
+    await click(button('Show saved cities'))
     expect(calls.map(call => call.command)).toEqual(['list_remote_cities'])
     await click(button('Check status'))
     expect(calls[1].args).toEqual({ key: context.key })
@@ -41,7 +41,7 @@ describe('remote Gas City contexts', () => {
       read_remote_city: () => status,
     })
     await renderApp(<RemoteCities />)
-    await click(button('Saved contexts'))
+    await click(button('Show saved cities'))
     const blocked = document.querySelector('[aria-label="unavailable"]')!
     expect(blocked.textContent).toContain('proxy_url')
     expect(blocked.textContent).not.toContain('Check status')
@@ -58,7 +58,7 @@ it('requires explicit approval for each credential operation and avoids automati
     access_remote_city: ({ paused }) => paused === null ? status : null,
   })
   await renderApp(<RemoteCities />)
-  await click(button('Saved contexts'))
+  await click(button('Show saved cities'))
   await click(button('Check status'))
   expect(document.querySelector('[role=dialog]')?.textContent).toContain('/opt/credential')
   await click(button('Cancel'))
@@ -82,7 +82,7 @@ it('requests a grant only for the confirmed write', async () => {
     access_remote_city: () => null,
   })
   await renderApp(<RemoteCities />)
-  await click(button('Saved contexts'))
+  await click(button('Show saved cities'))
   await click(button('Check status'))
   await click(button('Pause remote city…'))
   expect(calls.some(c => c.command === 'access_remote_city')).toBe(false)
@@ -98,7 +98,7 @@ describe('the list of contexts', () => {
   it('adds a context with only the fields for its sign-in', async () => {
     const calls = mockCommands({ ...handlers, list_remote_cities: () => [] })
     await renderApp(<RemoteCities />)
-    await click(button('Saved contexts'))
+    await click(button('Show saved cities'))
     await click(button('Add a remote city…'))
     await settle()
     expect([...dialog()!.querySelectorAll('label')].map(label => label.textContent)).toEqual(['Name', 'City', 'Url (needed)'])
@@ -127,7 +127,7 @@ describe('the list of contexts', () => {
   it('changes the default and removes a context, after a question', async () => {
     const calls = mockCommands({ ...handlers, list_remote_cities: () => [context, { ...context, key: 'b', name: 'spare', default: true, insecure: true }] })
     await renderApp(<RemoteCities />)
-    await click(button('Saved contexts'))
+    await click(button('Show saved cities'))
     const spare = document.querySelector('[aria-label="spare"]')!
     expect(spare.textContent).toContain('Default')
     expect(spare.textContent).toContain('Certificate not checked')

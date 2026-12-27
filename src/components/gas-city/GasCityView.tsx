@@ -102,7 +102,7 @@ function DesktopCity() {
     return (
       <div data-tour="gas-city" className="@container flex h-full flex-col">
         {list.data.problems.length > 0 && <div className="p-5 pb-0"><Problems title="BeadSpec+ could not read the list of cities." problems={list.data.problems} /></div>}
-        <div className="min-h-0 flex-1"><SetupGuide gc={list.data.gc} unsure={list.data.problems.length > 0} more={<><RemoteCities /><PacksLink onOpen={() => setState({ gasCityTab: 'packs', gasCityPack: undefined })} /><p className="mb-8 text-sm">{list.data.gc.found && <><Button variant="link" onClick={() => setState({ gasCityTab: 'computer' })}>Background service, accounts and usage reports</Button><br /></>}<Button variant="link" onClick={() => setState({ gasCityTab: 'commands' })}>All commands of Gas City</Button></p><AboutTab /></>} /></div>
+        <div className="min-h-0 flex-1"><SetupGuide gc={list.data.gc} unsure={list.data.problems.length > 0} more={<div className="space-y-(--space-section)"><RemoteCities /><PacksLink onOpen={() => setState({ gasCityTab: 'packs', gasCityPack: undefined })} /><p className="text-sm">{list.data.gc.found && <><Button variant="link" onClick={() => setState({ gasCityTab: 'computer' })}>Background service, accounts and usage reports</Button><br /></>}<Button variant="link" onClick={() => setState({ gasCityTab: 'commands' })}>All commands of Gas City</Button></p><AboutTab /></div>} /></div>
       </div>
     )
   }
@@ -112,7 +112,7 @@ function DesktopCity() {
 
 function PacksLink({ onOpen }: { onOpen: () => void }) {
   return (
-    <section aria-label="Packs" className="mb-8 flex flex-wrap items-center justify-between gap-3 rounded-lg bg-(--color-surface) p-4 shadow-(--shadow-panel)">
+    <section aria-label="Packs" className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-(--color-surface) p-4 shadow-(--shadow-panel)">
       <p className="max-w-2xl text-sm text-(--color-fg-muted)"><strong className="font-medium text-(--color-fg)">Packs</strong> are ready-made teams, recipes and connections for a city, for example to Slack or GitHub.</p>
       <Button size="sm" leadingIcon={<Icon name="Package" size="sm" />} onClick={onOpen}>Look at the packs</Button>
     </section>
@@ -137,7 +137,7 @@ function City({ city, list, project, updatedAt }: { city: CitySummary; list: Gas
   // It covered a city that was off. When it stops again, the databases would too.
   if (city.state === 'running' && consent !== 'none') allow('none')
   const dashboardUrl = list.supervisor.dashboard_url
-  const openTab = (tab: string) => setState({ gasCityTab: tab, gasCityPack: undefined })
+  const openTab = (tab: string, mail?: string) => setState({ gasCityTab: tab, gasCityPack: undefined, gasCityMail: mail })
   const chat = useChatSettings(settings => settings.enabled)
   const tabs = useMemo(() => CITY_TABS.filter(tab => !tab.chat || chat), [chat])
   const active = tabs.find(tab => tab.id === state.gasCityTab) ?? tabs[0]
@@ -145,7 +145,7 @@ function City({ city, list, project, updatedAt }: { city: CitySummary; list: Gas
   return (
     <CityContext.Provider value={{ city, gc: list.gc, dashboardUrl, project, consent, allow, openTab }}>
       <CityControls>
-        <Tabs.Root value={active.id} onValueChange={openTab} data-tour="gas-city" className="@container flex h-full flex-col overflow-hidden">
+        <Tabs.Root value={active.id} onValueChange={tab => openTab(tab)} data-tour="gas-city" className="@container flex h-full flex-col overflow-hidden">
           <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-(--space-page-x) pt-(--space-page-y)">
             <div className="min-w-0">
               <div className="flex min-w-0 items-center gap-2.5">
@@ -168,7 +168,7 @@ function City({ city, list, project, updatedAt }: { city: CitySummary; list: Gas
               )}
             </div>
           </header>
-          <OverflowTabs label="Gas City" tabs={tabs} active={active.id} onOpen={openTab} tour="gas-city-tab" className="mt-2 shrink-0 px-[calc(var(--space-page-x)-0.625rem)]" />
+          <OverflowTabs label="Gas City" tabs={tabs} active={active.id} onOpen={tab => openTab(tab)} tour="gas-city-tab" className="mt-2 shrink-0 px-[calc(var(--space-page-x)-0.625rem)]" />
           {tabs.map(({ id, Component }) => (
             <Tabs.Content key={id} value={id} data-tour={`gas-city-${id}`} className="min-h-0 flex-1 overflow-y-auto">
               <div className={cn('space-y-4 px-(--space-page-x) py-(--space-page-y)', id === 'overview' ? 'max-w-(--container-ultra)' : 'max-w-6xl')}>

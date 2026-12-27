@@ -106,7 +106,7 @@
         },
         "detail": "It claimed this bead, then did nothing. Gas City restarts it.",
         "kind": "claim",
-        "target": null,
+        "target": "worker-dc-wisp-ola",
         "title": "alpha/worker-1 is not getting started",
         "worker": null
       },
@@ -189,7 +189,7 @@
         },
         "detail": "It claimed this bead, then did nothing. Gas City restarts it.",
         "kind": "claim",
-        "target": null,
+        "target": "worker-dc-wisp-ola",
         "title": "alpha/worker-1 is not getting started",
         "worker": null
       },

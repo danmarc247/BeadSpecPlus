@@ -54,22 +54,25 @@ export function evaluateBudget(
   }
 }
 
-/** Returns true when auto-suspend should fire once for this city today. */
+/** Returns true when auto-suspend should fire for this city. Who resumes it is not overruled until the next day or another cap. */
 export function shouldAutoSuspend(
   cityPath: string,
   status: BudgetStatus,
   autoSuspend: boolean,
   paused: boolean,
   lastSuspendedDate: Record<string, string>,
-  todayKey: string,
+  key: string,
 ): boolean {
-  if (!cityPath || !todayKey) return false
+  if (!cityPath || !key) return false
   if (status !== 'exceeded') return false
   if (!autoSuspend || paused) return false
-  return lastSuspendedDate[cityPath] !== todayKey
+  return lastSuspendedDate[cityPath] !== key
 }
 
-/** Local calendar date key (YYYY-MM-DD) used to cap auto-suspend to once per city per day. */
+/** What a city is suspended for once: this day and this cap. */
+export const capKey = (dailyBudgetUsd: number, now?: Date) => `${todayDateKey(now)} ${dailyBudgetUsd}`
+
+/** Local calendar date key (YYYY-MM-DD). */
 export function todayDateKey(now: Date = new Date()): string {
   const year = now.getFullYear()
   const month = String(now.getMonth() + 1).padStart(2, '0')

@@ -61,6 +61,17 @@ describe('ImpactPanel', () => {
     expect(host.textContent).toContain('finished only part of this analysis')
   })
 
+  it('shows a minimum and the reason when GitNexus could not follow every call', async () => {
+    const reason = 'BerthStore is an Interface with 2 implementations; callers that bind via the Interface are not traced.'
+    const { host } = await renderPanel(() => ({ ...found, upstream: { ...found.upstream, missed: [reason] } }))
+    await search(found.symbol.name)
+
+    expect(host.textContent).toContain(`Used by (at least ${found.upstream.total})`)
+    expect(host.textContent).toContain('There can be more callers')
+    expect(host.textContent).toContain(reason)
+    expect(host.textContent).toContain(`Uses (${found.downstream.total})`)
+  })
+
   it('never reads missing callers as proof that nothing calls the symbol', async () => {
     const unknown = fixture<Found>('impact-unknown-risk')
     const { host } = await renderPanel(() => unknown)

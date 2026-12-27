@@ -215,7 +215,7 @@ test.describe('BeadSpec+ real-UI E2E use cases & promotional recordings', () => 
     await capInput.fill('4')
     await pause(page, 900)
 
-    const autoSuspend = guardrail.getByRole('switch', { name: 'Auto-suspend city when daily cap is reached' })
+    const autoSuspend = guardrail.getByRole('switch', { name: 'Pause a city when it reaches the daily cap' })
     await calmClick(page, autoSuspend, 1000)
     await expect(autoSuspend).toHaveAttribute('aria-checked', 'true')
 

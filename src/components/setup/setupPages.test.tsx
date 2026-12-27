@@ -32,7 +32,7 @@ const open = (hash: object, more: Partial<AppOptions> = {}) => renderApp({ hash,
 
 const VIEWS = [
   ['changes', 'OpenSpec is not set up in this project', 'npm install -g @fission-ai/openspec@latest', 'openspec init /projects/harbor'],
-  ['gascity', 'Gas City is not installed', 'brew install gascity', 'Register open project'],
+  ['gascity', 'Gas City is not installed', 'brew install gascity', 'Add a project…'],
   ['processes', 'GitNexus is not installed', 'npm install -g gitnexus@latest', 'Index this project'],
   ['memory', 'Ruflo is not installed', 'npm install -g ruflo@latest', 'ruflo memory store'],
   ['all', 'Beads is not set up in this project', 'brew install beads', 'Set up Beads'],

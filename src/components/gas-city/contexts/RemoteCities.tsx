@@ -34,9 +34,10 @@ export function RemoteCities() {
   })
   return (
     <Panel title="Remote cities" icon="Globe" aside={<Button size="sm" onClick={() => setOpen(!open)} aria-expanded={open}>
-      {open ? 'Hide contexts' : 'Saved contexts'}
+      {open ? 'Hide saved cities' : 'Show saved cities'}
     </Button>}>
-      {open && <div className="space-y-3 p-4 text-sm">
+      <p className="px-4 pb-4 text-sm text-(--color-fg-muted)">Cities on other computers whose address is saved here. You can check and pause them.</p>
+      {open && <div className="space-y-3 px-4 pb-4 text-sm">
         <p className="text-(--color-fg-muted)">These contexts come from this computer’s Gas City settings. Use Check status to contact a city. In a folder without a city, <code>gc</code> uses the default context.</p>
         {list.isPending && <p role="status">Reading contexts…</p>}
         {list.error && <p role="alert">{errorMessage(list.error)}</p>}

@@ -34,14 +34,14 @@ function Group({ rows, title }: { rows: StrandedRow[]; title: string }) {
   return (
     <li className="space-y-2 px-4 py-3 text-sm">
       <div className="flex items-start justify-between gap-3">
-        <p className="min-w-0 break-words">{title} <span className="font-mono text-2xs text-(--color-fg-muted)">{convoy.id}</span></p>
+        <ul className="min-w-0 space-y-1">{rows.map(({ issue }) => <li key={issue.id} className="flex min-w-0"><BeadButton bead={issue} /></li>)}</ul>
         {project && (
           <Button size="sm" className="shrink-0" aria-label={`Send… ${title}`} onClick={() => openCityDispatch({ project, change: null, issues: rows.map(({ issue }) => issue.id), title, convoy: convoy.id })}>
             Send…
           </Button>
         )}
       </div>
-      <ul className="space-y-1">{rows.map(({ issue }) => <li key={issue.id} className="flex min-w-0"><BeadButton bead={issue} /></li>)}</ul>
+      <p className="break-words text-xs text-(--color-fg-muted)">In the convoy {title} <span className="font-mono text-2xs">{convoy.id}</span></p>
     </li>
   )
 }

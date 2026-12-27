@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { cn } from '../../../lib/cn'
-import { evaluateBudget, parseBudgetInput, shouldAutoSuspend, todayDateKey } from '../../../lib/gas-city/budgetGuardrail'
+import { evaluateBudget, parseBudgetInput } from '../../../lib/gas-city/budgetGuardrail'
 import { useCityBudgetStore } from '../../../stores/cityBudgetStore'
 import { Button } from '../../ui/Button'
 import { Icon } from '../../ui/Icon'
@@ -19,14 +19,11 @@ export function BudgetGuardrail({ todayCostUsd }: BudgetGuardrailProps) {
   const { city } = useCity()
   const { canChange, act } = useCityControls()
   const overview = useOverview()
-  const pausedKnown = overview.data !== undefined
   const paused = overview.data?.suspended === true
   const dailyBudgetUsd = useCityBudgetStore(state => state.dailyBudgetUsd)
   const autoSuspendOnBudget = useCityBudgetStore(state => state.autoSuspendOnBudget)
-  const lastSuspendedDate = useCityBudgetStore(state => state.lastSuspendedDate)
   const setDailyBudgetUsd = useCityBudgetStore(state => state.setDailyBudgetUsd)
   const setAutoSuspendOnBudget = useCityBudgetStore(state => state.setAutoSuspendOnBudget)
-  const markCitySuspendedToday = useCityBudgetStore(state => state.markCitySuspendedToday)
 
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState('')
@@ -34,20 +31,6 @@ export function BudgetGuardrail({ todayCostUsd }: BudgetGuardrailProps) {
   const [suspending, setSuspending] = useState(false)
 
   const evaluation = evaluateBudget(todayCostUsd, dailyBudgetUsd)
-  const todayKey = todayDateKey()
-
-  useEffect(() => {
-    if (!canChange || city.state !== 'running' || !pausedKnown) return
-    if (!shouldAutoSuspend(city.path, evaluation.status, autoSuspendOnBudget, paused, lastSuspendedDate, todayKey)) return
-
-    markCitySuspendedToday(city.path, todayKey)
-    const capLabel = money(dailyBudgetUsd)
-    const base = cityAction(city, false)
-    void act({
-      ...base,
-      done: `${city.name} was suspended after reaching the ${capLabel} daily budget cap.`,
-    })
-  }, [act, autoSuspendOnBudget, canChange, city, dailyBudgetUsd, evaluation.status, lastSuspendedDate, markCitySuspendedToday, paused, pausedKnown, todayKey])
 
   const openEditor = () => {
     setDraft(dailyBudgetUsd === null ? '' : String(dailyBudgetUsd))
@@ -212,13 +195,13 @@ export function BudgetGuardrail({ todayCostUsd }: BudgetGuardrailProps) {
 
           <div className="flex items-start justify-between gap-3 border-t border-(--color-border) pt-2">
             <div className="min-w-0 flex-1">
-              <p className="font-medium text-(--color-fg)">Auto-suspend city when daily cap is reached</p>
+              <p className="font-medium text-(--color-fg)">Pause a city when it reaches the daily cap</p>
               <p className="mt-1 text-(--color-fg-muted)">
-                Gas City itself has no spending cap. While BeadSpec+ is open, it will run <code className="font-mono">gc suspend</code> once per day if spend reaches the cap.
+                Gas City itself has no spending cap. While BeadSpec+ is open, it checks each running city every minute and pauses one that reaches the cap with <code className="font-mono">gc suspend</code>. If you resume the city, it runs on until the next day or until you change the cap. A city on another computer is only checked while a project from there is open.
               </p>
             </div>
             <Switch
-              label="Auto-suspend city when daily cap is reached"
+              label="Pause a city when it reaches the daily cap"
               checked={autoSuspendOnBudget}
               onChange={setAutoSuspendOnBudget}
             />

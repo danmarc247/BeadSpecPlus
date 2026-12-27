@@ -294,6 +294,27 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn callers_that_gitnexus_could_not_follow_are_reported() {
+        let project = FakeProject::indexed();
+        let reason = "Store is an Interface with 2 implementations; callers are not traced.";
+        let lower_bound = |answer: &str| {
+            let mut value: serde_json::Value = serde_json::from_str(answer).unwrap();
+            value["epistemic"] = "lower-bound".into();
+            value["boundaries"] = json!([reason]);
+            value.to_string()
+        };
+        project.answer("impact.out", &lower_bound(fixture!("impact-upstream.json")));
+        project.answer("context.out", &lower_bound(fixture!("context-found.json")));
+        let gitnexus = open(&project).await;
+        let impact = gitnexus.impact("parse_json", None).await.unwrap();
+        let GitnexusImpact::Found { upstream, .. } = impact else {
+            panic!("expected a report");
+        };
+        assert_eq!(upstream.missed, [reason]);
+        assert_eq!(gitnexus.symbol("id").await.unwrap().missed, [reason]);
+    }
+
+    #[tokio::test]
     async fn an_ambiguous_name_returns_candidates_and_a_choice_uses_the_id() {
         let project = FakeProject::indexed();
         project.answer("impact.1.out", fixture!("impact-ambiguous.json"));
@@ -448,13 +469,18 @@ mod tests {
         );
         commit("README.md", "Describe app-2");
         let issues = ["app-1", "app-2"].map(|id| (id.to_string(), format!("Issue {id}")));
-        let found = open(&project)
-            .await
-            .issues_touching("proc_0_get_task", &issues)
-            .await
-            .unwrap();
-        assert_eq!(found.len(), 1);
-        assert_eq!((found[0].id.as_str(), found[0].overlap_count), ("app-1", 2));
+        let bin = tempfile::tempdir().unwrap();
+        let on_another_computer = crate::ssh::test_host::address(bin.path(), &project.root);
+        for address in [project.path(), &on_another_computer] {
+            let gitnexus = Gitnexus::open(address, FakeProject::binary()).await;
+            let found = gitnexus
+                .unwrap()
+                .issues_touching("proc_0_get_task", &issues)
+                .await
+                .unwrap();
+            assert_eq!(found.len(), 1, "{address}");
+            assert_eq!((found[0].id.as_str(), found[0].overlap_count), ("app-1", 2));
+        }
     }
 
     #[tokio::test]

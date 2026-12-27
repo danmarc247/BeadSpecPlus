@@ -9,6 +9,7 @@ import { useAppState } from '../../contexts/HashStateContext'
 import { RISK_PALETTE } from '../../lib/palettes'
 import { cn } from '../../lib/cn'
 import { GitnexusGate, GitnexusProblem, StaleIndexBanner } from '../gitnexus/GitnexusSetup'
+import { MissedCallers } from '../gitnexus/MissedCallers'
 import { SymbolRow } from '../gitnexus/SymbolRow'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
@@ -210,6 +211,7 @@ function ImpactResult({ result, onOpen, onBack }: {
         {(report.partial || downstream.partial) && (
           <Callout>GitNexus finished only part of this analysis. The real numbers can be higher.</Callout>
         )}
+        <MissedCallers reasons={report.missed} />
       </header>
 
       <Direction
@@ -254,7 +256,7 @@ function Direction({ title, direction, empty, onOpen }: {
 }) {
   return (
     <section aria-label={title} className="flex min-w-0 flex-col gap-(--space-stack)">
-      <h4 className="text-xs font-semibold text-(--color-fg-muted)">{title} ({direction.total})</h4>
+      <h4 className="text-xs font-semibold text-(--color-fg-muted)">{title} ({direction.missed.length > 0 ? 'at least ' : ''}{direction.total})</h4>
       {direction.total === 0 && <p className="text-xs text-(--color-fg-muted)">{empty}</p>}
       {direction.depths.map(({ depth, total, symbols }) => (
         <details key={depth} open={depth === 1} className="rounded-md border border-(--color-border)">

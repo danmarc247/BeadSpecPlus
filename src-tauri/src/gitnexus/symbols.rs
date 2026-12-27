@@ -50,6 +50,8 @@ pub struct SymbolDetail {
     pub callees: Vec<SymbolRef>,
     pub callees_incomplete: bool,
     pub flows: Vec<SymbolFlow>,
+    /// Why callers are missing, in the words of GitNexus.
+    pub missed: Vec<String>,
 }
 
 /// A name found in issue text.
@@ -70,6 +72,8 @@ struct Context {
     outgoing: HashMap<String, Vec<ContextRef>>,
     #[serde(default)]
     processes: Vec<ContextFlow>,
+    #[serde(default)]
+    boundaries: Vec<String>,
 }
 
 #[derive(serde::Deserialize)]
@@ -116,6 +120,7 @@ impl From<Context> for SymbolDetail {
             mut incoming,
             mut outgoing,
             processes,
+            boundaries,
         } = context;
         let mut reference = SymbolRef::new(
             symbol.uid,
@@ -126,6 +131,7 @@ impl From<Context> for SymbolDetail {
             reference.kind = kind;
         }
         Self {
+            missed: boundaries,
             symbol: reference,
             start_line: symbol.start_line,
             end_line: symbol.end_line,

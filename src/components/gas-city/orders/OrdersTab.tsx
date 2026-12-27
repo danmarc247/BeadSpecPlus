@@ -78,10 +78,13 @@ function OrderList({ data, loadingResults }: { data: CityOrders; loadingResults:
   const { canChange } = useCityControls()
   return (
     <>
-      <p className="text-sm text-(--color-fg-muted)">
-        An <Term id="order">order</Term> starts work automatically: a script, or a <Term id="formula">formula</Term> for an agent.
-        {' '}The condition of an order can be a script too, also in an installed pack. While the city runs, this view and Overview run those scripts with your rights to see what is due. For a city that is off, none of them run.
-      </p>
+      <div className="space-y-1 text-sm text-(--color-fg-muted)">
+        <p>An <Term id="order">order</Term> starts work automatically, at a set time or when something happens. It runs a script, or gives a <Term id="formula">formula</Term> to an agent.</p>
+        <details>
+          <summary className="cursor-pointer hover:text-(--color-fg)">Opening this page can run scripts</summary>
+          <p className="mt-1">Some orders use a script to check whether they are due. While the city runs, this page and Overview ask Gas City what is due. It then runs these check scripts under your user account, also those from installed packs. For a city that is off, none of them run.</p>
+        </details>
+      </div>
       <ViewFilterBar view={view} className="rounded-md border border-(--color-border) bg-(--color-surface) px-3 py-2" />
       {loadingResults && <p role="status" className="text-xs text-(--color-fg-muted)">Asking Gas City for the last results. This can take some seconds.</p>}
       <Truncated shown={data.orders.length} total={data.total} what="orders" />

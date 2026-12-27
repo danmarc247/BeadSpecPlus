@@ -17,13 +17,12 @@ export function OrphansPanel({ project }: { project: string }) {
   const { openTask } = useOpenTask()
   const isViewOnly = useIsViewOnly(project)
   const { review } = useIssueChanges()
-  const { allTasks } = useTasks()
-
   const { data } = useQuery({
     queryKey: ['merged-orphans', project],
     queryFn: () => listMergedOrphans(project),
     staleTime: 30_000,
   })
+  const { allTasks } = useTasks(!!data?.length)
   const [selected, setSelected] = useState<ReadonlySet<string>>(new Set())
 
   const issues = useMemo(() => new Map(allTasks.map(task => [task.id, task])), [allTasks])

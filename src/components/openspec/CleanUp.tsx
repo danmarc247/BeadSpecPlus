@@ -147,15 +147,13 @@ function Finished({ project, changes, onNavigate }: { project: string; changes: 
             </Button>
             <Button size="sm" variant="ghost" onClick={() => openProjectPrompt(project, 'bulk-archive', (chosen.length > 0 ? chosen : possible).map(({ info }) => info.name))}>Prompt for an agent…</Button>
           </div>
-          <Rows>
-            {changes.map(change => (
-              <FinishedRow
-                key={change.info.name} project={project} change={change} item={items.get(change.info.name)}
-                checked={checks.data !== undefined} ticked={ticked.has(change.info.name)}
-                onTick={on => setTicked(toggled(ticked, [change.info.name], on))} onNavigate={onNavigate}
-              />
-            ))}
-          </Rows>
+          <ReviewPage section="finished" items={changes} render={change => (
+            <FinishedRow
+              key={change.info.name} project={project} change={change} item={items.get(change.info.name)}
+              checked={checks.data !== undefined} ticked={ticked.has(change.info.name)}
+              onTick={on => setTicked(toggled(ticked, [change.info.name], on))} onNavigate={onNavigate}
+            />
+          )} />
         </>
       )}
       {archiving && <ArchiveSeveralDialog project={project} changes={archiving} onClose={() => { setArchiving(null); setTicked(new Set()) }} onOpen={change => onNavigate({ change, section: 'overview' })} />}

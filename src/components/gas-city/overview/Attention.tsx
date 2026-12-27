@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import type { AttentionItem, AttentionKind } from '../../../bindings'
+import type { AttentionItem, AttentionKind, SessionRow } from '../../../bindings'
 import { cn } from '../../../lib/cn'
 import { formatRelative } from '../../../lib/format/date'
 import { Button } from '../../ui/Button'
 import { Card } from '../../ui/Card'
 import { Icon, type IconName } from '../../ui/Icon'
 import { BeadButton } from '../shared/BeadButton'
+import { useCityControls } from '../control/controls'
 import { useCity } from '../shared/cityContext'
 import { gcCommand } from '../shared/commands'
 import { CopyCommand } from '../shared/CopyCommand'
@@ -13,6 +14,7 @@ import { PanelTitle } from '../shared/Panel'
 import { PlainButton } from '../shared/PlainButton'
 import { TONE_TEXT, type Tone } from '../shared/tone'
 import { WorkerCauses } from '../shared/WorkerCauses'
+import { useAgents } from '../useGasCity'
 
 interface Problems {
   items: AttentionItem[]
@@ -60,7 +62,7 @@ function Group({ title, tour, items, total }: Problems & { title: string; tour: 
     <section aria-label={title} data-tour={tour} className="min-w-0 pb-2">
       <PanelTitle title={title} aside={total} />
       <ul>
-        {shown.map((item, index) => <AttentionRow key={`${item.kind}-${(item.kind === 'worker' ? item.bead?.id : item.target ?? item.bead?.id) ?? index}`} item={item} />)}
+        {shown.map((item, index) => <AttentionRow key={`${item.kind}-${(item.kind === 'worker' || item.kind === 'claim' ? item.bead?.id : item.target ?? item.bead?.id) ?? index}`} item={item} />)}
       </ul>
       {shown.length < items.length && (
         <Button variant="ghost" size="sm" className="mx-2" onClick={() => setShowsAll(true)}>Show {items.length - shown.length} more</Button>
@@ -82,9 +84,19 @@ const KINDS: Record<AttentionKind, { icon: IconName; tone: Tone }> = {
   worker: { icon: 'Unplug', tone: 'warning' },
 }
 
+/** The running session behind a question or a stuck claim. gc names it by ID, or by the name of its session. */
+function useAttentionSession({ kind, target }: AttentionItem): SessionRow | undefined {
+  const { data } = useAgents()
+  if (!target || (kind !== 'question' && kind !== 'claim')) return undefined
+  const sessions = [...(data?.agents ?? []).map(({ session }) => session), ...(data?.other_sessions ?? [])]
+  return sessions.find((row): row is SessionRow => row !== null && row.live && [row.id, row.session_name, row.alias].includes(target))
+}
+
 function AttentionRow({ item }: { item: AttentionItem }) {
   const { city, openTab } = useCity()
   const { icon, tone } = KINDS[item.kind]
+  const { canChange, openSession } = useCityControls()
+  const session = useAttentionSession(item)
   const tab = ({ mail: 'mail', order: 'orders', rig: 'rigs', agent: 'agents' } as Partial<Record<AttentionKind, string>>)[item.kind]
   return (
     <li className="flex gap-3 px-(--space-panel) py-2">
@@ -92,12 +104,13 @@ function AttentionRow({ item }: { item: AttentionItem }) {
       <div className="min-w-0 flex-1 text-sm">
         <div className="flex items-baseline justify-between gap-3">
           {tab
-            ? <PlainButton onClick={() => openTab(tab)} title={item.title} className="min-w-0 shrink font-medium hover:text-(--color-accent) hover:underline"><span className="truncate">{item.title}</span></PlainButton>
+            ? <PlainButton onClick={() => openTab(tab, item.kind === 'mail' ? item.target ?? undefined : undefined)} title={item.title} className="min-w-0 shrink font-medium hover:text-(--color-accent) hover:underline"><span className="truncate">{item.title}</span></PlainButton>
             : <p className="min-w-0 truncate font-medium" title={item.title}>{item.title}</p>}
           {item.at && <time dateTime={item.at} className="shrink-0 text-xs text-(--color-fg-muted)">{formatRelative(item.at)}</time>}
         </div>
         {item.detail && <p className="mt-0.5 break-words text-(--color-fg-muted)">{item.detail}</p>}
         {item.bead && item.kind !== 'mail' && <BeadButton bead={item.bead} className="mt-1" />}
+        {session && canChange && <Button size="sm" className="mt-2" onClick={() => openSession(session)}>Look at the session</Button>}
         {item.kind === 'question' && item.target && (
           <CopyCommand className="mt-2" label="Answer in its terminal" command={gcCommand(city.path, 'session', 'attach', item.target)} />
         )}

@@ -4225,6 +4225,8 @@ export type ImpactDirection_Deserialize = {
 	risk_note?: string | null,
 	/**  Part of the analysis failed, so the numbers are a lower bound. */
 	partial: boolean,
+	/**  Why callers are missing, in the words of GitNexus. With a reason, the numbers are a lower bound. */
+	missed: string[],
 	depths: ImpactDepth[],
 	flows: ImpactFlowGroup[],
 	areas: ImpactArea[],
@@ -4237,6 +4239,8 @@ export type ImpactDirection = {
 	risk_note: string | null,
 	/**  Part of the analysis failed, so the numbers are a lower bound. */
 	partial: boolean,
+	/**  Why callers are missing, in the words of GitNexus. With a reason, the numbers are a lower bound. */
+	missed: string[],
 	depths: ImpactDepth[],
 	flows: ImpactFlowGroup[],
 	areas: ImpactArea[],
@@ -7769,6 +7773,8 @@ export type SymbolDetail_Deserialize = {
 	callees: SymbolRef[],
 	callees_incomplete: boolean,
 	flows: SymbolFlow[],
+	/**  Why callers are missing, in the words of GitNexus. */
+	missed: string[],
 };
 
 export type SymbolDetail = {
@@ -7780,6 +7786,8 @@ export type SymbolDetail = {
 	callees: SymbolRef[],
 	callees_incomplete: boolean,
 	flows: SymbolFlow[],
+	/**  Why callers are missing, in the words of GitNexus. */
+	missed: string[],
 };
 
 export type SymbolFlow = {

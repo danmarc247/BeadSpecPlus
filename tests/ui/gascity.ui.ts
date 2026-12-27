@@ -75,6 +75,23 @@ test('the same mail from one agent is one entry', async ({ page, openDemo }) => 
   await expect(page.getByText('tidepool/coder-1 to you, 3 times')).toBeVisible()
 })
 
+test('a message under Needs you opens itself, also when it is not the newest', async ({ page, openDemo }) => {
+  await openDemo({ gascity: 'stuck' })
+  await openView(page, 'Gas City')
+  const messages = page.locator('[data-tour=gas-city-needs-you]').getByRole('listitem').filter({ hasText: 'Mail from' })
+  const subject = (await messages.last().getByRole('button').first().getAttribute('title'))!
+  await messages.last().getByRole('button').first().click()
+  await expect(page.getByRole('tab', { name: 'Mail' })).toHaveAttribute('aria-selected', 'true')
+  await expect(page.getByRole('heading', { name: subject })).toBeVisible()
+})
+
+test('leads from a stuck agent to its session', async ({ page, openDemo }) => {
+  await openDemo()
+  await openView(page, 'Gas City')
+  await page.getByRole('listitem').filter({ hasText: 'harbor/coder-2 is not getting started' }).getByRole('button', { name: 'Look at the session' }).click()
+  await expect(page.getByRole('dialog')).toContainText('harbor/coder-2')
+})
+
 test('leads from an agent to the bead it works on', async ({ page, openDemo }) => {
   await openDemo()
   await openView(page, 'Gas City')
@@ -101,7 +118,7 @@ test('the tabs work with the arrow keys and fit in a narrow window', async ({ pa
     ['Packs', 'is a ready-made addition to a city'],
     ['Settings', 'These values are in the files of the city.'],
     ['Activity', 'The tide service answered 503'],
-    ['Remote cities', 'Saved contexts'],
+    ['Remote cities', 'Show saved cities'],
     ['Computer', 'Background service'],
     ['All commands', 'Show commands for agents'],
     ['What is Gas City?', 'How the parts fit together'],
@@ -130,7 +147,7 @@ test('remains usable in a 520px window across every tab', async ({ page, openDem
     ['Packs', 'is a ready-made addition to a city'],
     ['Settings', 'These values are in the files of the city.'],
     ['Activity', 'The tide service answered 503'],
-    ['Remote cities', 'Saved contexts'],
+    ['Remote cities', 'Show saved cities'],
     ['Computer', 'Background service'],
     ['What is Gas City?', 'How the parts fit together'],
   ]) {

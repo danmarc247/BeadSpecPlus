@@ -223,6 +223,7 @@
         "flow_count": 1
       }
     ],
+    "missed": [],
     "partial": false,
     "risk": "critical",
     "risk_note": null,
@@ -239,6 +240,7 @@
     "areas": [],
     "depths": [],
     "flows": [],
+    "missed": [],
     "partial": false,
     "risk": "unknown",
     "risk_note": "No callers resolved. Absence of edges is not evidence the symbol is unused: a caller reaching it through a reference class this index does not record — plain-object property access, a bare-identifier read of a module-scope const — produces no edge to find. Confirm with a text search before treating the change as safe.",
