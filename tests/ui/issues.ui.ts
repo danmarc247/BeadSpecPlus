@@ -46,8 +46,13 @@ for (const [density, height] of [['compact', 54], ['default', 60], ['comfortable
   test(`rows do not overlap at ${density} density`, async ({ page, openDemo }) => {
     await openDemo({ density })
     await expect(issueRow(page, ISSUE.title)).toBeVisible()
-    const boxes = await page.locator('[data-issue-row]').evaluateAll(rows =>
-      rows.map(row => { const { top, bottom } = row.getBoundingClientRect(); return { top, bottom } }))
+    // The virtualizer can drop an overscan row between Playwright resolving a locator and measuring it.
+    const boxes = await page.evaluate(() => Array.from(document.querySelectorAll('[data-issue-row]'), row => {
+      const { top, bottom } = row.getBoundingClientRect()
+      return { top, bottom }
+    }))
+    expect(boxes.length).toBeGreaterThan(1)
+    for (const box of boxes) expect(box.bottom).toBeGreaterThan(box.top)
     for (let i = 1; i < boxes.length; i++) {
       expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom)
       expect(boxes[i].top - boxes[i - 1].top).toBe(height)
