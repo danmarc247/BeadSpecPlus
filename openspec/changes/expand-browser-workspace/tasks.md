@@ -39,3 +39,4 @@
 - [x] 2.33 Share cleanup review, keep actions within browser capabilities and defer bulk issue reads.
 - [x] 2.34 Verify that a late issue panel does not download the visible browser list again.
 - [x] 2.35 Share touch Board actions and check browser permissions for direct moves and option menus.
+- [x] 2.36 Share phone issue actions across lists and Board, separate selection and guard status shortcuts.

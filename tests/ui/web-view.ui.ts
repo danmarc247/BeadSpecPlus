@@ -1,4 +1,4 @@
-import { expect, test, type BrowserContext } from '@playwright/test'
+import { expect, test, type BrowserContext, type Page } from '@playwright/test'
 
 // Keep credentials out of failure traces and route every network request through Playwright.
 test.use({ trace: 'off', serviceWorkers: 'block' })
@@ -318,39 +318,93 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
-  for (const editor of [false, true]) {
-    test(`Board touch actions target one issue as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
-      const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }
-      const since = '2026-01-02T03:04:05Z'
-      const tasks = ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'].map((title, i) => ({
-        id: 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
-        run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: i % 2 ? 'Sam' : 'Alex',
-        created_at: since, updated_at: since, labels: [], dependencies: [], dependents: [], links: [], description: 'Check the dock.',
-      }))
-      const writes: unknown[] = []
-      await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
-      await page.route('**/api/**', route => {
-        const request = route.request()
-        const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
-        switch (new URL(request.url()).pathname.split('/').pop()) {
-          case 'events': return route.continue()
-          case 'list_projects': return ok([project])
-          case 'connect_project': return ok(project)
-          case 'detect_project_capabilities': return ok({ has_beads: true })
-          case 'web_project_permission': return ok(editor ? 'normal' : 'view_only')
-          case 'list_tasks': return ok({ tasks, total_count: tasks.length, revision: 1 + writes.length })
-          case 'get_task': return ok(tasks.find(task => task.id === request.postDataJSON().issueId))
-          case 'get_task_history': return ok([])
-          case 'change_issues': {
-            const args = request.postDataJSON()
-            writes.push(args)
-            const before = { ...tasks[0] }
-            tasks[0].status = args.change.status
-            return ok([{ id: before.id, outcome: { kind: 'changed', before, after: tasks[0] } }])
-          }
-          default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+  async function mockTouchIssues(page: Page, editor: boolean) {
+    const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
+    const since = '2026-01-02T03:04:05Z'
+    const tasks = ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'].map((title, i) => ({
+      id: 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
+      run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: i % 2 ? 'Sam' : 'me',
+      created_at: since, updated_at: since, labels: [], dependencies: [], dependents: [], links: [], description: 'Check the dock.',
+    }))
+    const writes: unknown[] = []
+    await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+    await page.route('**/api/**', route => {
+      const request = route.request()
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      switch (new URL(request.url()).pathname.split('/').pop()) {
+        case 'events': return route.continue()
+        case 'list_projects': return ok([project])
+        case 'connect_project': return ok(project)
+        case 'detect_project_capabilities': return ok({ has_beads: true })
+        case 'web_project_permission': return ok(editor ? 'normal' : 'view_only')
+        case 'list_tasks': return ok({ tasks, total_count: tasks.length, revision: 1 + writes.length })
+        case 'list_ready_issues': return ok(tasks.map(task => ({ task, reason: 'no blocking dependencies', unblocked_by: [], unblocks: [] })))
+        case 'get_task': return ok(tasks.find(task => task.id === request.postDataJSON().issueId))
+        case 'get_task_history': return ok([])
+        case 'change_issues': {
+          const args = request.postDataJSON()
+          writes.push(args)
+          const before = { ...tasks[0] }
+          tasks[0].status = args.change.status
+          return ok([{ id: before.id, outcome: { kind: 'changed', before, after: tasks[0] } }])
         }
-      })
+        default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    return writes
+  }
+
+  for (const editor of [false, true]) {
+    test(`List touch actions target one issue as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      await expect(page.getByTestId('project-permission-pill')).toHaveText(editor ? 'Editor' : 'View only')
+      const actions = page.getByRole('button', { name: 'Actions for H-1' })
+      const box = page.getByRole('checkbox', { name: 'Select H-1' })
+      const row = page.locator('[data-issue-row="H-1"]')
+      await expect(actions).toBeVisible()
+      await page.setViewportSize({ width: 320, height: 568 })
+      const modes = page.getByRole('group', { name: 'Work mode' })
+      await modes.getByRole('button', { name: 'Focus' }).tap()
+      await expect(page.getByRole('button', { name: 'Actions for H-2' })).toHaveCount(0)
+      await expect(actions).toBeVisible()
+      await modes.getByRole('button', { name: 'Ready' }).tap()
+      await expect(page.getByText('No blockers').first()).toBeVisible()
+      for (const target of [actions, box.locator('..')]) {
+        const bounds = await target.boundingBox()
+        const issue = await row.boundingBox()
+        expect(Math.min(bounds!.height, bounds!.width)).toBeGreaterThanOrEqual(44)
+        expect(bounds!.y + bounds!.height).toBeLessThanOrEqual(issue!.y + issue!.height)
+      }
+      await modes.getByRole('button', { name: 'All' }).tap()
+      await box.locator('..').tap({ position: { x: 5, y: 8 } })
+      await expect(box).toBeChecked()
+      await page.getByRole('checkbox', { name: 'Select H-2' }).check()
+      await actions.tap()
+      const menu = page.getByRole('menu', { name: 'Actions for H-1' })
+      await expect(menu.getByText('Copy the issue ID')).toBeVisible()
+      const status = menu.getByRole('menuitem', { name: /^Set status/ })
+      if (editor) {
+        await status.tap()
+        await menu.getByRole('menuitemradio', { name: 'In Progress' }).tap()
+        await expect(row.getByRole('img', { name: 'In Progress' })).toBeVisible()
+        expect(writes).toEqual([expect.objectContaining({ projectPath: PROJECT, issues: [expect.objectContaining({ id: 'H-1' })], change: { kind: 'status', status: 'in_progress' } })])
+      } else {
+        await expect(status).toHaveCount(0)
+        await page.keyboard.press('Escape')
+        await expect(actions).toBeFocused()
+        await row.focus()
+        await page.keyboard.press('Space')
+        await expect(menu.getByText('Copy the issue ID')).toBeVisible()
+        await expect(status).toHaveCount(0)
+        await expect(page.getByRole('group', { name: 'Change status' })).toHaveCount(0)
+        expect(writes).toEqual([])
+      }
+      await expect(row).toBeVisible()
+    })
+
+    test(`Board touch actions target one issue as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
       await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'board' })))
       await expect(page.getByTestId('project-permission-pill')).toHaveText(editor ? 'Editor' : 'View only')
       const board = page.locator('[data-mobile-board]')

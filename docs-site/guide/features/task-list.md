@@ -4,6 +4,8 @@ The task list shows the issues of a Beads project, with groups and filters.
 
 In the [0.7 Web View preview](./web-companion.md#using-beadspec-from-your-phone), tap an issue and use browser **Back** to return to the same filters and scroll position. Tap **Back to the list** before reloading if you want to keep the list on screen.
 
+On a phone, **…** opens the menu for one issue in **All**, **Focus** or **Ready**. It ignores other checked rows. Look below the title for priority and ID. **Ready** explains why you can start the issue below its row.
+
 ![Task list with KPI bar and grouped issues](../../public/screenshots/task-list.webp)
 
 ## Layout
@@ -76,7 +78,7 @@ Results that the scanner marks as passed, fixed or suppressed are not shown. A f
 
 ## Change several issues
 
-Select issues with their checkboxes, with `X`, or with `⌘`/`Ctrl`+click. `Shift`+click selects a range and `⌘A` / `Ctrl+A` the whole list. The toolbar that appears sets the status, priority and assignee; **More** has labels, putting off, and closing with a reason. The same actions are in the menu you get with a right click.
+On desktop, select issues with their checkboxes, with `X`, or with `⌘`/`Ctrl`+click. `Shift`+click selects a range and `⌘A` / `Ctrl+A` the whole list. The toolbar that appears sets the status, priority and assignee; **More** has labels, putting off, and closing with a reason. The same actions are in the menu you get with a right click.
 
 1. A preview shows how many issues change, and which.
 2. The issues are changed a few at a time. **Stop** ends it after the ones under way.
@@ -118,7 +120,7 @@ Click an issue to open it as a tab, where its fields can be edited. See [Task De
 | `J` / `K` | Move the highlight down / up |
 | `Enter` | Pin selected issue as a tab |
 | `N` | New issue (when no input is focused) |
-| `Space` | Quick status change |
+| `Space` | Change status, or show available actions in view-only projects |
 | `.` | Open the menu of the highlighted issue |
 | `X` | Select or deselect |
 | `Escape` | Clear the selection |

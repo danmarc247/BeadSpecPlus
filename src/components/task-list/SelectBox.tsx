@@ -1,4 +1,5 @@
 interface SelectBoxProps {
+  mobile?: boolean
   label: string
   checked: boolean
   /** Some, but not all, of what the row stands for is ticked. */
@@ -6,8 +7,8 @@ interface SelectBoxProps {
   onToggle: () => void
 }
 
-export function SelectBox({ label, checked, isMixed = false, onToggle }: SelectBoxProps) {
-  return (
+export function SelectBox({ mobile, label, checked, isMixed = false, onToggle }: SelectBoxProps) {
+  const input = (
     <input
       type="checkbox"
       aria-label={label}
@@ -16,7 +17,10 @@ export function SelectBox({ label, checked, isMixed = false, onToggle }: SelectB
       onChange={onToggle}
       // The row and the X key reach it; a second tab stop per row would double the way through the list.
       tabIndex={-1}
-      className="absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 cursor-pointer"
+      className={mobile ? 'h-4 w-4 cursor-pointer' : 'absolute top-1/2 left-2.5 h-3.5 w-3.5 -translate-y-1/2 cursor-pointer'}
     />
   )
+  return mobile
+    ? <label className="absolute top-1/2 left-0 grid place-items-center h-11 w-11 -translate-y-1/2 cursor-pointer">{input}</label>
+    : input
 }

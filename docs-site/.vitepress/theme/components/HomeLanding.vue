@@ -426,7 +426,7 @@ onBeforeUnmount(() => {
               Run BeadSpec+ in WSL and open its private link in your Windows browser. If you see a token prompt, <a class="ds-link" :href="withBase('/guide/features/web-companion#where-do-i-get-a-token')">follow the sign-in instructions</a>. For a remote Linux host, connect through an SSH tunnel or Tailscale Serve. The standard link is read-only.
             </p>
             <p class="ds-lead">
-              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, tap Ready for available work or <a class="ds-link" :href="withBase('/guide/features/web-companion#use-the-board-on-a-phone')">update a Board card</a> in place. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read a plan</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#review-finished-work')">review finished work</a> without downloading every issue.
+              In the <strong>0.7 preview</strong>, a separate editor link lets you create issues, assign work, answer questions and resume deferred work in selected projects. On a phone, <a class="ds-link" :href="withBase('/guide/features/web-companion#using-beadspec-from-your-phone')">assign an issue from the list</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#use-the-board-on-a-phone')">update a Board card</a> in place. With either link, <a class="ds-link" :href="withBase('/guide/features/web-companion#read-a-plan')">read a plan</a> or <a class="ds-link" :href="withBase('/guide/features/web-companion#review-finished-work')">review finished work</a> without downloading every issue.
             </p>
 
             <div class="ds-remote-cmds">
@@ -477,18 +477,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the issue details"
-                @click="openLightbox('/screenshots/mobile-detail.webp', 'Berth reservations with Details, Dependencies and Activity tabs')"
+                aria-label="Enlarge the issue menu"
+                @click="openLightbox('/screenshots/mobile-list-menu.webp', 'Issue menu with Set status, Set priority and Assign')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-detail.webp')"
-                  alt="Berth reservations with Details, Dependencies and Activity tabs"
+                  :src="withBase('/screenshots/mobile-list-menu.webp')"
+                  alt="Issue menu with Set status, Set priority and Assign"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Inspect an issue</strong>
-                <span>Check dependencies and read the activity history.</span>
+                <strong>Update one issue</strong>
+                <span>Tap … beside a title to assign work without leaving the list.</span>
               </figcaption>
             </figure>
 

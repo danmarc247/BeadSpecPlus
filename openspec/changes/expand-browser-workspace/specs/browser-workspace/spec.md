@@ -245,3 +245,14 @@ On phones the shared Board SHALL offer an explicit action menu for each individu
 #### Scenario: Refuse unsupported edits before a write
 - **WHEN** a browser reader tries a direct status shortcut or a Board move, or an editor tries a bulk, plan or deferred move
 - **THEN** the app sends no mutation and makes no optimistic change
+
+### Requirement: Touch actions in issue lists
+On phones, All, Focus and Ready SHALL provide separate 44-pixel targets for selection and individual actions aligned with the issue above any readiness note. The title SHALL have its own line with the status icon, with priority among the facts below.
+
+#### Scenario: An editor acts on a checked issue
+- **WHEN** an editor taps the actions button beside one of several selected issues
+- **THEN** the menu applies only to that issue and leaves the list open
+
+#### Scenario: Reader status shortcut
+- **WHEN** a reader taps the actions button or presses Space on a list row
+- **THEN** no status choices are offered and no change is sent

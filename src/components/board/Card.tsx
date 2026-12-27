@@ -7,6 +7,7 @@ import { countIssues } from '../../lib/issueChanges'
 import { issueNewsParts, issueNewsSentence, runNewsSentence, type IssueNews } from '../../lib/unseen'
 import { formatCostShort, formatWorkCostDetail, type WorkCost } from '../../lib/workCosts'
 import { runSummary, type WorkflowRun } from '../../lib/workflowRuns'
+import { IssueActionsButton } from '../actions/IssueActionsButton'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { PriorityChip } from '../ui/PriorityChip'
@@ -130,17 +131,10 @@ function CardFrame({ card, mobile, column, row, isActive, isFocused, isSelected,
         {children}
       </Button>
       {mobile && !card.run && (
-        <Button
-          variant="ghost" aria-label={`Actions for ${card.key}`} aria-haspopup="menu"
-          className="absolute right-0 top-0 h-11 w-11 px-0"
-          onClick={event => {
-            actions.highlight(card, place)
-            const { right, top } = event.currentTarget.getBoundingClientRect()
-            actions.openMenu(card, { x: right, y: top }, true)
-          }}
-        >
-          <Icon name="Ellipsis" size="sm" />
-        </Button>
+        <IssueActionsButton id={card.key} onOpen={point => {
+          actions.highlight(card, place)
+          actions.openMenu(card, point, true)
+        }} />
       )}
       <label className={mobile ? 'absolute bottom-0 right-0 grid h-11 w-11 place-items-center cursor-pointer' : 'absolute top-2.5 right-2.5 flex'}>
         <input

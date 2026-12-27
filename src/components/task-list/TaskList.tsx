@@ -12,6 +12,8 @@ import type { IssueNews } from '../../lib/unseen'
 import { statusChange } from '../../lib/actions/issueActions'
 import { activeTabId, areTabsAlone, useWorkspaceStore } from '../../stores/workspace'
 import { useSelectedIds, useSelection } from '../../stores/selection'
+import { useIsIssueViewOnly } from '../../hooks/useProjectPermission'
+import { IssueActionsButton } from '../actions/IssueActionsButton'
 import { ActionMenu } from '../actions/ActionMenu'
 import { useCurrentIssue } from '../actions/uiState'
 import { useShortcut } from '../../hooks/useShortcut'
@@ -236,6 +238,7 @@ interface RowActions {
   click: (flatIndex: number, event: React.MouseEvent) => void
   pin: (task: Task) => void
   highlight: (row: { key: string; index: number }) => void
+  openSingle: (task: Task, point: { x: number; y: number }, opener: HTMLButtonElement) => void
   openMenu: (taskId: string, point: { x: number; y: number }) => void
   toggleSelected: (issues: readonly Task[], key: string) => void
   toggleRun: (key: string) => void
@@ -244,6 +247,7 @@ interface RowActions {
 }
 
 interface TaskRowProps {
+  mobile: boolean
   task: Task
   itemKey: string
   flatIndex: number
@@ -268,7 +272,7 @@ function menuPoint(event: React.MouseEvent) {
   return event.clientX || event.clientY ? { x: event.clientX, y: event.clientY } : { x: left + 24, y: bottom }
 }
 
-const TaskRow = memo(function TaskRow({ task, itemKey, flatIndex, height, isStep, note, cost, news, isActive, isFocused, isSelected, hasStatusMenu, actions }: TaskRowProps) {
+const TaskRow = memo(function TaskRow({ mobile, task, itemKey, flatIndex, height, isStep, note, cost, news, isActive, isFocused, isSelected, hasStatusMenu, actions }: TaskRowProps) {
   const highlight = () => actions.highlight({ key: itemKey, index: flatIndex })
   return (
     <div
@@ -278,8 +282,9 @@ const TaskRow = memo(function TaskRow({ task, itemKey, flatIndex, height, isStep
         actions.openMenu(task.id, menuPoint(event))
       }}
     >
-      <div style={{ height }}>
+      <div className="relative" style={{ height }}>
         <TaskListItem
+          mobile={mobile}
           task={task}
           provenance={task.worker_provenance
             ? { worker: task.worker_provenance.worker, firstLine: task.worker_provenance.notes_first_line }
@@ -293,7 +298,13 @@ const TaskRow = memo(function TaskRow({ task, itemKey, flatIndex, height, isStep
           onDoubleClick={() => actions.pin(task)}
           onFocus={highlight}
         />
-        <SelectBox label={`Select ${task.id}`} checked={isSelected} onToggle={() => actions.toggleSelected([task], itemKey)} />
+        {mobile && (
+          <IssueActionsButton id={task.id} onOpen={(point, opener) => {
+            highlight()
+            actions.openSingle(task, point, opener)
+          }} />
+        )}
+        <SelectBox mobile={mobile} label={`Select ${task.id}`} checked={isSelected} onToggle={() => actions.toggleSelected([task], itemKey)} />
       </div>
 
       {note && <ReadyNoteRow taskId={task.id} note={note} />}
@@ -324,6 +335,8 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
   // A narrow window shows the open issue in place of this list. The keys are about that issue then.
   const tabsAlone = useWorkspaceStore(areTabsAlone)
   const project = useActiveProject()
+  const mobile = useWorkspaceStore(state => state.isMobile)
+  const viewOnly = useIsIssueViewOnly(project)
   const selectedIds = useSelectedIds()
   const { allTasks } = useTasks()
   const { byId: unseen } = useUnseenIssues()
@@ -490,7 +503,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
 
   // ── Selection and the menu of a row ──────────────────────────────────────────
   const [hasKeyboardFocus, setHasKeyboardFocus] = useState(false)
-  const [menu, setMenu] = useState<{ issues: Task[]; point: { x: number; y: number } } | null>(null)
+  const [menu, setMenu] = useState<{ issues: Task[]; single?: boolean; actionId?: string; point: { x: number; y: number } } | null>(null)
   const menuOpenerRef = useRef<HTMLElement | null>(null)
 
   const closeMenu = () => {
@@ -521,7 +534,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
     })
   }
 
-  const openMenuAtFocus = () => {
+  const openMenuAtFocus = (quickStatus = false) => {
     const id = tabsAlone ? activeTaskId : focused?.id ?? allTasks.find(task => selectedIds.has(task.id))?.id
     if (!id) return
     menuOpenerRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null
@@ -529,7 +542,9 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
     const { left, top, height } = row!.getBoundingClientRect()
     const point = { x: left + 24, y: top + Math.min(height, 48) }
     // Issues that are ticked in the hidden list are not meant.
-    if (tabsAlone) setMenu({ point, issues: allTasks.filter(task => task.id === id) })
+    if (quickStatus && focusedTask) {
+      setMenu({ point, issues: [focusedTask], single: true, actionId: viewOnly ? undefined : 'issue.status' })
+    } else if (tabsAlone) setMenu({ point, issues: allTasks.filter(task => task.id === id) })
     else openMenu(id, point)
   }
 
@@ -542,14 +557,18 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
     else if (focusedTask) openTask(focusedTask.id, { pin: true })
     else if (focused) toggleRun(focused.key)
   }, focused !== undefined)
-  useShortcut('quickStatus', () => setQuickStatusKey(focused?.key ?? null), focusedTask !== undefined && !tabsAlone)
+  useShortcut('quickStatus', () => {
+    if (mobile || viewOnly) openMenuAtFocus(true)
+    else setQuickStatusKey(focused?.key ?? null)
+  }, focusedTask !== undefined && !tabsAlone)
   useShortcut('dismiss', closeQuickStatus, quickStatusRow !== undefined)
   useShortcut('toggleSelected', () => { if (focused) toggleSelected(rowIssues(focused.row), focused.key) }, focused !== undefined && !tabsAlone)
   useShortcut('selectAll', () => { if (project) useSelection.getState().select(project, tasks.map(task => task.id)) }, hasKeyboardFocus && !tabsAlone)
-  useShortcut('issueMenu', openMenuAtFocus, focused !== undefined || selectedIds.size > 0 || tabsAlone)
+  useShortcut('issueMenu', () => openMenuAtFocus(), focused !== undefined || selectedIds.size > 0 || tabsAlone)
 
   const changeStatus = (task: Task, status: string) => {
     closeQuickStatus()
+    if (viewOnly) return
     void apply(project, [task], statusChange(status))
   }
 
@@ -584,6 +603,10 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
       click: handleRowClick,
       pin: task => openTask(task.id, { pin: true }),
       highlight,
+      openSingle: (task, point, opener) => {
+        menuOpenerRef.current = opener
+        setMenu({ point, issues: [task], single: true })
+      },
       openMenu,
       toggleSelected,
       toggleRun,
@@ -596,6 +619,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
     click: (...args) => latestActions.current.click(...args),
     pin: (...args) => latestActions.current.pin(...args),
     highlight: (...args) => latestActions.current.highlight(...args),
+    openSingle: (...args) => latestActions.current.openSingle(...args),
     openMenu: (...args) => latestActions.current.openMenu(...args),
     toggleSelected: (...args) => latestActions.current.toggleSelected(...args),
     toggleRun: (...args) => latestActions.current.toggleRun(...args),
@@ -735,7 +759,8 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
                     isActive={activeTaskId === item.task.id}
                     isFocused={focusedFlatIdx === item.flatIndex}
                     isSelected={selectedIds.has(item.task.id)}
-                    hasStatusMenu={quickStatusRow === virtualRow.index}
+                    mobile={mobile}
+                    hasStatusMenu={!viewOnly && quickStatusRow === virtualRow.index}
                     actions={rowActions}
                   />
                 )}
@@ -745,7 +770,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
         </div>
       </div>
       {menu !== null && (
-        <ActionMenu open onOpenChange={open => { if (!open) closeMenu() }} point={menu.point} issues={menu.issues} />
+        <ActionMenu open actionId={menu.actionId} availableOnly={menu.single} onOpenChange={open => { if (!open) closeMenu() }} point={menu.point} issues={menu.issues} />
       )}
     </div>
   )

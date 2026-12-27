@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- In All, Focus and Ready on phones, tap **…** to act on one issue even when several are selected. The checkbox has a larger touch target. Pressing Space in a view-only list shows available actions.
 - On phones, each Board issue has a menu for that card alone. Browser editors can update a card in place. The Board checks project access before a drag or keyboard move, and direct action menus check it again before showing choices.
 - Both Web View roles can review finished and nearly finished plans and browse archives by age. Clean up loads the full issue list only on request. Opening an issue no longer reloads a visible list just because it is over 30 seconds old.
 - In Web View, expand OpenSpec on an issue to see task progress and open a plan document. On a phone, browser Back restores the issue. Collapsed sections no longer request plan files on desktop or in the browser.

@@ -28,6 +28,7 @@ export function labelChipClass(_label: string): string {
 }
 
 interface TaskListItemProps {
+  mobile?: boolean
   task: Pick<Task, 'id' | 'title' | 'status' | 'priority' | 'labels'> & {
     due_at?: string | null
     notes?: string | null
@@ -48,7 +49,7 @@ interface TaskListItemProps {
   onFocus?: () => void
 }
 
-export const TaskListItem = memo(function TaskListItem({ task, provenance, cost, news, isActive, isFocused, isSelected, onClick, onDoubleClick, onFocus }: TaskListItemProps) {
+export const TaskListItem = memo(function TaskListItem({ mobile, task, provenance, cost, news, isActive, isFocused, isSelected, onClick, onDoubleClick, onFocus }: TaskListItemProps) {
   const enableGitCodeViews = useModuleSettingsStore(s => s.enableGitCodeViews)
   // The worker that filed the issue has a chip of its own.
   const filteredLabels = task.labels.filter(l =>
@@ -74,7 +75,8 @@ export const TaskListItem = memo(function TaskListItem({ task, provenance, cost,
       data-tour-item={task.id}
       aria-current={isActive || undefined}
       className={[
-        'relative flex w-full h-full justify-start rounded-none border-0 border-b border-(--color-border) pl-8 pr-3 text-left font-normal transition-colors overflow-hidden',
+        'relative flex w-full h-full justify-start rounded-none border-0 border-b border-(--color-border) text-left font-normal transition-colors overflow-hidden',
+        mobile ? 'px-11' : 'pl-8 pr-3',
         isActive
           ? 'bg-(--color-accent-subtle) text-(--color-fg) hover:bg-(--color-accent-subtle)'
           : isSelected
@@ -118,6 +120,7 @@ export const TaskListItem = memo(function TaskListItem({ task, provenance, cost,
         </div>
         {/* One line high: what does not fit wraps out of sight as a whole, instead of being cut off. */}
         <div data-row-facts className="mt-1 flex h-4.5 flex-wrap content-start items-center gap-x-1 gap-y-2 overflow-hidden pl-(--space-page-x)">
+          {mobile && <PriorityChip value={task.priority} size="sm" />}
           <span className="flex-shrink-0 text-2xs font-mono text-(--color-fg-subtle)">{task.id}</span>
           {systemType && (
             <span
@@ -162,10 +165,7 @@ export const TaskListItem = memo(function TaskListItem({ task, provenance, cost,
         </div>
       </div>
 
-      {/* Priority chip */}
-      <span className="shrink-0 ml-2">
-        <PriorityChip value={task.priority} size="sm" />
-      </span>
+      {!mobile && <span className="shrink-0 ml-2"><PriorityChip value={task.priority} size="sm" /></span>}
     </Button>
   )
 })
