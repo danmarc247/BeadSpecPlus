@@ -425,3 +425,15 @@ Both clients SHALL open a single issue history from Recent issues without reques
 #### Scenario: Compare two different edits
 - **WHEN** a user compares two edits, including across pages
 - **THEN** each entry shows its own actor, field and before and after values, with the older entry first
+
+### Requirement: Identify direct blockers and the effect of closing an issue
+Desktop and Web View SHALL derive dependency list filters and summary counts from the same project snapshot. Filtering SHALL compose with local search and Hide closed, reset together and require no extra reads.
+
+#### Scenario: Decide what can start
+- **WHEN** a reader or editor views the dependency list
+- **THEN** they can isolate open direct blockers, direct successors freed by closure (or ready now after closure), and direct successors still waiting on another blocker
+- **AND** missing blockers count as open while indirect and related issues do not count
+
+#### Scenario: A refresh spans two revisions
+- **WHEN** the issue and its neighbours come from different known revisions
+- **THEN** the view rejects the mixed result and retains any previous snapshot for retry

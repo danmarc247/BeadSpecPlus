@@ -1,14 +1,18 @@
 import { useMemo, useRef, useState, type RefObject } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '../../lib/cn'
+import { Icon } from '../ui/Icon'
 import { Button } from '../ui/Button'
 import { PriorityChip } from '../ui/PriorityChip'
 import { ItemButtons, StateLine, type ItemActions, type ShownItem } from './DependencyItem'
-import { groupBy, type OtherLink, type Side } from './dependencyGraph'
+import { groupBy, type DependencyImpact, type OtherLink, type Side } from './dependencyGraph'
 
 const VIRTUALIZE_THRESHOLD = 100
 
+type Filter = 'all' | 'blockers' | 'ready' | 'waiting'
+
 interface DependencyListProps {
+  impact: DependencyImpact
   items: ShownItem[]
   others: Array<ShownItem & Pick<OtherLink, 'relation'>>
   actions: ItemActions
@@ -65,8 +69,9 @@ function VirtualDependencyRows({
 }
 
 /** The dependency graph as text: the same items, states and actions, one below the other. */
-export function DependencyList({ items, others, actions }: DependencyListProps) {
+export function DependencyList({ impact, items, others, actions }: DependencyListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
+  const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
   const [hideClosed, setHideClosed] = useState(false)
   const needle = search.trim().toLowerCase()
@@ -83,15 +88,30 @@ export function DependencyList({ items, others, actions }: DependencyListProps) 
     ].filter(section => section.items.length > 0)
   }, [items, others])
 
+  const labels = {
+    all: 'All links',
+    blockers: 'Open blockers',
+    ready: impact.status === 'closed' ? 'Can start now' : 'Ready after closing',
+    waiting: 'Still waiting',
+  }
+  const matches = filter === 'all' ? null : impact[filter]
+  const heading = labels[filter]
+
   // Flatten each branch first so a hidden parent cannot hide a matching child.
   const sections = useMemo(() => {
-    if (!needle && !hideClosed) return all
+    if (!needle && !hideClosed && !matches) return all
+    const visible = (item: ShownItem) => (!hideClosed || item.summary?.status !== 'closed') &&
+      (!needle || item.id.toLowerCase().includes(needle) || item.title.toLowerCase().includes(needle))
+    if (matches) {
+      // Expanding a direct match would expose indirect links outside this filter.
+      const direct = items.filter(item => matches.has(item.id) && visible(item))
+      return direct.length ? [{ title: heading, items: direct.map(item => ({ ...item, hidden: 0, expanded: false })) }] : []
+    }
     return all.map(({ title, items }) => ({
       title,
-      items: items.filter(item => (!hideClosed || item.summary?.status !== 'closed') &&
-        (!needle || item.id.toLowerCase().includes(needle) || item.title.toLowerCase().includes(needle))),
+      items: items.filter(visible),
     })).filter(section => section.items.length)
-  }, [all, needle, hideClosed])
+  }, [all, needle, hideClosed, matches, heading, items])
   const total = all.reduce((sum, section) => sum + section.items.length, 0)
   const top = () => { if (scrollRef.current) scrollRef.current.scrollTop = 0 }
   const totalItems = useMemo(() => sections.reduce((sum, s) => sum + s.items.length, 0), [sections])
@@ -107,20 +127,39 @@ export function DependencyList({ items, others, actions }: DependencyListProps) 
 
   return (
     <div className="flex h-full flex-col">
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 pb-2 text-xs text-(--color-fg-muted) max-sm:px-4">
-        <input
-          type="search" aria-label="Search dependencies" placeholder="Find by title or ID…"
-          className="h-(--control-h) min-w-0 flex-1 basis-44 rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg) max-sm:min-h-(--target-touch) max-sm:basis-full max-sm:text-base"
-          value={search} onChange={event => { top(); setSearch(event.target.value) }}
-        />
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 pb-2 text-xs text-(--color-fg-muted) max-sm:px-4 max-sm:gap-x-2">
+        <div className="contents max-sm:flex max-sm:w-full max-sm:gap-2">
+          <input
+            type="search" aria-label="Search dependencies" placeholder="Title or ID…"
+            className="h-(--control-h) min-w-0 flex-1 basis-44 rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg) max-sm:min-h-(--target-touch) max-sm:basis-1/3 max-sm:text-base"
+            value={search} onChange={event => { top(); setSearch(event.target.value) }}
+          />
+          <div className="relative max-sm:flex max-sm:min-h-(--target-touch) max-sm:items-center max-sm:rounded-md max-sm:border max-sm:border-(--color-border-control) max-sm:px-2 max-sm:focus-within:ring-2">
+            <span aria-hidden className="hidden items-center gap-2 text-sm max-sm:flex">
+              {{ all: 'All links', blockers: 'Blockers', ready: impact.status === 'closed' ? 'Ready now' : 'Ready next', waiting: 'Still waiting' }[filter]}
+              <Icon name="ChevronDown" size="sm" />
+            </span>
+            <select
+              aria-label="Dependency filter" value={filter}
+              onChange={event => { top(); setFilter(event.target.value as Filter) }}
+              className="h-(--control-h) min-w-0 max-w-full rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg) max-sm:absolute max-sm:inset-0 max-sm:h-full max-sm:w-full max-sm:text-base max-sm:opacity-0"
+            >
+              <option value="all">{labels.all}</option>
+              <option value="blockers">{labels.blockers} ({impact.blockers.size})</option>
+              <option value="ready">{labels.ready} ({impact.ready.size})</option>
+              <option value="waiting">{labels.waiting} ({impact.waiting.size})</option>
+            </select>
+          </div>
+        </div>
         <label className="flex items-center gap-2 max-sm:min-h-(--target-touch)">
           <input type="checkbox" checked={hideClosed} onChange={event => { top(); setHideClosed(event.target.checked) }} />
           Hide closed
         </label>
         <span role="status" className="tabular-nums">{totalItems} of {total}</span>
-        {(search || hideClosed) && (
+        {(search || hideClosed || matches) && (
           <Button size="xs" className="max-sm:min-h-(--target-touch)" onClick={() => {
             top()
+            setFilter('all')
             setSearch('')
             setHideClosed(false)
           }}>Reset</Button>

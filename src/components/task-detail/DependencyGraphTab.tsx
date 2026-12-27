@@ -14,7 +14,7 @@ import { Skeleton } from '../ui/Skeleton'
 import { DependencyCanvas } from './DependencyCanvas'
 import { DependencyList } from './DependencyList'
 import type { ItemActions, ShownItem } from './DependencyItem'
-import { buildGraph, loadGraph, sentence, stateOf, type Expanded, type GraphItem, type Side, type Summaries } from './dependencyGraph'
+import { buildGraph, dependencyImpact, loadGraph, sentence, stateOf, type Expanded, type GraphItem, type Side, type Summaries } from './dependencyGraph'
 
 type View = 'graph' | 'list'
 
@@ -75,10 +75,18 @@ export function DependencyGraphTab({ task, project }: Props) {
   const [previous, setPrevious] = useState<{ map: Summaries; expanded: Expanded }>()
   const { data, error, refetch, isFetching } = useQuery({
     queryKey: ['dep-graph', project, task.id, [...expanded.before].sort(), [...expanded.after].sort()],
-    queryFn: async () => ({
-      map: await loadGraph(task.id, expanded, async ids => (await getTaskSummaries(project, ids)).tasks),
-      expanded,
-    }),
+    queryFn: async () => {
+      let revision: number | undefined
+      const map = await loadGraph(task.id, expanded, async ids => {
+        const batch = await getTaskSummaries(project, ids)
+        if (revision !== undefined && batch.revision !== revision) {
+          throw new Error('The project changed while loading dependencies. Refresh to try again.')
+        }
+        revision = batch.revision
+        return batch.tasks
+      })
+      return { map, expanded }
+    },
     enabled: isLinked && !!project,
     retry: false,
     staleTime: 30_000,
@@ -154,6 +162,7 @@ function Dependencies({ focus, map, expanded, toggle, size }: DependenciesProps)
   const { openTask } = useOpenTask()
   const [chosen, choose] = useChosenView()
 
+  const impact = useMemo(() => dependencyImpact(focus, map), [focus, map])
   const graph = useMemo(() => buildGraph(focus, map, expanded), [focus, map, expanded])
   const items = useMemo(() => graph.items.map(item => show(item, focus, map)), [graph, focus, map])
   const others = useMemo(
@@ -182,7 +191,7 @@ function Dependencies({ focus, map, expanded, toggle, size }: DependenciesProps)
       <div className={compact
         ? 'flex shrink-0 items-center gap-2 px-4 py-1'
         : 'flex shrink-0 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-6 pt-4 pb-3'}>
-        <p className="min-w-0 flex-1 basis-60 py-1 text-sm text-(--color-fg-muted)">{sentence(focus, map)}</p>
+        <p className="min-w-0 flex-1 basis-60 py-1 text-sm text-(--color-fg-muted)">{sentence(impact)}</p>
         {canDraw && (
           <Button
             variant="ghost"
@@ -214,7 +223,7 @@ function Dependencies({ focus, map, expanded, toggle, size }: DependenciesProps)
       <div className="min-h-48 flex-1">
         {view === 'graph'
           ? <DependencyCanvas graph={graph} items={items} width={size.width} actions={actions} />
-          : <DependencyList items={items} others={others} actions={actions} />}
+          : <DependencyList impact={impact} items={items} others={others} actions={actions} />}
       </div>
     </div>
   )

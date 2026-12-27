@@ -75,7 +75,7 @@ Shows what has to be done before this issue and what waits for it, as a [graph o
 - See which issues block this one and which issues this one blocks
 - Click any card to open that issue
 - Press `Backspace` to go back
-- In the 0.7 preview, [search the list](./dependency-graph.md#the-list) by title or ID and hide closed issues
+- In the 0.7 preview, [filter the list](./dependency-graph.md#the-list) by open blockers, work ready after closure or work still waiting. Search by title or ID and hide closed issues
 
 ## Activity tab
 

@@ -140,6 +140,28 @@ describe('dependency graph', () => {
     expect(host.textContent).toContain('Reject overlapping')
   })
 
+  it('keeps the previous graph if a later round sees a different revision', async () => {
+    let changed = false
+    const { host } = await show('harbor-9k2.4', ids => ({
+      ...demo.summaries(ids), revision: changed && !ids.includes('harbor-9k2.4') ? 1 : 0,
+    }), 420)
+    changed = true
+    await click(button(/^Show 1 more needed before/))
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('Showing the previous results')
+    expect(host.textContent).toContain('Reject overlapping')
+    expect(host.textContent).not.toContain('Add reservation table')
+    changed = false
+    await click(button('Try again'))
+    expect(host.querySelector('[role=alert]')).toBeNull()
+    expect(host.textContent).toContain('Add reservation table')
+  })
+
+  it('shows what can start now for a closed issue', async () => {
+    const { host } = await show(FOCUS, withItem(FOCUS, { status: 'closed' }), 420)
+    expect(host.querySelector('option[value=ready]')?.textContent).toBe('Can start now (1)')
+    expect(host.querySelector('option[value=waiting]')?.textContent).toBe('Still waiting (1)')
+  })
+
   it('says when loading failed and tries again', async () => {
     let fail = true
     const { host } = await show(FOCUS, ids => {

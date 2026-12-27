@@ -38,10 +38,22 @@ Every action also works with the keyboard: `Tab` moves from card to card, `Enter
 
 In the 0.7 preview, type part of a title or ID to search the current issue and its displayed branches. The search includes rows outside the screen. Expand a branch before searching for issues deeper in it. Searching uses the data already loaded.
 
-**Hide closed** removes closed issues but keeps matching children. The count includes the current issue if it matches. **Reset** clears both filters. The sentence above the list still describes the whole issue.
+Use **All links** to choose which direct dependencies to see.
 
-If a branch fails to load, the last successful results stay visible. Choose **Try again** to repeat the request.
+| Filter | Issues shown |
+| --- | --- |
+| **Open blockers** | Issues that must close first. A missing issue counts as open. |
+| **Ready after closing** | Work with no other open dependency. If the current issue is closed, choose **Can start now** instead. |
+| **Still waiting** | Work that also depends on another unfinished issue. |
+
+The last two filters include only open or blocked issues. Check any manual block before starting work. Parent, related and indirect links appear only under **All links**.
+
+![Desktop dependency list showing the one issue ready after closing](../../public/screenshots/dependency-list.webp)
+
+**Hide closed** removes closed issues but keeps matching children. The menu counts and summary describe all direct links. The count beside **Hide closed** shows matches out of all loaded rows, including the current issue. **Reset** clears the search and both filters.
+
+If a branch fails to load or the project changes between reads, the last successful results stay visible. Choose **Try again** to repeat the request.
 
 On a phone, tap **Dependencies** to give the list more room. Tap an issue to open it, or **Details** to return to the current issue’s fields. Both Web View roles can follow dependencies. Add or remove links in the desktop app.
 
-<img src="../../public/screenshots/mobile-dependencies.webp" alt="A search for berth with Hide closed selected, showing five of 151 rows" width="300" />
+<img src="../../public/screenshots/mobile-dependencies.webp" alt="All links for a berth reservation, including Check tides and Email crew" width="300" />

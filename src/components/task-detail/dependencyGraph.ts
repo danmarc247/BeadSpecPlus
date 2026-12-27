@@ -140,26 +140,37 @@ export async function loadGraph(
 const WORDS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
 const items = (count: number) => `${WORDS[count] ?? count} ${count === 1 ? 'item' : 'items'}`
 
-/** The graph in words: what is in the way, and what closing the item sets free. */
-export function sentence(focus: string, map: Summaries): string {
+/** Direct links only. Additional branches never change the impact of closing this issue. */
+export function dependencyImpact(focus: string, map: Summaries) {
   const status = map.get(focus)?.status
-  const after = neighbours(focus, 'after', map).filter(id => notStarted(map.get(id)?.status))
+  const blockers = new Set(openBlockers(focus, map))
+  blockers.delete(focus)
+  const ready = new Set<string>()
+  const waiting = new Set<string>()
+  for (const id of neighbours(focus, 'after', map)) {
+    if (id === focus || !notStarted(map.get(id)?.status)) continue
+    if (openBlockers(id, map).some(other => other !== focus)) waiting.add(id)
+    else ready.add(id)
+  }
+  return { status, blockers, ready, waiting }
+}
 
+export type DependencyImpact = ReturnType<typeof dependencyImpact>
+
+/** The graph in words: what is in the way, and what closing the item sets free. */
+export function sentence(impact: DependencyImpact): string {
+  const { status, blockers: { size: blockers }, ready: { size: free }, waiting: { size: held } } = impact
   if (status === 'closed') {
-    const free = after.filter(id => openBlockers(id, map).length === 0).length
     return free > 0 ? `This item is closed. ${items(free)} after it can start now.` : 'This item is closed.'
   }
 
-  const blockers = openBlockers(focus, map).length
   const before = blockers > 0
     ? `${items(blockers)} ${blockers === 1 ? 'has' : 'have'} to be closed first.`
     : status === 'blocked'
       ? 'It is marked as blocked, but no open item here holds it up.'
       : 'Nothing stands in its way.'
 
-  const free = after.filter(id => openBlockers(id, map).every(other => other === focus)).length
-  const held = after.length - free
-  if (after.length === 0) return before
+  if (!free && !held) return before
   if (free === 0) return `${before} ${items(held)} ${held === 1 ? 'waits' : 'wait'} for it and for something else.`
   const rest = held > 0 ? `, and ${(WORDS[held] ?? String(held)).toLowerCase()} more also ${held === 1 ? 'waits' : 'wait'} for something else` : ''
   return `${before} ${items(free)} can start when it is closed${rest}.`

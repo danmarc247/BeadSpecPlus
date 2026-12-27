@@ -40,7 +40,7 @@ The development build adds the features below. An editor link includes reader ac
 | --- | --- | --- | --- |
 | Find an issue | Search by title or ID in the command palette | Same as reader | Same search |
 | Check [recent issues](#find-recent-issues) | Search recent issues and compare history | Same as reader | Also read workflow events |
-| Trace dependencies | Follow linked issues and expand the dependency graph or list | Same as reader | Also change dependency links |
+| Trace dependencies | Follow links, filter blockers and see what can start next | Same as reader | Also change dependency links |
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
 | Respond in **Needs you** | Read questions and issue comments | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
@@ -308,9 +308,13 @@ A web address in **Reference** opens in a new tab when you tap it. Other referen
 
 **Dependencies** and **Activity** hide the issue header to make room for the list. Tap **Details** to see it again. [Dependencies](./dependency-graph.md#the-list) starts in list view on a phone unless you chose the graph before. **Activity** shows the history reported by Beads. Dolt revisions are available on desktop.
 
-In the 0.7 preview, search the list by title or issue ID. **Hide closed** keeps unfinished work visible even when its parent is closed. **Reset** clears both filters. The count includes the current issue. Expand branches to include more issues in your search. If the server stops responding, tap **Try again** to update the previous results.
+In the 0.7 preview, tap **All links** beside search to show **Open blockers**, **Ready after closing** or **Still waiting**. In the example below, confirming availability lets you publish the schedule. Emailing the crew still depends on another issue.
 
-<img src="../../public/screenshots/mobile-dependencies.webp" alt="Searching for berth with Hide closed selected returns five of 151 rows" width="300" />
+Search by title or ID and choose **Hide closed** to narrow the results. **Reset** restores all loaded rows. Expand branches in **All links** to search deeper. If a read fails or the project changes between reads, tap **Try again** to update the previous results.
+
+| All links | Ready after closing |
+| --- | --- |
+| ![Check tides blocks confirmation, and Email crew has a second blocker](../../public/screenshots/mobile-dependencies.webp) | ![Only Publish schedule is ready after confirmation](../../public/screenshots/mobile-dependency-ready.webp) |
 
 ### Use the Board on a phone
 

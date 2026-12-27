@@ -2,6 +2,10 @@
 
 BeadSpec+ handles repositories with thousands of Beads issues and hundreds of OpenSpec changes. This page documents what is loaded into memory, which lists are virtualized, the enforced limits, how to tune Live Mode and optional features, and how to compact a large Beads database safely.
 
+## Dependency lists
+
+The [dependency list](./features/dependency-graph.md#the-list) renders only nearby rows when more than 100 match. Search and filters run on loaded summaries. Expanding a branch can fetch more summaries. Web View requests up to 512 IDs at a time and checks that every response belongs to the same project revision.
+
 ## Recent issues
 
 When you open [Activity](./features/web-companion.md#find-recent-issues) in Web View, the host scans the registered project’s issue snapshot and keeps the 1,000 most recently updated issues. It skips deleted records, system records and entries without a usable update time. The browser receives only the ID, title, status, type, priority and update time. Search, filters and paging work locally. Choose [**History**](./features/web-companion.md#preview-issue-history) to fetch one issue’s entire available history. The browser searches all entries and displays 20 at a time. Choosing the issue title can request the complete issue list.

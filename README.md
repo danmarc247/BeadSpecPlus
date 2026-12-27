@@ -86,7 +86,7 @@ On a standalone server, open an issue to read its comments. **Needs you** can id
 
 In [Needs you](./docs-site/guide/features/needs-you.md#web-view), editors can resume blocked or deferred work and close a parent when its children are done. If someone reschedules work while you’re reading, the new date takes precedence. [See the editor view](./docs-site/public/screenshots/web-triage.webp).
 
-In a host-authorized project, search by title or ID and follow dependencies from the issue details. Editors can check for similar titles, choose a parent and link issues in Markdown. [Compare Web View and desktop features](./docs-site/guide/features/web-companion.md#what-it-shows).
+In a host-authorized project, open [**Dependencies**](docs-site/guide/features/dependency-graph.md#the-list) on an issue. Filter the list to see what blocks it, what can start when it closes and what still has to wait. Editors can check for similar titles, choose a parent and link issues in Markdown. [Compare Web View and desktop features](./docs-site/guide/features/web-companion.md#what-it-shows).
 
 In [Gas City](./docs-site/guide/features/web-companion.md#explore-a-gas-city), search the project’s configured rigs, agents and providers. The browser shares the desktop glossary. Use it to look up terms such as *rig* or *convoy*. For live sessions and mail, use the desktop app.
 

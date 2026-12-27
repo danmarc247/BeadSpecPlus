@@ -168,6 +168,22 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'dependency-list',
+    prepare: async page => {
+      await openIssue(page)
+      await openTab(page, 'Dependencies')
+      await page.getByRole('button', { name: 'Show as list' }).click()
+      const filter = page.getByRole('combobox', { name: 'Dependency filter' })
+      await filter.selectOption('waiting')
+      await expect(page.getByRole('group', { name: 'Dependency list' })).not.toContainText('Email the skipper when a berth is reassigned')
+      await expect(page.getByText('1 of 5', { exact: true })).toBeVisible()
+      await filter.selectOption('ready')
+      await expect(page.getByRole('group', { name: 'Dependency list' })).toContainText('Email the skipper when a berth is reassigned')
+      await expect(page.getByText('1 of 5', { exact: true })).toBeVisible()
+      await filter.blur()
+    },
+  },
+  {
     name: 'dependency-graph',
     prepare: async page => {
       await openIssue(page)

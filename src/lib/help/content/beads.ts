@@ -57,7 +57,7 @@ To unblock it, look at the issues that block it. Start with those that have no o
 - **By a link.** It depends on an issue that is not closed. Its own status can still say “open”. It becomes ready when the last blocker closes.
 - **By hand.** Its status is set to “blocked”. It stays that way until it is changed by hand.
 
-Open the issue and look at its Dependencies tab to see the chain.`,
+Open **Dependencies** and choose **Show as list**. Select **Open blockers** to see what holds up this issue or **Ready after closing** to see which issues have no other open dependency.`,
       },
       keywords: ['stuck', 'waiting', 'dependency', 'depends', 'blocker'],
       related: ['beads.ready', 'beads.close-refused'],

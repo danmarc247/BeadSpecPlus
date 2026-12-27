@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { TaskSummary } from '../../bindings'
-import { buildGraph, describeWait, loadGraph, sentence, stateOf, type Expanded } from './dependencyGraph'
+import { buildGraph, dependencyImpact, describeWait, loadGraph, sentence, stateOf, type Expanded } from './dependencyGraph'
 
 type Links = { needs?: string[]; parent?: string; related?: string[] }
 const NONE: Expanded = { before: new Set(), after: new Set() }
@@ -24,7 +24,7 @@ function project(items: Record<string, [status: string, links?: Links]>): Map<st
 }
 
 const label = (map: Map<string, TaskSummary>, id: string, focus = 'me') => stateOf(id, focus, map).label
-const text = (map: Map<string, TaskSummary>) => sentence('me', map)
+const text = (map: Map<string, TaskSummary>) => sentence(dependencyImpact('me', map))
 
 describe('what is drawn', () => {
   const map = project({
@@ -87,6 +87,18 @@ describe('the sentence above the graph', () => {
   it('says that nothing is in the way and how many can start after it', () => {
     expect(text(project({ a: ['closed'], me: ['in_progress', { needs: ['a'] }], b: ['open', { needs: ['me'] }], c: ['blocked', { needs: ['me'] }] })))
       .toBe('Nothing stands in its way. Two items can start when it is closed.')
+  })
+
+  it('isolates direct links, counts missing blockers and ignores work already started', () => {
+    const map = project({
+      me: ['open', { needs: ['external', 'done', 'external'], related: ['other'] }],
+      done: ['closed'], other: ['open'], started: ['in_progress', { needs: ['me'] }],
+      ready: ['open', { needs: ['me', 'done'] }], later: ['open', { needs: ['ready'] }],
+      waiting: ['blocked', { needs: ['me', 'external'] }],
+    })
+    expect(dependencyImpact('me', map)).toEqual({
+      status: 'open', blockers: new Set(['external']), ready: new Set(['ready']), waiting: new Set(['waiting']),
+    })
   })
 
   it('counts what has to be closed first', () => {
