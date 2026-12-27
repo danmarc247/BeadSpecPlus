@@ -11,6 +11,7 @@ use super::fake::git;
 use super::impact::{GitnexusImpact, GitnexusRisk};
 use super::index::{status, GitnexusState};
 use super::session::Gitnexus;
+use super::symbols::RelationKind;
 use super::GitnexusErrorKind;
 use std::fmt::Write;
 use std::path::Path;
@@ -26,6 +27,9 @@ fn write_project(root: &Path) {
     hub.push_str("export class A { start(x: number) { return leaf(x) } }\n");
     hub.push_str("export class B { start(x: number) { return hub(x) } }\n");
     std::fs::write(root.join("src/hub.ts"), hub).unwrap();
+    let store = "export interface Store { load(id: string): string }\n\
+        export class DiskStore implements Store { load(id: string) { return id } }\n";
+    std::fs::write(root.join("src/store.ts"), store).unwrap();
     for file in 0..CALLERS {
         let mut code = String::from("import { hub } from './hub'\n");
         let name = format!("callerWithAReasonablyLongName{file}");
@@ -141,8 +145,23 @@ async fn real_gitnexus_matches_the_recorded_shapes() {
 
     let page = gitnexus.symbol(&symbol.id).await.unwrap();
     assert_eq!(page.start_line, Some(1));
-    assert!(page.callers_incomplete, "the CLI lists at most 30");
-    assert!(page.callees.iter().any(|callee| callee.name == "leaf"));
+    assert!(page.incoming_incomplete, "the CLI lists at most 30");
+    assert_eq!(page.outgoing[0].kind, RelationKind::Calls);
+    assert!(page.outgoing[0].symbols.iter().any(|s| s.name == "leaf"));
+
+    let found = gitnexus.search("store").await.unwrap();
+    let names: Vec<_> = found.matches.iter().map(|m| &m.symbol.name).collect();
+    assert_eq!(names, ["Store", "DiskStore"]);
+    assert!(!found.more);
+    assert_eq!(found.matches[1].line, Some(2));
+    let page = gitnexus.symbol(&found.matches[0].symbol.id).await.unwrap();
+    assert_eq!(page.incoming[0].kind, RelationKind::Implements);
+    assert_eq!(page.incoming[0].symbols[0].name, "DiskStore");
+    let many = gitnexus.search("CALLERWITH").await.unwrap();
+    assert_eq!((many.matches.len(), many.more), (50, true));
+    for text in ["it's \"q\" \\", "create", "delete", "100%"] {
+        assert!(gitnexus.search(text).await.unwrap().matches.is_empty());
+    }
 
     let names = ["hub", "start", "missing", "it's"].map(String::from);
     let hits = gitnexus.lookup(&names).await.unwrap();

@@ -9,6 +9,8 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Search flagged issues by ID, title, assignee or plan in OpenSpec Clean up. Filter by reason and browse 20 issues at a time. Desktop bulk actions apply only to checked issues on the current page.
 - Return from a flagged issue to OpenSpec Clean up on desktop and in Web View. The review remembers your pages, archive search and age filter. Desktop clears bulk selections.
 - Search archived OpenSpec plans across pages on desktop and in Web View. Clean up shows 20 matches at a time and offers issue review before the archive. Desktop clears checked plans when the search or age changes.
+- In **Code flows**, open **Functions** to find a function, class or type by a part of its name, also when it is in no flow. The page of a function has an **Impact** tab that shows what a change can affect.
+- The symbol page groups references by relation, such as Called by, Implemented by, Extended by and Imported by. An interface that is implemented but never called no longer looks unused.
 - Jump to a numbered row in long issue lists on desktop and phones. Sorting returns to the top and keeps checked issues. Searches with no matches now retain the chosen sort.
 - Sort issues by last update on desktop and in Web View. Phone users can tap full-size controls for Title, Updated, Status and Priority. The list skips a redundant copy and sort when priority order already matches.
 - Search and page saved views on desktop and phones. Web View now merges edits from different tabs so one tab no longer overwrites another tab’s list. Use **Retry saving** after a local storage error.

@@ -63,7 +63,7 @@ export const COMMAND_PARTS: Record<keyof typeof commands, readonly Part[]> = {
     'bdPreflight', 'bdOrphans', 'listMergedOrphans', 'getGitRefsForIssue', 'listLinkedCommits', 'listLinkedPullRequests', 'getCommitFiles',
     'getCommitFilePatch', 'getPullRequestDiff', 'getGithubRepository', 'getGitnexusStatus', 'runGitnexusAnalyze',
     'listGitnexusProcesses', 'getGitnexusProcess', 'findIssuesTouchingProcess', 'getGitnexusSymbol',
-    'runGitnexusImpact', 'lookupSymbols',
+    'runGitnexusImpact', 'lookupSymbols', 'searchGitnexusSymbols',
   ]),
   ...all(['ruflo'], [
     'rufloMemorySearch', 'rufloMemoryList', 'rufloMemoryFirstLines', 'rufloMemoryText', 'rufloMemoryStore',

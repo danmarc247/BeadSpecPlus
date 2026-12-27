@@ -118,6 +118,7 @@ export const HELP_TOPICS_META = [
   { id: 'gitnexus.licence', title: 'May I use GitNexus at work?', product: 'gitnexus', developerOnly: true },
   { id: 'gitnexus.setup', title: 'Set up GitNexus for a project', product: 'gitnexus', developerOnly: true },
   { id: 'gitnexus.check-impact', title: 'See what a change would affect', product: 'gitnexus', developerOnly: true },
+  { id: 'gitnexus.find-function', title: 'Find a function by its name', product: 'gitnexus', developerOnly: true },
   { id: 'gitnexus.remove', title: 'Remove the index or GitNexus', product: 'gitnexus', developerOnly: true },
   { id: 'gitnexus.stale', title: 'The index is out of date', product: 'gitnexus', developerOnly: true },
   { id: 'gitnexus.unreadable', title: 'The index cannot be read', product: 'gitnexus', developerOnly: true },

@@ -1,0 +1,45 @@
+{
+  "matches": [
+    {
+      "callers": 0,
+      "line": 1,
+      "symbol": {
+        "file": "src/store.ts",
+        "id": "Interface:src/store.ts:Store",
+        "kind": "Interface",
+        "name": "Store"
+      }
+    },
+    {
+      "callers": 1,
+      "line": 2,
+      "symbol": {
+        "file": "src/disk.ts",
+        "id": "Class:src/disk.ts:DiskStore",
+        "kind": "Class",
+        "name": "DiskStore"
+      }
+    },
+    {
+      "callers": 0,
+      "line": 4,
+      "symbol": {
+        "file": "src/store.ts",
+        "id": "Class:src/store.ts:BaseStore",
+        "kind": "Class",
+        "name": "BaseStore"
+      }
+    },
+    {
+      "callers": 0,
+      "line": 2,
+      "symbol": {
+        "file": "src/memory.ts",
+        "id": "Class:src/memory.ts:MemoryStore",
+        "kind": "Class",
+        "name": "MemoryStore"
+      }
+    }
+  ],
+  "more": false
+}

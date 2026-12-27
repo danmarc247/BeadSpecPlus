@@ -8,6 +8,7 @@ pub mod flows;
 pub mod impact;
 pub mod index;
 pub(crate) mod runner;
+pub mod search;
 pub mod session;
 pub mod symbols;
 

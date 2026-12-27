@@ -73,25 +73,46 @@ Open **Code flows** in the navigation bar to browse execution paths through the 
 - Use the search, cluster filter, and sort controls above the list to narrow results. See [Search and filters](./views.md#search-and-filters).
 - Select a flow to see its ordered steps with symbol name, file path, line number, and an **Open in editor** button.
 - Select **Find issues** to search Git history for Beads issues whose commits changed files in the flow, with the overlapping file count for each issue.
+- Choose **Functions** above the list to [find a function by its name](#find-a-function-by-name).
 - Select **What is GitNexus?** in the header for the built-in summary of storage, licence, limits, and terms.
+
+### Find a function by name
+
+The **Functions** tab beside **Flows** searches the names of all functions, classes, and types in the index, including those that are in no flow. Type at least two letters of the name; upper and lower case are treated the same.
+
+Identical names come first, then names that start with the text, then names that contain it. Within each group, the symbols with the most callers come first. Every symbol with a shared name is listed with its file and line. The list shows up to 50 matches and states when there are more. Select a match to open its symbol page.
 
 ## Symbol page
 
-Select any step in **Code flows**, or any symbol in an **Impact** report, to open its symbol page.
+Select any step in **Code flows**, a match in the **Functions** tab, or any symbol in an **Impact** report, to open its symbol page.
 
-The header shows the symbol name, kind (such as function, class, or method), source file and line, and an **Open in editor** button. Below the header, three sections list indexed relationships:
+The header shows the symbol name, kind (such as function, class, or method), source file and line, and an **Open in editor** button.
 
-- **Callers:** symbols that call this symbol.
-- **Calls:** indexed symbols called by this symbol.
-- **Flows:** code flows that include this symbol, with its step number and total step count.
+The **References** tab groups indexed relationships by kind. References to the symbol come first, followed by the references it makes. Groups without entries are left out, except for calls.
 
-Selecting a caller or callee opens its symbol page. Selecting a flow opens that flow.
+| To this symbol | From this symbol | Relationship |
+|---|---|---|
+| **Called by** | **Calls** | One symbol calls the other |
+| **Implemented by** | **Implements** | A class implements an interface or trait, or a method implements one of its methods |
+| **Extended by** | **Extends** | A class or interface inherits from another |
+| **Overridden by** | **Overrides** | A method replaces an inherited one |
+| **Used by** | **Uses** | Any other use that GitNexus records |
+| **Type of** | | Properties declared with a type of this name |
+| **Accessed by** | **Accesses** | Code reads or writes a property |
+| **Imported by** | **Imports** | One file imports another. For a class or interface, these are the files that import its file |
+| **Part of** | **Contains** | A class and its methods and properties |
 
-GitNexus returns at most 30 references in each direction (callers and calls). When that limit is reached, BeadSpec+ displays a notice that additional references may exist.
+Rare relations, such as advice in Spring projects, have groups of their own. **Flows** lists the code flows that include the symbol, with its step number and total step count.
+
+Selecting a symbol opens its page. Selecting a flow opens that flow. Use the search and the **Direction**, **Relation**, and **Kind** filters to narrow the references.
+
+GitNexus returns at most 30 references per query, and one query covers all relationships of a direction. When that limit may have been reached, BeadSpec+ adds a `+` to the counts and displays a notice that references may be missing.
+
+The **Impact** tab shows the [Impact report](#impact) of the symbol.
 
 ## Impact
 
-Open an issue and choose the **Impact** tab to inspect what depends on a symbol before changing it.
+Open an issue and choose the **Impact** tab to inspect what depends on a symbol before changing it. The same report is on the **Impact** tab of every [symbol page](#symbol-page).
 
 - **Changed in this issue:** functions and classes changed in commits linked to the issue appear as quick buttons.
 - **Symbol search:** type any function, class, or type name and select **Analyze**.

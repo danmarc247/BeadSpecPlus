@@ -7,6 +7,7 @@ use crate::gitnexus::analyze::{
 use crate::gitnexus::flows::{IssueMatch, ProcessDetail, ProcessSummary};
 use crate::gitnexus::impact::GitnexusImpact;
 use crate::gitnexus::index::GitnexusStatus;
+use crate::gitnexus::search::SymbolMatches;
 use crate::gitnexus::session::Gitnexus;
 use crate::gitnexus::symbols::{SymbolDetail, SymbolHit};
 use crate::gitnexus::GitnexusError;
@@ -190,5 +191,18 @@ pub async fn lookup_symbols(
     Gitnexus::open(&project_path, &configured_path(&settings))
         .await?
         .lookup(&names)
+        .await
+}
+
+/// Symbols with `text` in their name, best match first.
+#[tauri::command]
+pub async fn search_gitnexus_symbols(
+    project_path: String,
+    text: String,
+    settings: Settings<'_>,
+) -> Result<SymbolMatches, GitnexusError> {
+    Gitnexus::open(&project_path, &configured_path(&settings))
+        .await?
+        .search(&text)
         .await
 }

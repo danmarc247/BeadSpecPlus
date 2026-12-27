@@ -45,13 +45,13 @@ describe('accessibility pass contract', () => {
   it('adds redundant non-color cues to state indicators', () => {
     const statusDropdown = read('src/components/task-detail/StatusDropdown.tsx')
     const openSpecPanel = read('src/components/task-detail/OpenSpecPanel.tsx')
-    const impactPanel = read('src/components/task-detail/ImpactPanel.tsx')
+    const impactResult = read('src/components/gitnexus/ImpactResult.tsx')
     const viewSwitcher = read('src/components/layout/ViewSwitcher.tsx')
 
     expect(statusDropdown).toContain('STATUS_ICONS')
     expect(statusDropdown).toContain("name={STATUS_ICONS[s]}")
     expect(openSpecPanel).toContain('aria-label={result.valid ? \'passed\' : \'failed\'}')
-    expect(impactPanel).toContain('aria-label={`risk: ${report.risk}`}')
+    expect(impactResult).toContain('aria-label={`risk: ${report.risk}`}')
     // The dot next to "Needs you" always comes with the number, also for screen readers.
     expect(viewSwitcher).toContain("`${v.label}, ${waiting} ${waiting === 1 ? 'item' : 'items'}`")
   })

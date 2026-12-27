@@ -1,52 +1,4 @@
 {
-  "callees": [
-    {
-      "file": "src-tauri/src/bd/api.rs",
-      "id": "Function:src-tauri/src/bd/api.rs:BeadsDataSource.dependencies#1",
-      "kind": "Function",
-      "name": "dependencies"
-    },
-    {
-      "file": "src-tauri/src/bd/api.rs",
-      "id": "Function:src-tauri/src/bd/api.rs:BeadsDataSource.get_issue#1",
-      "kind": "Function",
-      "name": "get_issue"
-    },
-    {
-      "file": "src-tauri/src/commands/read.rs",
-      "id": "Function:src-tauri/src/commands/read.rs:dependency_ids",
-      "kind": "Function",
-      "name": "dependency_ids"
-    },
-    {
-      "file": "src-tauri/src/commands/read.rs",
-      "id": "Function:src-tauri/src/commands/read.rs:task_from_issue",
-      "kind": "Function",
-      "name": "task_from_issue"
-    },
-    {
-      "file": "src-tauri/src/commands/read.rs",
-      "id": "Struct:src-tauri/src/commands/read.rs:TaskDetail",
-      "kind": "Struct",
-      "name": "TaskDetail"
-    }
-  ],
-  "callees_incomplete": false,
-  "callers": [
-    {
-      "file": "src-tauri/src/bd/api.rs",
-      "id": "Function:src-tauri/src/bd/api.rs:tests.task_detail_reads_only_its_own_edges_and_preserves_both_directions",
-      "kind": "Function",
-      "name": "task_detail_reads_only_its_own_edges_and_preserves_both_directions"
-    },
-    {
-      "file": "src-tauri/src/commands/read.rs",
-      "id": "Function:src-tauri/src/commands/read.rs:get_task",
-      "kind": "Function",
-      "name": "get_task"
-    }
-  ],
-  "callers_incomplete": false,
   "end_line": 270,
   "flows": [
     {
@@ -86,7 +38,136 @@
       "step_count": 7
     }
   ],
+  "incoming": [
+    {
+      "kind": "calls",
+      "symbols": [
+        {
+          "file": "src-tauri/src/bd/api.rs",
+          "id": "Function:src-tauri/src/bd/api.rs:tests.task_detail_reads_only_its_own_edges_and_preserves_both_directions",
+          "kind": "Function",
+          "name": "task_detail_reads_only_its_own_edges_and_preserves_both_directions"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Function:src-tauri/src/commands/read.rs:get_task",
+          "kind": "Function",
+          "name": "get_task"
+        }
+      ]
+    }
+  ],
+  "incoming_incomplete": false,
   "missed": [],
+  "outgoing": [
+    {
+      "kind": "calls",
+      "symbols": [
+        {
+          "file": "src-tauri/src/bd/api.rs",
+          "id": "Function:src-tauri/src/bd/api.rs:BeadsDataSource.dependencies#1",
+          "kind": "Function",
+          "name": "dependencies"
+        },
+        {
+          "file": "src-tauri/src/bd/api.rs",
+          "id": "Function:src-tauri/src/bd/api.rs:BeadsDataSource.get_issue#1",
+          "kind": "Function",
+          "name": "get_issue"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Function:src-tauri/src/commands/read.rs:dependency_ids",
+          "kind": "Function",
+          "name": "dependency_ids"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Function:src-tauri/src/commands/read.rs:task_from_issue",
+          "kind": "Function",
+          "name": "task_from_issue"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Struct:src-tauri/src/commands/read.rs:TaskDetail",
+          "kind": "Struct",
+          "name": "TaskDetail"
+        }
+      ]
+    },
+    {
+      "kind": "accesses",
+      "symbols": [
+        {
+          "file": "src-tauri/src/bd/api.rs",
+          "id": "Function:src-tauri/src/bd/api.rs:BeadsDataSource.dependencies#1",
+          "kind": "Function",
+          "name": "dependencies"
+        },
+        {
+          "file": "src-tauri/src/bd/api.rs",
+          "id": "Function:src-tauri/src/bd/api.rs:BeadsDataSource.get_issue#1",
+          "kind": "Function",
+          "name": "get_issue"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.assignee",
+          "kind": "Property",
+          "name": "assignee"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.created_at",
+          "kind": "Property",
+          "name": "created_at"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.id",
+          "kind": "Property",
+          "name": "id"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.labels",
+          "kind": "Property",
+          "name": "labels"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.priority",
+          "kind": "Property",
+          "name": "priority"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.status",
+          "kind": "Property",
+          "name": "status"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.task_type",
+          "kind": "Property",
+          "name": "task_type"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.title",
+          "kind": "Property",
+          "name": "title"
+        },
+        {
+          "file": "src-tauri/src/commands/read.rs",
+          "id": "Property:src-tauri/src/commands/read.rs:Task.updated_at",
+          "kind": "Property",
+          "name": "updated_at"
+        }
+      ]
+    }
+  ],
+  "outgoing_incomplete": false,
   "start_line": 239,
   "symbol": {
     "file": "src-tauri/src/commands/read.rs",

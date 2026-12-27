@@ -1,0 +1,59 @@
+{
+  "status": "found",
+  "symbol": {
+    "uid": "Interface:src/store.ts:Store",
+    "name": "Store",
+    "kind": "Interface",
+    "filePath": "src/store.ts",
+    "startLine": 1,
+    "endLine": 3
+  },
+  "epistemic": "lower-bound",
+  "boundaries": [
+    "Store is an interface with 2 implementations; callers that bind via the interface (e.g. a DI container or dynamic dispatch) are not traced to the concrete symbol — actual impact may be higher."
+  ],
+  "causes": {
+    "scopeExtractionFiles": 0,
+    "receiverTyping": 0,
+    "dispatchBoundary": 2,
+    "externalBoundary": 0,
+    "undecidedSatisfaction": 0,
+    "callableValueReferences": 0
+  },
+  "incoming": {
+    "implements": [
+      {
+        "uid": "Class:src/disk.ts:DiskStore",
+        "name": "DiskStore",
+        "filePath": "src/disk.ts"
+      },
+      {
+        "uid": "Class:src/memory.ts:MemoryStore",
+        "name": "MemoryStore",
+        "filePath": "src/memory.ts"
+      }
+    ],
+    "imports": [
+      {
+        "uid": "File:src/disk.ts",
+        "name": "disk.ts",
+        "filePath": "src/disk.ts"
+      },
+      {
+        "uid": "File:src/memory.ts",
+        "name": "memory.ts",
+        "filePath": "src/memory.ts"
+      }
+    ]
+  },
+  "outgoing": {
+    "has_method": [
+      {
+        "uid": "Method:src/store.ts:Store.find#1",
+        "name": "find",
+        "filePath": "src/store.ts"
+      }
+    ]
+  },
+  "processes": []
+}

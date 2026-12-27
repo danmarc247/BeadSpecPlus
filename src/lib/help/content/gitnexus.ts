@@ -48,7 +48,7 @@ It is in \`.gitnexus/\` in your project. Git ignores that folder. The index also
 
 The list is a selection. A path that is missing from it can still exist. GitNexus itself calls a flow a “process”. A **cluster** is a group of functions that work closely together; GitNexus finds and names these groups automatically.`,
       keywords: ['process', 'path', 'cluster', 'steps', 'execution'],
-      related: ['gitnexus.impact', 'gitnexus.limits'],
+      related: ['gitnexus.find-function', 'gitnexus.impact', 'gitnexus.limits'],
     },
     {
       id: 'gitnexus.impact',
@@ -56,7 +56,7 @@ The list is a selection. A path that is missing from it can still exist. GitNexu
       title: 'What does Impact tell me?',
       text: `Impact lists the code that depends on a function: first the direct callers, then the callers of those. Read it before you change the function, to know what to test.
 
-The risk level comes from counting. It does not take into account what your product does, so read the names too. You find Impact as a tab of every issue.`,
+The risk level comes from counting. It does not take into account what your product does, so read the names too. Impact is a tab of every issue and of the page of every function in **Code flows**.`,
       keywords: ['risk', 'callers', 'depends', 'affects', 'blast radius', 'used by', 'low', 'medium', 'high', 'unknown'],
       related: ['gitnexus.limits', 'gitnexus.flows', 'gitnexus.check-impact'],
       commands: [
@@ -115,6 +115,18 @@ BeadSpec+ uses the option \`--index-only\`. Without it, \`gitnexus analyze\` als
 In a description, names of functions that are in the index are marked. Point at one to see its callers.`,
       keywords: ['analyze', 'test', 'before changing', 'symbol'],
       related: ['gitnexus.impact', 'gitnexus.limits'],
+    },
+    {
+      id: 'gitnexus.find-function',
+      kind: 'task',
+      title: 'Find a function by its name',
+      text: `1. Open **Code flows** and choose **Functions** above the list.
+2. Type at least two letters of the name. Upper and lower case make no difference.
+3. Choose a result. Its page lists what calls, implements, extends or imports it, and what it uses itself.
+
+The search covers every function, class and type in the index, including those that are in no flow. The tab **Impact** on the page shows what a change can affect.`,
+      keywords: ['search', 'symbol', 'class', 'interface', 'implements', 'imports', 'callers', 'look up'],
+      related: ['gitnexus.impact', 'gitnexus.flows', 'gitnexus.limits'],
     },
     {
       id: 'gitnexus.remove',

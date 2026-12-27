@@ -333,7 +333,7 @@ const SHOTS: Shot[] = [
       await openView(page, 'Code flows')
       await page.getByRole('button', { name: /^CreateReservation → FormatRange/ }).click()
       await page.getByRole('button', { name: /^createReservation/ }).click()
-      await expect(page.getByRole('heading', { name: 'Callers (2)' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Called by (2)' })).toBeVisible()
     },
   },
   {

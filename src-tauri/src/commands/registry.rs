@@ -118,6 +118,7 @@ pub fn make_specta_builder() -> Builder<tauri::Wry> {
         crate::commands::gitnexus::get_gitnexus_symbol,
         crate::commands::gitnexus::run_gitnexus_impact,
         crate::commands::gitnexus::lookup_symbols,
+        crate::commands::gitnexus::search_gitnexus_symbols,
         events::activity::list_recent_events,
         events::activity::read_ruflo_events,
         crate::commands::chat::inspect_city_chat,

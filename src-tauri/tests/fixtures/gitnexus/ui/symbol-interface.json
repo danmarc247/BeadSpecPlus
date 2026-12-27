@@ -1,0 +1,65 @@
+{
+  "end_line": 3,
+  "flows": [],
+  "incoming": [
+    {
+      "kind": "implements",
+      "symbols": [
+        {
+          "file": "src/disk.ts",
+          "id": "Class:src/disk.ts:DiskStore",
+          "kind": "Class",
+          "name": "DiskStore"
+        },
+        {
+          "file": "src/memory.ts",
+          "id": "Class:src/memory.ts:MemoryStore",
+          "kind": "Class",
+          "name": "MemoryStore"
+        }
+      ]
+    },
+    {
+      "kind": "imports",
+      "symbols": [
+        {
+          "file": "src/disk.ts",
+          "id": "File:src/disk.ts",
+          "kind": "File",
+          "name": "disk.ts"
+        },
+        {
+          "file": "src/memory.ts",
+          "id": "File:src/memory.ts",
+          "kind": "File",
+          "name": "memory.ts"
+        }
+      ]
+    }
+  ],
+  "incoming_incomplete": false,
+  "missed": [
+    "Store is an interface with 2 implementations; callers that bind via the interface (e.g. a DI container or dynamic dispatch) are not traced to the concrete symbol — actual impact may be higher."
+  ],
+  "outgoing": [
+    {
+      "kind": "has",
+      "symbols": [
+        {
+          "file": "src/store.ts",
+          "id": "Method:src/store.ts:Store.find#1",
+          "kind": "Method",
+          "name": "find"
+        }
+      ]
+    }
+  ],
+  "outgoing_incomplete": false,
+  "start_line": 1,
+  "symbol": {
+    "file": "src/store.ts",
+    "id": "Interface:src/store.ts:Store",
+    "kind": "Interface",
+    "name": "Store"
+  }
+}

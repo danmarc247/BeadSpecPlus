@@ -182,6 +182,7 @@ const READS: &[&str] = &[
     "ruflo_version_probe",
     "run_gitnexus_impact",
     "run_openspec_validate",
+    "search_gitnexus_symbols",
     "search_sessions",
     "search_tasks",
     "validate_binary_path",

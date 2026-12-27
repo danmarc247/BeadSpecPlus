@@ -24,7 +24,7 @@ const INDEPENDENT = [
   'clean-up-checks', 'openspec-report', 'spec-validation', 'spec-validation-all', 'validation-history',
   // The code, its history and pull requests. `isLinkedCodeOf` reloads the ones linked to an issue.
   'gitRefs', 'github-repository', 'gitnexus-changed-symbols', 'gitnexus-impact', 'gitnexus-process', 'gitnexus-processes',
-  'gitnexus-status', 'gitnexus-symbol', 'openspec-worktrees', 'symbol-hits', 'trace-commits', 'trace-files', 'trace-named',
+  'gitnexus-status', 'gitnexus-symbol', 'gitnexus-symbol-search', 'openspec-worktrees', 'symbol-hits', 'trace-commits', 'trace-files', 'trace-named',
   'trace-patch', 'trace-pull-diff', 'trace-pulls', 'web-git-summary',
   // Tools, settings and permissions.
   'beads-setup', 'cass-build', 'cass-status', 'dolt-sync', 'dolt-sync-status', 'openspec-places', 'openspec-setup',

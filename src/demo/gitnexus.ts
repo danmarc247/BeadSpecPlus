@@ -1,14 +1,13 @@
 import { emit } from '@tauri-apps/api/event'
 import type {
   GitnexusAnalyzeProgress, GitnexusError, GitnexusRisk, GitnexusState, GitnexusStatus, ImpactDirection, ProcessDetail, ProcessSummary,
-  SymbolDetail, SymbolRef,
+  RelationKind, SymbolDetail, SymbolRef, SymbolRelation,
 } from '../bindings'
 import { hoursAgo } from './data'
 import { fail, type CommandHandlers } from './ipc'
 import type { DemoOptions } from './options'
 
-// [name, file, line, cluster]
-type SymbolRow = [name: string, file: string, line: number, cluster: string]
+type SymbolRow = [name: string, file: string, line: number, cluster: string, kind?: string]
 const SYMBOLS: SymbolRow[] = [
   ['createReservation', 'src/api/reservations.ts', 41, 'Reservations'],
   ['cancelReservation', 'src/api/reservations.ts', 96, 'Reservations'],
@@ -39,9 +38,17 @@ const SYMBOLS: SymbolRow[] = [
   ['openArrivalsFeed', 'src/realtime/arrivals.ts', 18, 'Realtime'],
   ['scheduleRetry', 'src/realtime/retry.ts', 7, 'Realtime'],
   ['reconnect', 'src/realtime/retry.ts', 29, 'Realtime'],
+  ['BerthStore', 'src/db/berthStore.ts', 4, 'Database', 'Interface'],
+  ['listBerths', 'src/db/berthStore.ts', 5, 'Database', 'Method'],
+  ['PostgresBerthStore', 'src/db/postgresBerthStore.ts', 11, 'Database', 'Class'],
+  ['MemoryBerthStore', 'src/db/memoryBerthStore.ts', 6, 'Database', 'Class'],
+  ['postgresBerthStore.ts', 'src/db/postgresBerthStore.ts', 0, 'Database', 'File'],
+  ['memoryBerthStore.ts', 'src/db/memoryBerthStore.ts', 0, 'Database', 'File'],
 ]
-const idOf = ([name, file]: SymbolRow) => `Function:${file}:${name}`
-const refOf = (row: SymbolRow): SymbolRef => ({ id: idOf(row), name: row[0], kind: 'Function', file: row[1] })
+const kindOf = (row: SymbolRow) => row[4] ?? 'Function'
+const idOf = (row: SymbolRow) => kindOf(row) === 'File' ? `File:${row[1]}` : `${kindOf(row)}:${row[1]}:${row[0]}`
+const refOf = (row: SymbolRow): SymbolRef => ({ id: idOf(row), name: row[0], kind: kindOf(row), file: row[1] })
+const lineOf = (row: SymbolRow) => row[2] || null
 const byId = new Map(SYMBOLS.map(row => [idOf(row), row]))
 /** `name`, or `name@part-of-the-path` when two symbols share it. */
 const find = (key: string) => {
@@ -71,10 +78,38 @@ for (const pair of [
 ]) {
   CALLS.add(pair.split(' ').map(key => idOf(find(key))).join(' '))
 }
-const EDGES = [...CALLS].map(edge => edge.split(' '))
-const callersOf = (id: string) => EDGES.filter(([, to]) => to === id).map(([from]) => from)
-const calleesOf = (id: string) => EDGES.filter(([from]) => from === id).map(([, to]) => to)
+interface Edge { kind: RelationKind; from: string; to: string }
+/** In the order in which the page shows the kinds. */
+const EDGES: Edge[] = [
+  ...[...CALLS].map((edge): Edge => {
+    const [from, to] = edge.split(' ')
+    return { kind: 'calls', from, to }
+  }),
+  ...([
+    ['implements', 'PostgresBerthStore', 'BerthStore'],
+    ['implements', 'MemoryBerthStore', 'BerthStore'],
+    ['imports', 'postgresBerthStore.ts', 'BerthStore'],
+    ['imports', 'memoryBerthStore.ts', 'BerthStore'],
+    ['has', 'BerthStore', 'listBerths'],
+  ] as const).map(([kind, from, to]): Edge => ({ kind, from: idOf(find(from)), to: idOf(find(to)) })),
+]
+const callersOf = (id: string) => EDGES.filter(edge => edge.kind === 'calls' && edge.to === id).map(edge => edge.from)
+const usersOf = (id: string) => EDGES.filter(edge => edge.kind !== 'has' && edge.to === id).map(edge => edge.from)
+const usedBy = (id: string) => EDGES.filter(edge => edge.kind !== 'has' && edge.from === id).map(edge => edge.to)
 const refs = (ids: string[]) => ids.map(id => refOf(byId.get(id)!))
+
+function relationsOf(id: string, here: 'from' | 'to'): SymbolRelation[] {
+  const there = here === 'from' ? 'to' : 'from'
+  const edges = EDGES.filter(edge => edge[here] === id)
+  return [...new Set(edges.map(edge => edge.kind))].map(kind => ({
+    kind, symbols: refs(edges.filter(edge => edge.kind === kind).map(edge => edge[there])),
+  }))
+}
+
+/** GitNexus cannot follow a call through an interface to the class behind it. */
+const missedOf = (id: string) => kindOf(byId.get(id)!) === 'Interface'
+  ? [`${byId.get(id)![0]} is an interface. Calls through it cannot be assigned to one class.`]
+  : []
 
 function impactOf(id: string, next: (id: string) => string[]): ImpactDirection {
   const seen = new Set([id])
@@ -100,7 +135,7 @@ function impactOf(id: string, next: (id: string) => string[]): ImpactDirection {
       ? 'No callers resolved. Absence of edges is not evidence the symbol is unused. Confirm with a text search before treating the change as safe.'
       : null,
     partial: false,
-    missed: [],
+    missed: next === usersOf ? missedOf(id) : [],
     depths,
     flows: total === 0 ? [] : [...entries].map(([entry, flow_count]) => {
       const { name, file } = refOf(byId.get(entry)!)
@@ -112,7 +147,7 @@ function impactOf(id: string, next: (id: string) => string[]): ImpactDirection {
 
 type GitnexusHandlers = Pick<CommandHandlers,
   | 'getGitnexusStatus' | 'runGitnexusAnalyze' | 'listGitnexusProcesses' | 'getGitnexusProcess'
-  | 'findIssuesTouchingProcess' | 'getGitnexusSymbol' | 'runGitnexusImpact' | 'lookupSymbols'>
+  | 'findIssuesTouchingProcess' | 'getGitnexusSymbol' | 'runGitnexusImpact' | 'lookupSymbols' | 'searchGitnexusSymbols'>
 
 /** The GitNexus commands, answered from the invented call graph above. */
 export function createGitnexusHandlers(option: DemoOptions['gitnexus'], analyzeMs = 3000): GitnexusHandlers {
@@ -197,9 +232,9 @@ export function createGitnexusHandlers(option: DemoOptions['gitnexus'], analyzeM
       needsIndex(project)
       const row = byId.get(symbolId) ?? missing(`Symbol '${symbolId}' not found`)
       return {
-        symbol: refOf(row), start_line: row[2], end_line: row[2] + 18,
-        callers: refs(callersOf(symbolId)), callers_incomplete: false, missed: [],
-        callees: refs(calleesOf(symbolId)), callees_incomplete: false,
+        symbol: refOf(row), start_line: lineOf(row), end_line: row[2] ? row[2] + 18 : null,
+        incoming: relationsOf(symbolId, 'to'), incoming_incomplete: false, missed: missedOf(symbolId),
+        outgoing: relationsOf(symbolId, 'from'), outgoing_incomplete: false,
         flows: FLOWS.flatMap(({ id, name, steps }) => {
           const step = steps.indexOf(row) + 1
           return step === 0 ? [] : [{ id, name, step, step_count: steps.length }]
@@ -214,12 +249,12 @@ export function createGitnexusHandlers(option: DemoOptions['gitnexus'], analyzeM
         return {
           status: 'ambiguous',
           total: matches.length,
-          candidates: matches.map(row => ({ symbol: refOf(row), line: row[2], impacted: impactOf(idOf(row), callersOf).total })),
+          candidates: matches.map(row => ({ symbol: refOf(row), line: lineOf(row), impacted: impactOf(idOf(row), usersOf).total })),
         }
       }
       const id = idOf(matches[0])
-      const downstream = { ...impactOf(id, calleesOf), risk_note: null }
-      return { status: 'found', symbol: refOf(matches[0]), upstream: impactOf(id, callersOf), downstream }
+      const downstream = { ...impactOf(id, usedBy), risk_note: null }
+      return { status: 'found', symbol: refOf(matches[0]), upstream: impactOf(id, usersOf), downstream }
     },
     lookupSymbols: (project, names) => {
       needsIndex(project)
@@ -229,6 +264,19 @@ export function createGitnexusHandlers(option: DemoOptions['gitnexus'], analyzeM
           symbol: refOf(matches[0]), callers: callersOf(idOf(matches[0])).length, same_name_count: matches.length,
         }
       })
+    },
+    searchGitnexusSymbols: (project, text) => {
+      needsIndex(project)
+      const wanted = text.trim().toLowerCase()
+      const rank = ([name]: SymbolRow) => {
+        const lower = name.toLowerCase()
+        return lower === wanted ? 0 : lower.startsWith(wanted) ? 1 : 2
+      }
+      const matches = wanted.length < 2 ? [] : SYMBOLS
+        .filter(row => kindOf(row) !== 'File' && row[0].toLowerCase().includes(wanted))
+        .map(row => ({ rank: rank(row), symbol: refOf(row), line: lineOf(row), callers: callersOf(idOf(row)).length }))
+        .sort((a, b) => a.rank - b.rank || b.callers - a.callers || a.symbol.name.localeCompare(b.symbol.name))
+      return { matches: matches.map(({ symbol, line, callers }) => ({ symbol, line, callers })), more: false }
     },
   }
 }

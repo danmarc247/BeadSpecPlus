@@ -93,6 +93,7 @@ mod tests {
     use crate::gitnexus::impact::{GitnexusImpact, GitnexusRisk};
     use crate::gitnexus::index::{status, GitnexusState};
     use crate::gitnexus::session::Gitnexus;
+    use crate::gitnexus::symbols::{RelationKind, SymbolRelation};
     use crate::gitnexus::GitnexusErrorKind;
     use serde_json::json;
 
@@ -359,16 +360,78 @@ mod tests {
         let page = open(&project).await.symbol(id).await.unwrap();
         assert_eq!(page.symbol.name, "load_task_detail");
         assert_eq!((page.start_line, page.end_line), (Some(239), Some(270)));
-        assert_eq!(page.callers.len(), 2);
-        assert_eq!(page.callees.len(), 5);
-        assert_eq!(page.callees[4].kind, "Struct");
-        assert!(!page.callers_incomplete);
+        let sizes = |relations: &[SymbolRelation]| -> Vec<_> {
+            let size = |r: &SymbolRelation| (r.kind, r.symbols.len());
+            relations.iter().map(size).collect()
+        };
+        assert_eq!(sizes(&page.incoming), [(RelationKind::Calls, 2)]);
+        assert_eq!(
+            sizes(&page.outgoing),
+            [(RelationKind::Calls, 5), (RelationKind::Accesses, 11)]
+        );
+        assert_eq!(page.outgoing[0].symbols[4].kind, "Struct");
+        assert!(!page.incoming_incomplete && !page.outgoing_incomplete);
         assert_eq!(page.flows[0].id, "proc_0_get_task");
         assert_eq!((page.flows[0].step, page.flows[0].step_count), (2, 10));
         assert_eq!(
             project.calls(),
             [["context", "-r", project.path(), "-u", id]]
         );
+    }
+
+    #[tokio::test]
+    async fn an_interface_without_calls_still_lists_what_implements_it() {
+        let project = FakeProject::indexed();
+        project.answer("context.out", fixture!("context-interface.json"));
+        let gitnexus = open(&project).await;
+        let id = "Interface:src/store.ts:Store";
+        let page = gitnexus.symbol(id).await.unwrap();
+        let names = |relation: &SymbolRelation| {
+            let names = relation.symbols.iter().map(|s| s.name.clone());
+            (relation.kind, names.collect::<Vec<_>>().join(" "))
+        };
+        assert_eq!(
+            page.incoming.iter().map(names).collect::<Vec<_>>(),
+            [
+                (RelationKind::Implements, "DiskStore MemoryStore".into()),
+                (RelationKind::Imports, "disk.ts memory.ts".into()),
+            ]
+        );
+        assert_eq!(
+            page.outgoing.iter().map(names).collect::<Vec<_>>(),
+            [(RelationKind::Has, "find".into())]
+        );
+    }
+
+    #[tokio::test]
+    async fn a_search_ranks_in_the_query_and_escapes_the_text() {
+        let project = FakeProject::indexed();
+        project.answer("cypher.1.out", fixture!("rows-search.json"));
+        let rows: Vec<_> = (0..51)
+            .map(|i| json!({"name": format!("run{i}"), "kind": "Function", "id": format!("Function:a.rs:run{i}"), "filePath": "a.rs", "startLine": null, "callers": 0}))
+            .collect();
+        project.answer_rows("cypher.2.out", &rows);
+        let gitnexus = open(&project).await;
+
+        let found = gitnexus.search(" Store ").await.unwrap();
+        let names: Vec<_> = found.matches.iter().map(|m| &m.symbol.name).collect();
+        assert_eq!(names, ["Store", "DiskStore", "BaseStore", "MemoryStore"]);
+        assert_eq!(found.matches[0].line, Some(1), "lines are 1-based");
+        assert_eq!(found.matches[1].callers, 1);
+        assert!(!found.more);
+        let query = &project.calls()[0][4];
+        assert!(query.contains("lower(n.name) CONTAINS 'store'"), "{query}");
+        assert!(query.contains("n.name = 'Store' THEN 0"), "{query}");
+
+        let found = gitnexus.search("run' OR 1=1 //").await.unwrap();
+        assert_eq!((found.matches.len(), found.more), (50, true));
+        assert!(project.calls()[1][4].contains(r"CONTAINS 'run\' or 1=1 //'"));
+
+        for short in ["", " a "] {
+            let found = gitnexus.search(short).await.unwrap();
+            assert_eq!((found.matches.len(), found.more), (0, false));
+        }
+        assert_eq!(project.calls().len(), 2, "too short, no process");
     }
 
     /// The UI tests render these files, so they show what the commands return
@@ -379,7 +442,9 @@ mod tests {
         project.answer("cypher.1.out", fixture!("rows-flows.json"));
         project.answer("cypher.2.out", fixture!("rows-flow-steps.json"));
         project.answer("cypher.3.out", fixture!("rows-symbols.json"));
-        project.answer("context.out", fixture!("context-found.json"));
+        project.answer("cypher.4.out", fixture!("rows-search.json"));
+        project.answer("context.1.out", fixture!("context-found.json"));
+        project.answer("context.2.out", fixture!("context-interface.json"));
         project.answer("impact.1.out", fixture!("impact-upstream.json"));
         project.answer("impact.2.out", fixture!("impact-downstream.json"));
         project.answer("impact.3.out", fixture!("impact-ambiguous.json"));
@@ -395,7 +460,15 @@ mod tests {
                 json!(gitnexus.process("proc_0_get_task").await.unwrap()),
             ),
             ("symbol-hits", json!(gitnexus.lookup(&names).await.unwrap())),
+            (
+                "symbol-search",
+                json!(gitnexus.search("store").await.unwrap()),
+            ),
             ("symbol", json!(gitnexus.symbol("id").await.unwrap())),
+            (
+                "symbol-interface",
+                json!(gitnexus.symbol("interface").await.unwrap()),
+            ),
             ("impact", json!(gitnexus.impact("a", None).await.unwrap())),
             (
                 "impact-ambiguous",

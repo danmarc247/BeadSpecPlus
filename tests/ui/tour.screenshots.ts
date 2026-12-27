@@ -516,7 +516,17 @@ const VIEWS: Stop[] = [
       await openView(page, 'Code flows')
       await page.getByRole('button', { name: /^CreateReservation → FormatRange/ }).click()
       await page.getByRole('button', { name: /^createReservation/ }).click()
-      await expect(page.getByRole('heading', { name: 'Callers (2)' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Called by (2)' })).toBeVisible()
+    },
+  },
+  {
+    name: 'code-function-search',
+    prepare: async page => {
+      await openView(page, 'Code flows')
+      await page.getByRole('tab', { name: 'Functions' }).click()
+      await page.getByRole('textbox', { name: 'Name of a function, class or type' }).fill('berthstore')
+      await page.getByRole('button', { name: /^BerthStore/ }).click()
+      await expect(page.getByRole('heading', { name: 'Implemented by (2)' })).toBeVisible()
     },
   },
   {

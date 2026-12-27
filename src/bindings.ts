@@ -167,6 +167,8 @@ export const commands = {
 	/** `symbol_id` picks one symbol when several share the name. */
 	runGitnexusImpact: (projectPath: string, symbol: string, symbolId: string | null, options?: InvokeOptions) => typedError<GitnexusImpact, GitnexusError>(__TAURI_INVOKE("run_gitnexus_impact", { projectPath, symbol, symbolId }, options)),
 	lookupSymbols: (projectPath: string, names: string[], options?: InvokeOptions) => typedError<(SymbolHit | null)[], GitnexusError>(__TAURI_INVOKE("lookup_symbols", { projectPath, names }, options)),
+	/** Symbols with `text` in their name, best match first. */
+	searchGitnexusSymbols: (projectPath: string, text: string, options?: InvokeOptions) => typedError<SymbolMatches, GitnexusError>(__TAURI_INVOKE("search_gitnexus_symbols", { projectPath, text }, options)),
 	listRecentEvents: (projectPath: string, limit: number, sinceTs: string | null, options?: InvokeOptions) => typedError<ActivityEvent[], string>(__TAURI_INVOKE("list_recent_events", { projectPath, limit, sinceTs }, options)),
 	/**
 	 * Adds new events from Ruflo notes to the activity of a project. The Activity view calls this
@@ -6468,6 +6470,24 @@ export type RegistryAccount = {
 	problem: string | null,
 };
 
+/**  How one symbol refers to another, in the order the symbol page shows them. */
+export type RelationKind = "calls" | 
+/**  An interface, or one method of it. */
+"implements" | "extends" | "overrides" | "uses" | 
+/**  A property is declared with this type. GitNexus compares the name only. */
+"has_type" | "accesses" | 
+/**
+ *  Between files. For a class or interface, GitNexus lists the files that
+ *  import the file it is in.
+ */
+"imports" | 
+/**  Aspect-oriented code that runs around a method. */
+"advised_by" | "declares" | 
+/**  A method or property of a class. */
+"has" | "member_of" | 
+/**  A relation that this version of BeadSpec+ has no name for. */
+"other";
+
 export type ReminderState = "waiting" | "sending" | 
 /**  gc gave up. It keeps these for an hour. */
 "failed";
@@ -7768,10 +7788,13 @@ export type SymbolDetail_Deserialize = {
 	symbol: SymbolRef,
 	start_line?: number | null,
 	end_line?: number | null,
-	callers: SymbolRef[],
-	callers_incomplete: boolean,
-	callees: SymbolRef[],
-	callees_incomplete: boolean,
+	/**  What refers to this symbol, one entry per kind, calls first. */
+	incoming: SymbolRelation[],
+	/**  GitNexus may have left some out, of any kind. */
+	incoming_incomplete: boolean,
+	/**  What this symbol refers to. */
+	outgoing: SymbolRelation[],
+	outgoing_incomplete: boolean,
 	flows: SymbolFlow[],
 	/**  Why callers are missing, in the words of GitNexus. */
 	missed: string[],
@@ -7781,10 +7804,13 @@ export type SymbolDetail = {
 	symbol: SymbolRef,
 	start_line: number | null,
 	end_line: number | null,
-	callers: SymbolRef[],
-	callers_incomplete: boolean,
-	callees: SymbolRef[],
-	callees_incomplete: boolean,
+	/**  What refers to this symbol, one entry per kind, calls first. */
+	incoming: SymbolRelation[],
+	/**  GitNexus may have left some out, of any kind. */
+	incoming_incomplete: boolean,
+	/**  What this symbol refers to. */
+	outgoing: SymbolRelation[],
+	outgoing_incomplete: boolean,
 	flows: SymbolFlow[],
 	/**  Why callers are missing, in the words of GitNexus. */
 	missed: string[],
@@ -7805,11 +7831,49 @@ export type SymbolHit = {
 	same_name_count: number,
 };
 
+export type SymbolMatch_Deserialize = {
+	symbol: SymbolRef,
+	line?: number | null,
+	callers: number,
+};
+
+export type SymbolMatch = {
+	symbol: SymbolRef,
+	line: number | null,
+	callers: number,
+};
+
+export type SymbolMatches_Deserialize = {
+	/**
+	 *  The same name first, then names that start with the text, then the rest;
+	 *  in each group the most called ones first.
+	 */
+	matches: SymbolMatch_Deserialize[],
+	/**  The index has further matches. */
+	more: boolean,
+};
+
+export type SymbolMatches = {
+	/**
+	 *  The same name first, then names that start with the text, then the rest;
+	 *  in each group the most called ones first.
+	 */
+	matches: SymbolMatch[],
+	/**  The index has further matches. */
+	more: boolean,
+};
+
 export type SymbolRef = {
 	id: string,
 	name: string,
 	kind: string,
 	file: string,
+};
+
+/**  The symbols on the other end of one kind of relation. Never empty. */
+export type SymbolRelation = {
+	kind: RelationKind,
+	symbols: SymbolRef[],
 };
 
 export type SyncMissingResult = {

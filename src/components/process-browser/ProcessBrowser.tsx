@@ -7,6 +7,7 @@ import { useOpenTask } from '../../hooks/useOpenTask'
 import { useViewFilters } from '../../hooks/useViewFilters'
 import { findIssuesTouchingProcess, getGitnexusProcess, listGitnexusProcesses } from '../../ipc'
 import type { GitnexusStatus, IssueMatch, ProcessDetail, ProcessStep, ProcessSummary } from '../../bindings'
+import { cn } from '../../lib/cn'
 import { NoMatches } from '../filters/NoMatches'
 import { ViewFilterBar } from '../filters/ViewFilterBar'
 import { HelpLink } from '../help/HelpLink'
@@ -25,8 +26,10 @@ import { Popover } from '../ui/Popover'
 import { Section } from '../ui/Section'
 import { TaskRowSkeleton } from '../ui/Skeleton'
 import { Stack } from '../ui/Stack'
+import { Tabs } from '../ui/Tabs'
 import { flowFilters, NO_CLUSTER } from './flowFilters'
 import { SymbolPage } from './SymbolPage'
+import { SymbolSearch } from './SymbolSearch'
 
 const ROW_HEIGHT = 52
 const NO_FLOWS: ProcessSummary[] = []
@@ -69,6 +72,8 @@ export function ProcessBrowser() {
 
 function FlowBrowser({ project, status, justIndexed }: { project: string; status: GitnexusStatus; justIndexed: boolean }) {
   const { state, setState } = useAppState()
+  const [name, setName] = useState('')
+  const isDetailOpen = !!(state.symbolId || state.processId)
   const flows = useQuery({
     queryKey: ['gitnexus-processes', project, status.indexed_at],
     queryFn: () => listGitnexusProcesses(project),
@@ -80,18 +85,37 @@ function FlowBrowser({ project, status, justIndexed }: { project: string; status
   return (
     <>
       <StaleIndexBanner project={project} status={status} />
-      <div className="grid min-h-0 flex-1 grid-cols-[minmax(13rem,21rem)_minmax(0,1fr)]">
-        <FlowList
-          flows={flows.data ?? NO_FLOWS}
-          selected={state.processId ?? null}
-          onSelect={id => setState({ processId: id, symbolId: undefined })}
-          loading={flows.isPending}
-        />
-        {state.symbolId
-          ? <SymbolPage project={project} status={status} symbolId={state.symbolId} />
-          : state.processId
-            ? <FlowDetail project={project} status={status} id={state.processId} />
-            : <FirstSteps status={status} first={flows.data?.[0]} justIndexed={justIndexed} />}
+      {/* A narrow window shows the list, or what was chosen in it. */}
+      <div className="@container min-h-0 flex-1">
+        <div className="grid h-full grid-cols-1 @2xl:grid-cols-[minmax(13rem,21rem)_minmax(0,1fr)]">
+          <aside
+            aria-label="Flows and functions"
+            className={cn('flex min-h-0 flex-col border-(--color-border) @2xl:flex @2xl:border-r', isDetailOpen && 'hidden')}
+          >
+            <Tabs.Root defaultValue="flows" className="flex min-h-0 flex-1 flex-col">
+              <Tabs.List aria-label="Start from" className="shrink-0 px-3">
+                <Tabs.Trigger value="flows">Flows</Tabs.Trigger>
+                <Tabs.Trigger value="functions" data-tour="gitnexus-functions">Functions</Tabs.Trigger>
+              </Tabs.List>
+              <Tabs.Content value="flows" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+                <FlowList
+                  flows={flows.data ?? NO_FLOWS}
+                  selected={state.processId ?? null}
+                  onSelect={id => setState({ processId: id, symbolId: undefined })}
+                  loading={flows.isPending}
+                />
+              </Tabs.Content>
+              <Tabs.Content value="functions" className="flex min-h-0 flex-1 flex-col data-[state=inactive]:hidden">
+                <SymbolSearch project={project} status={status} text={name} onText={setName} />
+              </Tabs.Content>
+            </Tabs.Root>
+          </aside>
+          {state.symbolId
+            ? <SymbolPage project={project} status={status} symbolId={state.symbolId} />
+            : state.processId
+              ? <FlowDetail project={project} status={status} id={state.processId} />
+              : <FirstSteps status={status} first={flows.data?.[0]} justIndexed={justIndexed} />}
+        </div>
       </div>
     </>
   )
@@ -114,7 +138,7 @@ function FlowList({ flows, selected, onSelect, loading }: {
   })
 
   return (
-    <aside aria-label="Flows" className="flex min-h-0 flex-col border-r border-(--color-border)">
+    <>
       <ViewFilterBar view={view} className="px-3 py-2" />
       <div ref={setScroller} className="flex-1 overflow-auto">
         {loading ? (
@@ -161,7 +185,7 @@ function FlowList({ flows, selected, onSelect, loading }: {
           </div>
         )}
       </div>
-    </aside>
+    </>
   )
 }
 
@@ -170,7 +194,7 @@ function FirstSteps({ status, first, justIndexed }: { status: GitnexusStatus; fi
   const setState = useSetAppState()
   const count = (value: number | null) => value?.toLocaleString('en') ?? 'some'
   return (
-    <section data-tour="gitnexus-first-steps" className="@container overflow-y-auto px-(--space-page-x) py-(--space-page-y)">
+    <section data-tour="gitnexus-first-steps" className="@container hidden overflow-y-auto px-(--space-page-x) py-(--space-page-y) @2xl:block">
       <Stack gap="section" className="max-w-(--width-text) text-sm">
         <Stack gap="tight">
           <h3 className="text-base font-semibold text-(--color-fg)">{justIndexed ? 'Your map is ready' : 'Select a flow'}</h3>
@@ -208,7 +232,11 @@ function FirstSteps({ status, first, justIndexed }: { status: GitnexusStatus; fi
           <ul className="divide-y divide-(--color-border) text-(--color-fg-muted)">
             <li className="py-2">Choose a step of a flow to see what calls it and what it calls.</li>
             <li className="py-2">
-              Before you change a function, look up what depends on it, in the Impact tab of an issue.{' '}
+              Open Functions above the list to find a function by its name, also when it is in no flow.{' '}
+              <HelpLink topic="gitnexus.find-function" text="More about the search" />
+            </li>
+            <li className="py-2">
+              Before you change a function, look up what depends on it, in the Impact tab of its page or of an issue.{' '}
               <HelpLink topic="gitnexus.check-impact" text="Show me how" />
             </li>
             <li className="py-2">
@@ -238,8 +266,19 @@ function FlowDetail({ project, status, id }: { project: string; status: Gitnexus
 }
 
 function FlowSteps({ project, root, detail }: { project: string; root: string | null; detail: ProcessDetail }) {
+  const setState = useSetAppState()
   return (
     <main className="flex min-h-0 flex-col">
+      <div className="border-b border-(--color-border) px-3 py-2 @2xl:hidden">
+        <Button
+          variant="ghost"
+          size="xs"
+          onClick={() => setState({ processId: undefined })}
+          leadingIcon={<Icon name="ArrowLeft" size="sm" />}
+        >
+          Back to the list
+        </Button>
+      </div>
       <div className="flex items-start justify-between gap-4 border-b border-(--color-border) px-(--space-page-x) py-(--space-page-y)">
         <div className="min-w-0">
           <h3 className="break-words text-base font-semibold text-(--color-fg)">{detail.name}</h3>

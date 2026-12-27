@@ -12,6 +12,7 @@ import type {
   ReviewScope,
   SessionSnapshot,
   SymbolDetail,
+  SymbolMatches,
 } from '../../bindings'
 import { commands, unwrap } from './core'
 
@@ -37,6 +38,10 @@ export function findIssuesTouchingProcess(projectPath: string, processId: string
 
 export function getGitnexusSymbol(projectPath: string, symbolId: string): Promise<SymbolDetail> {
   return unwrap(commands.getGitnexusSymbol(projectPath, symbolId))
+}
+
+export function searchGitnexusSymbols(projectPath: string, text: string): Promise<SymbolMatches> {
+  return unwrap(commands.searchGitnexusSymbols(projectPath, text))
 }
 
 export function runGitnexusImpact(projectPath: string, symbol: string, symbolId: string | null): Promise<GitnexusImpact> {

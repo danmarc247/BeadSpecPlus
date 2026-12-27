@@ -1,0 +1,4 @@
+{
+  "markdown": "| row |\n| --- |\n| {\"name\":\"Store\",\"kind\":\"Interface\",\"id\":\"Interface:src/store.ts:Store\",\"filePath\":\"src/store.ts\",\"startLine\":0,\"callers\":0} |\n| {\"name\":\"DiskStore\",\"kind\":\"Class\",\"id\":\"Class:src/disk.ts:DiskStore\",\"filePath\":\"src/disk.ts\",\"startLine\":1,\"callers\":1} |\n| {\"name\":\"BaseStore\",\"kind\":\"Class\",\"id\":\"Class:src/store.ts:BaseStore\",\"filePath\":\"src/store.ts\",\"startLine\":3,\"callers\":0} |\n| {\"name\":\"MemoryStore\",\"kind\":\"Class\",\"id\":\"Class:src/memory.ts:MemoryStore\",\"filePath\":\"src/memory.ts\",\"startLine\":1,\"callers\":0} |",
+  "row_count": 4
+}
