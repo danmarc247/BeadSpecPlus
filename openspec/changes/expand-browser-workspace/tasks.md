@@ -64,3 +64,4 @@
 - [x] 2.58 Find Board columns on desktop and phone, bound phone controls and keep keyboard actions and issue counts aligned.
 - [x] 2.59 Reuse indexed priority order on desktop and Web View, check list equivalence and benchmark large embedded projects.
 - [x] 2.60 Share the independent view rule for plan documents and verify project switches without issue or document downloads.
+- [x] 2.61 Coordinate Live mode resume checks, preserve permission and edit checks, and verify portrait request counts.

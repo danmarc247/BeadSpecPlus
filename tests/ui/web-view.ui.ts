@@ -1811,6 +1811,47 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(requests).toEqual([])
   })
 
+  test('Live mode checks once when a tab becomes visible and gains focus', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    await page.addInitScript(() => localStorage.setItem('beadspec:live-mode', JSON.stringify({ enabled: true, intervalMs: 30000 })))
+    let probes = 0
+    let lists = 0
+    let revision = 1
+    let release!: () => void
+    const slow = new Promise<void>(resolve => { release = resolve })
+    page.on('request', request => { if (request.url().endsWith('/list_tasks')) lists++ })
+    await page.route('**/api/invoke/get_issue_revision', async route => {
+      probes++
+      if (revision === 1) await slow
+      return route.fulfill({ json: { status: 'ok', data: revision } })
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await expect(page.locator('[data-issue-row]').first()).toBeVisible()
+    const before = lists
+    const resume = () => page.evaluate(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+      window.dispatchEvent(new Event('focus'))
+    })
+    const checked = page.waitForResponse('**/api/invoke/get_issue_revision')
+    await resume()
+    await expect.poll(() => probes).toBeGreaterThan(0)
+    // Keep the first response pending past the 50 ms focus debounce.
+    await page.waitForTimeout(150)
+    release()
+    await checked
+    expect(probes).toBe(1)
+    expect(lists).toBe(before)
+
+    revision = 2
+    const loaded = page.waitForResponse('**/api/invoke/list_tasks')
+    await resume()
+    await loaded
+    // Allow a second debounced probe or deferred issue invalidation to surface.
+    await page.waitForTimeout(350)
+    expect(probes).toBe(2)
+    expect(lists).toBe(before + 1)
+  })
+
   test('Refresh keeps the current list and browser navigation restores the issue', async ({ page }) => {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
     const since = '2026-01-02T03:04:05Z'

@@ -490,3 +490,16 @@ The shared Board SHALL let desktop and phone users find columns in the filtered 
 - **WHEN** a phone opens a board with empty leading columns
 - **THEN** it starts on the first populated column and respects an explicit choice of an empty column
 - **AND** keyboard navigation tracks the visible column and cannot act on a card left in another column
+
+### Requirement: One Live mode check on browser resume
+Web View SHALL coordinate focus and visibility events with Live mode so a single resume checks the active Beads revision once. Scheduled polling SHALL pause in hidden tabs and resume when visible.
+
+#### Scenario: Focus and visibility arrive together
+- **WHEN** a Live mode tab regains visibility and focus together
+- **THEN** it checks the revision once, even when the response is slow
+- **AND** a current list is retained, a changed or unknown list is refreshed once and unrelated projects stay untouched
+
+#### Scenario: Overlapping requests
+- **WHEN** the user requests Refresh while a resume check is pending
+- **THEN** the existing check also refreshes workspace data and permissions
+- **AND** a later update event still requires another check, while a project switch or reconnect discards the old result

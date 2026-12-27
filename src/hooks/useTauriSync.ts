@@ -4,6 +4,8 @@ import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { collectChanges } from './changeCollector'
 import { invalidateChangedTasks, isCurrentList } from './projectInvalidation'
+import { refreshWorkspace } from './refreshWorkspace'
+import { useLiveModeStore } from '../stores/liveModeStore'
 import { getIssueRevision } from '../ipc'
 import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import type { ProjectBackendStatus } from '../bindings'
@@ -50,7 +52,12 @@ export function useTauriSync(activeProject?: string) {
     let resumeTimer: ReturnType<typeof setTimeout> | undefined
     const onResume = () => {
       clearTimeout(resumeTimer)
-      if (!document.hidden) resumeTimer = setTimeout(onFocus, 50)
+      if (!document.hidden && activeProject) {
+        resumeTimer = setTimeout(() => {
+          if (useLiveModeStore.getState().enabled) void refreshWorkspace(queryClient, 'resume')
+          else onFocus()
+        }, 50)
+      }
     }
     const isBrowser = isWebCompanionBrowser()
     if (isBrowser) {

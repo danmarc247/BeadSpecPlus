@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { isRefreshingWorkspace } from './refreshWorkspace'
+import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import { getIssueRevision } from '../ipc'
 import { isProjectDataQuery, refreshProjectData } from './projectInvalidation'
 import { useLiveModeStore } from '../stores/liveModeStore'
@@ -78,7 +79,8 @@ export function useLiveRefresh(activeProject?: string) {
         stopTimer()
       } else {
         setPausedHidden(false)
-        triggerRefresh()
+        // Web View handles visibility and focus together in useTauriSync.
+        if (!isWebCompanionBrowser()) triggerRefresh()
         startTimer()
       }
     }

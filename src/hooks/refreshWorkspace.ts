@@ -8,6 +8,7 @@ interface Refresh {
   project: string | null
   done: Promise<void>
   again: boolean
+  scope: 'project' | 'workspace'
 }
 
 const pending = new WeakMap<QueryClient, Refresh>()
@@ -21,25 +22,33 @@ export function forgetRefresh(client: QueryClient) {
   pending.delete(client)
 }
 
-/** All manual entry points share one check. An event during a check can represent a later write. */
-export function refreshWorkspace(client: QueryClient, source: 'manual' | 'event' = 'manual'): Promise<void> {
+/** Manual refreshes and Live mode resumes share one check. An event during a check can represent a later write. */
+export function refreshWorkspace(client: QueryClient, source: 'manual' | 'event' | 'resume' = 'manual'): Promise<void> {
   const { activeProject: project, capabilities } = useProjectStore.getState()
   const current = pending.get(client)
   if (current && current.project === project) {
+    // A manual refresh must include permissions even when it joins a Live mode probe.
+    if (source !== 'resume') current.scope = 'workspace'
     if (source === 'event') current.again = true
     return current.done
   }
 
-  const run: Refresh = { project, again: false, done: Promise.resolve() }
+  const run: Refresh = {
+    project, again: false, done: Promise.resolve(),
+    scope: source === 'resume' ? 'project' : 'workspace',
+  }
   pending.set(client, run)
   const active = () => pending.get(client) === run && useProjectStore.getState().activeProject === project
   const refresh = async () => {
     do {
       run.again = false
-      if (project && capabilities?.has_beads !== false) {
-        const revision = await getIssueRevision(project).catch(() => 0)
+      if (project) {
+        const revision = capabilities?.has_beads === false ? 0 : await getIssueRevision(project).catch(() => 0)
         if (!active()) return
-        await refreshProjectData(client, project, revision, 'workspace')
+        const scope = run.scope
+        await refreshProjectData(client, project, revision, scope)
+        // A manual request that arrived during project invalidation still needs the wider refresh.
+        if (scope !== run.scope) run.again = true
       } else {
         await client.invalidateQueries()
       }
