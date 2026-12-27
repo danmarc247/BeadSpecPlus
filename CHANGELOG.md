@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search saved runs by plan or driver in **Costs** on desktop and in Web View. Open an active plan from a result. The browser skips the full issue list and keeps previous totals visible if a refresh fails.
 - Start a linked issue from an active OpenSpec document or from a scenario that needs a test. Desktop and Web View keep an existing draft until you choose what to do with it. Search active plans when more than eight are available.
 - Open **Test coverage** from an active OpenSpec document on desktop or in Web View. Search scenarios and test files, review eight results at a time and copy a suggested selector. The web server limits coverage reads to registered projects and skips linked files.
 - Desktop and Web View show eight projects per page and display folder paths under duplicate names. Use the arrow keys to move across pages or filter the full list by name, path or source.

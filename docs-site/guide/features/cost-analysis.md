@@ -1,12 +1,18 @@
 # Cost Analysis & Spend Control
 
-The **Costs** view tracks token usage and USD spend across OpenSpec plans, Beads issues, Gas City runs, and optional local coding-agent token logs — helping you see where money went before it turns into a surprise bill.
+Open **Costs** to compare estimated spending and token usage across plans. Check your provider’s bill for actual charges.
+
+## Saved runs
+
+On desktop, look under **Overview**. In [Web View](./web-companion.md#inspect-saved-runs), open **Costs**. Search by plan or driver to compare estimates, tokens and turns for each group of runs. The list shows 20 groups per page. Select a linked plan to open it. **Refresh runs** checks the saved counters again.
+
+## Desktop analysis
 
 ![Cost Analysis view showing spend, cache efficiency, pricey stalled specs, and quick wins](../../public/screenshots/costs.webp)
 
 ## What questions it answers
 
-Use the four lenses at the top of the view to focus on specific questions:
+Choose a question on desktop to narrow the results.
 
 | Lens | Question answered |
 |---|---|
@@ -25,7 +31,7 @@ Inside **Gas City → Overview → Usage**, click **Set cap** to set a daily USD
 
 ## Where cost data comes from
 
-BeadSpec+ combines up to two sources, both kept strictly on your machine:
+Both clients use counters from BeadSpec+ runs saved for the selected project. Desktop can include two more sources in its totals. These sources stay separate from the **Saved runs** list.
 
 1. **Gas City runs** (`gc costs`) — recorded automatically when Gas City is enabled for the project. A city reports the runs of all its projects. Only runs of issues in this project are counted here. **Today, whole city** is the one figure that covers the other projects too.
 2. **Local coding-agent token logs** (optional, **off by default**) — when you switch on **Local logs: On** in the Costs view (or **Settings → Coding agents → Read local coding-agent token logs**), BeadSpec+ reads token counters and model names locally from:

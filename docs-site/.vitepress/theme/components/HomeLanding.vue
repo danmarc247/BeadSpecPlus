@@ -510,6 +510,25 @@ onBeforeUnmount(() => {
                 <span>Start with the plan and scenario already filled in.</span>
               </figcaption>
             </figure>
+
+            <figure class="ds-phone-item">
+              <button
+                type="button"
+                class="ds-phone-bezel"
+                aria-label="Enlarge saved run costs"
+                @click="openLightbox('/screenshots/mobile-costs.webp', 'Estimated spend, tokens and turns by plan and driver')"
+              >
+                <img
+                  :src="withBase('/screenshots/mobile-costs.webp')"
+                  alt="Estimated spend, tokens and turns by plan and driver"
+                  loading="lazy"
+                />
+              </button>
+              <figcaption>
+                <strong>Inspect saved runs</strong>
+                <span>Compare estimates and open the plan behind a charge.</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>

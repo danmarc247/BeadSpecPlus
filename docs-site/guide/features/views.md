@@ -12,7 +12,7 @@ The table lists desktop views. See [Web View access](./web-companion.md#what-it-
 | **Ready** | Issues without open blockers | With Beads |
 | **Board** | Issues as cards in columns | With Beads. Hidden at first for project managers |
 | **Progress** | How far open plans and items are | With Beads or OpenSpec |
-| **Costs** | Spend, token efficiency, pricey stalled specs, and quick wins. See [Cost Analysis](./cost-analysis.md) | With Beads or OpenSpec |
+| **Costs** | Search saved usage by plan or driver. Desktop also shows cache reuse and spend on stalled work. See [Cost Analysis](./cost-analysis.md) | With Beads or OpenSpec |
 | **Health** | Checks, worker findings, formulas, sessions and reviews | With Beads |
 | **Activity** | Recent events in the project | Always |
 | **Code flows** | How the code runs, from a GitNexus index. See [GitNexus](./gitnexus.md#code-flows) | When **Git & PR / Code views** is on |

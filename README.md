@@ -37,7 +37,7 @@ Open a repository that uses [Beads](https://github.com/gastownhall/beads), or tr
 - **Needs you** collects questions and approval requests from coding agents.
 - **OpenSpec** shows proposed changes beside the current requirements. Import a plan’s tasks into Beads to track them.
 - **Gas City** coordinates agents across repositories. A *rig* represents a project. A *session* is one agent working on it.
-- **Progress** shows how much of a plan is complete. **Costs** shows the recorded usage for that work.
+- **Progress** shows how much of a plan is complete. [**Costs**](docs-site/guide/features/web-companion.md#inspect-saved-runs) shows what each plan and driver used. On desktop or phone, search saved runs and open an active plan from its estimate.
 
 [Try the demo](https://danmarc247.github.io/BeadSpecPlus/demo) or [see how these tools work together](https://danmarc247.github.io/BeadSpecPlus/guide/software-factories).
 

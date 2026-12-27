@@ -2,6 +2,10 @@
 
 BeadSpec+ handles repositories with thousands of Beads issues and hundreds of OpenSpec changes. This page documents what is loaded into memory, which lists are virtualized, the enforced limits, how to tune Live Mode and optional features, and how to compact a large Beads database safely.
 
+## Saved run costs
+
+Opening [Costs](./features/web-companion.md#inspect-saved-runs) directly in Web View skips the full issue list. The browser receives the project’s saved counters and uses OpenSpec summaries to link active plans. It groups the counters locally and renders up to 20 groups per page. Paging limits the rows on screen, while the initial transfer still includes all saved counters.
+
 ## Selecting a plan for a new issue
 
 The [new issue form](./features/task-list.md#new-issue) reuses loaded change summaries when available. Otherwise it requests the change list. With more than eight active plans, the picker searches that list locally and shows eight results per page. Creating one linked issue from a document does not require the full project issue list.

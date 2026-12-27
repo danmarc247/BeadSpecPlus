@@ -155,7 +155,19 @@ In the 0.7 preview, expand **Missing a project?** on the start page if a folder 
 
 - **Git** shows the branch and short commit ID on the start page and in the [project picker](#check-the-current-branch).
 - [**Gas City**](#explore-a-gas-city) lists configured agents, rigs and providers. Editors with access to the city root can review supported requests in **Needs you**.
-- **Costs** shows token counts, turns and estimated spend from BeadSpec+ runs saved on the host. Turn on advanced views to see it. The browser does not scan personal coding-agent logs.
+- [**Costs**](#inspect-saved-runs) shows the estimates and token counts saved on the host.
+
+### Inspect saved runs
+
+In the 0.7 preview, turn on advanced views and open **Costs**. On a phone, look under **More**. Readers and editors see the same counters. The totals cover BeadSpec+ runs saved for this project on the server. They exclude test runs, Gas City usage and personal coding-agent logs.
+
+Search for a plan name or a driver such as `codex`. Each row combines runs for one plan and driver. Results show the highest estimates first, 20 rows per page. Search leaves the project totals unchanged. Tap a linked plan name to read its documents. Dated archives and names without a matching active plan appear as plain text.
+
+Choose **Refresh runs** to check for new data. If a refresh fails, a warning marks the previous results. Choose **Retry** to try again without losing your search. An empty view means the server returned no recorded usage.
+
+<img src="../../public/screenshots/mobile-costs.webp" alt="Web View showing 44 turns across the project and two Codex runs for reserve-a-berth" width="390" />
+
+See [desktop cost analysis](./cost-analysis.md) for issue-level spending, cache reuse and Gas City budgets.
 
 ### Explore a Gas City
 
