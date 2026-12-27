@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { decodeHash, encodeHash } from './hashState'
+import { browserProjectState, decodeHash, encodeHash, NEW_PROJECT_STATE } from './hashState'
 
 describe('hash state', () => {
   it('round-trips the view state and keeps the open issue apart from it', () => {
@@ -18,5 +18,30 @@ describe('hash state', () => {
 
   it.each(['', '#', '#taskId=x', '#%7Bbroken', '#null', '#%5B1%5D', '#%E0%A4%A'])('ignores %j', hash => {
     expect(decodeHash(hash)).toEqual({ state: {}, taskId: null })
+  })
+})
+
+describe('Web View project switches', () => {
+  const available = { has_gas_city: true, has_openspec: true }
+  const dirty = { filters: { search: 'berth' }, groupBy: 'field:status', gasCity: '/old', gasCityPack: 'old', gasCityTab: 'mail' }
+
+  it('keeps only the independent view, never the selected spec, city, search or grouping', () => {
+    for (const view of ['gascity', 'needs-you'] as const) {
+      expect(browserProjectState({ ...dirty, view }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view })
+    }
+    const specs = browserProjectState({ ...dirty, view: 'changes', openspec: { tab: 'specs', spec: 'old', requirement: 'r' } }, available)
+    expect(specs).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'specs' } })
+  })
+
+  it('uses the normal start view for an open change or issue list', () => {
+    expect(browserProjectState({ ...dirty, view: 'all' }, available)).toStrictEqual(NEW_PROJECT_STATE)
+    expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs', change: 'old' } }, available)).toStrictEqual(NEW_PROJECT_STATE)
+  })
+
+  it('falls back to Needs you when the destination lacks the tool or detection fails', () => {
+    for (const caps of [null, { has_gas_city: false, has_openspec: false }]) {
+      expect(browserProjectState({ view: 'gascity' }, caps).view).toBe('needs-you')
+      expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs' } }, caps).view).toBe('needs-you')
+    }
   })
 })

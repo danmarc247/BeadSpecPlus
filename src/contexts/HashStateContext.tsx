@@ -40,6 +40,11 @@ function HashSync({ store }: { store: HashStore }) {
   return null
 }
 
+/** Switch projects without subscribing every project picker to search and navigation changes. */
+export function useHashStore() {
+  return useContext(HashStateContext).store
+}
+
 /** Changes the view state, without following it. */
 export function useSetAppState() {
   return useContext(HashStateContext).setState

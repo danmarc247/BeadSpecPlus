@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { independentView } from '../../lib/hashState'
 import { useViews } from '../layout/useViews'
 import { useAppState, useAppStateValue } from '../../contexts/HashStateContext'
 import { useTaskView } from '../../hooks/useTasks'
@@ -18,9 +19,8 @@ export function KpiBar() {
 /** These browser views can open without transferring the full list just for the header. */
 function BrowserCounts() {
   const { activeView: view } = useViews()
-  const specs = useAppStateValue(state => state.openspec?.tab === 'specs' && !state.openspec.change)
+  const independent = useAppStateValue(state => !!independentView(view, state.openspec))
   const [requested, setRequested] = useState(false)
-  const independent = view === 'needs-you' || view === 'gascity' || (view === 'changes' && specs)
   if (independent && !requested) {
     return (
       <Button variant="ghost" size="sm" onClick={() => setRequested(true)}

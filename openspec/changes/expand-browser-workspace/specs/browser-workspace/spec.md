@@ -138,3 +138,11 @@ Desktop and Web View SHALL avoid scanning comments for personal replies without 
 - **WHEN** a forced revision check waits behind a successful full database check covering the same writes
 - **THEN** it shares the result
 - **AND** a journal-only refresh does not replace the required database check
+
+### Requirement: Predictable project picker
+The shared picker SHALL clear its filter and highlight on selection or dismissal. Compact project rows SHALL provide touch targets at least 44 CSS pixels high.
+
+#### Scenario: Focused project selection
+- **WHEN** a user presses Enter on a focused project button
+- **THEN** the picker opens that project even if the search highlighted another result
+- **AND** opening the picker again shows all available projects

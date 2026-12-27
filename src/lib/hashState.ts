@@ -72,6 +72,25 @@ export const NEW_PROJECT_STATE = {
   changedOnly: undefined,
 } satisfies Record<keyof AppHashState, unknown>
 
+/** Browser views that can open without loading the complete issue list. */
+export function independentView(view: AppView | undefined, openspec?: OpenSpecState) {
+  if (view === 'needs-you' || view === 'gascity') return view
+  return view === 'changes' && openspec?.tab === 'specs' && !openspec.change ? 'specs' : undefined
+}
+
+/** Carry only the view, never identifiers, searches or filters from another project. */
+export function browserProjectState(
+  state: AppHashState,
+  capabilities: { has_gas_city: boolean; has_openspec: boolean } | null,
+): AppHashState {
+  const view = independentView(state.view, state.openspec)
+  if (!view) return NEW_PROJECT_STATE
+  if (view === 'specs' && capabilities?.has_openspec) {
+    return { ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'specs' } }
+  }
+  return { ...NEW_PROJECT_STATE, view: view === 'gascity' && capabilities?.has_gas_city ? 'gascity' : 'needs-you' }
+}
+
 export function isDefaultStatusFilter(filters: ActiveFilters): boolean {
   return JSON.stringify(filters.status) === JSON.stringify(DEFAULT_FILTERS.status)
 }

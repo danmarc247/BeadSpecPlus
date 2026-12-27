@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
+import { useCallback, useState, useEffect, useMemo, useRef, type KeyboardEvent } from 'react'
 import { useProjectStore } from '../../hooks/useProject'
 import { useAddToProjects, useProjectList } from '../../hooks/useProjectList'
 import { useSwitchProject } from '../../hooks/useSwitchProject'
@@ -36,17 +36,20 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
   )
   const activeIndex = filteredProjects.length > 0 ? Math.min(highlighted, filteredProjects.length - 1) : -1
 
-  const closeMenu = (restoreFocus = false) => {
+  const closeMenu = useCallback((restoreFocus = false) => {
     setOpen(false)
     setProjectQuery('')
     setHighlighted(0)
     if (restoreFocus) triggerRef.current?.focus()
-  }
+  }, [setOpen])
 
   const onMenuKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === 'Escape') {
       event.preventDefault()
       closeMenu(true)
+    } else if (event.target instanceof HTMLButtonElement || event.nativeEvent.isComposing) {
+      // A focused button handles Enter itself. A text composition belongs to the input.
+      return
     } else if (event.key === 'ArrowDown' && filteredProjects.length > 0) {
       event.preventDefault()
       setHighlighted(prev => (prev + 1) % filteredProjects.length)
@@ -67,18 +70,18 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
     if (!open && !connectError) return
     const handler = (e: MouseEvent) => {
       if (ref.current && !ref.current.contains(e.target as Node)) {
-        setOpen(false)
+        closeMenu()
         setConnectError(null)
       }
     }
     document.addEventListener('mousedown', handler)
     return () => document.removeEventListener('mousedown', handler)
-  }, [open, connectError, setOpen])
+  }, [open, connectError, closeMenu])
 
   const switchProject = async (path: string, adding = false) => {
     setConnectError(null)
     setConnecting(true)
-    setOpen(false)
+    closeMenu()
     try {
       await (adding ? addToProjects(path) : openProject(path))
     } catch (e) {
@@ -165,8 +168,10 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
                 onMouseEnter={() => setHighlighted(idx)}
                 onClick={() => switchProject(p.project_path)}
                 title={p.project_path}
+                aria-current={p.project_path === activeProject ? 'true' : undefined}
                 className={[
-                  'h-auto min-h-(--target-min) w-full justify-between gap-2 rounded-none px-3 py-2 text-left',
+                  'h-auto w-full justify-between gap-2 rounded-none px-3 py-2 text-left',
+                  compact ? 'min-h-[44px] text-sm' : 'min-h-(--target-min)',
                   idx === activeIndex && projectQuery ? 'bg-(--color-surface-hi)' : '',
                   p.project_path === activeProject ? 'text-(--color-accent-text)' : 'text-(--color-fg)',
                 ].join(' ')}
@@ -201,12 +206,12 @@ export function ProjectSwitcher({ compact = false }: { compact?: boolean }) {
               onClick={() => {
                 if (browser) return window.location.assign('/observer')
                 setConnectError(null)
-                setOpen(false)
+                closeMenu()
                 // This entry goes away with the menu, so the dialog gives the focus back to the menu button.
                 ref.current?.querySelector('button')?.focus()
                 openAddProject()
               }}
-              className="h-auto min-h-(--target-min) w-full justify-start rounded-none px-3 py-2 text-xs"
+              className={cn('h-auto w-full justify-start rounded-none px-3 py-2 text-xs', compact ? 'min-h-[44px]' : 'min-h-(--target-min)')}
             >
               {browser ? 'All projects' : '+ Add project…'}
             </Button>

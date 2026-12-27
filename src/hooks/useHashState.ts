@@ -19,16 +19,17 @@ function visibleTab() {
   return activeTabForHash(workspace)
 }
 
-// Keep the project identity out of the URL. A history entry must never select
-// an issue with the same id in a different project.
-function detailState(taskId: string | null) {
+// Keep the project identity out of the URL. Scope list filters and plan selections
+// as well as phone detail entries to the project that created them.
+function historyEntry(taskId: string | null) {
   const project = useProjectStore.getState().activeProjectId
-  return taskId && project && isWebCompanionBrowser() && useWorkspaceStore.getState().isNarrow
-    ? { detailProject: project } : null
+  if (!project || !isWebCompanionBrowser()) return null
+  return taskId && useWorkspaceStore.getState().isNarrow
+    ? { viewProject: project, detailProject: project } : { viewProject: project }
 }
 
 function replaceHash(state: AppHashState, taskId: string | null) {
-  window.history.replaceState(detailState(taskId), '', '#' + encodeHash(state, taskId))
+  window.history.replaceState(historyEntry(taskId), '', '#' + encodeHash(state, taskId))
 }
 
 function withoutSearch(state: AppHashState): AppHashState {
@@ -50,6 +51,7 @@ export const createHashStore = (initial: AppHashState = readHash()): HashStore =
 /** Keeps the address and the view state in step. */
 export function useHashSync(store: HashStore) {
   const state = useStore(store)
+  const projectId = useProjectStore(s => s.activeProjectId)
   const lastSearchReplaceAt = useRef(0)
 
   // View state → URL. Non-search navigation pushes a history entry; search-only edits
@@ -58,7 +60,9 @@ export function useHashSync(store: HashStore) {
   useEffect(() => {
     const taskId = visibleTab()
     const current = decodeHash(window.location.hash)
-    if (!window.location.hash) {
+    // Associate the initial link with the first connected project without leaving
+    // an unowned copy of its filters or selected spec behind in history.
+    if (!window.location.hash || (projectId && isWebCompanionBrowser() && !window.history.state?.viewProject)) {
       replaceHash(state, taskId)
       return
     }
@@ -76,11 +80,12 @@ export function useHashSync(store: HashStore) {
         }, SEARCH_HASH_MS - elapsed)
         return () => clearTimeout(timer)
       }
-      window.history.pushState(detailState(taskId), '', '#' + encodeHash(state, taskId))
-    } else if (current.taskId !== taskId) {
+      window.history.pushState(historyEntry(taskId), '', '#' + encodeHash(state, taskId))
+    } else if (current.taskId !== taskId ||
+      (projectId && isWebCompanionBrowser() && window.history.state?.viewProject !== projectId)) {
       replaceHash(state, taskId)
     }
-  }, [state])
+  }, [state, projectId])
 
   // On phones the detail takes the place of the list. Give that transition
   // one history entry, then keep following the active tab within it.
@@ -96,8 +101,8 @@ export function useHashSync(store: HashStore) {
       if (next.isNarrow && prev.isNarrow && next.side !== prev.side && isWebCompanionBrowser()) {
         const { state, taskId } = decodeHash(window.location.hash)
         const id = visibleTab()
-        const entry = detailState(id)
-        if (!taskId && entry && encodeHash(store.getState()) === encodeHash(state)) {
+        const entry = historyEntry(id)
+        if (!taskId && entry?.detailProject && encodeHash(store.getState()) === encodeHash(state)) {
           window.history.pushState(entry, '', '#' + encodeHash(state, id))
           return
         }
@@ -111,11 +116,16 @@ export function useHashSync(store: HashStore) {
   // Browser back/forward
   useEffect(() => {
     const handler = (event: PopStateEvent) => {
+      const project = useProjectStore.getState().activeProjectId
+      const owner = event.state?.viewProject ?? event.state?.detailProject
+      if (isWebCompanionBrowser() && owner && owner !== project) {
+        replaceHash(store.getState(), visibleTab())
+        return
+      }
       const { state, taskId } = decodeHash(window.location.hash)
       store.setState(state, true)
       const workspace = useWorkspaceStore.getState()
       if (!workspace.isNarrow || !isWebCompanionBrowser()) return
-      const project = useProjectStore.getState().activeProjectId
       if (taskId && project && event.state?.detailProject === project) seedFromHash(taskId)
       else workspace.showList()
     }

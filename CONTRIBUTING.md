@@ -186,12 +186,13 @@ Add `BEADSPEC_SCALE_PARALLEL=1` to the same command to request four copies of th
 
 ## Refresh the Web View screenshots
 
-Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test uses a temporary Harbor project. It checks that opening Needs you and Gas City skips the full issue list, then tests editor actions and a 390 × 844 viewport. Run it from the repository root after changing issue navigation, Needs you or the creation form.
+Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test switches between temporary Harbor and Island projects at 390 × 844. It checks that Needs you and Gas City skip the issue list, that access changes from editor to reader and back, and that issue edits persist. Run it from the repository root after changing issue navigation, Needs you or the creation form.
 
 ```bash
 bun run build:no-bindings
 shots=$(mktemp -d)
 BEADSPEC_EDITOR_SCREENSHOT="$shots/web-create.png" \
+BEADSPEC_SWITCH_SCREENSHOT="$shots/mobile-switch.png" \
 BEADSPEC_CITY_SCREENSHOT="$shots/web-city.png" \
 BEADSPEC_ANSWER_SCREENSHOT="$shots/web-editor.png" \
 BEADSPEC_TRIAGE_SCREENSHOT="$shots/web-triage.png" \
@@ -201,7 +202,7 @@ BEADSPEC_PHONE_SCREENSHOT="$shots/create.png" \
 node scripts/test-data/web-editor.ts /path/to/beadspec-server
 ```
 
-Inspect the seven OLED images before converting them to WebP at quality 91. Save them under `docs-site/public/screenshots/` as `mobile-{work,detail,create}.webp` and `web-{create,city,editor,triage}.webp`. Use these server captures after generating the demo screenshots. Check the README, the Web View guide and the homepage. Run `bun run docs:check-links` from the root and `bun run docs:build` in `docs-site`.
+Inspect the eight OLED images before converting them to WebP at quality 91. Save them under `docs-site/public/screenshots/` as `mobile-{work,detail,create,switch}.webp` and `web-{create,city,editor,triage}.webp`. Use these server captures after generating the demo screenshots. Check the README, the Web View guide and the homepage. Run `bun run docs:check-links` from the root and `bun run docs:build` in `docs-site`.
 
 ## Code Style
 

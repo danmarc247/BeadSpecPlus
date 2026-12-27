@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import { execFileSync, spawn } from 'node:child_process'
 import { once } from 'node:events'
-import { accessSync, readFileSync, writeFileSync } from 'node:fs'
+import { accessSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:net'
 import { join, resolve } from 'node:path'
 import { createInterface } from 'node:readline'
@@ -46,6 +46,8 @@ async function exercise(url: string, editor: string, reader: string, project: st
       await phone.goto(url + '/index.html')
       await phone.getByLabel('Session bearer token').fill(editor)
       await phone.getByRole('button', { name: 'Connect', exact: true }).tap()
+      await phone.getByRole('button', { name: /^No project/ }).tap()
+      await phone.getByText('harbor', { exact: true }).first().tap()
       await phone.getByRole('button', { name: 'Project: harbor' }).waitFor()
       await phone.getByRole('navigation', { name: 'Mobile views' }).getByRole('button', { name: 'All', exact: true }).tap()
       await phone.locator('[data-theme="oled"]').first().waitFor({ state: 'attached' })
@@ -82,6 +84,8 @@ async function exercise(url: string, editor: string, reader: string, project: st
       if (request.url() === url + '/api/invoke/list_tasks') lists++
     })
     await page.goto(url + '/index.html#' + encodeURIComponent(JSON.stringify({ view: 'needs-you' })))
+    await page.getByRole('button', { name: /^No project/ }).click()
+    await page.getByText('harbor', { exact: true }).first().click()
     await page.getByRole('button', { name: 'Project: harbor' }).waitFor()
     await expect(page.getByTestId('project-permission-pill')).toHaveText('Editor', { timeout: 30_000 })
     await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
@@ -106,6 +110,24 @@ async function exercise(url: string, editor: string, reader: string, project: st
       await page.evaluate(() => document.fonts.ready)
       await page.screenshot({ path: process.env.BEADSPEC_CITY_SCREENSHOT, animations: 'disabled' })
     }
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.getByRole('button', { name: 'Project: harbor' }).click()
+    const picker = page.getByRole('dialog', { name: 'Projects' })
+    await expect(picker.getByText('island', { exact: true })).toBeVisible()
+    if (process.env.BEADSPEC_SWITCH_SCREENSHOT) {
+      await page.evaluate(() => document.fonts.ready)
+      await page.screenshot({ path: process.env.BEADSPEC_SWITCH_SCREENSHOT, animations: 'disabled' })
+    }
+    await picker.getByText('island', { exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Gas City · Island' })).toBeVisible()
+    await expect(page.getByTestId('project-permission-pill')).toHaveText('View only')
+    await page.getByRole('button', { name: 'Project: island' }).click()
+    await picker.getByText('harbor', { exact: true }).click()
+    await expect(page.getByRole('heading', { name: 'Gas City · Harbor' })).toBeVisible()
+    await expect(page.getByTestId('project-permission-pill')).toHaveText('Editor')
+    await page.setViewportSize({ width: 1600, height: 980 })
+    await expect(page.getByRole('button', { name: 'Show issue counts' })).toBeVisible()
+    assert.equal(lists, 0, 'Switching cities must not open the full issue list')
     await page.getByRole('button', { name: 'All', exact: true }).first().click()
     // Check lookup through the reader path too. The graph needs typed links in both directions.
     async function lookup(command: string, args: object) {
@@ -233,9 +255,12 @@ async function run(program: string, dist: string, { project, home, env }: TestDa
   const url = 'http://127.0.0.1:' + port
   const reader = join(home, 'reader-token')
   const editor = join(home, 'editor-token')
+  const island = join(home, 'code', 'island')
+  mkdirSync(island)
+  writeFileSync(join(island, 'city.toml'), '[workspace]\nname = "Island"\nprovider = "local"\n')
   const server = spawn(program, [
     '--port', String(port), '--token-file', reader, '--write-token-file', editor,
-    '--write-project', project, '--dist', dist,
+    '--write-project', project, '--project', island, '--dist', dist,
   ], { env, cwd: home, stdio: ['ignore', 'pipe', 'inherit'], timeout: 180_000 })
   const exit = once(server, 'exit')
   try {

@@ -111,7 +111,7 @@ export async function restoreLastProject(): Promise<string | null> {
  */
 export async function connectProjectWithContext(
   path: string,
-  options?: { restoredFrom?: string },
+  options?: { restoredFrom?: string; beforeActivate?: (caps: ProjectCapabilities | null) => void },
 ): Promise<ProjectMeta> {
   const store = useProjectStore.getState()
   store.setConnecting({
@@ -126,6 +126,8 @@ export async function connectProjectWithContext(
       unwrap(commands.getWorkspaceContext(path)).catch(() => null),
       unwrap(commands.detectProjectCapabilities(path)).catch(() => null),
     ])
+    // Clear the previous selection before any observer can query it against the new project.
+    options?.beforeActivate?.(caps)
     useProjectStore.getState().setWorkspaceContext(ctx)
     useProjectStore.getState().setCapabilities(caps)
     useProjectStore.getState().setActiveProject(meta.project_path, meta.project_id, {

@@ -58,6 +58,25 @@ describe('useHashSync search history handling', () => {
     expect(decodeURIComponent(location.hash)).not.toContain('h-2')
   })
 
+  it('ignores a wide-window history entry with another project’s filters and spec', async () => {
+    vi.mocked(transport.isWebCompanionBrowser).mockReturnValue(true)
+    useProjectStore.setState({ activeProjectId: 'harbor' })
+    await render(<HashStateProvider><Probe /></HashStateProvider>, { parts: false })
+    await act(async () => setAppState({ view: 'changes', openspec: { tab: 'specs', spec: 'berths' }, filters: { search: 'dock' } }))
+    const entry = history.state
+    const address = location.href
+    expect(address).not.toContain('harbor')
+    await act(async () => {
+      useProjectStore.setState({ activeProjectId: 'island' })
+      setAppState({ view: 'needs-you', openspec: undefined, filters: undefined })
+    })
+    await act(async () => {
+      history.replaceState(entry, '', address)
+      window.dispatchEvent(new PopStateEvent('popstate', { state: entry }))
+    })
+    expect(JSON.parse(decodeURIComponent(location.hash.slice(1)))).toEqual({ view: 'needs-you' })
+  })
+
   it('uses throttled/debounced replaceState and never pushState for search-only edits', async () => {
     const pushSpy = vi.spyOn(window.history, 'pushState')
     const replaceSpy = vi.spyOn(window.history, 'replaceState')

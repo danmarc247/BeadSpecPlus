@@ -2,9 +2,10 @@ import { useCallback, useContext } from 'react'
 import { QueryClientContext } from '@tanstack/react-query'
 import { commands } from '../ipc'
 import type { ProjectMeta, TaskDetail } from '../bindings'
-import { useSetAppState } from '../contexts/HashStateContext'
+import { useHashStore } from '../contexts/HashStateContext'
 import { whenProjectIsIdle } from '../lib/changeRunner'
-import { NEW_PROJECT_STATE } from '../lib/hashState'
+import { isWebCompanionBrowser } from '../lib/ipcTransport'
+import { browserProjectState, NEW_PROJECT_STATE } from '../lib/hashState'
 import { unsavedTaskIds } from '../stores/fieldDrafts'
 import { useSelection } from '../stores/selection'
 import { useWorkspaceStore } from '../stores/workspace'
@@ -74,7 +75,7 @@ async function releaseProject(project: string) {
  * stay, and rejects with a readable Error when connecting fails.
  */
 export function useSwitchProject() {
-  const setState = useSetAppState()
+  const hash = useHashStore()
   const queryClient = useContext(QueryClientContext)
 
   return useCallback(async (path: string): Promise<ProjectMeta | null> => {
@@ -106,12 +107,16 @@ export function useSwitchProject() {
     // old pool (prevents connection contention).
     setActiveProject(null)
     try {
-      const meta = await connectProjectWithContext(path)
-      setState(NEW_PROJECT_STATE)
-      useWorkspaceStore.getState().resetAll()
-      useNavigationHistory.getState().clear()
-      writeGroupBy(null)
-      useSelection.getState().clear()
+      const meta = await connectProjectWithContext(path, {
+        beforeActivate(caps) {
+          const state = isWebCompanionBrowser() ? browserProjectState(hash.getState(), caps) : NEW_PROJECT_STATE
+          hash.setState(state, true)
+          useWorkspaceStore.getState().resetAll()
+          useNavigationHistory.getState().clear()
+          writeGroupBy(null)
+          useSelection.getState().clear()
+        },
+      })
       if (previous && previous !== meta.project_path) void releaseProject(previous)
       return meta
     } catch (e) {
@@ -122,5 +127,5 @@ export function useSwitchProject() {
       setActiveProject(previous, activeProjectId)
       throw connectError(e)
     }
-  }, [queryClient, setState])
+  }, [queryClient, hash])
 }

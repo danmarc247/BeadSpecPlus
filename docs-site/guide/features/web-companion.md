@@ -52,9 +52,19 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 In the 0.7 preview, open **Needs you**, **Gas City** or **OpenSpec → Specs** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
 
-In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice and can open **All**, which loads the issue list. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
+In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
 
 When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+
+### Switch projects
+
+In the 0.7 preview, choose the project name at the top. With four or more projects, type part of a name in **Filter projects**. Press Enter to open the highlighted result or tap a folder. The next time you open the picker, it shows all projects again.
+
+To compare projects, start in **Needs you**, **Gas City** or **OpenSpec → Specs**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
+
+Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
+
+![Phone project picker with Harbor selected and Island available](../../public/screenshots/mobile-switch.webp)
 
 ### Find and link issues
 
@@ -83,7 +93,7 @@ Every API request needs a valid token. The browser sends it in the `Authorizatio
 
 ## Using BeadSpec+ from your phone
 
-In portrait, tap the project name at the top to change folders. The navigation bar stays at the bottom. In the 0.7 preview, tap **More → Search issues and actions** to search by title or ID.
+In portrait, tap the project name at the top to [change folders](#switch-projects). The navigation bar stays at the bottom. In the 0.7 preview, tap **More → Search issues and actions** to search by title or ID.
 
 In the 0.7 preview, **All** skips the hidden start pane on a phone. To see work you can start now, tap **Ready** above the list.
 

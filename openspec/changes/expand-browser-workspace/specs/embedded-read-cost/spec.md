@@ -34,3 +34,11 @@ Web View SHALL let users open Needs you, Gas City and main Specs without fetchin
 #### Scenario: Opening an independent view
 - **WHEN** a browser opens Needs you, Gas City or Specs directly
 - **THEN** the header does not request the issue list until the user asks for counts or opens a view that uses the list
+
+### Requirement: Independent views stay independent across browser project switches
+Web View SHALL preserve Needs you, Gas City or the main Specs tab when the destination supports the view. If the required tool is absent, it SHALL open Needs you. Other switches retain the normal initial view rules. A project change SHALL reset issue selection, filters, individual specs, city selections and the request for counts.
+
+#### Scenario: Compare two projects without opening All
+- **WHEN** a browser switches between compatible projects from an independent view
+- **THEN** the destination opens the same view without requesting the complete issue list
+- **AND** browser history entries from a different project cannot restore its selections in the destination

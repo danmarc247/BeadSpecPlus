@@ -111,7 +111,7 @@ const GALLERY = [
   {
     tag: 'WEB · 0.7 PREVIEW',
     title: 'Explore a Gas City',
-    desc: 'Open Gas City directly to check rigs, agents and providers without downloading every issue. The diagram shows how an issue reaches an agent.',
+    desc: 'Switch projects in Gas City to compare rigs, agents and providers without downloading every issue. The diagram shows how an issue reaches an agent.',
     shot: '/screenshots/web-city.webp',
     alt: 'Harbor city with two rigs, two agents, a local provider and an issue workflow diagram',
     link: '/guide/features/web-companion#project-details',
@@ -458,18 +458,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Inspect mobile Needs You screenshot full size"
-                @click="openLightbox('/screenshots/mobile-needs-you.webp', 'BeadSpec+ Needs You inbox accessed from a mobile phone browser')"
+                aria-label="Enlarge the phone project picker"
+                @click="openLightbox('/screenshots/mobile-switch.webp', 'Project picker over the Harbor Gas City view')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-needs-you.webp')"
-                  alt="BeadSpec+ Needs You inbox accessed from a mobile phone browser"
+                  :src="withBase('/screenshots/mobile-switch.webp')"
+                  alt="Project picker over the Harbor Gas City view"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Needs you</strong>
-                <span>See which decisions wait for you, and how much work each one holds up.</span>
+                <strong>Switch projects</strong>
+                <span>Compare two cities without leaving Gas City.</span>
               </figcaption>
             </figure>
 

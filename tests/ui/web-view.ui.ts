@@ -266,7 +266,6 @@ test('editor access follows the granted project and session, including stale dec
   await page.getByRole('button', { name: 'Project: harbor' }).click()
   await page.getByText('island', { exact: true }).first().click()
   await expect(access).toHaveText('View only')
-  await page.getByRole('button', { name: /^Needs you/ }).first().click()
   await expect(counts).toBeVisible()
   await page.getByRole('button', { name: 'All', exact: true }).first().click()
   await expect(newIssue).toBeDisabled()
@@ -543,3 +542,72 @@ for (const view of ['needs-you', 'gascity', 'changes'] as const) {
     expect(unexpected).toEqual([])
   })
 }
+
+test('portrait project switches preserve Specs and Gas City only where available', async ({ page, context, baseURL }) => {
+  const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
+  const projects = ['harbor', 'island', 'pier', 'quay'].map(name => ({
+    project_path: '/work/' + name, project_id: name, name, prefix: '', compatible: true, schema_message: '',
+  }))
+  const lists: string[] = []
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+  await page.route('**/api/**', route => {
+    const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+    const command = new URL(route.request().url()).pathname.split('/').pop()
+    if (command === 'events') return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+    const path = route.request().postDataJSON()?.projectPath
+    const project = projects.find(p => p.project_path === path)
+    const tools = project?.name !== 'pier'
+    switch (command) {
+      case 'list_projects': return ok(projects)
+      case 'connect_project': return ok(project)
+      case 'detect_project_capabilities': return ok({ has_beads: true, has_gas_city: tools, has_openspec: tools })
+      case 'web_project_permission': return ok('view_only')
+      case 'get_needs_you': return ok({ items: [], put_off: [], waiting_total: 0 })
+      case 'list_replies': return ok({ items: [], unchecked: 0 })
+      case 'web_city_overview': return ok({ name: project?.name, agents: [], providers: [], rigs: [] })
+      case 'read_main_specs': return ok([])
+      case 'list_change_summaries': return ok({ changes: [], beads_error: null })
+      case 'list_tasks': lists.push(path); return ok({ tasks: [], total_count: 0, revision: 1 })
+      default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+    }
+  })
+  const choose = async (name: string) => {
+    await page.getByRole('button', { name: /^(No project|Project: )/ }).first().click()
+    const picker = page.getByRole('dialog', { name: 'Projects' })
+    const filter = picker.getByLabel('Filter projects')
+    await expect(filter).toHaveValue('')
+    const row = picker.getByRole('button', { name, exact: true })
+    expect(await row.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+    if (name === 'harbor') {
+      await filter.fill('harb')
+      await filter.press('Enter')
+    } else {
+      await row.focus()
+      await row.press('Enter')
+    }
+    await expect(page.getByRole('button', { name: 'Project: ' + name })).toBeVisible()
+  }
+  await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { tab: 'specs', spec: 'old-plan' } })))
+  await choose('harbor')
+  await expect(page.getByText('No specs yet')).toBeVisible()
+  await choose('island')
+  await expect(page.getByText('No specs yet')).toBeVisible()
+  expect(decodeURIComponent(page.url())).not.toContain('old-plan')
+  await choose('pier')
+  const needs = page.getByRole('heading', { name: 'Needs you', exact: true })
+  await expect(needs).toBeVisible()
+  await choose('harbor')
+  await expect(needs).toBeVisible()
+  await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'gascity', gasCityPack: 'old-pack' })))
+  await expect(page.getByRole('heading', { name: 'Gas City · harbor' })).toBeVisible()
+  await choose('island')
+  await expect(page.getByRole('heading', { name: 'Gas City · island' })).toBeVisible()
+  expect(decodeURIComponent(page.url())).not.toContain('old-pack')
+  await choose('pier')
+  await expect(needs).toBeVisible()
+  await page.goBack()
+  await expect(needs).toBeVisible()
+  expect(lists).toEqual([])
+  expect(unexpected).toEqual([])
+})
