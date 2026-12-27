@@ -132,7 +132,9 @@ Add the label to issues that you create yourself for a change, such as follow-up
 
 ## When tasks and issues differ
 
-BeadSpec+ ticks a task in `tasks.md` when all its issues are closed. It never removes a tick. When a task is ticked but its issue is still open, the overview of the change lists it under **Tasks and issues that differ**, with links to the task and the issue. The OpenSpec section of the issue shows it too.
+BeadSpec+ ticks a task in `tasks.md` when all its issues are closed. It never removes a tick. When a task is ticked but its issue is still open, the overview of the change lists it under **Tasks and issues that differ**, with links to the task and the issue. The OpenSpec section of the issue shows it too. In the 0.7 preview, select the file and line number to jump to the task. Desktop reuses an open tab for that file.
+
+On desktop and in Web View, choose **Find task** in a checklist document. Search by number or text, then choose a result to highlight it in the document. [See the phone workflow](./task-detail.md#compare-an-issue-with-a-checklist).
 
 - If the work is done, choose **Close issue**. You can undo it.
 - If the work is not done, remove the tick in `tasks.md` yourself.

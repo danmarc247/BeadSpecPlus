@@ -121,7 +121,9 @@ Use the document buttons to switch between the proposal, design, tasks and propo
 
 You can also [start from an issue](./task-detail.md#read-the-linked-plan). In **Details**, expand **OpenSpec** below the description. Choose a file to read it. If the label matches both an active plan and an archive, the active plan wins. If only archives match, choose by date. On a phone, browser Back returns to the issue.
 
-To compare the issue with a task, choose **Check task status** in the issue’s **OpenSpec** section. For split checklists, choose the task file first. **Find task** searches the file you just checked. Both actions are read-only.
+To compare the issue with a task, choose **Check task status** in the issue’s **OpenSpec** section. For split checklists, choose the task file first. Choose the line number to open the file at the highlighted task. **Find task** searches the file you just checked. Choose any result to read it in context. These actions leave the issue and checklist unchanged.
+
+You can also use **Find task** in an open checklist. **Back** returns to the previous selection or issue. A bookmark records the line number, so it may point to different work after someone edits the file. If the line no longer contains a task, use **Find task** again.
 
 If the project uses Beads, choose **Linked issues**. The list includes every issue with the plan’s `openspec:<slug>` label, including the epic if it carries that label. Archived plans use the name without the archive date. Search by title, ID or assignee, or select **Hide closed** to see unfinished work.
 

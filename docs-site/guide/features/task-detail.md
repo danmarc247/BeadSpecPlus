@@ -26,9 +26,11 @@ In Web View, expand **OpenSpec** and choose **Check task status**. If the plan h
 
 BeadSpec+ looks for a label such as `task:2.1` first, then a number like `2.1` at the start of the issue title. Without a number, the whole title must match the task text, ignoring case and extra spaces. A partial title, conflicting task labels or multiple matches won’t trigger a warning. Desktop uses the same rules for its warning about a closed issue with an unchecked task.
 
-If the title has changed, choose **Find task**. Search by number or any part of the text. **Previous** and **Next** show eight results at a time. Search stays in the selected file and doesn’t link the issue to a different task.
+Choose the file and line number to open the checklist at the highlighted task. If the title has changed, choose **Find task**. Search by number or any part of the text. **Previous** and **Next** show eight results at a time. Search stays in the selected file and doesn’t link the issue to a different task.
 
-<img src="../../public/screenshots/mobile-issue-plan.webp" alt="An open booking issue with a checked task on line 3 of tasks.md" width="390" />
+| Check the issue | Follow the line number |
+| --- | --- |
+| ![Open booking issue with a checked task on line 3 of tasks.md](../../public/screenshots/mobile-issue-plan.webp) | ![Booking checklist with the matching task highlighted](../../public/screenshots/mobile-checklist-line.webp) |
 
 ## Details tab
 
