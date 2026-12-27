@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Check an issue against an active or archived OpenSpec checklist in Web View. Search the selected file by number or text. Desktop and Web View now avoid reporting a mismatch from a partial title or duplicate task number.
 - Search Boards with more than eight columns by name or plan identifier on desktop and in Web View. Phones start on a populated column and show issue counts even when workflow steps are collapsed.
 - Review a refused close on desktop or in Web View. Follow links to blockers and open child issues, or search longer lists by ID. Browser editors can retry a normal close with the same reason.
 - Search for a full issue ID in All, Focus, Ready or Board. Desktop and Web View explain why a match is hidden and let you open it without changing your filters.

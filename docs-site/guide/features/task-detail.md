@@ -20,7 +20,15 @@ In the 0.7 preview, select the ID in the header to [choose a format](./web-compa
 
 In the 0.7 preview, expand **OpenSpec** below the description of an issue with an `openspec:<slug>` label. The section waits until you open it. In [Web View](./web-companion.md#read-a-plan), choose a document to read it. If several archives share the label and there is no active plan, check the date above each set of files. On a phone, browser Back returns to the issue.
 
-<img src="../../public/screenshots/mobile-issue-plan.webp" alt="OpenSpec expanded on a booking issue, showing one of five tasks complete and four document links" width="390" />
+### Compare an issue with a checklist
+
+In Web View, expand **OpenSpec** and choose **Check task status**. If the plan has several task files, select one first. A match shows the file, line number, task text, checkbox and current issue status. **Check again** reads the file again. Readers and editors can check active and archived plans without changing either record.
+
+BeadSpec+ looks for a label such as `task:2.1` first, then a number like `2.1` at the start of the issue title. Without a number, the whole title must match the task text, ignoring case and extra spaces. A partial title, conflicting task labels or multiple matches won’t trigger a warning. Desktop uses the same rules for its warning about a closed issue with an unchecked task.
+
+If the title has changed, choose **Find task**. Search by number or any part of the text. **Previous** and **Next** show eight results at a time. Search stays in the selected file and doesn’t link the issue to a different task.
+
+<img src="../../public/screenshots/mobile-issue-plan.webp" alt="An open booking issue with a checked task on line 3 of tasks.md" width="390" />
 
 ## Details tab
 

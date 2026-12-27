@@ -50,7 +50,7 @@ How the snapshot updates depends on the project configuration:
 
 When a project has hundreds of imported OpenSpec changes, opening **OpenSpec** or **Progress** reads the shared issue snapshot once instead of running separate Beads queries for each change.
 
-In the 0.7 preview, **Linked issues** in a plan document requests only issues with that plan’s label. The browser receives all matches in one response, searches them locally and renders the visible rows plus a small buffer. Expanding a row requests one issue for its description. Opening the full issue can load the project list. A collapsed **OpenSpec** section in issue details requests no files. In Web View, expanding it reuses the project summaries when available and fetches a document only when you choose it.
+In the 0.7 preview, **Linked issues** in a plan document requests only issues with that plan’s label. The browser receives all matches in one response, searches them locally and renders the visible rows plus a small buffer. Expanding a row requests one issue for its description. Opening the full issue can load the project list. A collapsed **OpenSpec** section in issue details requests no files. In Web View, expanding it reuses the project summaries when available and fetches a file when you open it or choose **Check task status**. [Find task](./features/task-detail.md#compare-an-issue-with-a-checklist) searches that file locally and displays up to eight results per page.
 
 **OpenSpec → [Clean up](./features/web-companion.md#review-finished-work)** uses the project summaries in Web View. It displays up to 20 results per section at a time. Paging limits the number of rows on screen. **Load issues for review** still requests all issues if they are not cached.
 

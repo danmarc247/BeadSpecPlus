@@ -137,7 +137,7 @@ BeadSpec+ ticks a task in `tasks.md` when all its issues are closed. It never re
 - If the work is done, choose **Close issue**. You can undo it.
 - If the work is not done, remove the tick in `tasks.md` yourself.
 
-The list also names tasks whose text changed, issues whose task was removed from `tasks.md`, and tasks that fit several issues. BeadSpec+ offers no button for these, because the matching task or issue is not certain. Archived changes are not compared. In SSH projects BeadSpec+ only compares; it does not tick tasks there.
+The list also names tasks whose text changed, issues whose task was removed from `tasks.md`, and tasks that fit several issues. BeadSpec+ offers no button for these, because the matching task or issue is not certain. The desktop overview skips archived changes. In Web View, you can [check an individual issue](./task-detail.md#compare-an-issue-with-a-checklist) against a selected active or archived task file. In SSH projects BeadSpec+ only compares; it does not tick tasks there.
 
 ## Importing a change to Beads
 

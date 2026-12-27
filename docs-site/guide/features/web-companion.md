@@ -44,7 +44,7 @@ The development build adds the features below. An editor link includes reader ac
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close, [review a refusal](#retry-a-refused-close) or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
 | Respond in **Needs you** | Read questions and issue comments | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
-| Work with OpenSpec | Read plans, specifications and coverage. [Review finished work](#review-finished-work) | Also [draft a linked issue](#create-an-issue-from-a-plan) | Also import and change plans |
+| Work with OpenSpec | Read plans, specifications and coverage. [Compare an issue with a checklist](./task-detail.md#compare-an-issue-with-a-checklist). [Review finished work](#review-finished-work) | Also [draft a linked issue](#create-an-issue-from-a-plan) | Also import and change plans |
 | Inspect a project | See Git, Gas City and saved costs as described below | Same as reader | Also inspect code changes, GitNexus code flows and live agent sessions |
 
 A standalone server has no personal Beads actor. Read comments on the issue itself. [Personal replies](./needs-you.md#where-to-find-replies) require a named actor on the project connection.
@@ -120,6 +120,8 @@ In the 0.7 preview, open **OpenSpec → Changes**. On a phone, find **OpenSpec**
 Use the document buttons to switch between the proposal, design, tasks and proposed changes to individual specs. **Changes** takes you back to the list. Bookmark a file after connecting and select the same project when you return. The bookmark does not grant access.
 
 You can also [start from an issue](./task-detail.md#read-the-linked-plan). In **Details**, expand **OpenSpec** below the description. Choose a file to read it. If the label matches both an active plan and an archive, the active plan wins. If only archives match, choose by date. On a phone, browser Back returns to the issue.
+
+To compare the issue with a task, choose **Check task status** in the issue’s **OpenSpec** section. For split checklists, choose the task file first. **Find task** searches the file you just checked. Both actions are read-only.
 
 If the project uses Beads, choose **Linked issues**. The list includes every issue with the plan’s `openspec:<slug>` label, including the epic if it carries that label. Archived plans use the name without the archive date. Search by title, ID or assignee, or select **Hide closed** to see unfinished work.
 
