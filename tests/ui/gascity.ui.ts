@@ -35,18 +35,21 @@ test('a stuck city shows its problems first, a calm one goes straight to the map
 })
 
 test('the parts of the overview share their edges and fit, in every density', async ({ page, openDemo }) => {
-  for (const width of [1440, 720, 520]) {
-    await page.setViewportSize({ width, height: 900 })
-    for (const density of ['compact', 'default', 'comfortable']) {
-      await openDemo({ gascity: 'stuck', density })
-      await openView(page, 'Gas City')
-      const panel = page.getByRole('tabpanel')
-      await expect(panel.getByText('Agent time')).toBeVisible()
-      const edges = await Promise.all([
-        page.getByRole('heading', { name: 'port-city' }), panel.getByText('3 things need you'), panel.locator('[data-tour=gas-city-map]'),
-      ].map(async part => Math.round((await part.boundingBox())!.x)))
-      expect(new Set(edges).size, `${density} at ${width}: ${edges.join(', ')}`).toBe(1)
-      expect(await panel.evaluate(el => el.scrollWidth - el.clientWidth), `${density} at ${width}`).toBe(0)
+  // Open once per density before crossing the sidebar and drawer breakpoints.
+  for (const density of ['compact', 'default', 'comfortable']) {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await openDemo({ gascity: 'stuck', density })
+    await openView(page, 'Gas City')
+    const panel = page.getByRole('tabpanel')
+    await expect(panel.getByText('Agent time')).toBeVisible()
+    for (const width of [1440, 720, 520]) {
+      await page.setViewportSize({ width, height: 900 })
+      await expect.poll(async () => {
+        const edges = await Promise.all([
+          page.getByRole('heading', { name: 'port-city' }), panel.getByText('3 things need you'), panel.locator('[data-tour=gas-city-map]'),
+        ].map(part => part.evaluate(el => Math.round(el.getBoundingClientRect().x))))
+        return { aligned: new Set(edges).size === 1, overflow: await panel.evaluate(el => el.scrollWidth - el.clientWidth) }
+      }, { message: `${density} at ${width}` }).toEqual({ aligned: true, overflow: 0 })
     }
   }
 })
