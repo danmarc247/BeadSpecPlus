@@ -256,8 +256,8 @@ Sessions can contain private texts and secrets. BeadSpec+ does not store them, d
       kind: 'explain',
       title: 'Cost analysis: spend and token efficiency',
       text: {
-        manager: `Open **Costs** to see how much agents have spent on each plan or issue. Look for work that has stopped progressing but still incurs charges. Compare the estimates with your provider’s bill.`,
-        developer: `**Costs** combines Gas City estimates from \`gc costs\` with optional usage data from Claude, Codex and OpenCode. Local logs in \`~/.claude\`, \`~/.codex\` and OpenCode are off by default. The usage reader skips prompt text.
+        manager: `In **Costs**, search saved runs by plan or driver. Select a linked plan to read its documents. Desktop also shows spending by issue. Compare the estimates with your provider’s bill.`,
+        developer: `**Costs** groups saved runs by plan and driver. Web View shows only these counters. On desktop, the project total also combines Gas City estimates from \`gc costs\` with optional usage data from Claude, Codex and OpenCode. Local logs in \`~/.claude\`, \`~/.codex\` and OpenCode are off by default. The usage reader skips prompt text.
 
 Compare cost per completed issue, spending on blocked work and prompt cache reuse. Check your provider’s bill for actual charges.`,
       },

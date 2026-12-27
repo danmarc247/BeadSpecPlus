@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { AgentRunSummary, CityUsage, LocalAgentCost, RunCost, Task } from '../bindings'
-import { aggregateWorkCosts, issueCosts, formatWorkCostBadge, formatWorkCostDetail, formatWorkCostShort, totalTokens } from './workCosts'
+import { groupSavedRuns, aggregateWorkCosts, issueCosts, formatWorkCostBadge, formatWorkCostDetail, formatWorkCostShort, totalTokens } from './workCosts'
 
 const runCost = (run_id: string, cost_usd: number, input_tokens: number, output_tokens: number, cache_tokens = 0): RunCost => ({
   run_id,
@@ -177,4 +177,13 @@ describe('workCosts', () => {
     expect(result.total.unpriced).toBe(1)
     expect(result.total.sources).toEqual(['gas-city', 'local-agents'])
   })
+})
+
+it('groups saved usage by exact plan and driver and excludes synthetic runs', () => {
+  const run = agentRun('berths', 0.25, 80, 20)
+  const groups = groupSavedRuns([run, run, { ...run, driver: 'codex' },
+    { ...run, driver: 'fake' }, { ...run, change_name: '2026-12-01-berths' }])
+  expect(groups).toHaveLength(3)
+  expect(groups[0]).toMatchObject({ plan: 'berths', driver: 'claude', count: 2,
+    cost: { costUsd: 0.5, inputTokens: 160, outputTokens: 40 } })
 })

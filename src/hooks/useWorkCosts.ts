@@ -88,16 +88,21 @@ function useCostSources(project: string | null) {
   const localCosts = settings.localAgentCosts ? (localCostsQuery.data ?? NO_LOCAL_COSTS) : NO_LOCAL_COSTS
   const cityUsage = cityUsageQuery.data ?? null
 
-  return { runCosts, agentRuns, localCosts, cityUsage }
+  return { runCosts, agentRuns, localCosts, cityUsage, agentRunsQuery }
 }
 
 /** The costs of a project, its changes and its issues. Runs count when they belong to one of `tasks`. */
 export function useWorkCosts(project: string | null, tasks: readonly Pick<Task, 'id' | 'labels'>[]): AggregatedWorkCosts {
-  const { runCosts, agentRuns, localCosts, cityUsage } = useCostSources(project)
-  return useMemo(
+  return useWorkCostReport(project, tasks).costs
+}
+
+export function useWorkCostReport(project: string | null, tasks: readonly Pick<Task, 'id' | 'labels'>[]) {
+  const { runCosts, agentRuns, localCosts, cityUsage, agentRunsQuery } = useCostSources(project)
+  const costs = useMemo(
     () => aggregateWorkCosts(runCosts, agentRuns, tasks, cityUsage, localCosts),
     [runCosts, agentRuns, tasks, cityUsage, localCosts],
   )
+  return { costs, agentRuns, agentRunsQuery }
 }
 
 /** Desktop attributes local costs by issue label. Browser runs already carry the change name. */

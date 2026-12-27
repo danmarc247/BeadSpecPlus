@@ -377,3 +377,14 @@ In Beads projects, desktop users with write access and Web View editors SHALL be
 #### Scenario: Link a plan in a large workspace
 - **WHEN** more than eight plans are active
 - **THEN** the shared form allows searching all active plans with bounded results and reuses loaded summaries without loading the complete issue list
+
+### Requirement: Inspect saved run usage
+Costs SHALL distinguish pending, unavailable, stale and empty saved run data. Both clients SHALL group saved counters by plan and driver, search and page the groups and link matching active plans. Web View SHALL omit unsupported issue and cache insights.
+
+#### Scenario: Recover from a failed refresh
+- **WHEN** a refresh fails after a successful read
+- **THEN** the user can see the previous results, a warning and a retry control
+
+#### Scenario: Investigate a plan
+- **WHEN** a user searches saved costs by plan or driver
+- **THEN** only matching groups appear on bounded pages and project totals remain unchanged

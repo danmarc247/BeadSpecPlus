@@ -1054,6 +1054,69 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(unsupported).toEqual([])
   })
 
+  test('saved runs recover, page, search and open plans', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    let issueReads = 0
+    page.on('request', request => { if (request.url().endsWith('/list_tasks')) issueReads++ })
+    const changes = [...planChanges, ...Array.from({ length: 18 }, (_, i) => {
+      const slug = 'review-dock-' + String(i + 1).padStart(2, '0')
+      return { ...planChanges[0], info: { ...planChanges[0].info, name: slug, slug } }
+    })]
+    const runs = changes.map(({ info }, i) => ({
+      change_name: info.slug, driver: i === 1 ? 'claude' : 'codex',
+      input_tokens: 80, output_tokens: 20, turns: 2, cost_usd_estimate: i === 0 ? 1.25 : (21 - i) / 20,
+    }))
+    runs.push({ ...runs[0] })
+    let finishLoad!: () => void
+    const loading = new Promise<void>(resolve => { finishLoad = resolve })
+    let available = false
+    await page.route('**/api/invoke/detect_project_capabilities', route =>
+      route.fulfill({ json: { status: 'ok', data: { has_beads: true, has_openspec: true } } }))
+    await page.route('**/api/invoke/list_change_summaries', route =>
+      route.fulfill({ json: { status: 'ok', data: { changes, beads_error: null } } }))
+    await page.route('**/api/invoke/read_change_artifact', route => {
+      const { change, artifact } = route.request().postDataJSON()
+      return route.fulfill({ json: { status: 'ok', data: '# ' + change + '/' + artifact } })
+    })
+    await page.route('**/api/invoke/web_run_costs', async route => {
+      await loading
+      if (!available) return route.fulfill({ status: 503, json: { status: 'error', error: 'Unavailable' } })
+      return route.fulfill({ json: { status: 'ok', data: runs } })
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'costs' })))
+    await expect(page.getByText('Loading saved runs…')).toBeVisible()
+    finishLoad()
+    await expect(page.getByText('Could not load saved runs.')).toBeVisible()
+    await expect(page.getByText('No cost or token usage recorded yet')).toHaveCount(0)
+    available = true
+    await page.getByRole('button', { name: 'Retry', exact: true }).tap()
+    const saved = page.getByRole('region', { name: 'Saved runs' })
+    const links = saved.getByRole('button', { name: /^Open plan / })
+    await expect(links).toHaveCount(20)
+    await expect(saved).toContainText('$2.50')
+    await expect(page.getByText('Prompt cache reuse')).toHaveCount(0)
+    expect(issueReads).toBe(0)
+    expect(await saved.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await saved.getByRole('button', { name: 'Next' }).tap()
+    await expect(links).toHaveCount(1)
+    await saved.getByRole('button', { name: 'Previous' }).tap()
+    await expect(links).toHaveCount(20)
+    await saved.getByRole('button', { name: 'Next' }).tap()
+    const search = saved.getByRole('searchbox', { name: 'Search plans or drivers' })
+    await search.fill('CLAUDE')
+    await expect(links).toHaveAccessibleName('Open plan send-arrival-reminders')
+    await search.fill('berth')
+    const berth = saved.getByRole('button', { name: 'Open plan reserve-a-berth' })
+    await expect(berth).toBeVisible()
+    available = false
+    await page.getByRole('button', { name: 'Refresh runs' }).tap()
+    await expect(page.getByText('Showing saved runs from the last successful request.')).toBeVisible()
+    await expect(search).toHaveValue('berth')
+    await berth.tap()
+    const plan = page.getByRole('region', { name: 'Change documents' })
+    await expect(plan.getByRole('heading', { name: 'reserve-a-berth/proposal.md' })).toBeVisible()
+  })
+
   test('choose from thousands of active plans without submitting a draft', async ({ page }) => {
     await mockTouchIssues(page, true)
     const plans = Array.from({ length: 3001 }, (_, index) => ({

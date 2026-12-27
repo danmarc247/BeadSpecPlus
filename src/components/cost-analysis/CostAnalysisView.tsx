@@ -5,8 +5,8 @@ import { useSettings } from '../../contexts/SettingsContext'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { useActiveProject } from '../../hooks/useProject'
 import { useProjectIntegrations } from '../../hooks/useProjectIntegrations'
-import { useTasksValue } from '../../hooks/useTasks'
-import { useWorkCosts } from '../../hooks/useWorkCosts'
+import { useTasks } from '../../hooks/useTasks'
+import { useWorkCostReport } from '../../hooks/useWorkCosts'
 import { listChangeSummaries } from '../../ipc'
 import type { ChangeSummary } from '../../bindings'
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
@@ -19,6 +19,7 @@ import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { EmptyState } from '../ui/EmptyState'
 import { Icon } from '../ui/Icon'
+import { SavedRuns } from './SavedRuns'
 
 type Lens = 'overview' | 'abandoned' | 'quick-wins' | 'stuck'
 
@@ -51,8 +52,8 @@ export function CostAnalysisView() {
   const browser = isWebCompanionBrowser()
   const [lens, setLens] = useState<Lens>('overview')
 
-  const allTasks = useTasksValue(tasks => tasks)
-  const costs = useWorkCosts(project, allTasks)
+  const { allTasks } = useTasks(!browser)
+  const { costs, agentRuns, agentRunsQuery: saved } = useWorkCostReport(project, allTasks)
 
   const changesQuery = useQuery({
     queryKey: ['openspec-change-summaries', project],
@@ -64,8 +65,8 @@ export function CostAnalysisView() {
   const changes = changesQuery.data?.changes ?? NO_CHANGES
 
   const report = useMemo(
-    () => analyzeWorkCosts(costs, allTasks, changes),
-    [costs, allTasks, changes],
+    () => browser ? null : analyzeWorkCosts(costs, allTasks, changes),
+    [browser, costs, allTasks, changes],
   )
 
   const openChange = (folder: string) => setState({ view: 'changes', openspec: { change: folder } })
@@ -83,6 +84,8 @@ export function CostAnalysisView() {
     )
   }
 
+  const showSavedRuns = browser || openSpecEnabled
+  const showEmpty = !costs.hasAny && (!showSavedRuns || saved.isSuccess)
   const totalTok = totalTokens(costs.total)
   const activeLens = LENSES.find(entry => entry.id === lens) ?? LENSES[0]
 
@@ -90,7 +93,7 @@ export function CostAnalysisView() {
     <div className="@container flex h-full flex-col overflow-hidden bg-(--color-bg)" data-tour="cost-analysis-main">
       <PanelHeader
         title="Cost analysis"
-        description={browser ? 'Saved BeadSpec+ agent runs for this project' : 'Analyze spend and token efficiency across specs and issues'}
+        description={browser ? 'Saved runs on this host' : 'Analyze spend and token efficiency across specs and issues'}
         help="beadspec.costs"
         actions={(
           <div className="flex flex-wrap items-center gap-2">
@@ -111,7 +114,21 @@ export function CostAnalysisView() {
         )}
       />
 
-      {!costs.hasAny ? (
+      {showSavedRuns && (
+        <div className="flex items-center justify-between gap-2 px-5 pt-2 text-xs">
+          {saved.isError ? (
+            <span role="alert">{saved.data ? 'Showing saved runs from the last successful request.' : 'Could not load saved runs.'}</span>
+          ) : (
+            <span role="status" className="text-(--color-fg-muted)">
+              {saved.isPending ? 'Loading saved runs…' : saved.isFetching ? 'Refreshing saved runs…' : browser ? 'Grouped by plan and driver' : 'Saved BeadSpec+ runs'}
+            </span>
+          )}
+          <Button size="sm" className="min-h-11 shrink-0" disabled={saved.isFetching} onClick={() => void saved.refetch()}>
+            {saved.isError ? 'Retry' : 'Refresh runs'}
+          </Button>
+        </div>
+      )}
+      {showEmpty && (
         <div className="flex-1 overflow-y-auto p-6">
           <EmptyState
             icon={<Icon name="BarChart3" size="lg" />}
@@ -133,98 +150,106 @@ export function CostAnalysisView() {
             )}
           />
         </div>
-      ) : (
-        <div className="flex-1 overflow-y-auto px-5 py-5">
+      )}
+      {costs.hasAny && (
+        <div className="flex-1 overflow-y-auto px-5 py-3">
           <div className="mx-auto flex max-w-5xl flex-col gap-5">
             {/* Top KPI strip */}
-            <div className="grid gap-3 @compact:grid-cols-2 @regular:grid-cols-4">
+            <div className={browser ? 'grid grid-cols-2 gap-2' : 'grid gap-3 @compact:grid-cols-2 @regular:grid-cols-4'}>
               <KpiTile
-                label="Attributed spend"
+                label={browser ? 'Estimated spend' : 'Attributed spend'}
                 value={formatCostShort(costs.total.costUsd)}
-                sub={costs.today ? `Today, whole city: ${money(costs.today.cost_usd)}` : `${costs.byIssue.size} issues · ${costs.byChange.size} plans`}
+                sub={browser ? `${compact(costs.total.modelCalls)} turns` : costs.today ? `Today, whole city: ${money(costs.today.cost_usd)}` : `${costs.byIssue.size} issues · ${costs.byChange.size} plans`}
               />
               <KpiTile
                 label="Total tokens"
                 value={totalTok > 0 ? formatTokensShort(totalTok) : '—'}
                 sub={totalTok > 0 ? `${compact(costs.total.inputTokens)} in / ${compact(costs.total.outputTokens)} out` : 'No token counts yet'}
               />
-              <KpiTile
-                label="Prompt cache reuse"
-                value={report.cacheHitRatio !== null ? `${Math.round(report.cacheHitRatio * 100)}%` : '—'}
-                sub={costs.total.cacheTokens > 0 ? `${compact(costs.total.cacheTokens)} cached tokens` : 'No cache hits recorded'}
-              />
-              <KpiTile
-                label="Avg per closed issue"
-                value={report.avgCostPerClosedIssue !== null ? formatCostShort(report.avgCostPerClosedIssue) : '—'}
-                sub={report.avgTokensPerClosedIssue !== null
-                  ? `${formatTokensShort(report.avgTokensPerClosedIssue)} · ${report.closedWithCostCount} closed`
-                  : `${report.openWithCostCount} open with spend`}
-              />
+              {report && <>
+                <KpiTile
+                  label="Prompt cache reuse"
+                  value={report.cacheHitRatio !== null ? `${Math.round(report.cacheHitRatio * 100)}%` : '—'}
+                  sub={costs.total.cacheTokens > 0 ? `${compact(costs.total.cacheTokens)} cached tokens` : 'No cache hits recorded'}
+                />
+                <KpiTile
+                  label="Avg per closed issue"
+                  value={report.avgCostPerClosedIssue !== null ? formatCostShort(report.avgCostPerClosedIssue) : '—'}
+                  sub={report.avgTokensPerClosedIssue !== null
+                    ? `${formatTokensShort(report.avgTokensPerClosedIssue)} · ${report.closedWithCostCount} closed`
+                    : `${report.openWithCostCount} open with spend`}
+                />
+              </>}
             </div>
 
-            {/* Analytical question lenses */}
-            <div className="flex flex-col gap-2">
-              <div role="group" aria-label="Analysis questions" className="flex flex-wrap gap-2">
-                {LENSES.map(item => (
-                  <Button
-                    key={item.id}
-                    size="sm"
-                    variant={lens === item.id ? 'primary' : 'secondary'}
-                    aria-pressed={lens === item.id}
-                    onClick={() => setLens(item.id)}
-                  >
-                    {item.label}
-                  </Button>
-                ))}
+            {(browser || lens === 'overview') && (
+              <SavedRuns key={project} runs={agentRuns} changes={changes} openChange={openChange} />
+            )}
+            {report && <>
+              {/* Analytical question lenses */}
+              <div className="flex flex-col gap-2">
+                <div role="group" aria-label="Analysis questions" className="flex flex-wrap gap-2">
+                  {LENSES.map(item => (
+                    <Button
+                      key={item.id}
+                      size="sm"
+                      variant={lens === item.id ? 'primary' : 'secondary'}
+                      aria-pressed={lens === item.id}
+                      onClick={() => setLens(item.id)}
+                    >
+                      {item.label}
+                    </Button>
+                  ))}
+                </div>
+                <p className="text-xs text-(--color-fg-muted)">{activeLens.question}</p>
               </div>
-              <p className="text-xs text-(--color-fg-muted)">{activeLens.question}</p>
-            </div>
 
-            {/* Pricey & abandoned / stalled specs */}
-            {(lens === 'overview' || lens === 'abandoned') && (
-              <SpecSection
-                key={`specs ${lens}`}
-                title="Pricey & abandoned or stalled specs"
-                subtitle="Plans with significant spend that are archived incomplete, blocked/paused, or below 35% completion."
-                specs={lens === 'abandoned' ? report.abandonedOrStalledSpecs : report.abandonedOrStalledSpecs.slice(0, 5)}
-                emptyText="No abandoned, paused, or stalled specs with recorded spend."
-                onOpenChange={openChange}
-              />
-            )}
+              {/* Pricey & abandoned / stalled specs */}
+              {(lens === 'overview' || lens === 'abandoned') && (
+                <SpecSection
+                  key={`specs ${lens}`}
+                  title="Pricey & abandoned or stalled specs"
+                  subtitle="Plans with significant spend that are archived incomplete, blocked/paused, or below 35% completion."
+                  specs={lens === 'abandoned' ? report.abandonedOrStalledSpecs : report.abandonedOrStalledSpecs.slice(0, 5)}
+                  emptyText="No abandoned, paused, or stalled specs with recorded spend."
+                  onOpenChange={openChange}
+                />
+              )}
 
-            {/* Token-efficient quick wins */}
-            {(lens === 'overview' || lens === 'quick-wins') && (
-              <IssueSection
-                key={`wins ${lens}`}
-                title="Token-efficient quick wins"
-                subtitle="Closed issues ranked by lowest spend and token usage — examples of tight scope and strong cache reuse."
-                items={lens === 'quick-wins' ? report.quickWins : report.quickWins.slice(0, 5)}
-                tone="success"
-                emptyText="No closed issues with recorded cost or token usage yet."
-                onOpenTask={openTask}
-              />
-            )}
+              {/* Token-efficient quick wins */}
+              {(lens === 'overview' || lens === 'quick-wins') && (
+                <IssueSection
+                  key={`wins ${lens}`}
+                  title="Token-efficient quick wins"
+                  subtitle="Closed issues ranked by lowest spend and token usage — examples of tight scope and strong cache reuse."
+                  items={lens === 'quick-wins' ? report.quickWins : report.quickWins.slice(0, 5)}
+                  tone="success"
+                  emptyText="No closed issues with recorded cost or token usage yet."
+                  onOpenTask={openTask}
+                />
+              )}
 
-            {/* Stuck & open burn */}
-            {(lens === 'overview' || lens === 'stuck') && (
-              <IssueSection
-                key={`stuck ${lens}`}
-                title="Stuck & open burn"
-                subtitle="Open, blocked, or paused issues that have already accumulated spend without closing."
-                items={lens === 'stuck' ? report.stuckSpend : report.stuckSpend.slice(0, 5)}
-                tone="warning"
-                emptyText="No open or blocked issues with recorded spend."
-                onOpenTask={openTask}
-              />
-            )}
+              {/* Stuck & open burn */}
+              {(lens === 'overview' || lens === 'stuck') && (
+                <IssueSection
+                  key={`stuck ${lens}`}
+                  title="Stuck & open burn"
+                  subtitle="Open, blocked, or paused issues that have already accumulated spend without closing."
+                  items={lens === 'stuck' ? report.stuckSpend : report.stuckSpend.slice(0, 5)}
+                  tone="warning"
+                  emptyText="No open or blocked issues with recorded spend."
+                  onOpenTask={openTask}
+                />
+              )}
 
-            {/* Breakdowns on overview */}
-            {lens === 'overview' && (report.spendByStatus.length > 0 || report.spendByType.length > 0) && (
-              <div className="grid gap-4 @regular:grid-cols-2">
-                <BreakdownCard title="Spend by status" rows={report.spendByStatus} />
-                <BreakdownCard title="Spend by work type" rows={report.spendByType} />
-              </div>
-            )}
+              {/* Breakdowns on overview */}
+              {lens === 'overview' && (report.spendByStatus.length > 0 || report.spendByType.length > 0) && (
+                <div className="grid gap-4 @regular:grid-cols-2">
+                  <BreakdownCard title="Spend by status" rows={report.spendByStatus} />
+                  <BreakdownCard title="Spend by work type" rows={report.spendByType} />
+                </div>
+              )}
+            </>}
           </div>
         </div>
       )}
@@ -237,7 +262,7 @@ function KpiTile({ label, value, sub }: { label: string; value: string; sub: str
     <div className="rounded-lg border border-(--color-border) bg-(--color-surface) px-4 py-3 shadow-(--shadow-panel)">
       <p className="text-2xs font-medium text-(--color-fg-subtle)">{label}</p>
       <p className="mt-1 text-xl font-semibold text-(--color-fg) tabular-nums">{value}</p>
-      <p className="mt-0.5 truncate text-xs text-(--color-fg-muted) tabular-nums">{sub}</p>
+      <p className="mt-0.5 text-xs text-(--color-fg-muted) tabular-nums">{sub}</p>
     </div>
   )
 }

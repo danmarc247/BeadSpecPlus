@@ -173,11 +173,7 @@ export function aggregateWorkCosts(
     const cost = fromUsageWindow(run.usage, 'gas-city')
     if (hasWorkCostData(cost)) total = mergeWorkCost(total, cost, 'gas-city')
   }
-  for (const run of agentRuns) {
-    // The test driver makes up its usage. Nobody paid for it.
-    if (run.driver === 'fake') continue
-    const cost = fromAgentRun(run)
-    if (!hasWorkCostData(cost)) continue
+  for (const { run, cost } of savedUsage(agentRuns)) {
     total = mergeWorkCost(total, cost, 'agent-runs')
     const slug = run.change_name.replace(/^\d{4}-\d\d-\d\d-/, '')
     if (slug) addToMap(byChange, slug, cost)
@@ -248,4 +244,30 @@ export function formatWorkCostDetail(cost: WorkCost): string {
     parts.push(`${compact(cost.modelCalls)} ${cost.modelCalls === 1 ? 'call' : 'calls'}`)
   }
   return parts.join(' · ')
+}
+
+function* savedUsage(runs: readonly AgentCostCounters[]) {
+  for (const run of runs) {
+    if (run.driver === 'fake') continue
+    const cost = fromAgentRun(run)
+    if (hasWorkCostData(cost)) yield { run, cost }
+  }
+}
+
+/** Keep dated archives separate from active plans that reuse the same slug. */
+export function groupSavedRuns(runs: readonly AgentCostCounters[]) {
+  const groups = new Map<string, { key: string; plan: string; driver: string; count: number; cost: WorkCost }>()
+  for (const { run, cost } of savedUsage(runs)) {
+    const { change_name: plan, driver } = run
+    const key = JSON.stringify([plan, driver])
+    const group = groups.get(key)
+    if (group) {
+      group.count++
+      group.cost = mergeWorkCost(group.cost, cost, 'agent-runs')
+    } else {
+      groups.set(key, { key, plan, driver, count: 1, cost })
+    }
+  }
+  return [...groups.values()].sort((a, b) => b.cost.costUsd - a.cost.costUsd ||
+    totalTokens(b.cost) - totalTokens(a.cost) || a.key.localeCompare(b.key))
 }
