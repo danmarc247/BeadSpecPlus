@@ -352,7 +352,7 @@ Only an editor in a granted project can retry. **Cancel** leaves the issue open.
 
 ### Use the Board on a phone
 
-In the 0.7 preview, tap **Board** in the bottom bar. Use **Filters → Columns** to switch between status, assignee, priority and plan when available. Swipe across the column names to find one, then tap it to see its cards. Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
+In the 0.7 preview, tap **Board** in the bottom bar. Use **Filters → Columns** to switch between status, assignee, priority and plan when available. The first column with issues opens automatically. For up to eight columns, swipe across the names and tap one to see its cards. For more, [search the columns](#find-a-board-column). Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
 
 Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or a [BeadSpec+ reference](#copy-an-issue-reference). With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
 
@@ -361,6 +361,18 @@ Tap **…** on a card for actions on that issue alone, even if you selected othe
 | ![Open column with an actions button on each issue](../../public/screenshots/mobile-board.webp) | ![Menu for one booking issue showing status, priority and assignee actions](../../public/screenshots/mobile-board-menu.webp) |
 
 In a wide browser window, an editor can drag one card to change status, priority or assignee. Use the desktop app for bulk moves, moving between plans, setting a deferral date and undo.
+
+### Find a Board column
+
+In the 0.7 preview, Boards with more than eight columns show a search button. On a phone, tap the column name between the arrows. In a wide window, select **Find column**. Both readers and editors can use it.
+
+Search for an assignee, a plan name such as `Verify arrival times`, or its identifier `verify-arrival-times`. Results come from the filtered Board, eight per page. Each count includes issues inside collapsed workflows. Choosing a column keeps the issue search and filters in place.
+
+| Search across plans | Jump to the last column |
+|---|---|
+| ![Two plans matching arrival, with their identifiers and issue counts](../../public/screenshots/mobile-board-picker.webp) | ![Verify arrival times selected at position 2049 of 2049](../../public/screenshots/mobile-board-plan.webp) |
+
+Use the arrows beside the name to visit adjacent columns, including empty ones. With a keyboard, focus a card and press `←` or `→` to skip empty columns. Opening a column leaves the issues unchanged.
 
 ### Connect your phone with Tailscale
 

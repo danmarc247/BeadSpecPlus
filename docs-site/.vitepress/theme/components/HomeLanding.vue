@@ -141,12 +141,12 @@ const GALLERY = [
     link: '/guide/features/workspace-tabs',
   },
   {
-    tag: 'BOARD',
-    title: 'Kanban Board',
-    desc: 'Group issues by status, assignee, priority or plan. In the 0.7 preview, tap a card’s menu on your phone to assign work or change its status with an editor link.',
-    shot: '/screenshots/board.webp',
-    alt: 'Kanban Board view showing issue cards organized by status, assignee, priority, or plan',
-    link: '/guide/features/views',
+    tag: 'BOARD · 0.7 PREVIEW',
+    title: 'Jump to a plan or assignee',
+    desc: 'Search the Board by name or plan identifier. See how many issues match and open the column without changing your filters.',
+    shot: '/screenshots/board-finder.webp',
+    alt: 'Board column search showing two plans for arrivals',
+    link: '/guide/features/web-companion#find-a-board-column',
   },
   {
     tag: 'TOOLING',

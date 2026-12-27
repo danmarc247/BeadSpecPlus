@@ -64,9 +64,15 @@ Shows the issues that can be started because no open issue blocks them. A note a
 
 ## Board
 
-Shows the issues as cards in columns. **Columns** chooses what the columns stand for: status, assignee, priority or plan. The choice and the folded columns are kept. Search, filters, menus and keys are the same as in the [Task List](./task-list.md), and an open issue is shown next to the board.
+Choose **Columns** to group cards by status, assignee, priority or plan. The Board remembers the grouping and folded columns. Search and filters work as in the [Task List](./task-list.md).
 
-On a phone, choose **Filters → Columns** to change how cards are grouped. Tap a column name to see its cards and **…** to act on one card. In the [0.7 Web View preview](./web-companion.md#use-the-board-on-a-phone), a reader can open an issue or [copy its ID or BeadSpec+ reference](./web-companion.md#copy-an-issue-reference). An editor can move one card at a time by status, assignee or priority in approved projects. Plan moves, deferral dates and undo require desktop access.
+![Desktop Board with issues grouped by status](../../public/screenshots/board.webp)
+
+In the 0.7 preview, **Find column** appears above Boards with more than eight columns. Search by column name or plan identifier, then choose a result to scroll there. Selecting a folded column opens it. The numbers count issues, including steps in collapsed workflows.
+
+![Finding two plans by searching for arrival in a wide Web View](../../public/screenshots/board-finder.webp)
+
+On a phone, choose **Filters → Columns** to change how cards are grouped. Tap a column name to see its cards and **…** to act on one card. For [larger Boards](./web-companion.md#find-a-board-column), tap the name between the arrows to search. In the [0.7 Web View preview](./web-companion.md#use-the-board-on-a-phone), a reader can open an issue or [copy its ID or BeadSpec+ reference](./web-companion.md#copy-an-issue-reference). An editor can move one card at a time by status, assignee or priority in approved projects. Plan moves, deferral dates and undo require desktop access.
 
 On desktop, drag a card to another column, press `Shift` with `←` or `→`, or use the menu of the card. If several cards are selected, they move together after a preview. Every move can be undone.
 

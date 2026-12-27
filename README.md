@@ -60,6 +60,8 @@ Compare the proposal with the current spec. Select a passage to leave a comment,
 
 Switch between **All**, **Focus**, **Ready** and **Board**. Drag a tab into a second pane to keep the spec beside the issue. The dependency graph shows what has to happen first.
 
+In the 0.7 preview, [find a Board column](./docs-site/guide/features/web-companion.md#find-a-board-column) by assignee, plan name or identifier. On a phone, the Board starts with the first column that has work.
+
 ![BeadSpec+ Work view with inline Work mode bar, issue list, and full issue detail panel](docs-site/public/screenshots/task-detail.webp)
 
 | Kanban Board | Interactive Dependency Graph |

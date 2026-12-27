@@ -136,18 +136,22 @@ On desktop you can undo a close, reopen or deferral. In Web View, editors can re
       kind: 'explain',
       title: 'Board: issues in columns',
       text: {
-        manager: `The board shows the same items as the list, as cards in columns. **Columns** above the board chooses what they stand for: status, assignee, priority or plan. The search and the filters are those of the list.
+        manager: `Choose **Columns** to group issues by status, assignee, priority or plan. The Board uses the same search and filters as the list.
+
+With more than eight columns, use **Find column** to search by name. On a phone, tap the column name between the arrows. The number beside each result counts issues, including steps in a collapsed workflow.
 
 Drag a card to another column to change the item. **Closed** closes it, and **Deferred** asks until when. Every move can be undone.
 
 At first the tab is hidden for project managers, because agents move the cards every few minutes and **Progress** answers most questions sooner. Settings > Your view shows and hides it.`,
-        developer: `The board shows the same issues as the list, as cards in columns by status, assignee, priority or plan. Search, filters, menus and keys are those of the list, and all issues that are ticked move together.
+        developer: `Group issues by status, assignee, priority or plan. With more than eight columns, **Find column** searches the filtered Board by name or plan identifier. On a phone, tap the column name between the arrows.
+
+On desktop, selected issues move together.
 
 Drag a card, press Shift with Left or Right, or use its menu. Closing asks for the same things as in the list, and Deferred asks until when. The statuses Hooked and Pinned are set by Beads and its agents, so no card can be moved there.
 
 By plan, a move replaces the label \`openspec:…\` of the issue.`,
       },
-      keywords: ['kanban', 'cards', 'columns', 'swimlanes', 'drag', 'move', 'by assignee', 'by priority', 'by plan'],
+      keywords: ['kanban', 'cards', 'columns', 'find column', 'swimlanes', 'drag', 'move', 'by assignee', 'by priority', 'by plan'],
       related: ['beadspec.issues', 'beadspec.progress'],
       shortcuts: ['columnLeft', 'columnRight', 'moveLeft', 'moveRight', 'quickStatus'],
       source: { label: 'Views', url: guideLink('features/views') },

@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search Boards with more than eight columns by name or plan identifier on desktop and in Web View. Phones start on a populated column and show issue counts even when workflow steps are collapsed.
 - Review a refused close on desktop or in Web View. Follow links to blockers and open child issues, or search longer lists by ID. Browser editors can retry a normal close with the same reason.
 - Search for a full issue ID in All, Focus, Ready or Board. Desktop and Web View explain why a match is hidden and let you open it without changing your filters.
 - Filter the dependency list by open blockers, issues ready after closure or issues still waiting. On desktop and in Web View, these filters use the same data as the summary above the list.
