@@ -15,6 +15,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - A task that its agent never picked up has **Send to another agent…** in Needs you and on the Gas City overview. The new agent replaces the earlier one.
 - The **Agents** tab of Gas City shows each agent on one line with its state, its issue and when it was last active. Click a name for the description, session and tools.
 - The Gas City overview says why an order failed and has **Run again…** beside it. **Mail** is now the third tab and shows how many messages are unread.
+- A message tells you when an agent in Gas City waits for your answer or permission, writes to you, gets stuck or fails. It works without Live and opens the item in **Needs you**. Switch it off with **Agents that need you** in **Settings → Notifications**.
 - Web View Costs highlights up to five active plans below 35% checklist completion, ranked by estimated spend. Open a plan directly from the list.
 - Search flagged issues by ID, title, assignee or plan in OpenSpec Clean up. Filter by reason and browse 20 issues at a time. Desktop bulk actions apply only to checked issues on the current page.
 - Return from a flagged issue to OpenSpec Clean up on desktop and in Web View. The review remembers your pages, archive search and age filter. Desktop clears bulk selections.

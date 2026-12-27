@@ -1824,6 +1824,15 @@ const DIALOGS: Stop[] = [
     },
   },
   {
+    name: 'notification-agent-waits',
+    query: { needs: 'arriving' },
+    prepare: async page => {
+      await openView(page, 'Gas City')
+      await page.getByRole('button', { name: 'Refresh', exact: true }).last().click()
+      await expect(page.locator('[data-toast]')).toContainText('An agent waits for your permission')
+    },
+  },
+  {
     name: 'help-sheet',
     prepare: async page => {
       await openIssue(page)

@@ -24,6 +24,8 @@ export interface NotificationPrefs {
   enabled: boolean
   issues: boolean
   plans: boolean
+  /** Agents and work in Gas City that wait for a person. */
+  needs: boolean
 }
 
 export interface BinaryPaths {
@@ -86,7 +88,7 @@ export const DEFAULT_SETTINGS: AppSettings = {
   theme: 'oled',
   density: 'default',
   zoom: 1.0,
-  notificationPrefs: { enabled: true, issues: true, plans: true },
+  notificationPrefs: { enabled: true, issues: true, plans: true, needs: true },
   tooltips: { enabled: true, delayMs: 500 },
   followMcp: false,
   localAgentCosts: false,
@@ -118,6 +120,7 @@ export function readNotificationPrefs(raw: unknown): NotificationPrefs {
     enabled: pick(stored.enabled, stored.globalMute !== true),
     issues: pick(stored.issues, defaults.issues),
     plans: pick(stored.plans, defaults.plans),
+    needs: pick(stored.needs, defaults.needs),
   }
 }
 

@@ -305,14 +305,16 @@ On a narrow screen, **Back** returns to the filtered issue list and **Forward** 
     {
       id: 'beadspec.notifications',
       kind: 'explain',
-      title: 'Messages about finished work',
-      text: `While Live mode is on, a short message tells you when other people or agents finish an issue or a plan. Several at once become one message. What you close yourself in this window is not reported.
+      title: 'Notifications',
+      text: `While Live mode is on, a short message tells you when other people or agents finish an issue or a plan. What you close yourself in this window is not reported.
 
-The bell at the top keeps the list. Its number counts new messages, and closing the list marks them as read. If the bell is crossed out, Live mode or the messages are switched off. Open it to see which.
+In a running Gas City, a message also tells you when an agent waits for you, writes to you, gets stuck or fails, with or without Live mode. **Open** shows the item in **Needs you**.
 
-Choose in Settings > Notifications whether you hear about issues, plans or nothing. Messages appear only inside BeadSpec+. The list also names new versions of tools, if the automatic check in Settings > Tools & Updates is on.`,
-      keywords: ['notification', 'bell', 'toast', 'alert', 'finished', 'closed', 'done', 'mute', 'silent', 'crossed out', 'unread'],
-      related: ['beadspec.live', 'beadspec.activity', 'beadspec.answer-decision'],
+The bell at the top keeps the list. Its number counts new messages, and closing the list marks them as read. If the bell is crossed out, open it to see why.
+
+Turn off notifications in Settings > Notifications, or only those about issues, plans or agents that need you. Messages appear only inside BeadSpec+. The list also names new versions of tools, if the automatic check in Settings > Tools & Updates is on.`,
+      keywords: ['notification', 'bell', 'toast', 'alert', 'finished', 'closed', 'done', 'mute', 'silent', 'crossed out', 'unread', 'waiting', 'permission', 'stuck'],
+      related: ['beadspec.live', 'beadspec.needs-you', 'beadspec.answer-decision'],
       shortcuts: ['settings'],
       source: { label: 'Notifications', url: guideLink('features/notifications') },
     },

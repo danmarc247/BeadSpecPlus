@@ -52,6 +52,7 @@ function ToastItem({ toast: t }: { toast: Toast }) {
       )}
     >
       {t.done && <Icon name="CircleCheck" className="shrink-0 self-start mt-0.5 text-(--color-success)" />}
+      {t.waiting && <Icon name="Bell" className="shrink-0 self-start mt-0.5 text-(--color-warning)" />}
       <div className="min-w-0 flex-1">
         <div className={clsx('break-words', t.detail && 'line-clamp-2 font-medium')}>{t.message}</div>
         {t.detail && <div className="mt-0.5 line-clamp-2 break-words text-xs text-(--color-fg-muted)">{t.detail}</div>}

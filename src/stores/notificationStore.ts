@@ -1,5 +1,5 @@
 import { create } from 'zustand'
-import { isToolNote, type AnyNote, type Note, type NoteItem, type ToolNote } from '../lib/notifications/note'
+import { isFinishedNote, isNeedNote, type AnyNote, type NeedNote, type Note, type NoteItem, type ToolNote } from '../lib/notifications/note'
 import { isRecord } from '../lib/isRecord'
 import { browserStorage, type StorageLike } from '../lib/storage'
 
@@ -45,7 +45,14 @@ const isAnyToolNote = (value: unknown): value is ToolNote =>
   Array.isArray(value.tools) && value.tools.length > 0 &&
   value.tools.every(tool => isRecord(tool) && [tool.id, tool.name, tool.version].every(text => typeof text === 'string'))
 
-const isAnyNote = (value: unknown): value is AnyNote => isNote(value) || isAnyToolNote(value)
+const isAnyNeedNote = (value: unknown): value is NeedNote =>
+  isRecord(value) && typeof value.id === 'string' && Number.isFinite(value.at) && typeof value.read === 'boolean' && typeof value.away === 'boolean' &&
+  Array.isArray(value.needs) && value.needs.length > 0 && Number.isInteger(value.total) && Number(value.total) >= value.needs.length &&
+  value.needs.every(need => isRecord(need) && [need.key, need.title, need.reason].every(text => typeof text === 'string'))
+
+const isAnyNote = (value: unknown): value is AnyNote => isNote(value) || isAnyToolNote(value) || isAnyNeedNote(value)
+
+const sizeOf = (note: AnyNote) => isFinishedNote(note) ? note.items.length : isNeedNote(note) ? note.needs.length : 1
 
 function read(storage: StorageLike | null): NotesByProject {
   try {
@@ -62,7 +69,7 @@ function read(storage: StorageLike | null): NotesByProject {
 
 function trim(notes: AnyNote[]): AnyNote[] {
   let items = 0
-  return notes.slice(0, MAX_NOTES).filter(note => (items += isToolNote(note) ? 1 : note.items.length) <= MAX_ITEMS)
+  return notes.slice(0, MAX_NOTES).filter(note => (items += sizeOf(note)) <= MAX_ITEMS)
 }
 
 export function createNotificationStore(storage: StorageLike | null) {

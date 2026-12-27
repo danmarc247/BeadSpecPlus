@@ -35,19 +35,30 @@ export interface ToolNote {
   tools: ToolUpdate[]
 }
 
-export type AnyNote = Note | ToolNote
+/** An entry of Needs you, as it was when the message came. */
+export interface NeedRef {
+  key: string
+  title: string
+  reason: string
+}
+
+/** Work in Gas City that began to wait for a person. */
+export interface NeedNote {
+  id: string
+  at: number
+  read: boolean
+  /** The window was hidden. */
+  away: boolean
+  total: number
+  /** Most urgent first. At most MAX_NOTE_ITEMS; `total` counts all. */
+  needs: NeedRef[]
+}
+
+export type AnyNote = Note | ToolNote | NeedNote
 
 export const isToolNote = (note: AnyNote): note is ToolNote => 'tools' in note
-
-export const createToolNote = (tools: ToolUpdate[], place: string, at: number): ToolNote =>
-  ({ id: `tools-${at}`, at, read: false, place, tools })
-
-export function describeToolNote({ tools, place }: ToolNote): { headline: string; detail: string } {
-  const names = tools.map(({ name, version }) => `${name} ${version}`)
-  if (tools.length === 1) return { headline: `${names[0]} is available`, detail: tools[0].id === 'beadspec' ? 'New version of this app' : `Installed on: ${place}` }
-  const rest = names.length - 3
-  return { headline: `${tools.length} new versions are available`, detail: rest > 0 ? `${names.slice(0, 3).join(', ')} and ${rest} more` : names.join(', ') }
-}
+export const isNeedNote = (note: AnyNote): note is NeedNote => 'needs' in note
+export const isFinishedNote = (note: AnyNote): note is Note => 'items' in note
 
 interface NoteInput {
   id: string
@@ -57,7 +68,7 @@ interface NoteInput {
   away: boolean
 }
 
-const shorten = (text: string) => (text.length > MAX_TITLE ? `${text.slice(0, MAX_TITLE - 1)}…` : text)
+export const shorten = (text: string) => (text.length > MAX_TITLE ? `${text.slice(0, MAX_TITLE - 1)}…` : text)
 const plansFirst = (items: NoteItem[]) =>
   [...items.filter(item => item.kind === 'plan'), ...items.filter(item => item.kind === 'issue')].slice(0, MAX_NOTE_ITEMS)
 
@@ -126,13 +137,18 @@ export function detailOf(note: Note): string {
 
 function describe(note: Note): string {
   const total = totalOf(note)
-  const [first, second] = note.items
+  const [first] = note.items
   if (total === 1) {
     if (first.kind === 'plan' || !note.scope) return describeItem(first)
     const by = first.by ? ` by ${first.by}` : ''
     return `${note.scopeDone ? 'Last open issue' : 'Issue'} finished${by} in ${note.scope.title}`
   }
   if (note.scopeDone && note.issues === total) return 'All issues of this plan are finished'
+  return namesOf(note.items, total)
+}
+
+/** The first two of several titles, and how many more there are. */
+export function namesOf([first, second]: ReadonlyArray<{ title: string }>, total: number): string {
   if (total === 2) return `${first.title} and ${second.title}`
   return `${first.title}, ${second.title} and ${(total - 2).toLocaleString('en-GB')} more`
 }

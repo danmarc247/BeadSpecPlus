@@ -78,13 +78,14 @@ Zoom can also be changed with `⌘+` / `⌘-` / `⌘0` (macOS) or `Ctrl+` / `Ctr
 
 ## Notifications
 
-Messages in the app about finished work. They need Live. See [Notifications](./notifications.md) for details.
+Messages in the app about finished work, which need Live, and about agents that need you. See [Notifications](./notifications.md) for details.
 
 | Setting | Description |
 |---|---|
-| Tell me when work is finished | Show messages and add them to the list under the bell |
+| Show messages | Show messages and add them to the list under the bell |
 | Issues | When someone else or an agent closes an issue |
 | Plans and specs | When all tasks of an OpenSpec plan are done, or the plan is closed |
+| Agents that need you | When something in Gas City waits for your answer or permission, writes to you, gets stuck or fails. Works without Live. Shown if the project belongs to a city |
 
 ## Quick Capture
 

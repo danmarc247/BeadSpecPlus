@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { beforeEach, expect, it } from 'vitest'
-import { CHAT_SETTINGS_KEY } from '../lib/chat/useCases'
+import { CHAT_SETTINGS_KEY } from '../lib/chat/settingsKey'
 import '../test/renderApp'
 import { changeProgress, finishChatSetup, leaveChatSetup, NEW_PROGRESS, openChatSetup, setChatEnabled, useChatSettings } from './chatSettings'
 

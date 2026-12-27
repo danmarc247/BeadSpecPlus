@@ -1,8 +1,5 @@
 import type { Wording } from '../help'
 
-/** Where stores/chatSettings.ts saves. It never holds a token. */
-export const CHAT_SETTINGS_KEY = 'beadspec:chat-settings'
-
 export type ChatApp = 'slack' | 'discord'
 
 export interface ChatLine {

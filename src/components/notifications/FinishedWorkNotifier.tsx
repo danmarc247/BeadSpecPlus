@@ -2,7 +2,8 @@ import { useCallback, useEffect } from 'react'
 import { useSettings } from '../../contexts/SettingsContext'
 import { useFinishedWork } from '../../hooks/useFinishedWork'
 import { useActiveProject, useHasBeads, useProjectStore } from '../../hooks/useProject'
-import { deliver, withdrawMessage, type FinishedNews } from '../../lib/notifications/finishedMessages'
+import { deliver, type FinishedNews } from '../../lib/notifications/finishedMessages'
+import { withdrawMessages } from '../../lib/notifications/messages'
 import { useOpenNoteItem } from './useOpenNoteItem'
 import { useHasPlans } from './useHasPlans'
 
@@ -21,6 +22,6 @@ export function FinishedWorkNotifier() {
   }, [enabled, issues, plans, openItem])
 
   useFinishedWork({ project, hasBeads: useHasBeads(), hasPlans: useHasPlans(), watchPlans: enabled && plans, onNews })
-  useEffect(() => withdrawMessage, [project])
+  useEffect(() => withdrawMessages, [project])
   return null
 }

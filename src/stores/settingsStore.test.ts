@@ -64,18 +64,23 @@ describe('settingsStore notification settings', () => {
   }
 
   it('tells about finished issues and plans unless switched off', async () => {
-    expect(await load()).toEqual({ enabled: true, issues: true, plans: true })
-    expect(await load({ enabled: true, issues: false })).toEqual({ enabled: true, issues: false, plans: true })
+    expect(await load()).toEqual({ enabled: true, issues: true, plans: true, needs: true })
+    expect(await load({ enabled: true, issues: false })).toEqual({ enabled: true, issues: false, plans: true, needs: true })
+  })
+
+  it('tells about agents that need a person, also with settings from before that switch', async () => {
+    expect((await load({ enabled: true, issues: true, plans: true })).needs).toBe(true)
+    expect((await load({ needs: false })).needs).toBe(false)
   })
 
   it('keeps an older global mute and drops the switches that never did anything', async () => {
-    expect(await load({ assignment: true, unblock: false, comment: true, globalMute: true })).toEqual({ enabled: false, issues: true, plans: true })
-    expect(await load({ assignment: false, unblock: false, comment: false, globalMute: false })).toEqual({ enabled: true, issues: true, plans: true })
+    expect(await load({ assignment: true, unblock: false, comment: true, globalMute: true })).toEqual({ enabled: false, issues: true, plans: true, needs: true })
+    expect(await load({ assignment: false, unblock: false, comment: false, globalMute: false })).toEqual({ enabled: true, issues: true, plans: true, needs: true })
   })
 
   it('survives damaged values', async () => {
-    expect(await load(null)).toEqual({ enabled: true, issues: true, plans: true })
-    expect(await load({ enabled: 'yes', issues: 1 })).toEqual({ enabled: true, issues: true, plans: true })
+    expect(await load(null)).toEqual({ enabled: true, issues: true, plans: true, needs: true })
+    expect(await load({ enabled: 'yes', issues: 1 })).toEqual({ enabled: true, issues: true, plans: true, needs: true })
   })
 })
 

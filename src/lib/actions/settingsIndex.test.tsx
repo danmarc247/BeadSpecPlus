@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { act } from 'react'
-import { click, closeApp, find, press, renderApp, settle, type } from '../../test/app'
+import { click, closeApp, find, press, renderApp, settle, type, type Handlers } from '../../test/app'
 import { SETTINGS_INDEX, searchSettings } from './settingsIndex'
 
 afterEach(closeApp)
@@ -10,14 +10,15 @@ const nav = () => document.querySelector('nav[aria-label="Settings pages"]')!
 const pageButtons = () => [...nav().querySelectorAll('button')].map(button => button.textContent)
 const current = () => nav().querySelector('[aria-current=page]')?.textContent
 
-async function openSettings() {
-  await renderApp()
+async function openSettings(handlers: Handlers = {}) {
+  await renderApp({ handlers })
   await click(find('button', 'Settings'))
 }
 
 describe('the settings window', () => {
   it('has the pages and settings that search and the command palette know', async () => {
-    await openSettings()
+    // Some settings are only there in a project with a city.
+    await openSettings({ get_gas_city_context: () => ({ matches: [{ city_name: 'port', city_path: '/port', rig_name: 'harbor', registered: true }] }) })
     expect(pageButtons()).toEqual(SETTINGS_INDEX.map(({ section }) => section))
     for (const { section, settings } of SETTINGS_INDEX) {
       await click(find('button', section, nav()))

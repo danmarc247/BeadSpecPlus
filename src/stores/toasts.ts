@@ -7,6 +7,8 @@ export interface Toast {
   detail?: string
   /** Marks news about finished work. Other messages have no icon. */
   done?: boolean
+  /** Marks news about work that waits for a person. */
+  waiting?: boolean
   undoFn?: () => void
   action?: { label: string; onClick: () => void }
   /** The entry of the change history, or of the saved actions, that `undoFn` takes back. */

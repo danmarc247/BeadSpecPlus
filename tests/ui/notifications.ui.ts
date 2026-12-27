@@ -68,9 +68,9 @@ for (const view of ['All', 'OpenSpec']) {
 test('explains itself in the help, which stays usable next to new messages', async ({ page, openDemo }) => {
   await openDemo({ finished: 'history' })
   await bell(page).click()
-  await list(page).getByRole('button', { name: 'Help: Messages about finished work' }).click()
+  await list(page).getByRole('button', { name: 'Help: Notifications' }).click()
   const help = page.getByRole('complementary', { name: 'Help' })
-  const heading = help.getByRole('heading', { name: 'Messages about finished work' })
+  const heading = help.getByRole('heading', { name: 'Notifications' })
   await expect(heading).toBeFocused()
   await expect(list(page)).toBeHidden()
   await page.waitForTimeout(500)
@@ -101,7 +101,7 @@ test('says nothing about issues closed in this window', async ({ page, openDemo 
 test('is quiet with Live off, says so, and starts from there when it is turned on', async ({ page, openDemo }) => {
   await openDemo()
   await expect(issueRow(page, ISSUE.title)).toBeVisible()
-  await expect(bell(page)).toHaveAccessibleName('Notifications, off while Live is off')
+  await expect(bell(page)).toHaveAccessibleName('Notifications, none about finished work while Live is off')
   await bell(page).press('Enter')
   await expect(list(page)).toContainText('Live is off, so nothing about finished work arrives.')
   await finish(page, 'harbor-e8m')
@@ -121,8 +121,9 @@ test('has one Notifications section in Settings, and it works', async ({ page, o
   await settings.getByRole('button', { name: 'Notifications', exact: true }).click()
   await expect(settings.getByRole('heading', { name: 'Notifications' })).toHaveCount(1)
   await expect(settings.getByText('Task assigned')).toHaveCount(0)
-  await settings.getByRole('switch', { name: 'Tell me when work is finished' }).click()
+  await settings.getByRole('switch', { name: 'Show messages' }).click()
   await expect(settings.getByRole('switch', { name: 'Plans and specs' })).toHaveCount(0)
+  await expect(settings.getByRole('switch', { name: 'Agents that need you' })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await expect(bell(page)).toHaveAccessibleName('Notifications, off')
   await expect.poll(() => page.evaluate(() => window.__DEMO__!.calls.filter(call => call.command === 'get_issue_revision').length), waitForLive).toBeGreaterThan(2)
@@ -169,4 +170,53 @@ test('leaves room for the status counts in the top bar at 1280 pixels', async ({
   const next = (await page.getByLabel('Live refresh controls').boundingBox())!
   expect(counts.x + counts.width).toBeLessThanOrEqual(next.x)
   expect(Math.abs(counts.y + counts.height / 2 - (next.y + next.height / 2))).toBeLessThan(8)
+})
+
+/** Asks the city again, which otherwise happens every minute. */
+const lookAtCity = async (page: Page) => {
+  await openView(page, 'Gas City')
+  await page.getByRole('button', { name: 'Refresh', exact: true }).last().click()
+}
+
+for (const width of [1280, 520]) {
+  test(`tells about an agent that waits, without Live, and opens it in Needs you (${width})`, async ({ page, openDemo }) => {
+    await page.setViewportSize({ width, height: 800 })
+    await openDemo({ needs: 'arriving' })
+    await expect.poll(() => page.evaluate(() => window.__DEMO__!.calls.filter(call => call.command === 'get_city_needs').length)).toBe(1)
+    await expect(message(page)).toHaveCount(0)
+    await lookAtCity(page)
+    await expect(message(page)).toContainText('An agent waits for your permission')
+    const title = await message(page).locator('.font-medium').first().innerText()
+    expect(await isInside(page, message(page))).toBe(true)
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/message-${width}.png` })
+    await message(page).getByRole('button', { name: 'Open' }).click()
+    await expect(page.locator('article').getByRole('heading', { level: 2 })).toHaveText(title)
+    await expect(message(page)).toHaveCount(0)
+  })
+}
+
+test('lists a waiting agent under the bell, and has a switch for it', async ({ page, openDemo }) => {
+  await openDemo({ needs: 'arriving' })
+  await expect.poll(() => page.evaluate(() => window.__DEMO__!.calls.filter(call => call.command === 'get_city_needs').length)).toBe(1)
+  await lookAtCity(page)
+  await expect(message(page)).toBeVisible()
+  await bell(page).click()
+  await expect(message(page)).toHaveCount(0)
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/list.png` })
+  await list(page).getByRole('button', { name: /An agent waits for your permission/ }).click()
+  await expect(page.locator('[data-need][aria-current=true]')).toContainText('An agent waits for your permission')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settings = page.getByRole('dialog')
+  await settings.getByRole('button', { name: 'Notifications', exact: true }).click()
+  await expect(settings.getByRole('switch', { name: 'Agents that need you' })).toBeChecked()
+  if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/settings.png` })
+})
+
+test('has no switch for agents without Gas City', async ({ page, openDemo }) => {
+  await openDemo({ gascity: 'none' })
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const settings = page.getByRole('dialog')
+  await settings.getByRole('button', { name: 'Notifications', exact: true }).click()
+  await expect(settings.getByRole('switch', { name: 'Plans and specs' })).toBeVisible()
+  await expect(settings.getByRole('switch', { name: 'Agents that need you' })).toHaveCount(0)
 })

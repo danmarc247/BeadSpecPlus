@@ -38,7 +38,9 @@ export function createNeedsYouHandlers(
   city: ReturnType<typeof createGasCityHandlers>,
 ): NeedsYouHandlers {
   const answeredSessions = new Set<string>()
-  const isStaged = needs === 'default' && scenario === 'default'
+  let looksAtCity = 0
+  const isUsual = needs === 'default' || needs === 'arriving'
+  const isStaged = isUsual && scenario === 'default'
 
   const later = project.tasks.get('harbor-u5p')
   if (later?.status === 'deferred') later.defer_until = inDays(12)
@@ -64,7 +66,7 @@ export function createNeedsYouHandlers(
     const until = task.defer_until
     const isPutOff = task.status === 'deferred'
     const isDue = isPutOff && until !== null && Date.parse(until) <= Date.now()
-    const isLate = needs === 'default' && isOverdue(task)
+    const isLate = isUsual && isOverdue(task)
     const kind: NeedKind | undefined = isPutOff && !isDue ? undefined
       : isQuestion(task) ? 'question'
       : isDue ? 'due'
@@ -147,6 +149,8 @@ export function createNeedsYouHandlers(
     getCityNeeds: async (path): Promise<CityNeeds> => {
       const info: SectionInfo = (await city.getCityOverview(path, false)).info
       const nothing: CityNeeds = { info, questions: [], mail: [], failed: [], stuck: [], truncated: false }
+      // The agent asks after the first look.
+      const hasAsked = looksAtCity++ > 0 || needs !== 'arriving'
       if (gascity !== 'running' || needs === 'none' || scenario === 'empty') return nothing
       if (needs === 'failing') return { ...nothing, info: { ...info, partial: true, problems: ['mail: the supervisor took too long to answer'] } }
       const { agents } = await city.listCityAgents(path, false)
@@ -154,7 +158,7 @@ export function createNeedsYouHandlers(
       const { stuck } = await city.getCityOverview(path, false)
       return {
         ...nothing,
-        questions: agents.flatMap(({ session }) => session?.id === SESSION && !answeredSessions.has(SESSION)
+        questions: agents.flatMap(({ session }) => hasAsked && session?.id === SESSION && !answeredSessions.has(SESSION)
           ? [{ ...session, waiting_for: 'approval' }] : []),
         mail: messages.filter(message => message.for_you && !message.read).map(message => ({
           id: message.bead.id, rig: info.city_name, from: message.from, subject: message.subject, body: message.body, at: message.created_at,

@@ -30,7 +30,7 @@ export const HELP_TOPICS_META = [
   { id: 'beadspec.costs', title: 'Cost analysis: spend and token efficiency', product: 'beadspec' },
   { id: 'beadspec.web-companion', title: 'Open BeadSpec+ in a browser', product: 'beadspec' },
   { id: 'beadspec.live', title: 'Live mode', product: 'beadspec' },
-  { id: 'beadspec.notifications', title: 'Messages about finished work', product: 'beadspec' },
+  { id: 'beadspec.notifications', title: 'Notifications', product: 'beadspec' },
   { id: 'beadspec.coding-agents', title: 'Let a coding agent use BeadSpec+', product: 'beadspec' },
   { id: 'beadspec.agent-environments', title: 'Herdr, OpenChamber, T3 Code, Paseo, Rex, Paradev and Orca', product: 'beadspec' },
   { id: 'beadspec.modules', title: 'Show or hide parts and tabs', product: 'beadspec' },

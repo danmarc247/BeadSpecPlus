@@ -3,10 +3,12 @@ import { useNeedsYou, type NeedsSource, type NeedsYouList } from '../../hooks/us
 import { useViewFilters } from '../../hooks/useViewFilters'
 import type { NeedItem } from '../../lib/needs-you/items'
 import { isNew, useNeedsYouMemory } from '../../stores/needsYouMemory'
+import { useNeedsYouPlace } from '../../stores/needsYouPlace'
 import { useTextDrafts } from '../../stores/textDrafts'
 import { NoMatches } from '../filters/NoMatches'
 import { ViewFilterBar } from '../filters/ViewFilterBar'
 import { useShortcut } from '../../hooks/useShortcut'
+import { useToast } from '../../stores/toasts'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { EmptyState } from '../ui/EmptyState'
@@ -41,10 +43,12 @@ function ProjectNeeds({ needs, project }: { needs: NeedsYouList; project: string
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
   const [selected, setSelected] = useState<NeedItem | null>(null)
   const [focusTurn, setFocusTurn] = useState(0)
+  const wanted = useNeedsYouPlace(s => s.wanted)
   const rows = useMemo(() => items.map((item): NeedRow => ({ item, isNew: isNew(lastVisit, item) })), [items, lastVisit])
   const view = useViewFilters('needs-you', needFilters, rows)
   const visible = view.rows
 
+  const { toast } = useToast()
   const bodyRef = useRef<HTMLDivElement>(null)
   const listRef = useRef<HTMLDivElement>(null)
   /** Where the focus goes back to when the sheet closes. */
@@ -66,9 +70,32 @@ function ProjectNeeds({ needs, project }: { needs: NeedsYouList; project: string
     target?.focus()
   }
 
+  const wantedItem = wanted?.project === project ? all.find(item => item.key === wanted.key) : undefined
+  // Another reason can stand for the same issue in the list.
+  const wantedRow = wantedItem && (visible.find(row => row.item.key === wantedItem.key)
+    ?? visible.find(row => wantedItem.issueId !== null && row.item.issueId === wantedItem.issueId))
+  const target = wantedRow?.item ?? wantedItem
+
   // Next to the list there is always something to read. A sheet only opens when asked for.
   const first = visible[0]?.item
-  if (selected === null && isWide && first) select(first)
+  if (selected === null && isWide && first && !target) select(first)
+
+  // Without the item, wait for the city: a message can be older than its answer.
+  const isSettled = wanted !== null && (wantedItem !== undefined || hasAnswered(needs, 'city'))
+  useEffect(() => {
+    if (!isSettled) return
+    useNeedsYouPlace.getState().want(null)
+    if (!target) {
+      toast('This item does not wait for you any more.')
+      return
+    }
+    select(target)
+    setFocusTurn(turn => turn + 1)
+  }, [isSettled, target, select, toast])
+  useEffect(() => {
+    useNeedsYouPlace.getState().setListed({ project, items: visible.map(row => row.item) })
+    return () => useNeedsYouPlace.getState().setListed(null)
+  }, [project, visible])
 
   // After an action the next item moves up, so that work goes on without searching for it.
   const latest = useRef({ selected, visible })

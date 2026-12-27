@@ -142,7 +142,7 @@ test('the automatic check is off at first, then counts and lists new versions wi
   await page.keyboard.press('Escape')
   await expect(page.locator('[data-toast]')).toHaveCount(0)
 
-  await page.getByRole('button', { name: 'Notifications, off while Live is off, 1 new' }).click()
+  await page.getByRole('button', { name: 'Notifications, none about finished work while Live is off, 1 new' }).click()
   await page.getByRole('dialog', { name: 'Notifications' }).getByRole('button', { name: /6 new versions are available/ }).click()
   await expect(page.getByRole('dialog').getByRole('heading', { name: 'Tools & Updates' })).toBeVisible()
 })

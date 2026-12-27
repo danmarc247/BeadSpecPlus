@@ -3,7 +3,9 @@ import { useSetAppState } from '../../contexts/HashStateContext'
 import { useSettings } from '../../contexts/SettingsContext'
 import { cn } from '../../lib/cn'
 import { formatRelative } from '../../lib/format/date'
-import { describeItem, describeToolNote, detailOf, headlineOf, isToolNote, totalOf, type AnyNote, type Note, type NoteItem, type ToolNote } from '../../lib/notifications/note'
+import { describeNeedNote } from '../../lib/notifications/needNote'
+import { describeItem, detailOf, headlineOf, isNeedNote, isToolNote, totalOf, type AnyNote, type NeedNote, type Note, type NoteItem, type ToolNote } from '../../lib/notifications/note'
+import { describeToolNote } from '../../lib/notifications/toolNote'
 import { useLiveModeStore } from '../../stores/liveModeStore'
 import { unreadCount, useNotificationStore } from '../../stores/notificationStore'
 import { openSettingsDialog, openSettingsPage } from '../settings/SettingsDialog'
@@ -12,7 +14,9 @@ import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
 import { Popover } from '../ui/Popover'
 import { useHasPlans } from './useHasPlans'
+import { useOpenNeed } from './useOpenNeed'
 import { useOpenNoteItem } from './useOpenNoteItem'
+import { useWatchesNeeds } from './useWatchesNeeds'
 
 const HelpLink = onDemand(async () => (await import('../help/HelpLink')).HelpLink)
 
@@ -21,6 +25,8 @@ export function NotificationPanel({ project, notes, waiting, onClose }: { projec
   const markRead = useNotificationStore(s => s.markRead)
   const content = useRef<HTMLDivElement>(null)
   const openItem = useOpenNoteItem()
+  const openNeed = useOpenNeed()
+  const watchesNeeds = useWatchesNeeds()
   const setState = useSetAppState()
 
   const openAndClose = (item: NoteItem) => {
@@ -64,13 +70,14 @@ export function NotificationPanel({ project, notes, waiting, onClose }: { projec
       {notes.length === 0 ? (
         <div className="px-4 py-8 text-center">
           <p className="text-sm text-(--color-fg)">Nothing new</p>
-          <p className="mt-1 text-xs text-(--color-fg-muted)">Work that others or agents finish while Live is on is listed here.</p>
+          <p className="mt-1 text-xs text-(--color-fg-muted)">Work that others or agents finish while Live is on is listed here.{watchesNeeds && ' Agents that need you are listed with or without Live.'}</p>
         </div>
       ) : (
         <ul className="min-h-0 flex-1 divide-y divide-(--color-border) overflow-y-auto">
           {notes.map(note => isToolNote(note)
             ? <ToolNoteRow key={note.id} note={note} onOpen={() => { onClose(); openSettingsPage('tools') }} />
-            : <NoteRow key={note.id} note={note} onOpen={openAndClose} />)}
+            : isNeedNote(note) ? <NeedNoteRow key={note.id} note={note} onOpen={key => { openNeed(project, key); onClose() }} />
+            : <FinishedNoteRow key={note.id} note={note} onOpen={openAndClose} />)}
         </ul>
       )}
     </Popover.Content>
@@ -97,16 +104,30 @@ function PausedNotice() {
 
 const ROW_CLASS = 'block h-auto w-full whitespace-normal rounded-none border-0 px-4 py-2.5 text-left font-normal focus-visible:ring-inset'
 
-function NoteRow({ note, onOpen }: { note: Note; onOpen: (item: NoteItem) => void }) {
+interface NoteRowItem { key: string; title: string; detail: string; onOpen?: () => void }
+interface NoteRowProps { note: Note | NeedNote; headline: string; detail: string; total: number; items: NoteRowItem[] }
+
+function FinishedNoteRow({ note, onOpen }: { note: Note; onOpen: (item: NoteItem) => void }) {
   const hasPlans = useHasPlans()
+  const items = note.items.map(item => ({
+    key: `${item.kind}:${item.id}:${item.how}`, title: item.title, detail: describeItem(item),
+    onOpen: item.kind === 'issue' || hasPlans ? () => onOpen(item) : undefined,
+  }))
+  return <NoteRow note={note} headline={headlineOf(note)} detail={detailOf(note)} total={totalOf(note)} items={items} />
+}
+
+function NeedNoteRow({ note, onOpen }: { note: NeedNote; onOpen: (key: string) => void }) {
+  const items = note.needs.map(({ key, title, reason }) => ({ key, title, detail: reason, onOpen: () => onOpen(key) }))
+  return <NoteRow note={note} {...describeNeedNote(note)} total={note.total} items={items} />
+}
+
+function NoteRow({ note, headline, detail, total, items }: NoteRowProps) {
   const isExpanded = useNotificationStore(s => s.expandedId === note.id)
   const setExpanded = useNotificationStore(s => s.setExpanded)
   const row = useRef<HTMLLIElement>(null)
   const [openedExpanded] = useState(isExpanded)
-  const total = totalOf(note)
   const isGroup = total > 1
-  const canOpen = (item: NoteItem) => item.kind === 'issue' || hasPlans
-  const rest = total - note.items.length
+  const rest = total - items.length
 
   useEffect(() => {
     if (openedExpanded) row.current?.scrollIntoView({ block: 'nearest' })
@@ -116,7 +137,7 @@ function NoteRow({ note, onOpen }: { note: Note; onOpen: (item: NoteItem) => voi
     <>
       <span className="flex items-start gap-2">
         <span className="min-w-0 flex-1 break-words text-sm font-medium text-(--color-fg)">
-          {headlineOf(note)}
+          {headline}
           {!note.read && <span className="sr-only"> (new)</span>}
         </span>
         {!note.read && <span aria-hidden className="mt-1.5 h-2 w-2 flex-shrink-0 rounded-full bg-(--color-accent)" />}
@@ -128,7 +149,7 @@ function NoteRow({ note, onOpen }: { note: Note; onOpen: (item: NoteItem) => voi
           />
         )}
       </span>
-      <span className="mt-0.5 block break-words text-xs text-(--color-fg-muted)">{detailOf(note)}</span>
+      <span className="mt-0.5 block break-words text-xs text-(--color-fg-muted)">{detail}</span>
       <span className="mt-0.5 block text-xs text-(--color-fg-subtle)">{formatRelative(note.at)}</span>
     </>
   )
@@ -137,17 +158,17 @@ function NoteRow({ note, onOpen }: { note: Note; onOpen: (item: NoteItem) => voi
     <li ref={row}>
       {isGroup ? (
         <Button variant="ghost" className={ROW_CLASS} aria-expanded={isExpanded} onClick={() => setExpanded(isExpanded ? null : note.id)}>{text}</Button>
-      ) : canOpen(note.items[0]) ? (
-        <Button variant="ghost" className={ROW_CLASS} onClick={() => onOpen(note.items[0])}>{text}</Button>
+      ) : items[0].onOpen ? (
+        <Button variant="ghost" className={ROW_CLASS} onClick={items[0].onOpen}>{text}</Button>
       ) : (
         <div className="px-4 py-2.5">{text}</div>
       )}
       {isGroup && isExpanded && (
-        <ul aria-label={headlineOf(note)} className="pb-2">
-          {note.items.map(item => (
-            <li key={`${item.kind}:${item.id}:${item.how}`}>
-              {canOpen(item) ? (
-                <Button variant="ghost" className={cn(ROW_CLASS, 'py-1.5 pl-7')} onClick={() => onOpen(item)}><ItemText item={item} /></Button>
+        <ul aria-label={headline} className="pb-2">
+          {items.map(item => (
+            <li key={item.key}>
+              {item.onOpen ? (
+                <Button variant="ghost" className={cn(ROW_CLASS, 'py-1.5 pl-7')} onClick={item.onOpen}><ItemText item={item} /></Button>
               ) : (
                 <div className="py-1.5 pl-7 pr-4"><ItemText item={item} /></div>
               )}
@@ -179,11 +200,11 @@ function ToolNoteRow({ note, onOpen }: { note: ToolNote; onOpen: () => void }) {
   )
 }
 
-function ItemText({ item }: { item: NoteItem }) {
+function ItemText({ item }: { item: NoteRowItem }) {
   return (
     <>
       <span className="block break-words text-sm text-(--color-fg)">{item.title}</span>
-      <span className="block break-words text-xs text-(--color-fg-muted)">{describeItem(item)}</span>
+      <span className="block break-words text-xs text-(--color-fg-muted)">{item.detail}</span>
     </>
   )
 }

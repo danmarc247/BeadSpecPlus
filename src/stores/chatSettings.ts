@@ -1,7 +1,8 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import { draftStorage } from '../lib/draftStorage'
-import { CHAT_SETTINGS_KEY, type ChatApp } from '../lib/chat/useCases'
+import { CHAT_SETTINGS_KEY } from '../lib/chat/settingsKey'
+import type { ChatApp } from '../lib/chat/useCases'
 
 /** Where the setup of one city stopped. There is no field for a token, and there must never be one. */
 export interface ChatProgress {

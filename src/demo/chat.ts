@@ -1,5 +1,5 @@
 import type { ChatAction_Deserialize, ChatPack, ChatPlan, CityChat } from '../bindings'
-import { CHAT_SETTINGS_KEY } from '../lib/chat/useCases'
+import { CHAT_SETTINGS_KEY } from '../lib/chat/settingsKey'
 import { hoursAgo } from './data'
 import { applyDiscord, discordPlan, sampleDiscord } from './discord'
 import { applyGitHub, gitHubPlan, sampleGitHub } from './github'

@@ -50,9 +50,10 @@ export const SETTINGS_INDEX: ReadonlyArray<{ section: string; keywords: string; 
   {
     section: 'Notifications', keywords: 'messages',
     settings: [
-      { label: 'Tell me when work is finished', words: 'mute silence off closed done' },
+      { label: 'Show messages', words: 'tell me when work is finished mute silence off closed done' },
       { label: 'Issues', words: 'closed finished' },
       { label: 'Plans and specs', words: 'openspec finished' },
+      { label: 'Agents that need you', words: 'gas city waiting permission question mail stuck failed' },
     ],
   },
   { section: 'Quick Capture', keywords: 'global', settings: [{ label: 'Shortcut', words: 'quick capture global key hotkey' }] },

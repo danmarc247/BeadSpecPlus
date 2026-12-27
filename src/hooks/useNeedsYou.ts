@@ -1,13 +1,13 @@
 import { useMemo } from 'react'
-import { useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query'
-import type { CityNeeds, NeedsYou, PutOffItem, Replies } from '../bindings'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
+import type { CityNeeds, PutOffItem } from '../bindings'
 import { GAS_CITY_KEY, useProjectCity } from '../components/gas-city/useGasCity'
 import { commands, unwrap } from '../ipc'
 import { errorMessage } from '../lib/errorMessage'
 import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import { isUnsupported } from '../lib/health/checks'
 import {
-  fromCity, fromIssue, fromMentioned, fromPlans, fromReply, mergeNeeds, parseMentioned, type MentionedIssue, type NeedItem,
+  fromCity, fromIssue, fromMentioned, fromPlans, fromReply, mergeNeeds, parseMentioned, type NeedItem,
 } from '../lib/needs-you/items'
 import { isHidden, useNeedsYouMemory } from '../stores/needsYouMemory'
 import { useWebEditor } from './useWebEditor'
@@ -55,15 +55,33 @@ const whileItWorks = (query: { state: { error: Error | null } }) => query.state.
 
 export const cityNeedsKey = (cityPath: string | undefined) => [GAS_CITY_KEY, 'needs', cityPath] as const
 
-export function useCityNeeds(cityPath: string | undefined) {
+/**
+ * `inBackground` goes on asking while the window is hidden. Several callers share each request, so
+ * another one adds none while the window is visible.
+ */
+export function useCityNeeds(cityPath: string | undefined, { inBackground = false } = {}) {
   return useQuery({
     queryKey: cityNeedsKey(cityPath),
     queryFn: () => unwrap(commands.getCityNeeds(cityPath!)),
     enabled: cityPath !== undefined,
     // Every request adds a line to gc's own log, so only ask a city that runs.
     refetchInterval: query => query.state.data?.info.state === 'running' ? MINUTE : false,
+    refetchIntervalInBackground: inBackground,
     retry: false,
   })
+}
+
+/** The city that the open project belongs to, for the app. A browser cannot ask for it. */
+export function useOwnCity() {
+  const project = useActiveProject()
+  const capabilities = useProjectCapabilities()
+  const { gascity } = useProjectIntegrations(project)
+  const usesCity = project !== null && gascity && ((capabilities?.has_beads ?? true) || (capabilities?.has_gas_city ?? true))
+  const mayHaveCity = usesCity && !isWebCompanionBrowser()
+  const context = useProjectCity(mayHaveCity ? project : null)
+  // In several cities at once, the first one is the project's own.
+  const match = mayHaveCity ? context.data?.matches[0] : undefined
+  return { usesCity, mayHaveCity, context, match }
 }
 
 /**
@@ -73,17 +91,16 @@ export function useCityNeeds(cityPath: string | undefined) {
 export function useNeedsYou(): NeedsYouList {
   const project = useActiveProject()
   const capabilities = useProjectCapabilities()
-  const { openspec: openspecOn, gascity: gasCityOn, git: gitOn } = useProjectIntegrations(project)
+  const { openspec: openspecOn, git: gitOn } = useProjectIntegrations(project)
   const memory = useNeedsYouMemory(s => project ? s.projects[project] : undefined)
 
   const hasBeads = project !== null && (capabilities?.has_beads ?? true)
   const hasPlans = project !== null && openspecOn && (capabilities?.has_openspec ?? true)
   const mentionsIssues = hasBeads && gitOn && (capabilities?.has_git ?? true)
-  const usesCity = project !== null && gasCityOn && (hasBeads || (capabilities?.has_gas_city ?? true))
+  const { usesCity, mayHaveCity, context, match } = useOwnCity()
   // Browser editors can answer agent questions only at the granted city root.
   const isBrowser = isWebCompanionBrowser()
   const hasCommits = mentionsIssues && !isBrowser
-  const mayHaveCity = usesCity && !isBrowser
   const webEditor = useWebEditor(project)
   const webCity = webEditor && usesCity && capabilities?.has_gas_city && project
 
@@ -122,9 +139,6 @@ export function useNeedsYou(): NeedsYouList {
     refetchInterval: query => query.state.error ? false : 5 * MINUTE,
     retry: false,
   })
-  const context = useProjectCity(mayHaveCity ? project : null)
-  // In several cities at once, the first one is the project's own.
-  const match = mayHaveCity ? context.data?.matches[0] : undefined
   const cityPath = webCity || match?.city_path
   const city = useCityNeeds(cityPath)
 
@@ -179,34 +193,6 @@ function cityProblems(needs: CityNeeds | undefined, cities: number): string[] {
   const cut = needs.truncated ? ['The city has more items than are listed here.'] : []
   if (cities > 1) cut.push(`The project belongs to ${cities} cities. Only ${needs.info.city_name} is checked.`)
   return needs.info.partial ? [...needs.info.problems, ...cut] : cut
-}
-
-/** The issues that wait for other work. Only read when somebody opens that part of the list. */
-export function useWaitingWork(project: string | null, isOpen: boolean) {
-  return useQuery({
-    queryKey: ['needs-you-waiting', project],
-    queryFn: () => unwrap(commands.listWaitingWork(project!)),
-    enabled: project !== null && isOpen,
-    retry: false,
-  })
-}
-
-/** Takes an issue out of the list at once. The next answer of bd replaces this. */
-export function dropIssue(client: QueryClient, project: string, id: string) {
-  client.setQueryData<NeedsYou>(['needs-you', project], needs => needs && {
-    ...needs, items: needs.items.filter(item => item.id !== id),
-  })
-  client.setQueryData<Replies>(['needs-you-replies', project], replies => replies && {
-    ...replies, items: replies.items.filter(item => item.id !== id),
-  })
-  client.setQueryData<MentionedIssue[]>(['needs-you-mentioned', project], issues => issues?.filter(issue => issue.issue_id !== id))
-}
-
-/** The same for a session. Not hidden for good: its next question has the same key. */
-export function dropSession(client: QueryClient, cityPath: string, id: string) {
-  client.setQueryData<CityNeeds>(cityNeedsKey(cityPath), needs => needs && {
-    ...needs, questions: needs.questions.filter(session => session.id !== id),
-  })
 }
 
 export function useRefreshCity() {

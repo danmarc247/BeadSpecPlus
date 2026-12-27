@@ -10,12 +10,13 @@ import { onDemand } from '../onDemand'
 import { Icon } from '../ui/Icon'
 import { IconButton } from '../ui/IconButton'
 import { Popover } from '../ui/Popover'
-import { withdrawMessage } from '../../lib/notifications/finishedMessages'
+import { useWatchesNeeds } from './useWatchesNeeds'
+import { withdrawMessages } from '../../lib/notifications/messages'
 
 const NO_NOTES: AnyNote[] = []
 const NotificationPanel = onDemand(async () => (await import('./NotificationPanel')).NotificationPanel)
 
-/** The bell in the top bar and the list of finished work and new tool versions under it. */
+/** The bell in the top bar and the list of finished work, waiting agents and new tool versions under it. */
 export function NotificationBell() {
   const isNeedsYouHidden = useModuleSettingsStore(s => s.hidden.includes('view.needs-you'))
   return isNeedsYouHidden ? <BellWithWaiting /> : <Bell waiting={0} />
@@ -35,10 +36,11 @@ function Bell({ waiting }: { waiting: number }) {
   const setPanelOpen = useNotificationStore(s => s.setPanelOpen)
   const markRead = useNotificationStore(s => s.markRead)
   const unread = unreadCount(notes)
-  const isActive = live && enabled
+  const watchesNeeds = useWatchesNeeds()
+  const isActive = enabled && (live || watchesNeeds)
 
   useEffect(() => {
-    if (open) withdrawMessage()
+    if (open) withdrawMessages()
   }, [open])
   // The list is about one project, so it does not stay open for the next one.
   useEffect(() => () => setPanelOpen(false), [project, setPanelOpen])
@@ -56,7 +58,7 @@ function Bell({ waiting }: { waiting: number }) {
       <Popover.Trigger asChild>
         <IconButton
           data-tour="notifications"
-          label={['Notifications', !enabled ? 'off' : !live && 'off while Live is off', unread > 0 && `${unread} new`, waiting > 0 && `${waiting} ${waiting === 1 ? 'item needs' : 'items need'} you`].filter(Boolean).join(', ')}
+          label={['Notifications', !enabled ? 'off' : !live && (watchesNeeds ? 'none about finished work while Live is off' : 'off while Live is off'), unread > 0 && `${unread} new`, waiting > 0 && `${waiting} ${waiting === 1 ? 'item needs' : 'items need'} you`].filter(Boolean).join(', ')}
           className="relative"
         >
           <Icon name={isActive ? 'Bell' : 'BellOff'} size="md" />

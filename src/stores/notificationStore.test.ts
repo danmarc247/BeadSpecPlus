@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { describe, expect, it } from 'vitest'
-import { createNote, createToolNote, type Note } from '../lib/notifications/note'
+import { createNote, type NeedNote, type Note } from '../lib/notifications/note'
+import { createToolNote } from '../lib/notifications/toolNote'
 import { MAX_NOTES, MAX_PROJECTS, NOTIFICATION_STORAGE_KEY, createNotificationStore, unreadCount } from './notificationStore'
 import type { StorageLike } from '../lib/storage'
 
@@ -30,6 +31,15 @@ describe('notification history', () => {
     const storage = memory()
     const message = createToolNote([{ id: 'codex', name: 'Codex', version: '0.180.0' }], 'This computer (Linux)', 5)
     createNotificationStore(storage).getState().put(HARBOR, message)
+    expect(createNotificationStore(storage).getState().notes[HARBOR]).toEqual([message])
+  })
+
+  it('keeps a message about waiting agents across a restart, and drops a damaged one', () => {
+    const storage = memory()
+    const message: NeedNote = { id: 'n', at: 5, read: false, away: false, total: 1, needs: [{ key: 'session:/port:a', title: 'Agent a', reason: 'Waits' }] }
+    const store = createNotificationStore(storage)
+    store.getState().put(HARBOR, { ...message, id: 'damaged', needs: [] })
+    store.getState().put(HARBOR, message)
     expect(createNotificationStore(storage).getState().notes[HARBOR]).toEqual([message])
   })
 

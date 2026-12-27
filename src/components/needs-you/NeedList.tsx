@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import type { PutOffItem, WaitingItem } from '../../bindings'
-import { useWaitingWork } from '../../hooks/useNeedsYou'
+import { useWaitingWork } from '../../hooks/needsYouActions'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { cn } from '../../lib/cn'
 import { errorMessage } from '../../lib/errorMessage'
