@@ -1184,6 +1184,45 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       expect(writes).toEqual([])
     })
 
+    test(`Sort recent issues as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      const titles = ['Review tide tables', 'Review dock repairs', 'Review ferry schedule', 'Check moorings']
+      const tasks = ['2026-01-03T01:00:00+04:00', '2026-01-02T22:00:00Z', '2026-01-01T14:00:00Z', '2026-01-04T00:00:00Z']
+        .map((updated_at, i) => ({
+          id: 'H-' + (i + 1), title: titles[i], run_id: null, status: 'open', priority: i,
+          labels: [], task_type: 'task', issue_type: 'task', created_at: '2026-01-01T00:00:00Z', updated_at,
+        }))
+      let reads = 0
+      await page.route('**/api/invoke/list_tasks', route => {
+        reads++
+        return route.fulfill({ json: { status: 'ok', data: { tasks, total_count: tasks.length, revision: 1 } } })
+      })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      const search = page.getByRole('textbox', { name: 'Search issues' })
+      await search.fill('Review')
+      await search.blur()
+      const rows = page.locator('[data-issue-row]')
+      await expect(rows).toHaveCount(3)
+      const baseline = reads
+      const header = page.getByRole('group', { name: 'Issue order' })
+      for (const direction of ['descending', 'ascending']) {
+        await header.getByRole('button', { name: 'Sort Updated ' + direction }).tap()
+        await expect(rows).toHaveText(direction === 'descending'
+          ? [/dock repairs/, /tide tables/, /ferry schedule/]
+          : [/ferry schedule/, /tide tables/, /dock repairs/])
+        expect(await header.getByRole('button').evaluateAll(buttons => buttons.every(button => {
+          const rect = button.getBoundingClientRect()
+          return rect.width >= 44 && rect.height >= 44 && rect.left >= 0 && rect.right <= window.innerWidth
+        }))).toBe(true)
+      }
+      await header.getByRole('button', { name: 'Sort Priority ascending' }).tap()
+      await expect(rows.first()).toContainText('tide tables')
+      await expect(search).toHaveValue('Review')
+      expect(reads).toBe(baseline)
+      expect(writes).toEqual([])
+    })
+
     test(`Filter issue owners and types as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor)
       const tasks = Array.from({ length: 42 }, (_, i) => ({

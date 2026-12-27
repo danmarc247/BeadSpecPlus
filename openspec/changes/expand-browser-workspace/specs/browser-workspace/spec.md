@@ -598,3 +598,12 @@ Web View SHALL merge individual saved-view edits with current browser data and r
 - **WHEN** a collection contains more than eight named searches
 - **THEN** the menu offers search across the collection and pages of at most eight
 - **AND** applying a match restores its own filters without a server write
+
+### Requirement: Shared issue list sorting
+Desktop and Web View SHALL offer local sorting by title, last update, status and priority with touch controls in portrait.
+
+#### Scenario: Check recent changes from a phone
+- **WHEN** a reader or editor chooses Updated on the filtered list
+- **THEN** the most recently updated issue appears first within each group regardless of timestamp offset
+- **AND** choosing Updated again reverses the order without another issue request or a filter reset
+- **AND** unavailable dates remain last in either direction

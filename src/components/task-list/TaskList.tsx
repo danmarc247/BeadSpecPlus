@@ -31,7 +31,8 @@ import { useDensity } from '../../contexts/DensityContext'
 import type { Density } from '../../contexts/DensityContext'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
-import { IconButton } from '../ui/IconButton'
+import { onDemand } from '../onDemand'
+import { orderIssues, type IssueOrder } from './issueSort'
 
 const DENSITY_ROW_HEIGHT: Record<Density, number> = {
   compact:     54,
@@ -46,8 +47,9 @@ const DENSITY_READY_HEIGHT: Record<Density, number> = {
   comfortable: 112,
 }
 
-type SortField = 'priority' | 'status' | 'title' | 'updated_at'
-type SortDir = 'asc' | 'desc'
+const ListSortHeader = onDemand(() => import('./ListSortHeader').then(m => m.ListSortHeader), {
+  fallback: <div className="h-[45px] shrink-0 sm:h-[33px]" />,
+})
 
 // ─── VirtualListItem discriminated union ─────────────────────────────────────
 
@@ -343,8 +345,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
   const { apply } = useIssueChanges()
   const density = useDensity()
 
-  const [sortField, setSortField] = useState<SortField>('priority')
-  const [sortDir, setSortDir] = useState<SortDir>('asc')
+  const [order, setOrder] = useState<IssueOrder>({ field: 'priority', descending: false })
   const costByIssue = useIssueCosts(project)
   // Rows are remembered by key, because a refresh can move them while they are in use.
   const [lastClickedKey, setLastClickedKey] = useState<string | null>(null)
@@ -358,13 +359,7 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
   const parentRef = useRef<HTMLDivElement>(null)
 
   // ── Sort ─────────────────────────────────────────────────────────────────────
-  const sorted = useMemo(() => [...tasks].sort((a, b) => {
-    const dir = sortDir === 'asc' ? 1 : -1
-    if (sortField === 'priority') return (a.priority - b.priority) * dir
-    if (sortField === 'title') return a.title.localeCompare(b.title) * dir
-    if (sortField === 'status') return a.status.localeCompare(b.status) * dir
-    return a.updated_at.localeCompare(b.updated_at) * dir
-  }), [tasks, sortField, sortDir])
+  const sorted = useMemo(() => orderIssues(tasks, order), [tasks, order])
 
   // ── Grouping ─────────────────────────────────────────────────────────────────
   const groupConfig = useGroupConfig()
@@ -572,12 +567,6 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
     void apply(project, [task], statusChange(status))
   }
 
-  // ── Sort handler ──────────────────────────────────────────────────────────────
-  const handleSort = (field: SortField) => {
-    if (field === sortField) setSortDir(d => d === 'asc' ? 'desc' : 'asc')
-    else { setSortField(field); setSortDir('asc') }
-  }
-
   // ── Row click: uses flatIndex for shift-click (task 4.6) ──────────────────────
   const handleRowClick = (flatIndex: number, e: React.MouseEvent) => {
     const { id, key, row, task } = visibleRows[flatIndex]
@@ -627,75 +616,14 @@ export function TaskList({ tasks, runs, isSearching, readyNotes }: TaskListProps
     closeStatusMenu: () => latestActions.current.closeStatusMenu(),
   }))
 
-  const sortLabel = (field: SortField) => {
-    const labels: Record<SortField, string> = {
-      title: 'Title',
-      status: 'Status',
-      priority: 'Priority',
-      updated_at: 'Updated',
-    }
-    const direction = sortField === field && sortDir === 'asc' ? 'descending' : 'ascending'
-    return `Sort ${labels[field]} ${direction}`
-  }
-
-  const SortIcon = ({ field }: { field: SortField }) =>
-    sortField === field ? (
-      <Icon
-        name={sortDir === 'asc' ? 'ArrowUp' : 'ArrowDown'}
-        size="sm"
-        className="ml-1 inline h-2.5 w-2.5 text-(--color-accent-text)"
-      />
-    ) : (
-      <Icon name="ArrowUpDown" size="sm" className="ml-1 inline h-2.5 w-2.5 text-(--color-fg-faint)" />
-    )
-
   return (
     <div className="flex flex-col h-full overflow-hidden">
-      {/* Sort header */}
-      <div className="flex items-center px-3 py-2 border-b border-(--color-border)/60 bg-(--color-surface)/40 flex-shrink-0">
-        {groupConfig !== null ? (
-          <IconButton
-            label={hasCollapsed ? 'Expand all' : 'Collapse all'}
-            onClick={toggleExpandCollapseAll}
-            className="mr-2 h-auto w-4 flex-shrink-0 border-0 bg-transparent px-0 py-0 text-(--color-fg-subtle) hover:bg-transparent hover:text-(--color-fg-muted)"
-          >
-            <Icon
-              name={hasCollapsed ? 'ChevronsUpDown' : 'ChevronsDownUp'}
-              size="sm"
-              className="h-3.5 w-3.5"
-            />
-          </IconButton>
-        ) : (
-          <div className="w-4 mr-2 flex-shrink-0" />
-        )}
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={sortLabel('title')}
-          onClick={() => handleSort('title')}
-          className="h-auto flex-1 justify-start rounded-none border-0 bg-transparent px-0 py-0 text-left text-xs font-normal text-(--color-fg-subtle) hover:bg-transparent hover:text-(--color-fg-muted)"
-        >
-          Title <SortIcon field="title" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={sortLabel('status')}
-          onClick={() => handleSort('status')}
-          className="h-auto w-20 justify-start rounded-none border-0 bg-transparent px-0 py-0 text-left text-xs font-normal text-(--color-fg-subtle) hover:bg-transparent hover:text-(--color-fg-muted)"
-        >
-          Status <SortIcon field="status" />
-        </Button>
-        <Button
-          variant="ghost"
-          size="xs"
-          aria-label={sortLabel('priority')}
-          onClick={() => handleSort('priority')}
-          className="h-auto w-8 justify-end rounded-none border-0 bg-transparent px-0 py-0 text-right text-xs font-normal text-(--color-fg-subtle) hover:bg-transparent hover:text-(--color-fg-muted)"
-        >
-          P <SortIcon field="priority" />
-        </Button>
-      </div>
+      <ListSortHeader
+        order={order}
+        onSort={setOrder}
+        collapsed={hasCollapsed}
+        toggleGroups={groupConfig !== null ? toggleExpandCollapseAll : undefined}
+      />
 
       {/* Virtualized list */}
       <div
