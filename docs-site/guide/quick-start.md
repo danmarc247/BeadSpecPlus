@@ -50,7 +50,7 @@ Open an issue and choose the **Dependencies** tab. It shows what the issue needs
 
 ## 6. Switch projects
 
-Open the project menu at the top left. **Add project** opens a folder on this computer, in WSL, or on another computer over SSH; see [Projects and Environments](./features/projects.md).
+Open the project menu at the top left and [choose a folder](./features/projects.md#switch-projects). On desktop, **Add project** opens a folder on this computer, in WSL or on another computer over SSH.
 
 ## Further reading
 

@@ -344,3 +344,10 @@ Readers and editors SHALL be able to search configured rigs, agents and provider
 #### Scenario: A refresh loses its connection
 - **WHEN** the network fails after a successful read of the same project
 - **THEN** the last results remain marked as stale with a retry action, while an explicit server refusal hides the inventory
+
+### Requirement: Select a project from a large workspace
+Desktop and Web View SHALL page known projects in groups of eight, show paths for duplicate names and filter the full list locally. With at least four projects, the filter SHALL support clearing, visible arrow navigation across pages, Enter to open and Escape to return focus to the trigger.
+
+#### Scenario: Choose between same-name folders on a phone
+- **WHEN** a user filters by part of a path or changes pages
+- **THEN** the matching range and paths distinguish the results without connecting to any project until selection, and reopening the picker starts on the first unfiltered page

@@ -48,3 +48,4 @@
 - [x] 2.42 Share touch issue reference formats and manual copy recovery across desktop and Web View.
 - [x] 2.43 Share Git checkout reads, add a browser picker disclosure and compare issue branch labels.
 - [x] 2.44 Page and search browser city names, share the glossary, recover from network errors and link editors to Needs you.
+- [x] 2.45 Page the shared project picker and distinguish same-name projects with touch and keyboard.

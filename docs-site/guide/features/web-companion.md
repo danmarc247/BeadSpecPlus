@@ -92,17 +92,19 @@ In a Beads project, **Load issues for review** loads the full project list. Each
 
 ### Switch projects
 
-In the 0.7 preview, choose the project name at the top. With four or more projects, type part of a name in **Filter projects**. Press Enter to open the highlighted result or tap a folder. The next time you open the picker, it shows all projects again.
+In the 0.7 preview, tap the project name at the top. If two names match, check the path under each one. Use **Previous** and **Next** to browse eight projects at a time.
+
+With four or more projects, **Filter projects** searches every page by name, folder path or source. Tap a result or [use the arrow keys and Enter](./projects.md#switch-projects). The next time you open the picker, the filter is empty.
 
 To compare projects, start in **Needs you**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 
-![Phone project picker with Harbor selected and Island available](../../public/screenshots/mobile-switch.webp)
+![Phone project picker showing the paths of two Harbor folders](../../public/screenshots/mobile-switch.webp)
 
 ### Check the current branch
 
-In the 0.7 preview, tap the project name and expand **Git checkout**. Clear **Filter projects** first if you’ve typed a search. Readers and editors can check the current project without leaving an issue or switching folders.
+In the 0.7 preview, tap the project name and expand **Git checkout**. Choose **Clear filter** first if you’ve typed a search. Readers and editors can check the current project without leaving an issue or switching folders.
 
 **Refresh checkout** reads the branch and short commit ID again. If the read fails, choose **Try again**. A detached HEAD means the checkout points directly to a commit. If the server can only identify a branch, it shows **Commit ID unavailable**.
 

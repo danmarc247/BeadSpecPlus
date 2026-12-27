@@ -1555,3 +1555,69 @@ test('portrait project switches preserve Specs, Changes and Gas City only where 
   expect(lists).toEqual([])
   expect(unexpected).toEqual([])
 })
+
+test('project picker pages locally and distinguishes same-name folders', { tag: '@phone' }, async ({ page, context, baseURL }) => {
+  const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
+  const projects = Array.from({ length: 10_002 }, (_, i) => {
+    const name = i < 2 ? 'Harbor' : 'Pier ' + i
+    return { name, project_path: (i === 1 ? '/archive/' : '/work/') + name, project_id: String(i), prefix: '', compatible: true, schema_message: '' }
+  })
+  const connections: string[] = []
+  let reads = 0
+  await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+  await page.route('**/api/**', route => {
+    const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+    switch (new URL(route.request().url()).pathname.split('/').pop()) {
+      case 'events': return route.continue()
+      case 'list_projects': reads++; return ok(projects)
+      case 'connect_project': {
+        const path = route.request().postDataJSON().projectPath
+        connections.push(path)
+        return ok(projects.find(project => project.project_path === path))
+      }
+      case 'web_project_permission': return ok('view_only')
+      case 'detect_project_capabilities': return ok({ has_beads: true })
+      case 'get_needs_you': return ok({ items: [], put_off: [], waiting_total: 0 })
+      case 'list_tasks': return ok({ tasks: [], total_count: 0, revision: 1 })
+      default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+    }
+  })
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/index.html')
+  const trigger = page.getByRole('button', { name: 'No project' }).first()
+  await trigger.click()
+  const picker = page.getByRole('dialog', { name: 'Projects' })
+  const filter = picker.getByLabel('Filter projects')
+  await expect(picker.getByText('1–8 of 10002')).toBeVisible()
+  expect(await filter.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16)
+  await expect(picker.locator('button[title]')).toHaveCount(8)
+  await expect(picker.getByText('/work/Harbor', { exact: true })).toBeVisible()
+  await expect(picker.getByText('/archive/Harbor', { exact: true })).toBeVisible()
+  const initialReads = reads
+  await picker.getByRole('button', { name: 'Next' }).click()
+  await expect(picker.getByText('9–16 of 10002')).toBeVisible()
+  await filter.press('ArrowUp')
+  await expect(picker.getByText('1–8 of 10002')).toBeVisible()
+  await expect(picker.getByRole('button', { name: 'Pier 7', exact: true })).toBeInViewport({ ratio: 0.95 })
+  await filter.fill('absent')
+  await expect(picker.getByText('No matching projects')).toBeVisible()
+  await picker.getByRole('button', { name: 'Clear filter' }).click()
+  await expect(filter).toBeFocused()
+  await filter.press('ArrowUp')
+  await expect(picker.getByText('10001–10002 of 10002')).toBeVisible()
+  await expect(picker.getByRole('status')).toContainText('Pier 10001')
+  expect(await picker.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await filter.press('Escape')
+  await expect(trigger).toBeFocused()
+  await trigger.click()
+  await expect(picker.getByText('1–8 of 10002')).toBeVisible()
+  await filter.fill('ARCHIVE/')
+  await expect(picker.getByText('/archive/Harbor', { exact: true })).toBeVisible()
+  await expect(picker.locator('button[title]')).toHaveCount(1)
+  expect(reads).toBe(initialReads)
+  expect(connections).toEqual([])
+  await filter.press('Enter')
+  await expect(page.getByRole('button', { name: 'Project: Harbor' })).toBeVisible()
+  expect(connections).toEqual(['/archive/Harbor'])
+  expect(unexpected).toEqual([])
+})

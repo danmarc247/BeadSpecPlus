@@ -459,17 +459,17 @@ onBeforeUnmount(() => {
                 type="button"
                 class="ds-phone-bezel"
                 aria-label="Enlarge the phone project picker"
-                @click="openLightbox('/screenshots/mobile-checkout.webp', 'Git branch and short commit ID for Harbor')"
+                @click="openLightbox('/screenshots/mobile-switch.webp', 'Two Harbor projects with different folder paths')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-checkout.webp')"
-                  alt="Git branch and short commit ID for Harbor"
+                  :src="withBase('/screenshots/mobile-switch.webp')"
+                  alt="Two Harbor projects with different folder paths"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Check the branch</strong>
-                <span>Open Git checkout without leaving your current view.</span>
+                <strong>Pick the right folder</strong>
+                <span>Check the path when two projects share a name.</span>
               </figcaption>
             </figure>
 

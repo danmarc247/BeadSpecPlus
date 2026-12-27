@@ -4,6 +4,8 @@ BeadSpec+ handles repositories with thousands of Beads issues and hundreds of Op
 
 ## What is loaded
 
+In the 0.7 preview, the [project picker](./features/projects.md#switch-projects) loads the full list of known folders and renders up to eight at a time. Searching and changing pages use that list locally. Neither action opens a project or downloads its issues.
+
 For each open project, the Rust backend maintains one in-memory snapshot of the project's issues. All views (**All**, **Focus**, **Ready**, **Board**, **Progress**, **Needs you**, and OpenSpec change progress) read from that shared snapshot instead of querying `bd` separately per view or per change.
 
 How the snapshot updates depends on the project configuration:

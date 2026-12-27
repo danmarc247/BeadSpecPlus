@@ -19,6 +19,14 @@ With a project open and Beads installed, choose **Show ready work** or **Open Pr
 
 You can skip the setup at any time. It goes on where you stopped when you open it again: in **Settings → Your view**, from the help, or with **Set up BeadSpec+** in the command palette. If you used BeadSpec+ before, it does not open automatically.
 
+## Switch projects
+
+In the 0.7 preview, select the project name at the top of the desktop app or [Web View](./web-companion.md#switch-projects). If two projects have the same name, check the path underneath before opening one.
+
+With four or more projects, **Filter projects** searches the whole list. Type part of a name, a folder path or a source such as `SSH` or `WSL`. **Clear filter** brings back the full list.
+
+**Previous** and **Next** show up to eight projects at a time. The range tells you which matches you’re viewing and how many there are. In the search field, press ↑ or ↓ to move across pages. Moving past the last match takes you back to the first. **Enter** opens the highlighted project. **Escape** closes the picker and returns focus to the project button.
+
 ## Add a project
 
 Open the project menu at the top left and choose **Add project**. BeadSpec+ looks into the folder before it opens it, shows what it found, and changes nothing.
