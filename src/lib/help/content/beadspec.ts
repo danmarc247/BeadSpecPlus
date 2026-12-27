@@ -71,10 +71,10 @@ The plan and issues give the next person or agent the context to continue. Your 
       text: {
         manager: `Open **All** and choose an issue to read its details. If the sidebar groups your views under **Work**, open that first.
 
-The list initially shows open issues and work in progress. To find a closed issue, include **Closed** in the status filter and clear any other filters.`,
+The list initially shows open issues and work in progress. Enter a full issue ID to open it without changing your filters. To browse closed issues, include **Closed** in the status filter.`,
         developer: `Open **All** to search, filter or group issues. If the sidebar shows **Work**, look for **All** there. Select an issue to preview it and press Enter to keep its tab open.
 
-The initial status filter includes open and in-progress issues. Check the filters if a search misses an issue.`,
+The initial status filter includes open and in-progress issues. Enter a full ID to see why an issue is hidden. **Open issue** keeps your filters and search intact.`,
       },
       keywords: ['all', 'list', 'filter', 'search', 'missing issue', 'closed issues', 'tabs', 'preview', 'group'],
       related: ['beadspec.find-ready', 'beads.blocked', 'beadspec.focus'],

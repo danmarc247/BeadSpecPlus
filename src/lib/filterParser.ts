@@ -351,7 +351,7 @@ function searchTextOf(task: Filterable) {
 function testFor(dimension: string, selected: string[] | string | undefined, now = new Date()): ((task: Filterable) => boolean) | null {
   if (!selected?.length) return null
   if (dimension === 'search') {
-    const query = (selected as string).toLowerCase()
+    const query = (selected as string).trim().toLowerCase()
     return task => searchTextOf(task).some(text => text.includes(query))
   }
   const values = selected as string[]

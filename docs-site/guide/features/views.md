@@ -7,7 +7,7 @@ The table lists desktop views. See [Web View access](./web-companion.md#what-it-
 | View | What it shows | Appears |
 |---|---|---|
 | **Needs you** | Questions, decisions and stuck work that wait for a person. See [Needs you](./needs-you.md) | Always |
-| **All** | All issues of the project | With Beads |
+| **All** | Project issues, initially filtered to open and in progress. [Find a hidden issue](./task-list.md#find-a-hidden-issue) by ID | With Beads |
 | **Focus** | Issues assigned to you | With Beads |
 | **Ready** | Issues without open blockers | With Beads |
 | **Board** | Issues as cards in columns | With Beads. Hidden at first for project managers |

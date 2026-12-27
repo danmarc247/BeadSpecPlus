@@ -319,15 +319,17 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
-  async function mockTouchIssues(page: Page, editor: boolean, labels: string[] = [], dependencies: string[] = []) {
+  async function mockTouchIssues(page: Page, editor: boolean, labels: string[] = [], dependencies: string[] = [], closedId?: string) {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
     const since = '2026-01-02T03:04:05Z'
     const tasks = ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'].map((title, i) => ({
-      id: 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
+      id: i === 3 ? 'H-30' : 'H-' + (i + 1), title, issue_type: 'task', task_type: 'task', status: 'open', priority: i + 1,
       run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: i % 2 ? 'Sam' : 'me',
       created_at: since, updated_at: since, labels: i === 0 ? labels : [], dependencies: i === 0 ? dependencies : [],
       external_ref: i === 0 ? 'https://example.org/harbor/reservations' : 'GH-12', dependents: [], links: [], description: 'Check the dock.',
     }))
+    const closed = tasks.find(task => task.id === closedId)
+    if (closed) closed.status = 'closed'
     const writes: unknown[] = []
     await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
     await page.route('**/api/**', route => {
@@ -370,6 +372,48 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   }
 
   for (const editor of [false, true]) {
+    test(`Open a filtered exact ID and return to search as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor, [], [], 'H-3')
+      let lists = 0
+      let details = 0
+      page.on('request', request => {
+        if (request.url().endsWith('/list_tasks')) lists++
+        if (request.url().endsWith('/get_task')) details++
+      })
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all', filters: { status: ['open', 'in_progress'] } })))
+      const search = page.getByRole('textbox', { name: 'Search issues' })
+      await expect(page.locator('[data-issue-row]')).toHaveCount(3)
+      const loaded = lists
+      await search.fill('h-')
+      await expect(page.getByRole('region', { name: 'Exact ID match' })).toHaveCount(0)
+      await search.fill(' h-3 ')
+      const match = page.getByRole('region', { name: 'Exact ID match' })
+      await expect(match).toContainText('Release cancelled reservations')
+      await expect(page.locator('[data-issue-row="H-30"]')).toBeVisible()
+      await expect(page.locator('[data-issue-row="H-3"]')).toHaveCount(0)
+      await expect(match).toContainText('Hidden by the status filter')
+      const open = match.getByRole('button', { name: 'Open issue H-3' })
+      await expect(open).toBeInViewport()
+      expect(await open.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+      expect(await match.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(details).toBe(0)
+      expect(lists).toBe(loaded)
+      await open.tap()
+      const detail = page.locator('[data-issue-detail="H-3"]')
+      await expect(detail).toBeVisible()
+      await page.goBack()
+      await expect(search).toHaveValue(' h-3 ')
+      await expect(open).toBeInViewport()
+      await open.tap()
+      await page.getByRole('button', { name: 'Back to the list' }).tap()
+      await expect(search).toHaveValue(' h-3 ')
+      await page.getByRole('button', { name: 'Clear search' }).tap()
+      await expect(page.locator('[data-issue-row]')).toHaveCount(3)
+      await expect(match).toHaveCount(0)
+      expect(writes).toEqual([])
+    })
+
     test(`Browse long issue discussions as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       await mockTouchIssues(page, editor)
       await page.setViewportSize({ width: 320, height: 568 })

@@ -38,7 +38,7 @@ The development build adds the features below. An editor link includes reader ac
 
 | Task | Reader | Editor in a granted project | Desktop |
 | --- | --- | --- | --- |
-| Find an issue | Search by title or ID in the command palette | Same as reader | Same search |
+| Find an issue | Search by title or ID in the command palette or [open a filtered issue](#open-a-filtered-issue) by ID | Same as reader | Same search |
 | Check [recent issues](#find-recent-issues) | Search recent issues and compare history | Same as reader | Also read workflow events |
 | Trace dependencies | Follow links, filter blockers and see what can start next | Same as reader | Also change dependency links |
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
@@ -60,6 +60,14 @@ In **Changes**, compare progress in the plan with progress in Beads. If the host
 In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
 
 When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+
+### Open a filtered issue
+
+In the 0.7 preview, type the full issue ID in **All**, **Focus**, **Ready** or **Board**. Both readers and editors can use **Open issue** without changing the filters. On a phone, browser **Back** and **Back to the list** return to the search.
+
+For example, **All** initially shows open and in-progress issues. Searching for `h-3` finds the closed issue **H-3** above the ordinary match **H-30**. To browse closed issues by title, include **Closed** under **Filters → Status**. [How issue search works](./task-list.md#find-a-hidden-issue)
+
+<img src="../../public/screenshots/mobile-exact-issue.webp" alt="The closed issue H-3 appears above the open issue H-30" width="390" />
 
 ### Find recent issues
 

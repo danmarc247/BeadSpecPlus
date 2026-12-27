@@ -437,3 +437,11 @@ Desktop and Web View SHALL derive dependency list filters and summary counts fro
 #### Scenario: A refresh spans two revisions
 - **WHEN** the issue and its neighbours come from different known revisions
 - **THEN** the view rejects the mixed result and retains any previous snapshot for retry
+
+### Requirement: Recover an exact issue hidden by the current view
+Desktop and Web View SHALL show a separate result when a full issue ID identifies a loaded project issue excluded from the visible list. Matching SHALL ignore capitalization and surrounding whitespace. The result SHALL explain the exclusion and let the user open details without changing filters or mode.
+
+#### Scenario: An exact ID is excluded
+- **WHEN** a reader or editor searches for an excluded issue in All, Focus, Ready or Board
+- **THEN** the exact result remains available alongside any partial matches and opening it preserves search and filters on return
+- **AND** matching requires no additional server request and never exposes hidden system records or another project's issues

@@ -33,6 +33,16 @@ On a phone, tap **Filters** beside search. A dot on the button means a filter or
 
 **Workspace scope** appears for projects in Git when **Git & PR / Code views** is on. It limits the list to issues with the `worktree:` and `repo:` labels of the open project, and can be switched off. [Quick Capture](./quick-capture.md) adds these labels to new issues. Issues created with `bd create` need them too to appear while the scope is on.
 
+### Find a hidden issue
+
+**All** starts with **Open** and **In Progress** selected. To browse closed work, add **Closed** in the status filter. On a phone, tap **Filters → Status**.
+
+In the 0.7 preview, enter a full ID in **All**, **Focus**, **Ready** or **Board**. Capitalization and spaces around the ID don’t matter. If the current view, workspace or filters exclude the issue, a separate result explains why. Choose **Open issue** to read it. Your search and filters stay in place.
+
+![The status filter hides a closed issue, with an Open issue button beside the title](../../public/screenshots/exact-issue.webp)
+
+The separate result stays out of counts and bulk selections. Search checks issues already loaded for this project. Hidden system items stay hidden. A partial ID or title searches only within the current filters.
+
 ## Workflow runs
 
 A workflow that was started from a [formula](./health-and-formulas.md#formulas) or by Gas City can add dozens of issues. The list shows each run as one row, with the finished steps, and the number of its issues that the current view and filters include. Click the row, or press `Enter` on it, to show them. The arrow at the end opens the issue that the run started with.

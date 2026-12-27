@@ -15,6 +15,37 @@ function build(input: Partial<TaskViewInput> = {}) {
 }
 const ids = (tasks: Task[]) => tasks.map(t => t.id)
 
+describe('exact IDs outside the filtered rows', () => {
+  const closed = { ...TASKS[0], id: 'H-1', title: 'Closed task', labels: [], is_system: false, status: 'closed' }
+  const open = { ...closed, id: 'H-10', title: 'Another issue', status: 'open' }
+  const tasks = [closed, open]
+  const filters = { ...DEFAULT_FILTERS, search: ' h-1 ' }
+
+  it('keeps longer partial matches separate and never duplicates visible rows', () => {
+    const view = build({ tasks, filters })
+    expect(view.hiddenMatch).toEqual({ task: closed, reason: 'Hidden by the status filter' })
+    expect(view.visible).toEqual([open])
+    expect(build({ tasks, filters, everyStatus: true }).hiddenMatch).toBeNull()
+    expect(build({ tasks, filters, ready: [{ ...closed }] }).hiddenMatch).toBeNull()
+  })
+
+  it('does not recover partial IDs, titles, other projects or hidden system records', () => {
+    for (const search of ['h-', 'Closed task', ' ']) {
+      expect(build({ tasks, filters: { ...filters, search } }).hiddenMatch).toBeNull()
+    }
+    expect(build({ tasks: [open], filters }).hiddenMatch).toBeNull()
+    expect(build({ tasks: [{ ...closed, is_system: true }], filters }).hiddenMatch).toBeNull()
+  })
+
+  it('identifies the limiting view before individual filters', () => {
+    expect(build({ tasks, filters, ready: [] }).hiddenMatch?.reason).toBe('Outside the Ready list')
+    expect(build({ tasks, filters, actor: 'someone else' }).hiddenMatch?.reason).toBe('Outside your Focus list')
+    expect(build({ tasks, filters, only: new Set<string>() }).hiddenMatch?.reason).toBe('Outside the changed issues list')
+    const scoped = build({ tasks: [closed, { ...open, labels: SCOPE }], filters, scopeLabels: SCOPE })
+    expect(scoped.hiddenMatch?.reason).toBe('Outside this workspace')
+  })
+})
+
 describe('system items', () => {
   it('are left out of the list, the total and the counts, but counted', () => {
     const view = build()

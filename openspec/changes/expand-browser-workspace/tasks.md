@@ -58,3 +58,4 @@
 - [x] 2.52 Share Recent issues in Activity with bounded project reads, local filters, issue navigation, refresh and portrait support. Keep raw workflow events desktop-only.
 - [x] 2.53 Preview issue history directly from Recent issues. Share local search, comment/edit filters and accurate two-entry comparisons, preserving list context.
 - [x] 2.54 Share direct blocker and successor filters with dependency counts, keep filtering local and reject mixed revisions across graph reads.
+- [x] 2.55 Recover filtered exact IDs in shared issue search, explain exclusions and preserve the search through detail navigation on desktop and phone.

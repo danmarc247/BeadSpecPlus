@@ -69,6 +69,18 @@ describe('states', () => {
     expect(panel().textContent).toContain('New issue')
   })
 
+  it('opens a closed ID without including it in the filtered rows or changing the search', async () => {
+    const filters = { status: ['open', 'in_progress'], search: 'HARBOR-BDZ' }
+    await renderApp({ hash: { ...EACH, filters } })
+    expect(panel().textContent).toContain('Old closed work')
+    expect(panel().textContent).not.toContain('No matching issues')
+    expect(rowIds()).toEqual([])
+    await click(find('button', 'Open issue harbor-bdz', panel()))
+    await settle(200)
+    expect(hash().taskId).toBe('harbor-bdz')
+    expect(hash().filters).toEqual(filters)
+  })
+
   it('offers to clear filters that match nothing', async () => {
     await renderApp({ hash: EACH })
     await type(document.querySelector<HTMLInputElement>('#filter-search')!, 'no such issue')

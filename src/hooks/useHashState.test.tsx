@@ -58,6 +58,29 @@ describe('useHashSync search history handling', () => {
     expect(decodeURIComponent(location.hash)).not.toContain('h-2')
   })
 
+  it('saves the last search on the phone list before opening details during a typing burst', async () => {
+    vi.mocked(transport.isWebCompanionBrowser).mockReturnValue(true)
+    const workspace = useWorkspaceStore.getState()
+    workspace.setNarrow(true)
+    useProjectStore.setState({ activeProjectId: 'harbor' })
+    await render(<HashStateProvider><Probe /></HashStateProvider>, { parts: false })
+    const push = vi.spyOn(history, 'pushState')
+    for (const search of ['h', 'h-3']) {
+      await act(async () => setAppState({ filters: { status: ['open'], search } }))
+    }
+    const replace = vi.spyOn(history, 'replaceState')
+    await act(async () => workspace.openPreview('h-3'))
+    expect(push).toHaveBeenCalledTimes(1)
+    const list = String(replace.mock.calls[0]?.[2])
+    expect(JSON.parse(decodeURIComponent(list.slice(1)))).toEqual({
+      view: 'all', filters: { status: ['open'], search: 'h-3' },
+    })
+    expect(history.state.detailProject).toBe('harbor')
+    await act(async () => { vi.advanceTimersByTime(300) })
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(replace).toHaveBeenCalledTimes(1)
+  })
+
   it('preserves the phone issue entry when navigating to a plan', async () => {
     vi.mocked(transport.isWebCompanionBrowser).mockReturnValue(true)
     const workspace = useWorkspaceStore.getState()

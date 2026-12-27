@@ -76,7 +76,8 @@ export function useHashSync(store: HashStore) {
         }
         const timer = setTimeout(() => {
           lastSearchReplaceAt.current = Date.now()
-          replaceHash(state, visibleTab())
+          const id = visibleTab()
+          if (window.location.hash !== '#' + encodeHash(state, id)) replaceHash(state, id)
         }, SEARCH_HASH_MS - elapsed)
         return () => clearTimeout(timer)
       }
@@ -102,10 +103,16 @@ export function useHashSync(store: HashStore) {
         const { state, taskId } = decodeHash(window.location.hash)
         const id = visibleTab()
         const entry = historyEntry(id)
-        // The view effect will push the next address. Keep the existing issue for Back.
-        if (encodeHash(store.getState()) !== encodeHash(state)) return
+        const latest = store.getState()
+        if (encodeHash(latest) !== encodeHash(state)) {
+          // A fast tap can beat the trailing search update. Save the list before
+          // pushing details. Leave project and view transitions to the view effect.
+          if (taskId || !entry?.detailProject || window.history.state?.viewProject !== entry.viewProject ||
+            encodeHash(withoutSearch(latest)) !== encodeHash(withoutSearch(state))) return
+          replaceHash(latest, null)
+        }
         if (!taskId && entry?.detailProject) {
-          window.history.pushState(entry, '', '#' + encodeHash(state, id))
+          window.history.pushState(entry, '', '#' + encodeHash(latest, id))
           return
         }
         if (!id && taskId) replaceHash(state, null)

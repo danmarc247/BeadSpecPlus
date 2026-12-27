@@ -34,6 +34,8 @@ export interface TaskView {
   candidates: Task[]
   /** The rows to list. */
   visible: Task[]
+  /** A direct ID hit outside the rows, never included in counts or selection. */
+  hiddenMatch: { task: Task; reason: string } | null
   /** Single-pass facet counts for status, priority, due, and paused across FilterBar and KpiBar. */
   facets: CoreFacetCounts
   /** The filters in force, which can be fewer than the ones stored. */
@@ -84,11 +86,29 @@ export function buildTaskView(input: TaskViewInput): TaskView {
   const { visible, facets } = filterAndCountCoreFacets(candidates, filters)
   const runs = workflowRuns(tasks)
 
+  function hiddenMatch(): TaskView['hiddenMatch'] {
+    const { search, status } = filters
+    const id = typeof search === 'string' ? search.trim().toLowerCase() : ''
+    if (!id) return null
+    // Check length before case folding. A short query rarely has any candidate IDs.
+    const matches = (task: Task) => task.id.length === id.length && task.id.toLowerCase() === id
+    if (visible.some(matches)) return null
+    const task = projectTasks.find(matches)
+    if (!task) return null
+    const inView = viewTasks === projectTasks ? task : viewTasks.find(item => item.id === task.id)
+    if (!inView) return { task, reason: ready ? 'Outside the Ready list' : 'Outside your Focus list' }
+    if (inScope !== viewTasks && !inScope.includes(inView)) return { task, reason: 'Outside this workspace' }
+    if (only && !only.has(task.id)) return { task, reason: 'Outside the changed issues list' }
+    const byStatus = Array.isArray(status) && status.length && !status.includes(task.status)
+    return { task, reason: byStatus ? 'Hidden by the status filter' : 'Hidden by your filters' }
+  }
+
   return {
     projectTasks,
     viewTasks,
     candidates,
     visible,
+    hiddenMatch: hiddenMatch(),
     facets,
     filters,
     scopeUsable,

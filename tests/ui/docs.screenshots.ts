@@ -53,6 +53,15 @@ const SHOTS: Shot[] = [
   },
   { name: 'mobile-work', viewport: PHONE, query: ON_PHONE, prepare: page => expect(page.getByText(ISSUE.title).first()).toBeVisible() },
   {
+    name: 'exact-issue',
+    prepare: async page => {
+      const search = page.getByRole('textbox', { name: 'Search issues' })
+      await search.fill('harbor-9k2.1')
+      await expect(page.getByRole('button', { name: 'Open issue harbor-9k2.1' })).toBeVisible()
+      await search.blur()
+    },
+  },
+  {
     name: 'board',
     prepare: async page => {
       await openView(page, 'Board')

@@ -1,5 +1,7 @@
 import { useEffect, type ReactNode } from 'react'
 import { useSetAppState } from '../../contexts/HashStateContext'
+import { useOpenTask } from '../../hooks/useOpenTask'
+import { statusLabel } from '../../lib/status'
 import { useSettings } from '../../contexts/SettingsContext'
 import { useActiveProject, useProjectStore } from '../../hooks/useProject'
 import { useIsIssueViewOnly } from '../../hooks/useProjectPermission'
@@ -37,6 +39,8 @@ export function IssuesFrame({ view, label, columnsMenu, children }: IssuesFrameP
   useKeepChanged(view.changedOnly)
   const showFilters = !['no-project', 'loading', 'error'].includes(view.listState)
 
+  const exact = showFilters ? view.hiddenMatch : null
+
   useShortcut('focusSearch', () => {
     const focus = () => document.getElementById('filter-search')?.focus()
     const workspace = useWorkspaceStore.getState()
@@ -58,9 +62,29 @@ export function IssuesFrame({ view, label, columnsMenu, children }: IssuesFrameP
           <Button variant="link" size="xs" onClick={view.retry} className="h-auto p-0">Try again</Button>
         </div>
       )}
+      {exact && <HiddenIssue match={exact} />}
       {view.listState === 'list'
         ? children
-        : <div className="flex-1 overflow-y-auto"><ListPlaceholder state={view.listState} view={view} /></div>}
+        : !exact && <div className="flex-1 overflow-y-auto"><ListPlaceholder state={view.listState} view={view} /></div>}
+    </section>
+  )
+}
+
+function HiddenIssue({ match: { task, reason } }: { match: NonNullable<View['hiddenMatch']> }) {
+  const { openTask } = useOpenTask()
+  return (
+    <section aria-label="Exact ID match" className="shrink-0 border-y border-(--color-border) bg-(--color-surface-hi) px-3 py-3">
+      <p role="status" className="text-xs text-(--color-fg-muted) [overflow-wrap:anywhere]">{reason}</p>
+      <div className="mt-2 flex items-center gap-3">
+        <div className="min-w-0 flex-1">
+          <p className="text-xs text-(--color-fg-muted) [overflow-wrap:anywhere]">
+            <span className="font-mono">{task.id}</span> · {statusLabel(task.status)}
+          </p>
+          <p className="line-clamp-2 text-sm [overflow-wrap:anywhere]" title={task.title}>{task.title}</p>
+        </div>
+        <Button variant="secondary" size="sm" className="shrink-0 max-sm:min-h-(--target-touch)" aria-label={`Open issue ${task.id}`}
+          onClick={() => openTask(task.id)}>Open issue</Button>
+      </div>
     </section>
   )
 }

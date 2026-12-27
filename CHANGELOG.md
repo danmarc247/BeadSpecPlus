@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search for a full issue ID in All, Focus, Ready or Board. Desktop and Web View explain why a match is hidden and let you open it without changing your filters.
 - Filter the dependency list by open blockers, issues ready after closure or issues still waiting. On desktop and in Web View, these filters use the same data as the summary above the list.
 - The Linux installer checks that a replacement server starts without shell library overrides before it restarts a managed service.
 - Choose **History** beside a recent issue on desktop or in Web View. Search by author, text or field value, filter comments and edits, and compare two entries across pages. Closing the preview keeps your filters and page.
@@ -47,6 +48,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Managed Linux upgrades prevent concurrent changes, verify the web bundle and restore the previous program, settings and service if the new version fails to start.
 
 ### Fixed
+- On phones, browser Back restores the last search even when you open an issue immediately after typing.
 - If a project changes between dependency reads, the graph keeps the previous results and offers a retry.
 - The history of an issue lists its creation before the first comment, also when Beads rounds the two dates differently
 - Choosing **Add a field** waits for the menu to close so it cannot take focus back from the editor on a busy machine.
