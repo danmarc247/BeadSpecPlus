@@ -188,8 +188,8 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
               className="min-w-0 max-w-full gap-2 px-1 font-mono text-2xs text-(--color-fg-muted) max-sm:min-h-(--target-touch)"
               onClick={() => project && showIssueCopy({ project, id: task.id, title: task.title })}
             >
-              <span className="truncate">{task.id}</span>
-              <Icon name="Copy" size="sm" className="sm:hidden" />
+              <span className="truncate select-all">{task.id}</span>
+              <Icon name="Copy" size="sm" className="hidden max-sm:block" />
             </Button>
             <IconButton
               className="max-sm:hidden"

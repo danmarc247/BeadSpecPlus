@@ -10,7 +10,7 @@ import { TauriSyncProvider } from './components/TauriSyncProvider'
 import { ActionKeys } from './components/actions/ActionKeys'
 import { AppInit } from './components/AppInit'
 import { ErrorBoundary } from './components/ErrorBoundary'
-import { ConnectingOverlay } from './components/ConnectingOverlay'
+import { useProjectStore } from './hooks/useProject'
 import { SettingsProvider } from './contexts/SettingsContext'
 import { SettingsDialog } from './components/settings/SettingsDialog'
 import { TestDataBadge } from './components/TestDataBadge'
@@ -54,6 +54,8 @@ const CodeScanDialog = onDemand(async () => (await import('./components/code-sca
   { useWanted: () => useCodeScan(state => state.openFor !== null) })
 const LearnDialog = onDemand(async () => (await import('./components/learn/LearnDialog')).LearnDialog,
   { useWanted: () => useLearnStore(state => state.open) })
+const ConnectingOverlay = onDemand(async () => (await import('./components/ConnectingOverlay')).ConnectingOverlay,
+  { useWanted: () => useProjectStore(state => state.connecting !== null) })
 const IssueCopyDialog = onDemand(async () => (await import('./components/task-detail/IssueCopyDialog')).IssueCopyDialog,
   { useWanted: () => useIssueCopy(state => state.request !== null) })
 const ChangePromptDialog = onDemand(async () => (await import('./components/openspec/ChangePromptDialog')).ChangePromptDialog,
