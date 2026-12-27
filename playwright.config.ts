@@ -28,7 +28,7 @@ export default defineConfig({
   },
   webServer: {
     command: "bun run demo",
-    env: { DEMO_PORT: String(port), BEADSPEC_TEST_STREAM: "1" },
+    env: { DEMO_PORT: String(port), BEADSPEC_PLAYWRIGHT: "1" },
     url: `http://127.0.0.1:${port}/demo.html`,
     // Never test a server started from another worktree.
     reuseExistingServer: false,

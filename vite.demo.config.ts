@@ -2,6 +2,7 @@ import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
 import { serveSample } from "./vite.sample.serve.ts";
 
+const playwright = process.env.BEADSPEC_PLAYWRIGHT === "1";
 const port = Number(process.env.DEMO_PORT ?? 5199);
 
 /** index.html is the real app, which only works inside Tauri. Send visitors to the demo. */
@@ -12,7 +13,7 @@ const openDemoPage: Plugin = {
       const [path, query] = (req.originalUrl ?? "").split("?");
       // A fulfilled Playwright route closes immediately, triggering reconnects
       // and invalidating cached lists. Keep the fixture open until the tab leaves.
-      if (process.env.BEADSPEC_TEST_STREAM === "1" && path === "/api/events" && req.method === "GET") {
+      if (playwright && path === "/api/events" && req.method === "GET") {
         res.writeHead(200, { "Content-Type": "text/event-stream", "Cache-Control": "no-store" });
         res.write("event: ready\ndata: {}\n\n");
         return;
@@ -31,5 +32,11 @@ export default defineConfig({
   cacheDir: "node_modules/.vite-demo",
   // Find every dependency at startup, so the page does not reload while a test runs.
   optimizeDeps: { entries: ["demo.html", "src/main.tsx", "src/quick-capture.tsx"] },
-  server: { port, strictPort: true, host: "127.0.0.1", watch: { ignored: ["**/src-tauri/**", "**/build/**"] } },
+  server: {
+    port,
+    strictPort: true,
+    host: "127.0.0.1",
+    // A concurrent docs build writes HTML files that otherwise reload every test tab.
+    watch: playwright ? null : { ignored: ["**/src-tauri/**", "**/build/**"] },
+  },
 });

@@ -190,7 +190,7 @@ Run `bunx playwright install webkit` once, then `bun run test:phone`. On Linux C
 
 The WebKit job runs the `@phone` cases in `tests/ui/web-view.ui.ts` with Playwright’s iPhone 13 profile. Its visible viewport is 390 × 664 inside a 390 × 844 screen. It covers sign-in, command copying, issue history, project switches, direct links and child issue creation. The keyboard test simulates a change in the visual viewport. Check the real keyboard, safe areas and browser controls on an iPhone separately.
 
-The test server keeps the event stream open for these workflows. Only the reconnect tests should deliberately end the stream. Use disposable tokens and keep traces disabled for Web View tests.
+Playwright starts its own server with file watching off so building the docs cannot reload a running test. Restart the suite after editing source files. The test server keeps the event stream open for these workflows. Only the reconnect tests should deliberately end the stream. Use disposable tokens and keep traces disabled for Web View tests.
 
 ## Refresh the Web View screenshots
 
