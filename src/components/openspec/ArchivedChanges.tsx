@@ -1,3 +1,5 @@
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { ChangeLink, ReviewPage } from './ReviewPage'
 import { useMemo, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ChangeInfo, DeletedChange } from '../../bindings'
@@ -23,6 +25,7 @@ const countChanges = (count: number) => `${count.toLocaleString()} ${count === 1
 export function ArchivedChanges({ project, changes, onNavigate }: {
   project: string; changes: readonly ChangeInfo[]; onNavigate: (state: OpenSpecState) => void
 }) {
+  const browser = isWebCompanionBrowser()
   const [age, setAge] = useState(0)
   const [showsAll, setShowsAll] = useState(false)
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
@@ -35,25 +38,29 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
   if (total === 0) return null
 
   return (
-    <Section title={`Archived changes (${total})`} aside={<HelpLink topic="openspec.prune" />}>
-      <p className="mb-3 max-w-[70ch] leading-6 text-(--color-fg-muted)">
+    <Section title={`Archived changes (${total})`} aside={!browser && <HelpLink topic="openspec.prune" />}>
+      {!browser && <p className="mb-3 max-w-[70ch] leading-6 text-(--color-fg-muted)">
         The requirements of these changes are part of the main specs. The folders in the archive keep the reasons, designs and tasks. You can delete folders that are no longer needed.
-      </p>
+      </p>}
       <div className="mb-2 flex min-h-8 flex-wrap items-center gap-3 px-3">
-        <input
+        {!browser && <input
           type="checkbox" aria-label="Select all archived changes" checked={isAll} disabled={listed.length === 0}
           ref={box => { if (box) box.indeterminate = chosen.length > 0 && !isAll }}
           onChange={event => setTicked(new Set(event.target.checked ? listed.map(({ name }) => name) : []))} className="h-4 w-4 accent-(--color-accent)"
-        />
+        />}
         <select
           aria-label="Age of the archived changes" value={age} onChange={event => { setAge(Number(event.target.value)); setTicked(new Set()) }}
-          className="h-7 rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg)"
+          className="h-7 max-w-full @max-2xl:min-h-11 @max-2xl:text-base rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg)"
         >
           {AGES.map(([days, label]) => <option key={days} value={days}>{label}</option>)}
         </select>
-        <Button size="sm" disabled={chosen.length === 0} onClick={() => setAsking(true)}>{chosen.length === 0 ? 'Delete…' : `Delete ${countChanges(chosen.length)}…`}</Button>
+        {!browser && <Button size="sm" disabled={chosen.length === 0} onClick={() => setAsking(true)}>{chosen.length === 0 ? 'Delete…' : `Delete ${countChanges(chosen.length)}…`}</Button>}
       </div>
-      {listed.length === 0 ? <p className="px-3 text-(--color-fg-muted)">No archived change is this old.</p> : (
+      {listed.length === 0 ? <p className="px-3 text-(--color-fg-muted)">No archived change is this old.</p> : browser ? (
+        <ReviewPage key={age} items={listed} render={({ name }) => (
+          <li key={name} className="px-3 py-1.5"><ChangeLink name={name} onNavigate={onNavigate} /></li>
+        )} />
+      ) : (
         <ul className="divide-y divide-(--color-border) rounded-lg border border-(--color-border)">
           {shown.map(({ name }) => (
             <li key={name} className="flex items-center gap-3 px-3 py-1.5">
@@ -66,8 +73,8 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
           ))}
         </ul>
       )}
-      {shown.length < listed.length && <Button variant="ghost" size="xs" className="mt-1" onClick={() => setShowsAll(true)}>Show all {listed.length}</Button>}
-      {asking && <DeleteDialog project={project} names={chosen.map(({ name }) => name)} onClose={() => { setAsking(false); setTicked(new Set()) }} />}
+      {!browser && shown.length < listed.length && <Button variant="ghost" size="xs" className="mt-1" onClick={() => setShowsAll(true)}>Show all {listed.length}</Button>}
+      {!browser && asking && <DeleteDialog project={project} names={chosen.map(({ name }) => name)} onClose={() => { setAsking(false); setTicked(new Set()) }} />}
     </Section>
   )
 }

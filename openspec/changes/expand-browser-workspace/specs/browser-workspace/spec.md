@@ -216,3 +216,21 @@ A collapsed issue OpenSpec section SHALL defer its requests. In Web View, expand
 #### Scenario: Follow an archived plan from an issue
 - **WHEN** a reader expands OpenSpec on a linked issue and selects a listed document
 - **THEN** the browser reads only the selected document by its listed name and Back restores the issue
+
+### Requirement: Browser cleanup review
+Both browser roles SHALL be able to review finished, nearly finished and archived plans in bounded lists. The review SHALL omit desktop validation, agent prompts, archive and deletion controls, and bulk issue actions. Loading all issues to review potentially forgotten work SHALL require an explicit choice.
+
+#### Scenario: Check an older plan
+- **WHEN** a reader filters archives by age, opens a plan, switches documents and returns to Clean up
+- **THEN** the archive filter and page remain selected and no project issue list has been requested
+
+#### Scenario: Review an overlooked issue
+- **WHEN** a person chooses to load the issue review in a Beads project
+- **THEN** Web View shows why each issue was flagged and can open the issue individually
+
+### Requirement: Reuse the visible issue list
+Web View SHALL share an active successful issue list with later consumers without a second full download based on age alone. An invalidated or failed query and a stale list that becomes active again SHALL retain normal refresh behavior.
+
+#### Scenario: An issue panel mounts after the list has aged
+- **WHEN** another consumer mounts after 30 seconds while a browser list is still active
+- **THEN** it uses the visible data and the next revision change can still refresh the list

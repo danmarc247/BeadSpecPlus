@@ -184,7 +184,9 @@ If OpenSpec refuses to archive a change, the dialog names the reason. It offers 
 
 ## Cleaning up finished plans
 
-The tab **Clean up** helps to put away what is done. It changes nothing until you confirm it.
+In [Web View](./web-companion.md#review-finished-work), use **Clean up** to review finished and nearly finished plans, filter archives by age and check for stalled issues. The browser asks before loading the full issue list for review. Both links offer the same review controls.
+
+The following actions are available in the desktop app.
 
 **Finished changes** lists the changes whose tasks are all ticked and whose issues are all closed, with the result of the check. A change with errors cannot be archived. Select one or more changes and choose **Archive**. A preview shows what each one changes in the main specs. BeadSpec+ then archives them one after another and shows a result for each. If one fails, the others continue. The preview works on a copy, also when the project links [presets](https://openspec.dev/docs/presets) from another folder. Archiving cannot be undone in BeadSpec+; in a Git project you can go back to the last commit. In WSL and over SSH, OpenSpec makes the preview and archives the changes on the computer of the project.
 

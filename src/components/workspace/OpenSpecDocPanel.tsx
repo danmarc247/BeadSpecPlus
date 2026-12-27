@@ -36,11 +36,12 @@ export function OpenSpecDocPanel({ change, artifact }: OpenSpecDocPanelProps) {
 }
 
 /** Web View keeps the document in OpenSpec so reading it never mounts the issue list. */
-export function BrowserPlan({ project, change, selected, preferSpec, onNavigate }: {
+export function BrowserPlan({ project, change, selected, preferSpec, fromCleanup, onNavigate }: {
   project: string
   change: string
   selected?: string
   preferSpec: boolean
+  fromCleanup: boolean
   onNavigate: (state: OpenSpecState) => void
 }) {
   const { data, isPending, isError, refetch } = useChangeSummaries(project)
@@ -52,16 +53,16 @@ export function BrowserPlan({ project, change, selected, preferSpec, onNavigate 
     <section className="flex h-full flex-col" aria-label="Change documents">
       <header className="flex shrink-0 items-center gap-3 border-b border-(--color-border) px-4 py-2">
         <Button variant="ghost" className="min-h-11" leadingIcon={<Icon name="ArrowLeft" size="sm" />}
-          onClick={() => onNavigate({})}>Changes</Button>
+          onClick={() => onNavigate(fromCleanup ? { tab: 'cleanup' } : {})}>{fromCleanup ? 'Clean up' : 'Changes'}</Button>
         <h2 className="min-w-0 truncate font-mono text-sm" title={change}>{change}</h2>
       </header>
       {isPending ? <LoadingSkeleton /> : isError ? (
         <div role="alert" className="p-4">Could not load changes. <Button onClick={() => void refetch()}>Retry</Button></div>
       ) : !info || !artifact || !files.some(doc => doc.artifact === artifact) ? (
-        <p role="status" className="p-4">This plan document is no longer listed. Return to Changes to choose another.</p>
+        <p role="status" className="p-4">This plan document is no longer listed. Return to the list to choose another.</p>
       ) : (
         <PlanDocument key={artifact} projectPath={project} change={change} artifact={artifact} info={info}
-          browser onOpen={next => onNavigate({ change, artifact: next })} />
+          browser onOpen={next => onNavigate({ tab: fromCleanup ? 'cleanup' : undefined, change, artifact: next })} />
       )}
     </section>
   )

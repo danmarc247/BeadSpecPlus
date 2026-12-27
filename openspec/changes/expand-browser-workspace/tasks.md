@@ -36,3 +36,5 @@
 - [x] 2.30 Open issue fields after the menu finishes closing and verify editor focus and dismissal.
 - [x] 2.31 Share on-demand linked issues, search and previews between desktop and browser plan readers.
 - [x] 2.32 Defer collapsed issue plan reads and open active or archived documents from issue details in Web View.
+- [x] 2.33 Share cleanup review, keep actions within browser capabilities and defer bulk issue reads.
+- [x] 2.34 Verify that a late issue panel does not download the visible browser list again.

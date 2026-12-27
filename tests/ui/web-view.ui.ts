@@ -318,6 +318,81 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
+  for (const permission of ['view_only', 'normal']) {
+    test(`review Clean up as ${permission} and return to the same archive page`, async ({ page }) => {
+      const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }
+      const [booking, arrival] = planChanges
+      const changes = [
+        { ...booking, tasks: { ...booking.tasks, done: 5 }, beads: { ...booking.beads, done: 5 } },
+        { ...arrival, tasks: { ...arrival.tasks, done: 5 } },
+        ...Array.from({ length: 1000 }, (_, i) => {
+          const slug = ['mark-shallow-water', 'repair-pier-lights', 'record-mooring-fees'][i] ?? 'dock-' + i
+          const date = new Date(Date.UTC(2020, 0, i + 1)).toISOString().slice(0, 10)
+          return { ...booking, info: { ...booking.info, name: date + '-' + slug, slug, is_archived: true } }
+        }),
+      ]
+      const since = '2020-01-02T03:04:05Z'
+      const issue = {
+        id: 'H-9', title: 'Inspect the light fixtures', issue_type: 'task', task_type: 'task', status: 'open', priority: 2,
+        run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: 'Sam', created_at: since, updated_at: since,
+        labels: ['openspec:repair-pier-lights'], dependencies: [], dependents: [], links: [], description: 'Check the south pier.',
+      }
+      const unsupported: string[] = []
+      let lists = 0
+      await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+      await page.route('**/api/**', route => {
+        const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+        const command = new URL(route.request().url()).pathname.split('/').pop()!
+        switch (command) {
+          case 'events': return route.continue()
+          case 'list_projects': return ok([project])
+          case 'connect_project': return ok(project)
+          case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
+          case 'web_project_permission': return ok(permission)
+          case 'list_change_summaries': return ok({ changes, beads_error: null })
+          case 'read_change_artifact': return ok('# Dock repairs')
+          case 'list_tasks': lists++; return ok({ tasks: [issue], total_count: 1, revision: 1 })
+          case 'get_task': return ok(issue)
+          case 'get_task_history': return ok([])
+          default:
+            if (/validate|archive|change_issues|delete|close_issue/.test(command)) unsupported.push(command)
+            return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+        }
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { tab: 'cleanup' } })))
+      const review = page.locator('[data-tour="openspec-clean-up"]')
+      await expect(review.getByText('Finished changes (1)', { exact: true })).toBeVisible()
+      await expect(review.getByText(/3 of 5 issues/)).toBeVisible()
+      await expect(review.getByRole('checkbox')).toHaveCount(0)
+      await expect(review.getByRole('button', { name: /Archive…|Delete…|Check again|Prompt for an agent|Still needed|Close…/ })).toHaveCount(0)
+      expect(await review.getByRole('listitem').count()).toBe(22)
+      const age = review.getByLabel('Age of the archived changes')
+      await age.selectOption('365')
+      await review.getByRole('button', { name: 'Next', exact: true }).tap()
+      const link = review.getByRole('button', { name: '2020-01-21-dock-20' })
+      await link.tap()
+      const plan = page.getByRole('region', { name: 'Change documents' })
+      await expect(plan.getByRole('heading', { name: 'Dock repairs' })).toBeVisible()
+      await plan.getByRole('button', { name: 'tasks.md' }).tap()
+      await expect(plan.locator('[aria-current=page]')).toHaveText('tasks.md')
+      await plan.getByRole('button', { name: 'Clean up', exact: true }).tap()
+      await expect(link).toBeVisible()
+      await expect(age).toHaveValue('365')
+      expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await page.setViewportSize({ width: 1440, height: 900 })
+      await expect(page.getByRole('button', { name: 'Show issue counts' })).toBeVisible()
+      expect(lists).toBe(0)
+      await page.setViewportSize({ width: 320, height: 568 })
+      await review.getByRole('button', { name: 'Load issues for review' }).tap()
+      await expect(review.getByText('Its change repair-pier-lights is archived.')).toBeVisible()
+      expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(lists).toBe(1)
+      await review.getByRole('button', { name: 'H-9' }).tap()
+      await expect(page.getByRole('button', { name: 'Back to the list' })).toBeVisible()
+      expect(unsupported).toEqual([])
+    })
+  }
+
   test('open a linked plan from an issue without probing files or running desktop commands', async ({ page }) => {
     const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }
     const since = '2026-01-02T03:04:05Z'
@@ -602,11 +677,15 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(position).toBeGreaterThan(0)
     const address = page.url()
     const length = await page.evaluate(() => history.length)
+    // The detail subscribes to the same issue list after its 30-second freshness window.
+    const beforeDetail = lists
+    await page.clock.setFixedTime(new Date(Date.now() + 31_000))
     await row.tap()
     const back = page.getByRole('button', { name: 'Back to the list', exact: true })
     await expect(back).toBeVisible()
     await expect(page.locator('[data-tour="issue-tab"]')).toHaveText(['Details', /Dependencies/, 'Activity'])
     expect(await page.evaluate(() => history.length)).toBe(length + 1)
+    expect(lists).toBe(beforeDetail)
     expect(decodeURIComponent(page.url())).toContain('"taskId":"' + id + '"')
     await page.goBack()
     await expect(back).toHaveCount(0)
@@ -631,7 +710,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await probe
     }
     const loaded = lists
-    await page.clock.setFixedTime(new Date(Date.now() + 31_000))
+    await page.clock.setFixedTime(new Date(Date.now() + 62_000))
     await resume(true)
     expect(lists).toBe(loaded)
     for (const next of [2, 0, 0, 3]) {

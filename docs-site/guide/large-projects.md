@@ -16,6 +16,8 @@ When a project has hundreds of imported OpenSpec changes, opening **OpenSpec** o
 
 In the 0.7 preview, **Linked issues** in a plan document requests only issues with that plan’s label. The browser receives all matches in one response, searches them locally and renders the visible rows plus a small buffer. Expanding a row requests one issue for its description. Opening the full issue can load the project list. A collapsed **OpenSpec** section in issue details requests no files. In Web View, expanding it reuses the project summaries when available and fetches a document only when you choose it.
 
+**OpenSpec → [Clean up](./features/web-companion.md#review-finished-work)** uses the project summaries in Web View. It displays up to 20 results per section at a time. Paging limits the number of rows on screen. **Load issues for review** still requests all issues if they are not cached.
+
 ## Virtualization and folding
 
 Long lists render only the rows currently visible in the viewport:
@@ -67,7 +69,7 @@ When several tabs open a project, Web View sorts and filters references to the s
 
 On AILAB with 100,000 generated issues and 3,000 specifications, four simultaneous requests for the same cached list peaked at 317–318 MiB of server memory across two runs. The previous build used 628–646 MiB. These numbers exclude browser and database memory.
 
-Opening **All** still transfers a complete list on first load (38.6 MB in this test). For a quick check, [switch between projects in the same view](./features/web-companion.md#switch-projects) or [open Needs you, Gas City, Changes or Specs directly](./features/web-companion.md#open-a-view-without-downloading-all-issues). If the connection is slow, avoid opening the same large project in several new tabs at once.
+Opening a detail panel in Web View reuses the visible issue list even after its 30-second freshness window. Returning to a stale list after leaving it can refresh it. Opening **All** still transfers a complete list on first load (38.6 MB in this test). For a quick check, [switch between projects in the same view](./features/web-companion.md#switch-projects) or [open Needs you, Gas City, Changes, Specs or Clean up directly](./features/web-companion.md#open-a-view-without-downloading-all-issues). If the connection is slow, avoid opening the same large project in several new tabs at once.
 
 ## Live Mode and refresh intervals
 
@@ -101,7 +103,7 @@ In daily use on large issue lists:
 - Keep **Workspace scope** enabled in multi-branch or multi-worktree repositories.
 - Leave **Fold workflow runs** on when formulas or Gas City create many step issues.
 - In repositories indexed with [GitNexus](./features/gitnexus.md), add generated code, build outputs, and vendored folders to `.gitnexusignore`.
-- In repositories with many completed OpenSpec changes, archive finished changes and remove old archive directories under **OpenSpec → Clean up** (deleted archive folders remain in Git history).
+- In repositories with many completed OpenSpec changes, use the desktop app to archive finished changes and remove old archive directories under **OpenSpec → Clean up** (deleted archive folders remain in Git history).
 
 ## Compacting the Beads database
 

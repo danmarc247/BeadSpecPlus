@@ -1,3 +1,5 @@
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { ChangeLink, ReviewPage } from './ReviewPage'
 import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -31,13 +33,16 @@ interface CleanUpProps { project: string; onNavigate: (state: OpenSpecState) => 
 /** Finished changes to archive, and open issues that look forgotten. Nothing happens here without a question. */
 export function CleanUp({ project, onNavigate }: CleanUpProps) {
   const hasBeads = useHasBeads()
-  const { allTasks, hasData, error: issuesError } = useTasks()
+  const browser = isWebCompanionBrowser()
+  const [reviewIssues, setReviewIssues] = useState(false)
+  const { allTasks, hasData, error: issuesError, refetch: retryIssues } = useTasks(!browser || reviewIssues)
   const { data, error, refetch } = useChangeSummaries(project)
   const changes = data?.changes
+  const openPlan: CleanUpProps['onNavigate'] = browser ? state => onNavigate({ ...state, tab: 'cleanup' }) : onNavigate
   const { finished, nearly } = useMemo(() => finishedChanges(changes ?? [], allTasks), [changes, allTasks])
   const infos = useMemo(() => changes?.map(change => change.info) ?? [], [changes])
   const forgotten = useMemo(
-    () => forgottenIssues(allTasks, changes?.map(change => change.info) ?? null, Date.now()), [allTasks, changes])
+    () => forgottenIssues(allTasks, changes ? infos : null, Date.now()), [allTasks, changes, infos])
 
   return (
     <div data-tour="openspec-clean-up" className="h-full overflow-y-auto">
@@ -46,25 +51,40 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
           <Notice tone="danger" role="alert" action={<Button size="xs" onClick={() => void refetch()}>Try again</Button>}>Could not read the changes. {errorMessage(error)}</Notice>
         ) : !changes ? <Skeleton className="h-24 w-full rounded-lg" /> : (
           <>
-            <Finished project={project} changes={finished} onNavigate={onNavigate} />
+            {browser ? (
+              <Section title={`Finished changes (${finished.length})`}>
+                <p className="mb-2 text-(--color-fg-muted)">All tasks are ticked and linked issues are closed. Validate or archive plans in the desktop app.</p>
+                <ReviewPage items={finished} render={change => (
+                  <FinishedRow key={change.info.name} project={project} change={change} onNavigate={openPlan} />
+                )} />
+              </Section>
+            ) : <Finished project={project} changes={finished} onNavigate={onNavigate} />}
             {nearly.length > 0 && (
               <Section title={`Nearly finished changes (${nearly.length})`}>
-                <Rows>
-                  {nearly.map(({ info, missing }) => (
-                    <li key={info.name} className="px-3 py-2">
-                      <ChangeLink name={info.name} onNavigate={onNavigate} />
-                      <p className="text-(--color-fg-muted)">{missing}</p>
-                    </li>
-                  ))}
-                </Rows>
+                <ReviewPage items={nearly} render={({ info, missing }) => (
+                  <li key={info.name} className="px-3 py-2">
+                    <ChangeLink name={info.name} onNavigate={openPlan} />
+                    <p className="text-(--color-fg-muted)">{missing}</p>
+                  </li>
+                )} />
               </Section>
             )}
           </>
         )}
-        {changes && <ArchivedChanges project={project} changes={infos} onNavigate={onNavigate} />}
-        {hasBeads && (issuesError && !hasData
-          ? <Notice tone="danger" role="alert">Could not read the issues. {errorMessage(issuesError)}</Notice>
-          : hasData ? <Forgotten project={project} issues={forgotten} /> : <Skeleton className="h-24 w-full rounded-lg" />)}
+        {changes && <ArchivedChanges project={project} changes={infos} onNavigate={openPlan} />}
+        {hasBeads && (browser && !reviewIssues ? (
+          <Section title="Review open issues">
+            <p className="mb-2 text-(--color-fg-muted)">Load all issues to find stalled work and issues linked to archived or missing plans.</p>
+            <Button className="min-h-11" onClick={() => setReviewIssues(true)}>Load issues for review</Button>
+          </Section>
+        ) : issuesError && !hasData ? (
+          <Notice tone="danger" role="alert" action={<Button onClick={() => void retryIssues()}>Retry</Button>}>Could not read the issues. {errorMessage(issuesError)}</Notice>
+        ) : !hasData ? <Skeleton className="h-24 w-full rounded-lg" /> : browser ? (
+          <Section title={`Issues that look forgotten (${forgotten.length})`}>
+            {forgotten.length === 0 && <p>No open issues match the review criteria.</p>}
+            <ReviewPage items={forgotten} render={entry => <IssueRow key={entry.issue.id} entry={entry} />} />
+          </Section>
+        ) : <Forgotten project={project} issues={forgotten} />)}
       </div>
     </div>
   )
@@ -72,10 +92,6 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
 
 const Rows = ({ children }: { children: ReactNode }) =>
   <ul className="divide-y divide-(--color-border) rounded-lg border border-(--color-border)">{children}</ul>
-
-const ChangeLink = ({ name, onNavigate }: { name: string; onNavigate: CleanUpProps['onNavigate'] }) => (
-  <Button variant="link" size="xs" className="h-6 max-w-full justify-start truncate px-0 font-mono" onClick={() => onNavigate({ change: name, section: 'overview' })}>{name}</Button>
-)
 
 /** A new set with the ids switched on or off. */
 function toggled(set: ReadonlySet<string>, ids: readonly string[], on: boolean): ReadonlySet<string> {
@@ -147,10 +163,10 @@ interface FinishedRowProps {
   project: string
   change: FinishedChange
   /** What the checks found, if anything. */
-  item: ValidationItem | undefined
-  checked: boolean
-  ticked: boolean
-  onTick: (on: boolean) => void
+  item?: ValidationItem
+  checked?: boolean
+  ticked?: boolean
+  onTick?: (on: boolean) => void
   onNavigate: CleanUpProps['onNavigate']
 }
 
@@ -161,10 +177,10 @@ function FinishedRow({ project, change: { info, tasks, issues, openEpic }, item,
   const changed = info.last_modified ? formatRelative(Number(info.last_modified) * 1000) : ''
   return (
     <li className="flex items-start gap-3 px-3 py-2">
-      <input
+      {onTick && <input
         type="checkbox" aria-label={`Select ${info.name}`} checked={ticked && !isInvalid} disabled={isInvalid}
         onChange={event => onTick(event.target.checked)} className="mt-1 h-4 w-4 shrink-0 accent-(--color-accent)"
-      />
+      />}
       <div className="min-w-0 flex-1 space-y-1">
         <div className="flex flex-wrap items-center gap-x-3">
           <ChangeLink name={info.name} onNavigate={onNavigate} />
@@ -180,7 +196,7 @@ function FinishedRow({ project, change: { info, tasks, issues, openEpic }, item,
             <div className="mt-1.5 space-y-1.5">{found.map((issue, i) => <IssueNotice key={i} issue={issue} />)}</div>
           </details>
         )}
-        {openEpic && (
+        {onTick && openEpic && (
           <p className="flex flex-wrap items-center gap-x-3 text-xs text-(--color-fg-muted)">
             The epic {openEpic.id} is still open.
             <Button size="xs" onClick={() => void apply(project, [openEpic], statusChange('closed'))}>Close {openEpic.id}</Button>
@@ -272,7 +288,7 @@ function IssueRow({ entry: { issue, reason }, checkbox, action }: { entry: Forgo
       {checkbox}
       <div className="min-w-0 flex-1">
         <div className="flex min-w-0 flex-wrap items-center gap-x-2">
-          <Button variant="link" size="xs" className="h-6 px-0 font-mono" onClick={() => openTask(issue.id)}>{issue.id}</Button>
+          <Button variant="link" size="xs" className="h-auto min-h-6 px-0 font-mono whitespace-normal wrap-anywhere @max-2xl:min-h-11" onClick={() => openTask(issue.id)}>{issue.id}</Button>
           <span className="min-w-0 break-words text-(--color-fg)">{issue.title}</span>
           <StatusPill status={issue.status} />
         </div>

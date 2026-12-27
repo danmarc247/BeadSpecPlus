@@ -76,8 +76,8 @@ export const NEW_PROJECT_STATE = {
 /** Browser views that can open without loading the complete issue list. */
 export function independentView(view: AppView | undefined, openspec?: OpenSpecState) {
   if (view === 'needs-you' || view === 'gascity') return view
-  if (view !== 'changes' || openspec?.change || openspec?.tab === 'cleanup') return undefined
-  return openspec?.tab === 'specs' ? 'specs' : 'changes'
+  if (view !== 'changes' || openspec?.change) return undefined
+  return openspec?.tab === 'cleanup' || openspec?.tab === 'specs' ? openspec.tab : 'changes'
 }
 
 /** Carry only the view, never identifiers, searches or filters from another project. */
@@ -88,8 +88,8 @@ export function browserProjectState(
   const view = independentView(state.view, state.openspec)
   if (!view) return NEW_PROJECT_STATE
   if (view === 'changes' && capabilities?.has_openspec) return { ...NEW_PROJECT_STATE, view }
-  if (view === 'specs' && capabilities?.has_openspec) {
-    return { ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'specs' } }
+  if ((view === 'specs' || view === 'cleanup') && capabilities?.has_openspec) {
+    return { ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: view } }
   }
   return { ...NEW_PROJECT_STATE, view: view === 'gascity' && capabilities?.has_gas_city ? 'gascity' : 'needs-you' }
 }

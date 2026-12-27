@@ -43,7 +43,7 @@ The development build adds the features below. An editor link includes reader ac
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
 | Respond in **Needs you** | Read questions and issue comments | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
-| Work with OpenSpec | Read plans, specifications and coverage | Same as reader | Also import and change plans |
+| Work with OpenSpec | Read plans, specifications and coverage. [Review finished work](#review-finished-work) | Same as reader | Also import and change plans |
 | Inspect a project | See Git, Gas City and saved costs as described below | Same as reader | Also inspect code changes, GitNexus code flows and live agent sessions |
 
 A standalone server has no personal Beads actor. Read comments on the issue itself. [Personal replies](./needs-you.md#where-to-find-replies) require a named actor on the project connection.
@@ -52,7 +52,7 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 ### Open a view without downloading all issues
 
-In the 0.7 preview, open **Needs you**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+In the 0.7 preview, open **Needs you**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
 
 In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Choose [Read plan](#read-a-plan) to open the documents without loading all the issues. Opening the linked epic takes you to the issue workspace.
 
@@ -80,11 +80,21 @@ Reader and editor links both give read-only access to these files. The server re
 
 Use desktop for external planning stores, other custom task paths, review decisions, validation, imports and edits. When a document cannot load, try another file or choose **Retry** after checking the project on the host.
 
+### Review finished work
+
+In the 0.7 preview, open **OpenSpec → Clean up** with either link. **Finished changes** shows completed plans. **Nearly finished changes** explains whether tasks or issues remain. These counts come from plan summaries. They do not mean the plan passed validation.
+
+Under **Archived changes**, filter by age and use **Next** or **Previous** to browse 20 plans at a time. Open a plan, then choose **Clean up** above the document to return to the same page and age filter.
+
+<img src="../../public/screenshots/mobile-clean-up.webp" alt="Clean up on a phone showing finished work, three outstanding issues and the first of 50 archive pages" width="390" />
+
+In a Beads project, **Load issues for review** loads the full project list. Each flagged issue includes [the reason it appears](./openspec-browser.md#cleaning-up-finished-plans). Tap its ID to open it. Editors can update individual issues in granted projects. Use the desktop app for validation, agent prompts, archiving, deletion, bulk closing and marking work **Still needed**.
+
 ### Switch projects
 
 In the 0.7 preview, choose the project name at the top. With four or more projects, type part of a name in **Filter projects**. Press Enter to open the highlighted result or tap a folder. The next time you open the picker, it shows all projects again.
 
-To compare projects, start in **Needs you**, **Gas City**, **OpenSpec → Changes** or **OpenSpec → Specs**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
+To compare projects, start in **Needs you**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 

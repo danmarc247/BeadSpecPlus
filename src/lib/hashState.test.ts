@@ -35,7 +35,7 @@ describe('Web View project switches', () => {
   })
 
   it('uses the normal start view for an open change or issue list', () => {
-    expect(browserProjectState({ view: 'changes', openspec: { tab: 'cleanup' } }, available)).toStrictEqual(NEW_PROJECT_STATE)
+    expect(browserProjectState({ view: 'changes', openspec: { tab: 'cleanup' } }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes', openspec: { tab: 'cleanup' } })
     expect(browserProjectState({ ...dirty, view: 'all' }, available)).toStrictEqual(NEW_PROJECT_STATE)
     expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs', change: 'old' } }, available)).toStrictEqual(NEW_PROJECT_STATE)
   })
