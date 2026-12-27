@@ -529,6 +529,25 @@ onBeforeUnmount(() => {
                 <span>Switch projects to compare estimates, then open a plan.</span>
               </figcaption>
             </figure>
+
+            <figure class="ds-phone-item">
+              <button
+                type="button"
+                class="ds-phone-bezel"
+                aria-label="Enlarge plan progress"
+                @click="openLightbox('/screenshots/mobile-progress-plans.webp', 'Completion and recent activity for Harbor plans')"
+              >
+                <img
+                  :src="withBase('/screenshots/mobile-progress-plans.webp')"
+                  alt="Completion and recent activity for Harbor plans"
+                  loading="lazy"
+                />
+              </button>
+              <figcaption>
+                <strong>Compare progress</strong>
+                <span>Browse 14 plans at a time and tap one to read its checklist.</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </div>

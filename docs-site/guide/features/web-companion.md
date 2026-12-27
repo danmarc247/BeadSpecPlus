@@ -52,13 +52,25 @@ Use the desktop for tool installation, shell commands, agent controls, local age
 
 ### Open a view without downloading all issues
 
-In the 0.7 preview, open **Needs you**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+In the 0.7 preview, open **Needs you**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
 
 In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Choose [Read plan](#read-a-plan) to open the documents without loading all the issues. Opening the linked epic takes you to the issue workspace.
 
 In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
 
 When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+
+### Compare progress
+
+In the 0.7 preview, open **Progress** with a reader or editor link. Choose a period from one hour to 30 days to see what changed. The percentage shows how much work is complete. [How Progress counts work](./views.md#progress) explains the figures.
+
+**Working on now**, **Plans and groups of work** and the closed plans list page their plans independently. Use **Previous** and **Next** to browse 14 rows at a time. Search by title to find a plan. Tap the plan row to open its checklist or, if there is none, its proposal. The document button opens the plan in OpenSpec.
+
+Switch projects to compare progress. The previous figures disappear while the next overview loads. Moving between pages leaves the totals and **Copy status report** unchanged. Choose **Print** to include all pages. The connection indicator at the top shows whether Web View is receiving live updates.
+
+| Project overview | Plans and groups |
+| --- | --- |
+| ![Harbor progress, period selector and search](../../public/screenshots/mobile-progress.webp) | ![First 14 of 19 plans with completion and activity below each title](../../public/screenshots/mobile-progress-plans.webp) |
 
 ### Read a plan
 
@@ -122,7 +134,7 @@ In the 0.7 preview, tap the project name at the top. If two names match, check t
 
 With four or more projects, **Filter projects** searches every page by name, folder path or source. Tap a result or [use the arrow keys and Enter](./projects.md#switch-projects). The next time you open the picker, the filter is empty.
 
-To compare projects, start in **Needs you**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
+To compare projects, start in **Needs you**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 
