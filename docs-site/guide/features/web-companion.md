@@ -45,7 +45,7 @@ The development build adds the features below. An editor link includes reader ac
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close, [review a refusal](#retry-a-refused-close) or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
 | Respond in **Needs you** | Read questions and issue comments | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
 | Work with OpenSpec | Read plans, specifications and coverage. [Compare an issue with a checklist](./task-detail.md#compare-an-issue-with-a-checklist). [Review finished work](#review-finished-work) | Also [draft a linked issue](#create-an-issue-from-a-plan) | Also import and change plans |
-| Inspect a project | See Git, Gas City and saved costs as described below | Same as reader | Also inspect code changes, GitNexus code flows and live agent sessions |
+| Inspect a project | See Git, Gas City and saved costs as described below | Also check pending questions at a granted city root | Also inspect code changes, GitNexus code flows and live agent sessions |
 
 A standalone server has no personal Beads actor. Read comments on the issue itself. [Personal replies](./needs-you.md#where-to-find-replies) require a named actor on the project connection.
 
@@ -240,9 +240,17 @@ Choose **Refresh** to reread the file. If the connection drops, a warning marks 
 |---|---|
 | ![Harbor with two rigs, two agents and a provider](../../public/screenshots/mobile-city.webp) | ![Searching the Gas City glossary for session](../../public/screenshots/mobile-glossary.webp) |
 
-Choose **Glossary** to search the same definitions as the desktop app. Try *tmux* to find *Session*. Closing the glossary returns you to your filtered list. The diagram below the lists is an example of how an agent claims an issue.
+Choose **Glossary** to search the same definitions as the desktop app. Try *tmux* to find *Session*. Closing the glossary returns you to your filtered list. Scroll past the lists for an example diagram. **What happens with a task** follows an issue from assignment to a decision. The guide underneath explains where OpenSpec, Beads and Gas City fit in.
 
-Editors can choose **Review requests in Needs you** to [review pending decisions](./needs-you.md#agents-in-gas-city). Opening the inbox does not approve anything. Use the [desktop Gas City view](./gas-city.md) for running sessions, pack-provided agents, mail and dispatch.
+#### Check for agent questions
+
+With editor access to the city root, look beside or below the search field for the number of sessions waiting for a decision. The count covers questions Gas City can detect, even if you have put them off in the inbox. Reader links skip this check.
+
+![Web View on a phone showing one pending question above the configured rigs and 10,000 agents](../../public/screenshots/mobile-city-questions.webp)
+
+**Partial results** means the city could not supply a complete list. An empty partial list leaves the count unknown. If the check fails or the city is offline, choose **Retry questions** to check again without losing your search. **Refresh** checks both the configuration and questions.
+
+Choose **Review requests in Needs you** to [review pending decisions](./needs-you.md#agents-in-gas-city). Opening the inbox does not approve anything. Use the [desktop Gas City view](./gas-city.md) for running sessions, pack-provided agents, mail and dispatch.
 
 ![Browser view of Harbor with two rigs, two agents and one provider](../../public/screenshots/web-city.webp)
 

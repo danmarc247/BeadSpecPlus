@@ -2,7 +2,7 @@
 
 [Gas City](https://docs.gascity.com) runs several coding agents and hands them issues. BeadSpec+ shows its cities, agents, mail, orders and workflow runs. You can also [start and stop a city](#control-a-city), [look into the session of an agent](#look-into-a-session), [send work](#send-work-to-a-city), change its [packs](./packs.md), set up the [chat from Slack or Discord](./gas-city-chat.md) and answer agents, here or in [Needs you](./needs-you.md). Nothing in a city changes until you ask for it. For what it does next to the other tools, see [How the Tools Fit](../how-the-tools-fit.md#gas-city).
 
-In the [0.7 Web View preview](./web-companion.md#explore-a-gas-city), open Gas City to search configured names, look up terms in **Glossary** and follow an example issue through the city. Editors can also open **Needs you** to review requests. The live overview and controls below are available on desktop.
+In the [0.7 Web View preview](./web-companion.md#explore-a-gas-city), open Gas City to search configured names, look up terms in **Glossary** and follow an example issue through the city. The task walkthrough and tool guide below the diagram are the same on desktop and in the browser. City editors can check the pending question count and open **Needs you** to review requests. The live overview and controls below are available on desktop.
 
 Without Gas City or without a city, the view shows [the steps to set it up](../integrations.md#the-setup-page-of-a-tool).
 
