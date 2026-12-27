@@ -10,20 +10,18 @@ import { useProjectBackendStatus } from '../../hooks/useProjectBackendStatus'
 import { onAppEvent } from '../../lib/appEvents'
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { errorMessage } from '../../lib/errorMessage'
-import { interleaveByTimestamp } from '../../lib/interleave'
+import { useIssueHistory, useHistoryPage } from './issueHistory'
 import { DoltRevisionEntry } from './DoltRevisionEntry'
 
-interface Props { taskId: string; project: string; activeTab?: string }
+const NO_REVISIONS: DoltRevision[] = []
 
-type ActivityItem =
-  | { type: 'beads'; entry: HistoryEntry }
-  | { type: 'dolt'; revision: DoltRevision }
+interface Props { taskId: string; project: string; activeTab?: string }
 
 function DiffPanel({ entryA, entryB, onClose }: {
   entryA: HistoryEntry; entryB: HistoryEntry; onClose: () => void
 }) {
   return (
-    <div className="mx-4 mb-4 p-3 bg-(--color-surface-hi) border border-(--color-border-strong) rounded-lg">
+    <div className="mx-4 max-sm:mx-0 mb-4 p-3 bg-(--color-surface-hi) border border-(--color-border-strong) rounded-lg">
       <div className="flex items-center justify-between mb-3">
         <span className="text-xs font-medium text-(--color-fg-muted)">Changes between selected entries</span>
         <Button
@@ -31,7 +29,7 @@ function DiffPanel({ entryA, entryB, onClose }: {
           size="xs"
           aria-label="Close"
           onClick={onClose}
-          className="h-auto border-0 px-1 py-0 text-(--color-fg-subtle) hover:text-(--color-fg-muted)"
+          className="h-auto max-sm:size-(--target-touch) border-0 px-1 py-0 text-(--color-fg-subtle) hover:text-(--color-fg-muted)"
         >
           <Icon name="X" size="sm" />
         </Button>
@@ -57,13 +55,6 @@ function DiffPanel({ entryA, entryB, onClose }: {
   )
 }
 
-/** Stable fallback date for DoltRevision rows which have no commit_date. */
-function doltRevisionDate(_revision: DoltRevision): Date {
-  // The backend does not expose a commit_date yet; use epoch so Dolt entries
-  // sort to the front (oldest), or swap to Date.now() to push them to the end.
-  return new Date(0)
-}
-
 export function ActivityTimeline({ taskId, project, activeTab }: Props) {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const queryClient = useQueryClient()
@@ -78,15 +69,10 @@ export function ActivityTimeline({ taskId, project, activeTab }: Props) {
   }, [taskId, project, queryClient])
 
   const shared = useProjectBackendStatus(project).status.data?.shared_server ?? false
-  const { data: history = [], isLoading, error, refetch } = useQuery<HistoryEntry[]>({
-    queryKey: ['task-history', project, taskId],
-    queryFn: () => unwrap(commands.getTaskHistory(project, taskId)),
-    enabled: !!project && !!taskId,
-    staleTime: 30_000,
-  })
+  const { data: history = [], isLoading, error, refetch } = useIssueHistory(project, taskId)
 
   // Dolt revision history — only fetched when activity tab is active
-  const { data: doltRevisions = [] } = useQuery<DoltRevision[]>({
+  const { data: doltRevisions = NO_REVISIONS } = useQuery<DoltRevision[]>({
     queryKey: ['doltHistory', project, taskId],
     queryFn: async () => {
       try {
@@ -109,35 +95,33 @@ export function ActivityTimeline({ taskId, project, activeTab }: Props) {
     })
   }
 
-  // Build merged activity feed
-  const beadsItems: ActivityItem[] = history.map(entry => ({ type: 'beads', entry }))
-  const doltItems: ActivityItem[] = doltRevisions.map(revision => ({ type: 'dolt', revision }))
-
-  const feed = interleaveByTimestamp<ActivityItem, ActivityItem>(
-    beadsItems,
-    doltItems,
-    (item) => {
-      if (item.type === 'beads') return new Date(item.entry.timestamp)
-      return doltRevisionDate(item.revision)
-    },
-  )
+  // Undated Dolt revisions precede Beads events. Preserve the server's ordering
+  // for rounded timestamps and slice only the rows on the current page.
+  const revisions = doltRevisions.length
+  const total = revisions + history.length
+  const { start, end, controls } = useHistoryPage(total, 'Activity pages')
 
   if (isLoading) return <div className="p-6 text-sm text-(--color-fg-subtle)">Loading…</div>
   if (error) return <ErrorState title="The activity could not be loaded" details={errorMessage(error)} retry={() => void refetch()} />
-  if (!feed.length) return <EmptyState icon={<Icon name="Clock" size="sm" />} title="No activity yet" description="Status changes, edits, and comments will appear here." />
+  if (!total) return <EmptyState icon={<Icon name="Clock" size="sm" />} title="No activity yet" description="Status changes, edits, and comments will appear here." />
 
-  const entryA = selectedIds.length === 2 ? history.find(e => e.id === selectedIds[0]) : undefined
-  const entryB = selectedIds.length === 2 ? history.find(e => e.id === selectedIds[1]) : undefined
+  const [entryA, entryB] = selectedIds.length === 2 ? history.filter(entry => selectedIds.includes(entry.id)) : []
 
   return (
-    <div className="space-y-0">
-      <div className="p-6 space-y-4">
-        {feed.map((item, idx) => {
-          if (item.type === 'dolt') {
-            return <DoltRevisionEntry key={`dolt-${idx}`} revision={item.revision} />
-          }
-
-          const entry = item.entry
+    <div className="[overflow-wrap:anywhere]">
+      {controls}
+      {entryA && entryB && (
+        <DiffPanel
+          entryA={entryA}
+          entryB={entryB}
+          onClose={() => setSelectedIds([])}
+        />
+      )}
+      <div className="space-y-4 p-6 max-sm:px-0 max-sm:py-2">
+        {doltRevisions.slice(start, end).map((revision, index) => (
+          <DoltRevisionEntry key={`dolt-${start + index}`} revision={revision} />
+        ))}
+        {history.slice(Math.max(0, start - revisions), Math.max(0, end - revisions)).map(entry => {
           const isSelected = selectedIds.includes(entry.id)
           return (
             <div key={entry.id} className="flex gap-3">
@@ -147,7 +131,7 @@ export function ActivityTimeline({ taskId, project, activeTab }: Props) {
                 </div>
               </div>
               <div className="flex-1 min-w-0 pb-2">
-                <div className="flex items-baseline gap-2">
+                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
                   <span className="text-xs font-medium text-(--color-fg-muted)">{entry.actor}</span>
                   <span className="text-xs text-(--color-fg-subtle)">
                     {new Date(entry.timestamp).toLocaleDateString(undefined, { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })}
@@ -156,7 +140,8 @@ export function ActivityTimeline({ taskId, project, activeTab }: Props) {
                     variant={isSelected ? 'primary' : 'ghost'}
                     size="xs"
                     onClick={() => toggleSelect(entry.id)}
-                    className={`ml-auto text-xs px-1.5 py-0.5 rounded transition-colors ${
+                    aria-pressed={isSelected}
+                    className={`ml-auto max-sm:min-h-(--target-touch) text-xs px-1.5 py-0.5 rounded transition-colors ${
                       isSelected
                         ? ''
                         : 'border-0 text-(--color-fg-subtle) hover:text-(--color-fg-muted) hover:bg-(--color-surface-hi)'
@@ -184,14 +169,6 @@ export function ActivityTimeline({ taskId, project, activeTab }: Props) {
         <p className="px-6 pb-6 text-xs text-pretty text-(--color-fg-muted)">
           This project uses a shared Beads server, which gives out the comments and the dates of creation and closing. Other changes are not listed here.
         </p>
-      )}
-
-      {entryA && entryB && (
-        <DiffPanel
-          entryA={entryA}
-          entryB={entryB}
-          onClose={() => setSelectedIds([])}
-        />
       )}
     </div>
   )

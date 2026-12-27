@@ -70,7 +70,9 @@ Shows what has to be done before this issue and what waits for it, as a [graph o
 
 ## Activity tab
 
-All changes to the issue, in order of time:
+In the 0.7 preview, **Activity** opens on the latest 20 entries. Use **Older**, **Newer** or **Latest** to move through history. Choose **Compare** on two Beads entries to see them in chronological order, even across pages.
+
+The timeline includes these events.
 - Status changes
 - Field edits
 - Comments added
@@ -82,7 +84,9 @@ On desktop, **Dolt revisions** lists each Dolt commit that changed the issue, wi
 
 ### Adding a comment
 
-Type in the comment box at the bottom of the **Details** tab and press `⌘Enter` / `Ctrl+Enter`, or click **Send**. The comment is stored exactly as typed. A comment you have not sent is kept when you close the tab.
+In **Details**, type at the end of the discussion and press `⌘Enter` / `Ctrl+Enter` or choose **Send**. Drafts stay on this device when you close the tab.
+
+In the 0.7 preview, discussions with more than 20 comments have a search field for author or text. **Write a comment** jumps to the editor. If a send goes unconfirmed, [check for matching comments](./web-companion.md#read-and-send-comments) before sending again.
 
 ## Code changes tab
 

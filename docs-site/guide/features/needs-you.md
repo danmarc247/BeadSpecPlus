@@ -23,7 +23,7 @@ Use the desktop to release an assignment, change a due date, put work off, undo 
 
 ### Where to find replies
 
-Open an issue to read its comments. **Needs you** shows a personal reply when you’ve commented and someone else has the last word. Beads matches comments to the actor name on the project connection. Standalone servers have no personal actor, even with an editor link.
+In the 0.7 preview, a conversation shows the latest four comments. Choose **All comments** to read up to 20 at a time. Open the issue to [search a long discussion](./web-companion.md#read-and-send-comments). **Needs you** shows a personal reply when you’ve commented and someone else has the last word. Beads matches comments to the actor name on the project connection. Standalone servers have no personal actor, even with an editor link.
 
 The rest of this guide describes the desktop app.
 

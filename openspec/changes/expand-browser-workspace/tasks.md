@@ -43,3 +43,4 @@
 - [x] 2.37 Share a compact phone toolbar with accessible work modes, search clearing and expandable issue filters.
 - [x] 2.38 Keep issue tabs reachable, add phone label management and measure long dependency lists.
 - [x] 2.39 Show supported issue references in Web View and omit the desktop field menu.
+- [x] 2.40 Share paged issue history, search long discussions and guard drafts and comment sends.

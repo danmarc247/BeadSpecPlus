@@ -29,3 +29,20 @@ it('shows a failure and not an empty history', async () => {
   expect(app.host.querySelector('[role=alert]')?.textContent).toContain('database is locked')
   expect(app.host.textContent).not.toContain('No activity yet')
 })
+
+it('preserves server ordering across rounded timestamps when Dolt revisions are present', async () => {
+  mockCommands({
+    get_project_backend_status: () => status(false),
+    get_task_history: () => [
+      { ...COMMENT, id: 'created', entry_type: 'field_change', field: 'status', new_value: 'open', body: null, timestamp: '2026-12-24T06:00:01Z' },
+      COMMENT,
+    ],
+    get_dolt_history_for_issue: () => [{ diff_type: 'modified', from_status: 'open', to_status: 'closed' }],
+  })
+  const app = await renderApp(<ActivityTimeline taskId="demo-1" project="/repo" activeTab="activity" />)
+  await settle()
+  const text = app.host.textContent ?? ''
+  expect(text).toContain('Dolt')
+  expect(text).toContain('changed status')
+  expect(text.indexOf('changed status')).toBeLessThan(text.indexOf('Looks good'))
+})

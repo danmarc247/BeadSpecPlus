@@ -153,6 +153,22 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 
 [Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
 
+### Read and send comments
+
+Open **Details** and scroll to **Comments**. For discussions longer than 20 comments, search by author or text. **Older** and **Newer** move through the results. **Latest** returns to the most recent matches. Clear the search to see everyone’s comments again.
+
+With an editor link in a project you can change, tap **Write a comment** on a long thread or scroll to the box at the end. Review your text before tapping **Send**. You can’t edit or delete a posted comment here.
+
+If the connection drops during a send, the server may already have saved your comment. **Check comments** clears the search and looks for the exact text you sent. Check the author and time before sending again. The app keeps your draft and never retries the send automatically.
+
+Reader links hide the comment box and any saved draft. Drafts remain in local storage for this browser profile. Use separate profiles if you share a device.
+
+| Details | Activity |
+|---|---|
+| ![Search 43 comments by author or text and jump to the comment box](../../public/screenshots/mobile-comments.webp) | ![Compare events on the latest page of Activity](../../public/screenshots/mobile-activity.webp) |
+
+In **Activity**, tap **Compare** on two entries, even on different pages. The earlier entry appears first. Both tabs use the same issue history. The browser downloads the full history and displays up to 20 entries at a time. Searching and changing pages need no further request.
+
 ### Manage labels on a phone
 
 In **Details**, tap **Labels**. The number counts labels visible in this view. If there are more than eight, type part of a name in **Find a label**. Readers can browse labels. Editors in a granted project can also make these changes.

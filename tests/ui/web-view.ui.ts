@@ -367,6 +367,92 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     return writes
   }
 
+  for (const editor of [false, true]) {
+    test(`Browse long issue discussions as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      await mockTouchIssues(page, editor)
+      await page.setViewportSize({ width: 320, height: 568 })
+      const key = `comment\n${PROJECT}\nH-1`
+      await page.addInitScript(key => {
+        localStorage.setItem('beadspec-text-drafts', JSON.stringify({ state: { drafts: { [key]: 'Private draft' } }, version: 0 }))
+      }, key)
+      let reads = 0
+      const sends: unknown[] = []
+      const comments = Array.from({ length: 45 }, (_, i) => ({
+        id: 'comment-' + i, timestamp: new Date(Date.UTC(2026, 0, 2, 8, i)).toISOString(),
+        entry_type: 'comment', field: 'comment', old_value: null, new_value: null,
+        actor: i === 1 ? 'Harbor master' : i === 26 ? 'a'.repeat(160) : 'Sam',
+        body: i === 26 ? 'b'.repeat(400) : 'Booking note ' + (i + 1),
+      }))
+      await page.route('**/api/invoke/get_task_history', route => {
+        reads++
+        return route.fulfill({ json: { status: 'ok', data: comments } })
+      })
+      await page.route('**/api/invoke/add_comment', route => {
+        const args = route.request().postDataJSON()
+        sends.push(args)
+        if (sends.length === 1) return route.abort()
+        comments.push({ ...comments[0], id: 'sent', timestamp: '2026-01-03T08:00:00Z', body: args.body })
+        return route.fulfill({ json: { status: 'ok', data: { output: '' } } })
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      await page.locator('[data-issue-row="H-1"]').tap()
+      const thread = page.getByRole('region', { name: 'Issue comments' })
+      const posts = thread.getByRole('article')
+      await expect(posts).toHaveCount(20)
+      await expect(posts.first()).toContainText('Booking note 26')
+      await expect(posts.last()).toContainText('Booking note 45')
+      expect(await thread.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await thread.getByRole('button', { name: 'Older' }).tap()
+      await expect(posts.first()).toContainText('Booking note 6')
+      await thread.getByRole('button', { name: 'Older' }).tap()
+      await expect(posts).toHaveCount(5)
+      const search = thread.getByLabel('Search comments')
+      await search.fill('HARBOR MASTER')
+      await expect(posts).toHaveCount(1)
+      await expect(posts.first()).toContainText('Booking note 2')
+      await search.fill('note 45')
+      await expect(posts.first()).toContainText('Booking note 45')
+      await search.clear()
+      const box = thread.getByLabel('Add a comment')
+      const write = thread.getByRole('button', { name: 'Write a comment' })
+      await expect(write).toHaveCount(editor ? 1 : 0)
+      if (editor) {
+        await write.tap()
+        await expect(box).toBeFocused()
+        await expect(box).toBeInViewport()
+        await expect(box).toHaveValue('Private draft')
+        const body = 'Check pier 4.\nKeep this line.'
+        await box.fill(body)
+        const send = thread.getByRole('button', { name: 'Send', exact: true })
+        await send.tap()
+        await expect(thread.getByRole('alert')).toContainText('Check the latest comments')
+        await expect(box).toHaveValue(body)
+        await thread.getByRole('button', { name: 'Check comments' }).tap()
+        await expect.poll(() => reads).toBe(2)
+        await expect(thread.getByRole('alert')).toContainText('No exact match')
+        expect(sends).toHaveLength(1)
+        await send.tap()
+        await expect(box).toHaveValue('')
+        await expect(posts.last()).toContainText(body)
+        expect(sends).toEqual(Array(2).fill({ projectPath: PROJECT, issueId: 'H-1', body }))
+      } else {
+        await expect(box).toHaveCount(0)
+        await expect(thread.getByRole('button', { name: 'Send' })).toHaveCount(0)
+        expect(sends).toEqual([])
+      }
+      await page.getByRole('tab', { name: 'Activity' }).tap()
+      const activity = page.getByRole('tabpanel', { name: 'Activity' })
+      const compare = activity.getByRole('button', { name: 'Compare', exact: true })
+      await expect(compare).toHaveCount(20)
+      await compare.first().tap()
+      await activity.getByRole('button', { name: 'Older' }).tap()
+      await compare.first().tap()
+      await expect(activity.getByText('Changes between selected entries')).toBeVisible()
+      expect(await activity.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(reads).toBe(editor ? 3 : 1)
+    })
+  }
+
   test('Web View keeps plain references as text and explains where to add links', async ({ page }) => {
     await mockTouchIssues(page, false)
     await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))

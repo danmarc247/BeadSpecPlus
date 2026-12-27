@@ -285,3 +285,18 @@ Web View SHALL hide the desktop-only Add a field command and let a user follow a
 #### Scenario: An issue links to another site
 - **WHEN** a browser reader or editor views the reference
 - **THEN** the page shows a link without contacting the destination automatically or invoking the desktop opener
+
+### Requirement: Read long discussions and send comments safely
+The issue details, activity and Needs you conversation SHALL share history reads and render at most 20 entries per page, starting with recent entries. Details SHALL let users filter a long discussion by author or text. Page navigation SHALL keep chronological order and Activity SHALL support comparisons across pages. Paging and filtering SHALL use the history already loaded.
+
+#### Scenario: Read a long discussion on a phone
+- **WHEN** a reader searches a discussion and pages through its activity
+- **THEN** long text fits the viewport, the reader sees neither a composer nor a saved editor draft and earlier comments remain reachable
+
+#### Scenario: Submit from an editor
+- **WHEN** an editor sends a comment and opens the issue again before the response arrives
+- **THEN** another send is disabled while the first is pending and success clears only the submitted draft
+
+#### Scenario: The host does not confirm the comment
+- **WHEN** sending fails
+- **THEN** the unsent text remains, the editor can check the latest comments without posting again and the app does not automatically retry the write

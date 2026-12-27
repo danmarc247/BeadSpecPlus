@@ -477,18 +477,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the label editor"
-                @click="openLightbox('/screenshots/mobile-labels.webp', 'Search and remove labels on issue H-1')"
+                aria-label="Enlarge the issue discussion"
+                @click="openLightbox('/screenshots/mobile-comments.webp', 'Search 43 comments on issue H-1')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-labels.webp')"
-                  alt="Search and remove labels on issue H-1"
+                  :src="withBase('/screenshots/mobile-comments.webp')"
+                  alt="Search 43 comments on issue H-1"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Find a label</strong>
-                <span>Search by name. Editors can add or remove labels.</span>
+                <strong>Find a comment</strong>
+                <span>Search by author or text. Jump straight to a reply.</span>
               </figcaption>
             </figure>
 

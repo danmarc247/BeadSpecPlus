@@ -298,6 +298,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
           <ErrorBoundary key="activity">
             <div className="px-(--space-page-x) py-(--space-page-y) flex flex-col gap-(--space-section)">
               <ActivityTimeline
+                key={`${project}:${task.id}`}
                 taskId={task.id}
                 project={project ?? ""}
                 activeTab="activity"
@@ -479,7 +480,7 @@ function DetailsTab({
 
       {/* Comments section */}
       <div data-tour="issue-comments" className="px-(--space-page-x) py-(--space-page-y)">
-        <CommentsSection taskId={task.id} project={project} />
+        <CommentsSection key={`${project}:${task.id}`} taskId={task.id} project={project} />
       </div>
     </div>
   );
