@@ -1,4 +1,6 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
+import { matchChecklist } from '../../lib/openspec/checklist'
+import { ChecklistComparison } from './ChecklistComparison'
 import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { buildOpenSpecDocReferences } from '../workspace/openSpecDocReferences'
@@ -39,31 +41,6 @@ interface OpenSpecPanelProps {
   scopeChangeChild?: { id: string; title: string } | null
   paneId?: string
   taskId?: string
-}
-
-// ---------------------------------------------------------------------------
-// Drift detection helpers
-// ---------------------------------------------------------------------------
-/** The other way round, a tick on an open issue, is what PlanDifferences shows. */
-function isClosedButUnticked(
-  tasksContent: string,
-  taskTitle: string,
-  taskStatus: string,
-): boolean {
-  const titleLower = taskTitle.trim().toLowerCase()
-  // Parse checkbox lines: - [ ] text  or  - [x] text
-  const checkboxRe = /^\s*-\s+\[([ xX])\]\s+(.+)$/
-  for (const line of tasksContent.split('\n')) {
-    const m = checkboxRe.exec(line)
-    if (!m) continue
-    const checked = m[1].toLowerCase() === 'x'
-    const text = m[2].trim().toLowerCase()
-    // Fuzzy match: either substring of the other
-    if (titleLower.includes(text) || text.includes(titleLower)) {
-      return taskStatus === 'closed' && !checked
-    }
-  }
-  return false
 }
 
 // ---------------------------------------------------------------------------
@@ -356,7 +333,7 @@ function DriftWarning() {
   return (
     <div className="flex items-start gap-2 text-xs rounded px-2 py-1.5 bg-(--color-warning-subtle) border border-(--color-warning)/40 text-(--color-warning-fg)">
       <Icon name="AlertTriangle" size="sm" className="flex-shrink-0" />
-      <span>Drift detected: Issue is closed but the checkbox of its task is still unchecked.</span>
+      <span>The issue is closed, but the task is still unchecked.</span>
     </div>
   )
 }
@@ -364,7 +341,7 @@ function DriftWarning() {
 // ---------------------------------------------------------------------------
 // Main panel body
 // ---------------------------------------------------------------------------
-function LinkedDocuments({ project, change }: { project: string; change: string }) {
+function LinkedDocuments({ projectRoot: project, changeName: change, taskTitle, taskStatus, taskLabels, taskId }: OpenSpecPanelProps) {
   const { openDoc } = useOpenTask()
   const { data, error, refetch } = useChangeSummaries(project)
   if (error) return (
@@ -377,10 +354,15 @@ function LinkedDocuments({ project, change }: { project: string; change: string 
 
   return plans.map(({ info, tasks }) => {
     const files = buildOpenSpecDocReferences(info, '').filter(doc => doc.present)
+    const checklists = files.map(doc => doc.artifact).filter(path => path === 'tasks.md' || (path.startsWith('tasks/') && path.endsWith('.md')))
     return (
       <div key={info.name} className="space-y-3">
         {info.is_archived && <p className="wrap-anywhere">Archived · {info.name}</p>}
         {tasks.state === 'counted' && <ProgressBar done={tasks.done} total={tasks.total} />}
+        {checklists.length > 0 && (
+          <ChecklistComparison key={JSON.stringify([project, taskId, checklists])} project={project} change={info.name}
+            files={checklists} title={taskTitle} labels={taskLabels ?? []} status={taskStatus} />
+        )}
         {files.length ? (
           <OpenSpecDocReferenceNav references={files} onOpen={file => openDoc(info.name, file)} />
         ) : <p>No documents available.</p>}
@@ -394,7 +376,7 @@ function OpenSpecPanelBody(props: OpenSpecPanelProps) {
   return (
     <div className="@container space-y-3 pt-2 text-sm">
       <PausedBanner taskId={props.taskId} labels={props.taskLabels ?? []} notes={props.taskNotes} scopeChangeChild={props.scopeChangeChild} />
-      {props.changeName !== 'paused' && <LinkedDocuments project={props.projectRoot} change={props.changeName} />}
+      {props.changeName !== 'paused' && <LinkedDocuments {...props} />}
     </div>
   )
 }
@@ -429,12 +411,15 @@ function DesktopPlan({
 
   // The tasks, to see whether the one of this issue is ticked
   const taskFiles = changeInfo?.task_files.length ? changeInfo.task_files : ['tasks.md']
-  const { data: tasksContent } = useQuery<string>({
+  const { data: tasksContent } = useQuery({
     queryKey: ['openspec-artifact', projectRoot, changeName, 'tasks', ...taskFiles],
-    queryFn: async () => (await Promise.all(taskFiles.map(file => readChangeArtifact(projectRoot, changeName, file)))).join('\n'),
+    queryFn: () => Promise.all(taskFiles.map(file => readChangeArtifact(projectRoot, changeName, file))),
     retry: false,
     staleTime: 60_000,
   })
+
+  const match = useMemo(() => taskStatus === 'closed' && tasksContent
+    ? matchChecklist(tasksContent, taskTitle, taskLabels) : null, [tasksContent, taskTitle, taskLabels, taskStatus])
 
   return (
     <div className="flex flex-col gap-3 text-sm">
@@ -450,7 +435,7 @@ function DesktopPlan({
 
       {/* Drift warning */}
       <PausedBanner taskId={taskId} labels={taskLabels} notes={taskNotes} scopeChangeChild={scopeChangeChild} />
-      {tasksContent != null && isClosedButUnticked(tasksContent, taskTitle, taskStatus) && <DriftWarning />}
+      {match?.kind === 'found' && !match.checked && <DriftWarning />}
       {taskId && changeInfo?.has_tasks && !archived && <PlanDifferences project={projectRoot} change={changeName} issueId={taskId} />}
 
       {/* Progress */}

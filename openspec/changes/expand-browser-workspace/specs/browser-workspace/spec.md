@@ -510,3 +510,15 @@ The shared Live mode control SHALL provide targets at least 44 CSS pixels wide a
 #### Scenario: Choose a slower interval on a phone
 - **WHEN** a user opens More, selects 30 seconds and enables Live mode
 - **THEN** the control shows the selected interval, the user can turn it off by touch and the menu fits in portrait
+
+### Requirement: Compare an issue with its linked checklist
+Desktop and Web View SHALL identify checklist entries by an explicit dotted task label first, then a leading dotted task number in the issue title, otherwise by the whole normalized title. They SHALL avoid reporting a mismatch for missing or ambiguous entries and ignore fenced examples.
+
+#### Scenario: Check an active or archived task on a phone
+- **WHEN** a reader or editor requests a comparison in the issue’s OpenSpec section
+- **THEN** Web View reads only the selected advertised task document of the chosen plan and reports the matching line, text, checkbox state and issue status
+- **AND** opening the section alone reads no document, and comparing makes no edits or desktop command calls
+
+#### Scenario: No reliable match
+- **WHEN** the number or title is missing, duplicated or conflicting, or the document cannot be read
+- **THEN** Web View explains the uncertainty or offers a retry and makes no claim that the issue disagrees with the checklist

@@ -66,3 +66,4 @@
 - [x] 2.60 Share the independent view rule for plan documents and verify project switches without issue or document downloads.
 - [x] 2.61 Coordinate Live mode resume checks, preserve permission and edit checks, and verify portrait request counts.
 - [x] 2.62 Size Live mode touch controls for portrait and verify interval selection and toggling.
+- [x] 2.63 Compare a linked issue with one selected checklist in Web View using conservative desktop matching, and test both grants, split files and archives.

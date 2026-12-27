@@ -159,7 +159,7 @@ test.describe('OpenSpec review workspace', () => {
     const panel = page.locator('details').filter({ has: page.getByText('add-berth-reservations', { exact: true }) })
     await panel.locator('summary').first().click()
     await expect(panel.getByRole('button', { name: 'tasks.md, line 8' })).toBeVisible()
-    await expect(panel.getByText('Drift detected')).toHaveCount(0)
+    await expect(panel.getByText(/issue is closed, but the task is still unchecked/)).toHaveCount(0)
   })
 
   for (const theme of THEMES) {

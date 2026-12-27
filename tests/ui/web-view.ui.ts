@@ -1267,7 +1267,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         case 'read_change_artifact': {
           const { projectPath, change, artifact } = route.request().postDataJSON()
           reads.push([projectPath, change, artifact].join('/'))
-          return ok('# Booking tasks')
+          return ok('# Booking tasks\n\n- [x] 1.1 Hold a berth during booking')
         }
         default:
           if (/openspec|change_progress|list_changes/.test(command)) unsupported.push(command)
@@ -1284,21 +1284,68 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await expect(section.getByRole('button', { name: 'design.md' })).toBeVisible()
     await expect(section.getByText(/Archived/)).toHaveCount(0)
     expect(reads).toEqual(['summaries'])
+    const check = section.getByRole('button', { name: 'Check task status' })
+    expect(await check.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+    await check.tap()
+    await expect(section.getByText('tasks.md, line 3')).toBeVisible()
+    await expect(section.getByText(/plan marks this task complete/)).toBeVisible()
+    expect(await section.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    expect(reads).toEqual(['summaries', PROJECT + '/reserve-a-berth/tasks.md'])
+    reads.length = 0
     active = false
     await page.reload()
     await expect(section).toBeVisible()
     if (!await section.evaluate(el => el.hasAttribute('open'))) await section.locator('summary').tap()
     await expect(section.getByText(/Archived/)).toHaveCount(2)
     await expect(section.getByRole('button', { name: 'design.md' })).toHaveCount(0)
+    await check.first().tap()
+    await expect(section.getByText('tasks.md, line 3')).toBeVisible()
     const tasks = section.getByRole('button', { name: 'tasks.md' }).last()
     expect(await tasks.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
     await tasks.tap()
     await expect(page.getByRole('heading', { name: 'Booking tasks' })).toBeVisible()
-    expect(reads).toEqual(['summaries', 'summaries', PROJECT + '/2025-09-10-reserve-a-berth/tasks.md'])
+    expect(reads).toEqual(['summaries', PROJECT + '/2025-03-10-reserve-a-berth/tasks.md', PROJECT + '/2025-09-10-reserve-a-berth/tasks.md'])
     await page.goBack()
     await expect(section).toBeVisible()
     await expect(page.getByRole('button', { name: 'Back to the list' })).toBeVisible()
     expect(unsupported).toEqual([])
+  })
+
+  test('Check one split checklist at a time as an editor without changing the issue', async ({ page }) => {
+    const writes = await mockTouchIssues(page, true, ['openspec:reserve-a-berth', 'task:2.1'])
+    const files = ['tasks/first.md', 'tasks/booking.md']
+    const plan = planChanges[0]
+    const reads: string[] = []
+    const ok = (data: unknown) => ({ json: { status: 'ok', data } })
+    await page.route('**/api/invoke/detect_project_capabilities', route => route.fulfill(ok({ has_beads: true, has_openspec: true })))
+    await page.route('**/api/invoke/list_change_summaries', route => route.fulfill(ok({
+      changes: [{ ...plan, info: { ...plan.info, task_files: files } }], beads_error: null,
+    })))
+    await page.route('**/api/invoke/read_change_artifact', route => {
+      const { artifact } = route.request().postDataJSON()
+      reads.push(artifact)
+      if (reads.length === 1) return route.fulfill({ json: { status: 'error', error: 'Unavailable' } })
+      if (reads.length === 2) return route.fulfill(ok('- [x] 2.1 Reserve a berth\n- [ ] 2.1 Check the tide'))
+      return route.fulfill(ok('- [ ] 1.1 Hold a berth during booking'))
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.locator('[data-issue-row="H-1"]').tap()
+    const section = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: 'reserve-a-berth' }) })
+    await section.locator('summary').tap()
+    const select = section.getByRole('combobox', { name: 'Task file' })
+    await select.selectOption(files[1])
+    expect(reads).toEqual([])
+    const check = section.getByRole('button', { name: 'Check task status' })
+    await check.tap()
+    await expect(section.getByRole('alert')).toContainText(files[1])
+    await section.getByRole('button', { name: 'Retry' }).tap()
+    await expect(section.getByText(/More than one task/)).toBeVisible()
+    await select.selectOption(files[0])
+    await expect(section.getByText(/More than one task/)).toHaveCount(0)
+    await check.tap()
+    await expect(section.getByText(/No matching task/)).toBeVisible()
+    expect(reads).toEqual([files[1], files[1], files[0]])
+    expect(writes).toEqual([])
   })
 
   test('Progress pages plans and clears the previous project while switching', async ({ page }) => {

@@ -1,6 +1,7 @@
 import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useQuery } from '@tanstack/react-query'
-import { listChanges, readChangeArtifact } from '../../ipc'
+import { listChanges } from '../../ipc'
+import { usePlanDocument } from '../../hooks/usePlanDocument'
 import { PlanCoverage } from '../openspec/SpecCoveragePanel'
 import { PlanIssueButton } from '../openspec/PlanIssueButton'
 import { PlanIssues } from '../openspec/PlanIssues'
@@ -76,12 +77,7 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
   onOpen: (next: string) => void
   browser?: boolean
 }) {
-  const { data: content, isLoading, isError, refetch } = useQuery({
-    queryKey: ['openspec-doc', projectPath, change, artifact],
-    queryFn: () => readChangeArtifact(projectPath ?? '', change, artifact),
-    enabled: !!projectPath,
-    retry: false,
-  })
+  const { data: content, isLoading, isError, refetch } = usePlanDocument(projectPath, change, artifact)
   const hasBeads = useHasBeads()
   const references = buildOpenSpecDocReferences(info, artifact)
   return (
