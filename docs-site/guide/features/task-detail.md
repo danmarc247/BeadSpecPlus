@@ -81,6 +81,8 @@ Shows what has to be done before this issue and what waits for it, as a [graph o
 
 In the 0.7 preview, **Activity** opens on the latest 20 entries. Use **Older**, **Newer** or **Latest** to move through history. Choose **Compare** on two Beads entries to see them in chronological order, even across pages.
 
+Search for a name, comment, field or value. Choose **Comments** or **Edits** to narrow the results. Changing the search or filter clears both selections. You can also open this timeline from [Recent issues](./web-companion.md#preview-issue-history).
+
 The timeline includes these events.
 - Status changes
 - Field edits

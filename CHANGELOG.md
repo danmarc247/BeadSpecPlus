@@ -6,6 +6,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 
 ### Added
 - The Linux installer checks that a replacement server starts without shell library overrides before it restarts a managed service.
+- Choose **History** beside a recent issue on desktop or in Web View. Search by author, text or field value, filter comments and edits, and compare two entries across pages. Closing the preview keeps your filters and page.
 - Open **Activity** in Web View or choose **Recent issues** in desktop Activity. Search and filter the 1,000 most recently updated issues, 20 per page. The browser requests six fields per issue from a registered project. Workflow events stay on desktop.
 - Browse 14 plans at a time in **Progress** on desktop and in Web View. Printing includes all pages. Web View keeps Progress open when you switch projects and clears the old figures while loading the next overview.
 - Search saved runs by plan or driver in **Costs** on desktop and in Web View. Open an active plan from a result. Costs stays open when you switch projects. The browser skips the full issue list and keeps previous totals visible if a refresh fails.

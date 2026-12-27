@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, expect, it } from 'vitest'
-import { cleanupApps, mockCommands, renderApp, settle } from '../../test/renderApp'
+import { button, click, type, cleanupApps, mockCommands, renderApp, settle } from '../../test/renderApp'
 import { ActivityTimeline } from './ActivityTimeline'
 
 afterEach(cleanupApps)
@@ -45,4 +45,39 @@ it('preserves server ordering across rounded timestamps when Dolt revisions are 
   expect(text).toContain('Dolt')
   expect(text).toContain('changed status')
   expect(text.indexOf('changed status')).toBeLessThan(text.indexOf('Looks good'))
+})
+
+it('searches stored and displayed statuses and compares both sides of unrelated edits locally', async () => {
+  let reads = 0
+  mockCommands({
+    get_project_backend_status: () => status(false),
+    get_task_history: () => {
+      reads++
+      return [
+        { ...COMMENT, id: 'a', actor: 'Rae', entry_type: 'field_change', field: 'assignee', old_value: 'Tim', new_value: 'Sam', body: null },
+        { ...COMMENT, id: 'b', actor: 'Lee', entry_type: 'field_change', field: 'status', old_value: 'blocked', new_value: 'in_progress', body: null },
+        COMMENT,
+      ]
+    },
+  })
+  const { host } = await renderApp(<ActivityTimeline taskId="demo-1" project="/repo" />)
+  await settle()
+  const search = host.querySelector<HTMLInputElement>('input[type=search]')!
+  for (const term of ['IN PROGRESS', 'in_progress', 'Lee', 'status', 'Blocked']) {
+    await type(search, term)
+    expect(host.textContent).toContain('In Progress')
+    expect(host.textContent).not.toContain('Looks good')
+  }
+  await type(search, '')
+  await click(button('Edits'))
+  const buttons = Array.from(host.querySelectorAll('button')).filter(b => b.textContent === 'Compare')
+  expect(buttons).toHaveLength(2)
+  await click(buttons[1])
+  await click(buttons[0])
+  const panel = host.querySelector('[aria-label="Close comparison"]')!.parentElement!.parentElement!
+  expect(panel.textContent).toMatch(/Rae.*Tim.*Sam.*Lee.*Blocked.*In Progress/)
+  await click(button('Comments'))
+  expect(host.textContent).toContain('Looks good')
+  expect(host.textContent).not.toContain('Changes between selected entries')
+  expect(reads).toBe(1)
 })

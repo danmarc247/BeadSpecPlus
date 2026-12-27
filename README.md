@@ -34,7 +34,7 @@
 Open a repository that uses [Beads](https://github.com/gastownhall/beads), or try the **Harbor** sample project. You only need the `bd` command for issue tracking. Add other tools as you need them.
 
 - **Ready** lists issues you can start. Open an issue to see its dependencies, history and comments.
-- [**Activity**](docs-site/guide/features/web-companion.md#find-recent-issues) shows which issues changed most recently. Filter by status, type or date, then open an issue to see its history.
+- [**Activity**](docs-site/guide/features/web-companion.md#find-recent-issues) shows which issues changed most recently. Choose [**History**](docs-site/guide/features/web-companion.md#preview-issue-history) next to an issue to search comments or compare edits without losing your place.
 - **Needs you** collects questions and approval requests from coding agents.
 - **OpenSpec** shows proposed changes beside the current requirements. Import a plan’s tasks into Beads to track them.
 - **Gas City** coordinates agents across repositories. A *rig* represents a project. A *session* is one agent working on it.

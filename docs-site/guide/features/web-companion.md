@@ -39,7 +39,7 @@ The development build adds the features below. An editor link includes reader ac
 | Task | Reader | Editor in a granted project | Desktop |
 | --- | --- | --- | --- |
 | Find an issue | Search by title or ID in the command palette | Same as reader | Same search |
-| Check [recent issues](#find-recent-issues) | Search and filter the latest updates | Same as reader | Also read workflow events |
+| Check [recent issues](#find-recent-issues) | Search recent issues and compare history | Same as reader | Also read workflow events |
 | Trace dependencies | Follow linked issues and expand the dependency graph or list | Same as reader | Also change dependency links |
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
@@ -63,13 +63,25 @@ When multiple tabs open a large project, the server [limits how many issue lists
 
 ### Find recent issues
 
-In the 0.7 preview, turn on advanced views and open **Activity** in a Beads project. On a phone, look under **More**. Readers and editors see **Recent issues**. The project list shows one row per issue, newest update first. To see the individual changes, open the issue and choose its **Activity** tab.
+In the 0.7 preview, turn on advanced views and open **Activity** in a Beads project. On a phone, look under **More**. Readers and editors see **Recent issues**. The project list shows one row per issue, newest update first. Choose **History** to see what changed, or the issue title for full details.
 
 Search by issue ID or title, or filter by **Status**, **Type** and **Updated**. **Previous** and **Next** show 20 matches at a time. Search covers the entire set of up to 1,000 issues. Use **All** to find older work. Switch projects to compare folders. Each project remembers its own filters.
 
 Choose **Refresh issues** to check again. If a refresh fails, the previous results stay visible with a warning and **Retry**. Opening an issue can load the full issue list and details. The [desktop event feed](./views.md#activity) also shows workflow events from other tools.
 
 <img src="../../public/screenshots/mobile-recent-issues.webp" alt="Recent issues in Harbor with update times, statuses and priorities" width="390" />
+
+### Preview issue history
+
+Choose **History** next to a recent issue. Web View loads the available history for that issue alone. Choose **Done** or press **Escape** to return to the same page with your filters intact.
+
+- Search for a person, a phrase in a comment, a field name or a previous or new value. Capitalization doesn’t matter.
+- Choose **Comments** to read the discussion or **Edits** to follow changes. **All** shows both.
+- Tap **Compare** beside two entries. Use **Older** or **Newer** to find the second entry on another page. The earlier entry appears first. Each edit shows who changed the field and its old and new values. Changing the search or filter clears the selection.
+
+| Search one issue | Compare two edits |
+| --- | --- |
+| ![History for the launch schedule with search and filters](../../public/screenshots/mobile-issue-history.webp) | ![An assignee change followed by a status change](../../public/screenshots/mobile-history-compare.webp) |
 
 ### Compare progress
 
@@ -279,7 +291,7 @@ Reader links hide the comment box and any saved draft. Drafts remain in local st
 |---|---|
 | ![Search 43 comments by author or text and jump to the comment box](../../public/screenshots/mobile-comments.webp) | ![Compare events on the latest page of Activity](../../public/screenshots/mobile-activity.webp) |
 
-In **Activity**, tap **Compare** on two entries, even on different pages. The earlier entry appears first. Both tabs use the same issue history. The browser downloads the full history and displays up to 20 entries at a time. Searching and changing pages need no further request.
+The **Activity** tab has the same search, filters and comparison controls as the [history preview](#preview-issue-history). Both tabs use the same issue history. The browser downloads the full history and displays up to 20 entries at a time. Searching and changing pages need no further request.
 
 ### Manage labels on a phone
 

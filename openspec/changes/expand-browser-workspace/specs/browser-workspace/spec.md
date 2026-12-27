@@ -414,3 +414,14 @@ Activity SHALL offer Recent issues on desktop and in Web View for Beads projects
 #### Scenario: Compare folders
 - **WHEN** the user switches projects from Activity
 - **THEN** only the selected project's rows are shown and a project without Beads does not offer Activity
+
+### Requirement: Inspect issue history without leaving Recent issues
+Both clients SHALL open a single issue history from Recent issues without requesting issue details or another issue list. The preview and issue Activity tab SHALL share search, filtering, local paging and comparison. Closing the preview SHALL retain the list page and filters.
+
+#### Scenario: Review an issue on a phone
+- **WHEN** a reader chooses History for a recent issue
+- **THEN** they can search Beads history by actor, comment, field or value and filter comments or edits without further requests
+
+#### Scenario: Compare two different edits
+- **WHEN** a user compares two edits, including across pages
+- **THEN** each entry shows its own actor, field and before and after values, with the older entry first

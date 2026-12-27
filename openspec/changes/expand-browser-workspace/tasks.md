@@ -56,3 +56,4 @@
 - [x] 2.50 Keep Costs across browser project switches without carrying search or loading issues.
 - [x] 2.51 Share bounded Progress lists, portrait rows and full print output. Keep Progress on browser switches without stale project data or an issue list request.
 - [x] 2.52 Share Recent issues in Activity with bounded project reads, local filters, issue navigation, refresh and portrait support. Keep raw workflow events desktop-only.
+- [x] 2.53 Preview issue history directly from Recent issues. Share local search, comment/edit filters and accurate two-entry comparisons, preserving list context.

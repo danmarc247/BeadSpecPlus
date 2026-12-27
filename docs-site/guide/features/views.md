@@ -35,7 +35,7 @@ Turn on advanced views and open **Activity**. Desktop starts with **Workflow eve
 
 ![Desktop Activity with workflow events and the Recent issues button](../../public/screenshots/activity-feed.webp)
 
-In a Beads project, choose **Recent issues** to see one row per issue, ordered by the last update. Search by title or ID and filter by status, type or date. Choose **Workflow events** to return to the feed. [Web View](./web-companion.md#find-recent-issues) opens the issue list directly.
+In a Beads project, choose **Recent issues** to see one row per issue, ordered by the last update. Search by title or ID and filter by status, type or date. Choose [**History**](./web-companion.md#preview-issue-history) beside a row to compare edits without leaving the list. Choose **Workflow events** to return to the feed. [Web View](./web-companion.md#find-recent-issues) opens the issue list directly.
 
 ![Desktop Recent issues with search, filters and page controls](../../public/screenshots/recent-issues.webp)
 

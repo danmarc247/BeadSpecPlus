@@ -534,18 +534,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge recent issues"
-                @click="openLightbox('/screenshots/mobile-recent-issues.webp', 'Recent issues with status, priority and update time')"
+                aria-label="Enlarge history comparison"
+                @click="openLightbox('/screenshots/mobile-history-compare.webp', 'Two edits to the launch schedule showing the assignee and status changes')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-recent-issues.webp')"
-                  alt="Recent issues with status, priority and update time"
+                  :src="withBase('/screenshots/mobile-history-compare.webp')"
+                  alt="Two edits to the launch schedule showing the assignee and status changes"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Find recent issues</strong>
-                <span>Filter recent updates and open an issue to read its history.</span>
+                <strong>Compare issue edits</strong>
+                <span>Open History beside a recent issue to see who changed what and when.</span>
               </figcaption>
             </figure>
 

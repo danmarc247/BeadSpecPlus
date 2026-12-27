@@ -1865,6 +1865,24 @@ test('Activity pages recent issues locally and follows the selected project', { 
   }))
   const island = { ...harbor[0], id: 'I-12', title: 'Update the ferry timetable' }
   const reads: string[] = []
+  const historyReads: unknown[] = []
+  const launch = harbor[20]
+  const history = Array.from({ length: 43 }, (_, i) => {
+    const time = new Date(Date.parse(launch.updated_at) - (42 - i) * 3_600_000).toISOString()
+    const entry = { id: 'event-' + i, timestamp: time, actor: ['Alex Rivera', 'Mei Tan', 'Finn Byrne'][i % 3] }
+    if (i === 3 || i === 23) {
+      return i === 3
+        ? { ...entry, entry_type: 'field_change', field: 'assignee', old_value: 'Sam Reed', new_value: 'Jess Kim', body: null }
+        : { ...entry, entry_type: 'field_change', field: 'status', old_value: 'blocked', new_value: 'in_progress', body: null }
+    }
+    if (i % 2) {
+      return { ...entry, entry_type: 'field_change', field: 'priority', old_value: i % 4 === 1 ? '2' : '1', new_value: i % 4 === 1 ? '1' : '2', body: null }
+    }
+    const note = i === 0 ? 'Check the slipway before posting the schedule.'
+      : i === 24 ? 'The first launch can leave at 07:30. The east ramp is clear.'
+        : 'Confirmed the launch window for pier ' + (i / 2 + 1) + '.'
+    return { ...entry, entry_type: 'comment', field: 'comment', old_value: null, new_value: null, body: note }
+  })
   const other: string[] = []
   let offline = false
   await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
@@ -1885,6 +1903,9 @@ test('Activity pages recent issues locally and follows the selected project', { 
         reads.push(args.projectPath)
         if (offline) return route.fulfill({ json: { status: 'error', error: 'Offline' } })
         return ok(project === projects[0] ? harbor : [island])
+      case 'get_task_history':
+        historyReads.push(args)
+        return ok(history)
       case 'list_tasks':
       case 'get_task': {
         other.push(command)
@@ -1914,6 +1935,42 @@ test('Activity pages recent issues locally and follows the selected project', { 
   await recent.getByRole('button', { name: 'Next', exact: true }).click()
   await expect(rows).toHaveCount(3)
   await expect(rows.last()).toContainText(harbor[22].title)
+  expect(historyReads).toEqual([])
+  const name = 'History for ' + launch.id
+  await rows.first().getByRole('button', { name, exact: true }).click()
+  const preview = page.getByRole('dialog', { name, exact: true })
+  const compare = preview.getByRole('button', { name: 'Compare', exact: true })
+  await expect(compare).toHaveCount(20)
+  await expect(preview.getByText('The first launch can leave at 07:30. The east ramp is clear.')).toBeVisible()
+  const historySearch = preview.getByRole('searchbox', { name: 'Search history' })
+  await historySearch.fill('SLIPWAY')
+  await expect(compare).toHaveCount(1)
+  await expect(preview.getByText('Check the slipway before posting the schedule.')).toBeVisible()
+  await preview.getByRole('button', { name: 'Edits', exact: true }).click()
+  await expect(compare).toHaveCount(0)
+  await preview.getByRole('button', { name: 'Comments', exact: true }).click()
+  await expect(compare).toHaveCount(1)
+  await historySearch.fill('Jess Kim')
+  await expect(compare).toHaveCount(0)
+  await preview.getByRole('button', { name: 'Edits', exact: true }).click()
+  await expect(compare).toHaveCount(1)
+  await historySearch.fill('')
+  await preview.getByRole('button', { name: 'All', exact: true }).click()
+  await expect(compare).toHaveCount(20)
+  await compare.first().click()
+  await preview.getByRole('button', { name: 'Older' }).click()
+  await expect(preview).toContainText('Sam Reed')
+  await compare.first().click()
+  await expect(preview).toContainText('Blocked')
+  await expect(preview).toContainText('In Progress')
+  await expect(preview).toContainText('Jess Kim')
+  expect(await preview.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await preview.getByRole('button', { name: 'Done' }).click()
+  await expect(preview).toHaveCount(0)
+  await expect(rows).toHaveCount(3)
+  await expect(rows.first()).toContainText(launch.title)
+  expect(historyReads).toEqual([{ projectPath: PROJECT, issueId: launch.id }])
+  expect(other).toEqual([])
   await recent.getByRole('button', { name: 'Previous', exact: true }).click()
   const search = page.getByRole('textbox', { name: 'Search issues' })
   await search.fill('LIGHTHOUSE')
@@ -1934,6 +1991,7 @@ test('Activity pages recent issues locally and follows the selected project', { 
   await expect(rows.first()).toContainText(island.title)
   await expect(recent.getByText(harbor[0].title)).toHaveCount(0)
   expect(reads).toEqual([PROJECT, PROJECT, PROJECT, projects[1].project_path])
+  expect(historyReads).toHaveLength(1)
   expect(other).toEqual([])
   await recent.getByRole('button', { name: 'Open ' + island.id + ' ' + island.title }).click()
   await expect(page.getByText('Check the first sailing.')).toBeVisible()

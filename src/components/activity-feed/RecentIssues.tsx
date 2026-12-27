@@ -8,6 +8,8 @@ import { isWebCompanionBrowser, webSession } from '../../lib/ipcTransport'
 import { statusLabel } from '../../lib/status'
 import { NoMatches } from '../filters/NoMatches'
 import { ViewFilterBar } from '../filters/ViewFilterBar'
+import { ActivityTimeline } from '../task-detail/ActivityTimeline'
+import { Dialog } from '../ui/Dialog'
 import { Button } from '../ui/Button'
 import { StatusDot } from '../ui/StatusDot'
 import { RECENT_LIMIT, recentFilters, recentIssues, type RecentIssue } from './recentIssueRows'
@@ -16,6 +18,7 @@ const PAGE_SIZE = 20
 const EMPTY: RecentIssue[] = []
 
 export function RecentIssues({ project, onEvents }: { project: string | null; onEvents?: () => void }) {
+  const [preview, setPreview] = useState<RecentIssue | null>(null)
   const browser = isWebCompanionBrowser()
   const desktop = useTasks(!browser)
   const web = useQuery({
@@ -51,19 +54,37 @@ export function RecentIssues({ project, onEvents }: { project: string | null; on
             <>
               <ViewFilterBar view={view} className="px-4" />
               <p className="px-4 pt-3 text-xs text-(--color-fg-muted)">
-                {rows.length === RECENT_LIMIT ? 'The 1,000 most recently updated issues.' : 'Latest update per issue, newest first.'} Open an issue for its history.
+                {rows.length === RECENT_LIMIT ? 'The 1,000 most recently updated issues.' : 'Latest update per issue, newest first.'} Choose History to review changes here.
               </p>
               {view.rows.length
-                ? <IssuePage key={JSON.stringify(view.state)} rows={view.rows} open={openTask} />
+                ? <IssuePage key={JSON.stringify(view.state)} rows={view.rows} open={openTask} preview={setPreview} />
                 : <NoMatches view={view} />}
             </>
           ) : !error && <p className="p-4">No issues with a recorded update yet.</p>}
       </div>
+      <Dialog.Root open={!!preview} onOpenChange={visible => { if (!visible) setPreview(null) }}>
+        {project && preview && (
+          <Dialog.Content size="wide" className="max-sm:w-[calc(100vw-1rem)]">
+            <div className="flex items-center justify-between gap-2 border-b border-(--color-border) px-3 py-1">
+              <Dialog.Header className="min-w-0 shrink border-0 p-0 text-base wrap-anywhere">History for {preview.id}</Dialog.Header>
+              <Dialog.Close asChild><Button size="sm" className="min-h-11">Done</Button></Dialog.Close>
+            </div>
+            <div className="min-h-0 overflow-y-auto overscroll-contain p-3">
+              <Dialog.Description className="mb-3 text-sm font-medium wrap-anywhere">{preview.title}</Dialog.Description>
+              <ActivityTimeline key={preview.id} project={project} taskId={preview.id} />
+            </div>
+          </Dialog.Content>
+        )}
+      </Dialog.Root>
     </section>
   )
 }
 
-function IssuePage({ rows, open }: { rows: RecentIssue[]; open: (id: string) => void }) {
+function IssuePage({ rows, open, preview }: {
+  rows: RecentIssue[]
+  open: (id: string) => void
+  preview: (row: RecentIssue) => void
+}) {
   const [offset, setOffset] = useState(0)
   const last = Math.floor((rows.length - 1) / PAGE_SIZE) * PAGE_SIZE
   const start = Math.min(offset, last)
@@ -81,9 +102,9 @@ function IssuePage({ rows, open }: { rows: RecentIssue[]; open: (id: string) => 
       )}
       <ul className="divide-y divide-(--color-border)">
         {page.map(row => (
-          <li key={row.id}>
+          <li key={row.id} className="flex items-center gap-2">
             <Button variant="ghost" aria-label={`Open ${row.id} ${row.title}`} onClick={() => open(row.id)}
-              className="h-auto w-full flex-col items-stretch gap-1 px-0 py-3 text-left whitespace-normal">
+              className="h-auto min-w-0 flex-1 flex-col items-stretch gap-1 px-0 py-3 text-left whitespace-normal">
               <span className="flex flex-wrap items-center justify-between gap-1 text-xs font-normal text-(--color-fg-muted)">
                 <span className="font-mono wrap-anywhere">{row.id}</span>
                 <time dateTime={row.updated_at} title={formatAbsolute(row.updated_at, { includeTime: true })}>{formatDayOrTime(row.updated_at)}</time>
@@ -96,6 +117,7 @@ function IssuePage({ rows, open }: { rows: RecentIssue[]; open: (id: string) => 
                 <span className="wrap-anywhere">· {row.task_type}</span>
               </span>
             </Button>
+            <Button size="sm" className="min-h-11" aria-label={`History for ${row.id}`} onClick={() => preview(row)}>History</Button>
           </li>
         ))}
       </ul>

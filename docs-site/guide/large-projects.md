@@ -4,7 +4,7 @@ BeadSpec+ handles repositories with thousands of Beads issues and hundreds of Op
 
 ## Recent issues
 
-When you open [Activity](./features/web-companion.md#find-recent-issues) in Web View, the host scans the registered project’s issue snapshot and keeps the 1,000 most recently updated issues. It skips deleted records, system records and entries without a usable update time. The browser receives only the ID, title, status, type, priority and update time. Search, filters and paging work locally. Opening an issue can request the complete list.
+When you open [Activity](./features/web-companion.md#find-recent-issues) in Web View, the host scans the registered project’s issue snapshot and keeps the 1,000 most recently updated issues. It skips deleted records, system records and entries without a usable update time. The browser receives only the ID, title, status, type, priority and update time. Search, filters and paging work locally. Choose [**History**](./features/web-companion.md#preview-issue-history) to fetch one issue’s entire available history. The browser searches all entries and displays 20 at a time. Choosing the issue title can request the complete issue list.
 
 Desktop uses its existing issue cache for **Recent issues**. The separate workflow feed stays on desktop.
 
