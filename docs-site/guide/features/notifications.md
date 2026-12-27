@@ -1,6 +1,6 @@
 # Notifications
 
-While **Live** is on, BeadSpec+ tells you when other people or agents finish work. A short message appears in the corner of the window, and the bell in the top bar keeps a list.
+While [**Live** refresh](../large-projects.md#live-mode-and-refresh-intervals) is on, BeadSpec+ tells you when other people or agents finish work. A short message appears in the corner of the window, and the bell in the top bar keeps a list.
 
 Messages appear only inside the app. BeadSpec+ does not send system notifications.
 

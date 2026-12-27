@@ -116,7 +116,7 @@ Opening a detail panel in Web View reuses the visible issue list even after its 
 Three safeguards prevent runaway background load:
 
 - The app reuses a current issue list when it can verify the revision.
-- Live Mode pauses automatically while the application window is hidden and refreshes once when the window becomes visible again.
+- Live Mode pauses while the window is hidden. In the 0.7 preview, Web View combines visibility and focus into one check when you return. [Choose the interval on a phone](./features/web-companion.md#choose-a-refresh-interval) under **More → Live**.
 - A scheduled tick is skipped if a refresh for the active project is already in flight, preventing overlapping requests on embedded databases, slow disks, or SSH links.
 
 For repositories with thousands of issues, embedded databases, or high-latency SSH connections:

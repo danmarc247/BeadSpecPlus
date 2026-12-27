@@ -51,6 +51,16 @@ A standalone server has no personal Beads actor. Read comments on the issue itse
 
 Use the desktop for tool installation, shell commands, agent controls, local agent logs and searches across earlier sessions. The browser hides views that require desktop access.
 
+### Choose a refresh interval
+
+In the 0.7 preview, the green **Live** indicator at the top means the browser is connected to the server. You can also have Web View check the current project on a timer.
+
+On a phone, open **More** and tap the arrow beside **Live**. In a wide window, use the same control in the toolbar. Choose **5**, **15** or **30 seconds**, then tap **Live** to turn periodic checks on. Tap it again to stop them. The browser remembers the setting.
+
+![Live refresh set to 30 seconds in the phone’s More menu](../../public/screenshots/mobile-live-refresh.webp)
+
+The timer pauses in hidden tabs. Returning to a tab checks the project once, even when the browser reports both visibility and focus. A matching revision keeps the issue list in memory. **Refresh** also checks your permissions. A new project update during a check can trigger a second request.
+
 ### Open a view without downloading all issues
 
 In the 0.7 preview, open **Needs you**, **Activity**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
