@@ -155,6 +155,16 @@ test('all tabs of an issue are in reach in a split pane', async ({ page, openDem
   for (const list of await lists.all()) expect((await box(list)).height).toBeLessThan(50)
 })
 
+test('the search field of the issue list stays usable beside the help', async ({ page, openDemo }) => {
+  await openDemo({ task: ISSUE.id })
+  const search = page.getByRole('textbox', { name: 'Search issues' })
+  const width = async () => (await search.boundingBox())!.width
+  expect(await width()).toBeGreaterThanOrEqual(56)
+  await page.keyboard.press('F1')
+  await expect(page.getByRole('complementary', { name: 'Help' })).toBeVisible()
+  await expect.poll(width).toBeGreaterThanOrEqual(56)
+})
+
 test('the bar for selected issues needs one line', async ({ page, openDemo }) => {
   await openDemo()
   await issueRow(page, ISSUE.title).click({ modifiers: ['ControlOrMeta'] })

@@ -69,7 +69,7 @@ function SearchInput({ mobile, value, onCommit }: { mobile: boolean; value: stri
   }, [deferred])
 
   return (
-    <div className="flex min-w-0 flex-1 items-center gap-(--space-inline) rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 py-1 max-sm:py-0 max-sm:pr-0 max-sm:gap-1 transition-colors focus-within:border-(--color-accent-text)">
+    <div className={`flex min-w-0 flex-1 ${mobile ? '' : 'basis-24'} items-center gap-(--space-inline) rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 py-1 max-sm:py-0 max-sm:pr-0 max-sm:gap-1 transition-colors focus-within:border-(--color-accent-text)`}>
       <Icon name="Search" size="sm" className="h-3 w-3 shrink-0 max-[360px]:hidden text-(--color-fg-subtle)" />
       <input
         ref={input}
@@ -183,7 +183,7 @@ export function FilterBar({ view, columnsMenu }: FilterBarProps) {
 
   return (
     <div className="flex-shrink-0 border-b border-(--color-border)">
-      <div className="flex items-center gap-(--space-inline) px-3 pt-2 pb-1">
+      <div className={`flex items-center gap-(--space-inline) px-3 pt-2 pb-1 ${mobile ? '' : 'flex-wrap'}`}>
         {enableGitCodeViews && workspaceContext !== null && view.scopeUsable && (
           <Tooltip
             label="Workspace scope"

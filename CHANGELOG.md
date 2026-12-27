@@ -65,6 +65,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - **Worktrees of a change:** when Git cannot check a worktree, BeadSpec+ says so and does not remove it. Until now it counted as clean. Git commands that hang are ended, and **bd** is the one chosen in Settings
 - In the **Web View**, the page is no longer higher than the window, so the navigation at the bottom of a phone is always in view
 - Activity lists events that happened within the same second in the right order.
+- The search field of the issue list moves to its own line when the list is narrow, for example beside the help. Before, it could shrink until it was unusable.
 
 ## [0.6.1] - 2026-12-26
 
