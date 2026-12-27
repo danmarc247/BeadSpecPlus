@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { HARBOR, click, closeApp, detailOf, doubleClick, find, press, renderApp, row, settle, text, type } from '../test/app'
+import { HARBOR, click, closeApp, detailOf, doubleClick, find, press, renderApp, row, settle, type } from '../test/app'
 import type { ChangeInfo } from '../bindings'
 
 afterEach(closeApp)
@@ -268,7 +268,7 @@ describe('opening an issue', () => {
       },
     })
     await click(row(REPORT))
-    if (!text().includes('Resolves: ')) await click(find('summary, button', /OpenSpec/, document.querySelector('[role=tabpanel]')!))
+    await click(find('summary', /OpenSpec/))
     await click(find('button', new RegExp(`^Resolves: ${IMPORTER}`)))
     expectOpen(app, IMPORTER)
     expect(document.querySelector('[aria-label="Path to this issue"]')).not.toBeNull()
