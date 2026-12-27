@@ -22,3 +22,15 @@ Web View SHALL share the desktop filter and ordering rules and serialize the sel
 - **WHEN** a response makes write progress at least once every 120 seconds
 - **THEN** the server allows the transfer to continue even if its total duration exceeds 120 seconds
 - **AND** a write stalled for 120 seconds releases the connection and any list permit
+
+### Requirement: Independent views load without the issue list
+Web View SHALL let users open Needs you, Gas City and main Specs without fetching all issues for header counts. Wide windows SHALL offer an explicit way to request counts. The choice SHALL NOT carry across projects.
+
+#### Scenario: Opening Specs directly
+- **WHEN** a desktop or browser user opens the Specs tab before Changes
+- **THEN** the hidden Changes browser does not load its rows
+- **AND** after visiting Changes its filters and position survive a visit to Specs
+
+#### Scenario: Opening an independent view
+- **WHEN** a browser opens Needs you, Gas City or Specs directly
+- **THEN** the header does not request the issue list until the user asks for counts or opens a view that uses the list

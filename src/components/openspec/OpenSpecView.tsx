@@ -47,6 +47,10 @@ function ProjectOpenSpec({ project }: { project: string }) {
   const { state, setState } = useAppState()
   const isViewOnly = useIsViewOnly(project)
   const { tab = 'changes', change, spec, section, requirement } = state.openspec ?? {}
+  // Keep the search and scroll position once visited, without loading a hidden list on direct links.
+  const showingChanges = tab === 'changes' && !change
+  const [visitedChanges, setVisitedChanges] = useState(showingChanges)
+  if (showingChanges && !visitedChanges) setVisitedChanges(true)
   const [dialog, setDialog] = useState<'new' | 'validate' | { tool: OpenSpecTool } | null>(null)
   const navigate = useCallback((openspec: OpenSpecState) => {
     setDialog(null)
@@ -85,7 +89,7 @@ function ProjectOpenSpec({ project }: { project: string }) {
           </Button>
         </div>
         <StoreBanner project={project} onManage={() => setDialog({ tool: 'external' })} />
-        <Tabs.Content forceMount value="changes" className={cn('min-h-0 flex-1', tab !== 'changes' && 'hidden')}><ChangesBrowser /></Tabs.Content>
+        <Tabs.Content forceMount value="changes" className={cn('min-h-0 flex-1', tab !== 'changes' && 'hidden')}>{visitedChanges && <ChangesBrowser />}</Tabs.Content>
         <Tabs.Content value="specs" className="min-h-0 flex-1"><SpecsBrowser project={project} selected={spec} onNavigate={navigate} /></Tabs.Content>
         <Tabs.Content value="cleanup" className="min-h-0 flex-1"><CleanUp project={project} onNavigate={navigate} /></Tabs.Content>
       </Tabs.Root>

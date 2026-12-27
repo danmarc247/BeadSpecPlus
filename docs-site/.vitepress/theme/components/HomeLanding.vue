@@ -111,7 +111,7 @@ const GALLERY = [
   {
     tag: 'WEB · 0.7 PREVIEW',
     title: 'Explore a Gas City',
-    desc: 'See which projects, agents and providers the city uses. Follow an issue from its rig to an agent session in the diagram.',
+    desc: 'Open Gas City directly to check rigs, agents and providers without downloading every issue. The diagram shows how an issue reaches an agent.',
     shot: '/screenshots/web-city.webp',
     alt: 'Harbor city with two rigs, two agents, a local provider and an issue workflow diagram',
     link: '/guide/features/web-companion#project-details',

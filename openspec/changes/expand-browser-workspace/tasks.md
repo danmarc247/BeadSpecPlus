@@ -23,3 +23,4 @@
 - [x] 2.17 Avoid loading hidden start suggestions in list-only windows and verify resize.
 - [x] 2.18 Reduce embedded read contention, isolate reply identities and verify overlapping refreshes.
 - [x] 2.19 Bound Web View list encoding, share borrowed filters and compare wire compatibility and memory at scale.
+- [x] 2.20 Defer header counts on independent browser views and mount the shared Changes list on first use.

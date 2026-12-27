@@ -186,7 +186,7 @@ Add `BEADSPEC_SCALE_PARALLEL=1` to the same command to request four copies of th
 
 ## Refresh the Web View screenshots
 
-Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test uses a temporary Harbor project and a 390 × 844 viewport. Run it from the repository root after changing issue navigation, Needs you or the creation form.
+Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test uses a temporary Harbor project. It checks that opening Needs you and Gas City skips the full issue list, then tests editor actions and a 390 × 844 viewport. Run it from the repository root after changing issue navigation, Needs you or the creation form.
 
 ```bash
 bun run build:no-bindings

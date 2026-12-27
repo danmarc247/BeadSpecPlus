@@ -6,7 +6,7 @@
 
 ## Web View
 
-In the **0.7 preview**, a reader can review issues and their comments. With an [editor link](./web-companion.md#editor-access), check that the project shows **Editor**. You can answer questions, comment on stalled work and take these actions directly from the list.
+In the **0.7 preview**, [open Needs you directly](./web-companion.md#open-a-view-without-downloading-all-issues) to skip downloading the full issue list. A reader can review issues and their comments. With an [editor link](./web-companion.md#editor-access), check that the project shows **Editor**. You can answer questions, comment on stalled work and take these actions directly from the list.
 
 | When | Action | Result |
 | --- | --- | --- |

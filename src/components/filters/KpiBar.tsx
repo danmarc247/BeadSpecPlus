@@ -1,5 +1,7 @@
-import { useMemo } from 'react'
-import { useAppState } from '../../contexts/HashStateContext'
+import { useMemo, useState } from 'react'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { useViews } from '../layout/useViews'
+import { useAppState, useAppStateValue } from '../../contexts/HashStateContext'
 import { useTaskView } from '../../hooks/useTasks'
 import { STATUS_PALETTE } from '../../lib/palettes'
 import { statusLabel, statusesInUse } from '../../lib/status'
@@ -10,13 +12,37 @@ import { Tooltip } from '../ui/Tooltip'
 import { StatusDot } from '../ui/StatusDot'
 
 export function KpiBar() {
-  const { projectTasks, filters, facets, listState } = useTaskView()
+  return isWebCompanionBrowser() ? <BrowserCounts /> : <StatusCounts requested={false} />
+}
+
+/** These browser views can open without transferring the full list just for the header. */
+function BrowserCounts() {
+  const { activeView: view } = useViews()
+  const specs = useAppStateValue(state => state.openspec?.tab === 'specs' && !state.openspec.change)
+  const [requested, setRequested] = useState(false)
+  const independent = view === 'needs-you' || view === 'gascity' || (view === 'changes' && specs)
+  if (independent && !requested) {
+    return (
+      <Button variant="ghost" size="sm" onClick={() => setRequested(true)}
+        title="Load all issues to see counts by status">
+        Show issue counts
+      </Button>
+    )
+  }
+  return <StatusCounts requested={requested && independent} />
+}
+
+function StatusCounts({ requested }: { requested: boolean }) {
+  const { projectTasks, filters, facets, listState, retry } = useTaskView()
   const { state, setState } = useAppState()
 
   const statuses = useMemo(() => statusesInUse(projectTasks.map(t => t.status)), [projectTasks])
   const statusCounts = facets.status
   const pausedCount = facets.paused
 
+  if (requested && listState === 'error') {
+    return <Button variant="ghost" size="sm" onClick={retry}>Retry issue counts</Button>
+  }
   if (listState === 'no-project' || listState === 'error') return null
   if (listState === 'loading') return <Skeleton className="mx-1 h-4 w-40" />
 

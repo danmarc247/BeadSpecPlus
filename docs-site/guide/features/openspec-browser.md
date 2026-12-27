@@ -4,6 +4,8 @@
 
 The OpenSpec view shows the change proposals and specs of a project, together with the Beads issues that belong to them.
 
+In the 0.7 preview, opening **Specs** directly leaves the **Changes** list unloaded. Once you visit **Changes**, switching to **Specs** and back keeps your search and scroll position.
+
 ## What is OpenSpec?
 
 OpenSpec keeps written plans in the `openspec/` directory of the repository. A change has these documents:

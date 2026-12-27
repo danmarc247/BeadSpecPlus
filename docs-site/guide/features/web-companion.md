@@ -48,7 +48,13 @@ A standalone server has no personal Beads actor. Read comments on the issue itse
 
 Use the desktop for tool installation, shell commands, agent controls, local agent logs and searches across earlier sessions. The browser hides views that require desktop access.
 
-When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Each tab still gets the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+### Open a view without downloading all issues
+
+In the 0.7 preview, open **Needs you**, **Gas City** or **OpenSpec → Specs** directly. Bookmark the view after connecting. Keep the original sign-in link private. The bookmark may ask for a token in a new tab.
+
+In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice and can open **All**, which loads the issue list. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
+
+When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
 
 ### Find and link issues
 

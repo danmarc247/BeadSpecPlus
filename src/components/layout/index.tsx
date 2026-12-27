@@ -291,7 +291,7 @@ const TopBar = memo(function TopBar({ onOpenDrawer, drawerOpen }: { onOpenDrawer
         {/* KpiBar — fills middle, and collapses on narrow viewports so the header stays single-row */}
         {!isNarrow && (
           <div className="min-w-min flex-1">
-            {hasBeads && <KpiBar />}
+            {hasBeads && <KpiBar key={project} />}
           </div>
         )}
 

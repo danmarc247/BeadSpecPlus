@@ -259,9 +259,16 @@ test('editor access follows the granted project and session, including stale dec
   await expect(dialog).toContainText('h-2 was created')
   expect(writes.shift()).toMatchObject({ projectPath: PROJECT, issue: { title: 'Check the tide', issue_type: 'task', priority: 2, parent: 'h-1' } })
   await dialog.getByRole('button', { name: 'Done' }).click()
+  await page.getByRole('button', { name: /^Needs you/ }).first().click()
+  const counts = page.getByRole('button', { name: 'Show issue counts' })
+  await counts.click()
+  await expect(counts).toHaveCount(0)
   await page.getByRole('button', { name: 'Project: harbor' }).click()
   await page.getByText('island', { exact: true }).first().click()
   await expect(access).toHaveText('View only')
+  await page.getByRole('button', { name: /^Needs you/ }).first().click()
+  await expect(counts).toBeVisible()
+  await page.getByRole('button', { name: 'All', exact: true }).first().click()
   await expect(newIssue).toBeDisabled()
   await page.getByRole('button', { name: 'Project: island' }).click()
   await page.getByText('harbor', { exact: true }).first().click()
@@ -466,3 +473,73 @@ test.describe('portrait Web View', () => {
     expect(unexpected).toEqual([])
   })
 })
+
+for (const view of ['needs-you', 'gascity', 'changes'] as const) {
+  test(`opening ${view} directly avoids hidden lists until requested`, async ({ page, context, baseURL }) => {
+    const origin = new URL(baseURL!).origin
+    const unexpected = await guardOrigin(context, origin)
+    const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
+    let lists = 0
+    let fail = view === 'gascity'
+    await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+    await page.route('**/api/**', route => {
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      switch (new URL(route.request().url()).pathname.split('/').pop()) {
+        case 'events': return route.fulfill({ contentType: 'text/event-stream', body: 'event: ready\ndata: {}\n\n' })
+        case 'list_projects': return ok([project])
+        case 'connect_project': return ok(project)
+        case 'detect_project_capabilities': return ok({ has_beads: true, has_gas_city: true, has_openspec: true })
+        case 'web_project_permission': return ok('view_only')
+        case 'get_needs_you': return ok({ items: [], put_off: [], waiting_total: 0 })
+        case 'list_replies': return ok({ items: [], unchecked: 0 })
+        case 'web_city_overview': return ok({ name: 'Harbor', agents: [], providers: [], rigs: [] })
+        case 'read_main_specs': return ok([])
+        case 'list_change_summaries': return ok({ changes: [], beads_error: null })
+        case 'list_tasks':
+          if (fail) return route.fulfill({ json: { status: 'error', error: 'Offline' } })
+          lists++
+          return ok({ tasks: [], total_count: 0, revision: 1 })
+        default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    await page.setViewportSize({ width: 390, height: 844 })
+    const state = view === 'changes' ? { view, openspec: { tab: 'specs' } } : { view }
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify(state)))
+    await expect(page.getByTestId('project-permission-pill')).toBeVisible()
+    if (view === 'changes') await expect(page.getByText('No specs yet')).toBeVisible()
+    if (view === 'gascity') await expect(page.getByRole('heading', { name: 'Gas City · Harbor' })).toBeVisible()
+    if (view === 'needs-you') await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
+    expect(lists).toBe(0)
+    // The Needs you badge shares plan summaries. Only the Changes panel needs the full list.
+    const emptyChanges = page.getByText('No OpenSpec changes found')
+    await expect(emptyChanges).toHaveCount(0)
+    const counts = page.getByRole('button', { name: 'Show issue counts' })
+    await expect(counts).toHaveCount(0)
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect(counts).toBeVisible()
+    expect(lists).toBe(0)
+    if (view === 'changes') {
+      await page.getByRole('tab', { name: 'Changes', exact: true }).click()
+      await expect(emptyChanges).toBeVisible()
+    } else {
+      await counts.click()
+      if (fail) {
+        const retry = page.getByRole('button', { name: 'Retry issue counts' })
+        await expect(retry).toBeVisible()
+        fail = false
+        await retry.click()
+      }
+    }
+    await expect.poll(() => lists).toBe(1)
+    await expect(page.getByRole('button', { name: '0 issues in this project. Clear all filters' })).toBeVisible()
+    if (view === 'changes') {
+      await page.getByRole('tab', { name: 'Specs', exact: true }).click()
+      await expect(emptyChanges).toBeHidden()
+      await expect(emptyChanges).toHaveCount(1)
+      await page.getByRole('tab', { name: 'Changes', exact: true }).click()
+      await expect(emptyChanges).toBeVisible()
+    }
+    expect(lists).toBe(1)
+    expect(unexpected).toEqual([])
+  })
+}
