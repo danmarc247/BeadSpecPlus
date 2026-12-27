@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Open **Test coverage** from an active OpenSpec document on desktop or in Web View. Search scenarios and test files, review eight results at a time and copy a suggested selector. The web server limits coverage reads to registered projects and skips linked files.
 - Desktop and Web View show eight projects per page and display folder paths under duplicate names. Use the arrow keys to move across pages or filter the full list by name, path or source.
 - Search configured rigs, agents and providers in Gas City on the web. Each list shows up to eight names at a time. Look up terms in the desktop glossary or open Needs you from an editor session. A failed network refresh keeps the last configuration visible with a warning.
 - In Web View, open **Git checkout** from the project picker to check the branch and short commit ID. Desktop and browser now compare all branch labels on an issue before showing a mismatch.

@@ -80,6 +80,18 @@ Reader and editor links both give read-only access to these files. The server re
 
 Use desktop for external planning stores, other custom task paths, review decisions, validation, imports and edits. When a document cannot load, try another file or choose **Retry** after checking the project on the host.
 
+### Check test coverage
+
+In the 0.7 preview, open an active change and choose **Test coverage** beside the document buttons. Readers and editors see the same report. It covers the whole change, even if you open it from the proposal. Archived plans and SSH projects don’t offer this check.
+
+Choose **Needs attention** to see uncertain and unlinked scenarios. Search by scenario, requirement, test title or path. The search covers all pages. **Previous** and **Next** show eight results at a time. **Done** returns to the document.
+
+![Test coverage on a phone showing an unlinked scenario and a possible match](../../public/screenshots/mobile-coverage.webp)
+
+A match tells you where to look. It doesn’t tell you whether the test passes. Check the file and line before using **Copy selector** to [link the test to the scenario](./openspec-browser.md#check-scenario-coverage). If the clipboard is unavailable, select **Text to copy** and use your device’s Copy command. Copying leaves the plan unchanged.
+
+Opening a document doesn’t start a scan. The server checks the registered project when you request coverage. Use **Scan again** after a test changes or **Try again** if the scan fails or finds no scenarios. [See which files count](../large-projects.md#scenario-coverage).
+
 ### Review finished work
 
 In the 0.7 preview, open **OpenSpec → Clean up** with either link. **Finished changes** shows completed plans. **Nearly finished changes** explains whether tasks or issues remain. These counts come from plan summaries. They do not mean the plan passed validation.

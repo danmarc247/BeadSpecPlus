@@ -351,3 +351,18 @@ Desktop and Web View SHALL page known projects in groups of eight, show paths fo
 #### Scenario: Choose between same-name folders on a phone
 - **WHEN** a user filters by part of a path or changes pages
 - **THEN** the matching range and paths distinguish the results without connecting to any project until selection, and reopening the picker starts on the first unfiltered page
+
+### Requirement: Inspect test matches in an active plan
+Desktop and Web View plan documents SHALL offer a read-only test coverage report on request for an active local change. The report SHALL use the listed change slug and distinguish title matches from test execution. It SHALL remain unavailable for archives and SSH projects.
+
+#### Scenario: Review many scenarios from a phone
+- **WHEN** a reader opens Test coverage and searches or filters a report
+- **THEN** at most eight scenarios appear per page, the search covers all rows without new requests and selectors remain available for manual copying when clipboard access fails
+
+#### Scenario: Recover from unavailable coverage
+- **WHEN** a scan fails or returns no scenarios
+- **THEN** the panel explains the result and offers a retry without leaving the document or loading issues
+
+#### Scenario: Check the project before scanning
+- **WHEN** Web View requests coverage
+- **THEN** the server SHALL require a registered project and a single change name or the main specs, and omit linked files and directories from the scan

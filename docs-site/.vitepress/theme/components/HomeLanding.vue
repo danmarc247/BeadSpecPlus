@@ -496,18 +496,18 @@ onBeforeUnmount(() => {
               <button
                 type="button"
                 class="ds-phone-bezel"
-                aria-label="Enlarge the OpenSpec proposal"
-                @click="openLightbox('/screenshots/mobile-plan.webp', 'Reservation proposal with document buttons and Linked issues')"
+                aria-label="Enlarge the OpenSpec test coverage report"
+                @click="openLightbox('/screenshots/mobile-coverage.webp', 'Unlinked and uncertain reservation scenarios in Test coverage')"
               >
                 <img
-                  :src="withBase('/screenshots/mobile-plan.webp')"
-                  alt="Reservation proposal with document buttons and Linked issues"
+                  :src="withBase('/screenshots/mobile-coverage.webp')"
+                  alt="Unlinked and uncertain reservation scenarios in Test coverage"
                   loading="lazy"
                 />
               </button>
               <figcaption>
-                <strong>Read a plan</strong>
-                <span>Preview issues from a plan or open the plan from an issue.</span>
+                <strong>Find gaps in a plan</strong>
+                <span>See which scenarios need a closer look at the tests.</span>
               </figcaption>
             </figure>
           </div>

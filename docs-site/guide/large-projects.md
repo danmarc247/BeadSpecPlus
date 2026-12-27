@@ -2,6 +2,14 @@
 
 BeadSpec+ handles repositories with thousands of Beads issues and hundreds of OpenSpec changes. This page documents what is loaded into memory, which lists are virtualized, the enforced limits, how to tune Live Mode and optional features, and how to compact a large Beads database safely.
 
+## Scenario coverage
+
+In the 0.7 preview, [Test coverage](./features/openspec-browser.md#check-scenario-coverage) reads Markdown under the change’s `specs/` folder or the project’s `openspec/specs/`. It considers up to 600 Markdown files and 600 test candidates. Files larger than 8 MiB for specs or 512 KiB for tests and the baseline are skipped.
+
+Test candidates come from `src/`, `tests/`, `src-tauri/src/` and `src-tauri/tests/`. Supported endings are `.test.ts`, `.test.tsx`, `.test.js`, `.spec.ts` and `.rs`. Web View skips linked files and directories. A missing match can mean the scanner skipped the file.
+
+The client receives the whole report and displays up to eight scenarios at a time. Search and paging use the local report. Reopening it within a minute can reuse the previous scan.
+
 ## What is loaded
 
 In the 0.7 preview, the [project picker](./features/projects.md#switch-projects) loads the full list of known folders and renders up to eight at a time. Searching and changing pages use that list locally. Neither action opens a project or downloads its issues.

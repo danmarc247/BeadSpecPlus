@@ -211,10 +211,30 @@ The overview of a change runs `openspec validate` and lists what it found. **Che
 
 Each change card includes a **Task mapping** disclosure showing every numbered item in `tasks.md` alongside its linked Beads issue and status. BeadSpec+ resolves links first by explicit `task:<N.M>` label and then by `N.M ` title prefix. When tasks in `tasks.md` have no corresponding Beads issue yet, **Sync missing tasks** creates the missing Beads issues in one confirmed action (respecting view-only mode) and flags legacy unmapped orphans when present. Each task row also includes a one-click **Context** button that copies a budgeted (~8,000-character) task-scoped context pack (`spec-ctx` convention) with explicit omission notes so coding agents read only the requirements and design relevant to that task.
 
-## Agent review loop, spec test coverage & community schemas
+## Check scenario coverage
+
+In the 0.7 preview, open an active plan document and choose **Test coverage**. On desktop, the advanced change overview also shows a summary. In **Specs**, the advanced summary covers the project’s current requirements. The [Web View guide](./web-companion.md#check-test-coverage) shows the report on a phone.
+
+| Result | What to check |
+|---|---|
+| Linked | An explicit selector points to a test. Check that it exercises the scenario. |
+| Matched | A test name looks similar. Review the suggested file and line. |
+| Uncertain | A possible match needs review. |
+| Unlinked | No convincing match was found, or a selector no longer resolves. |
+| Non-testable | The scenario includes a reason to skip the check. |
+
+To record a confirmed match, choose **Copy selector** when available. Paste the comment under the corresponding scenario in the spec file, save it and choose **Scan again**. For example, a test named `rejects an empty email` can be linked with this comment.
+
+```markdown
+#### Scenario: Missing email
+<!-- openspec-guard:test="rejects an empty email" -->
+```
+
+The scanner also recognizes `<!-- openspec-guard:non-testable reason="..." -->` and `.openspec-guard-baseline.json`. It reads files locally without running tests or contacting a model.
+
+## Agent review loop and community schemas
 
 - **Agent Review Loop:** Attach selection-anchored inline comments to OpenSpec artifacts (with **Stale** / **Re-anchor** and **Orphaned** detection when files change), inspect **"What changed"** diffs against the last submitted batch, use the adaptive **Send & End** / **Approve** / **Resume review** control, and copy the `openspec/config.yaml` auto-review snippet.
-- **Spec Test Coverage:** Deterministic local scanner (`spec-guard` convention, zero LLM calls, zero test execution) matching `#### Scenario:` headers against Vitest/Jest and Rust `#[test]` titles, supporting `<!-- openspec-guard:test="..." -->`, `<!-- openspec-guard:non-testable reason="..." -->`, and `.openspec-guard-baseline.json`.
 - **Community Schemas & `retrospective.md`:** Open **OpenSpec tools → Workflows and templates** to copy curated community schemas (such as `superpowers-bridge`) and the evidence-first `retrospective.md` template. Changes containing `retrospective.md` display an evidence badge in **Change Overview**.
 
 ## Projects without OpenSpec

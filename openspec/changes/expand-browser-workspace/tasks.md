@@ -49,3 +49,5 @@
 - [x] 2.43 Share Git checkout reads, add a browser picker disclosure and compare issue branch labels.
 - [x] 2.44 Page and search browser city names, share the glossary, recover from network errors and link editors to Needs you.
 - [x] 2.45 Page the shared project picker and distinguish same-name projects with touch and keyboard.
+- [x] 2.46 Share opt-in active plan test coverage, search, bounded pages, retry and manual copy in Web View and desktop documents.
+- [x] 2.47 Restrict HTTP coverage scans to registered projects and local files.

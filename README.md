@@ -99,6 +99,8 @@ Tap **…** beside an issue in [**All**, **Focus** or **Ready**](./docs-site/gui
 
 In the 0.7 preview, choose **OpenSpec → Changes → Read plan** to [read a proposal, design, tasks or spec changes](./docs-site/guide/features/web-companion.md#read-a-plan) on a PC or phone. The browser requests one document at a time. In projects with Beads, choose **Linked issues** to search the plan’s issues and preview descriptions without loading the whole project. To go the other way, expand **OpenSpec** in a linked issue and choose a file. On a phone, use browser Back to return to the issue. Review decisions and plan edits stay on desktop.
 
+In an active plan, choose [**Test coverage**](./docs-site/guide/features/web-companion.md#check-test-coverage) to find scenarios without a clear test match. Desktop and Web View compare names and explicit links. Run the tests separately to check behavior.
+
 In **OpenSpec → [Clean up](./docs-site/guide/features/web-companion.md#review-finished-work)**, check finished plans, see what remains and browse archives by age. Choose **Load issues for review** to check for stalled work. Archiving and bulk actions stay on desktop.
 
 In the 0.7 preview, tap the project name to [switch folders](./docs-site/guide/features/projects.md#switch-projects). Desktop and Web View show eight projects per page and display paths under identical names. With four or more projects, search by name, path or source.
