@@ -184,6 +184,7 @@ describe('the commands of a session', () => {
 
   it('opens the terminal of the agent', async () => {
     const calls = await showCity('agents', { open_cli_in_terminal: null })
+    await click(document.querySelector<HTMLElement>(`[data-tour-item="${row.title}"] [aria-expanded]`)!)
     await click(button(`Open its terminal… (${row.title})`))
     expect(text()).toContain(`gc session attach ${row.id}`)
     await click(button('Open terminal'))

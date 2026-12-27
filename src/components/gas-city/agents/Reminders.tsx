@@ -14,7 +14,7 @@ export function Reminders({ reminders }: { reminders: readonly CityReminder[] })
   if (reminders.length === 0) return null
   const hasFailed = reminders.some(({ state }) => state === 'failed')
   return (
-    <details className="mt-2">
+    <details className="mb-1 mt-1">
       <summary className={cn('flex w-fit cursor-pointer items-center gap-1.5 text-xs', hasFailed ? 'text-(--color-danger-fg)' : 'text-(--color-fg-muted)')}>
         <Icon name="Bell" size="sm" />{reminderSummary(reminders)}
       </summary>

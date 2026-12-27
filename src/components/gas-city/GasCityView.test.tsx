@@ -21,12 +21,13 @@ const runningList = running.list_gas_cities as GasCityList
 
 // The tabs strip uses Radix, which selects on mousedown.
 async function openTab(name: string) {
-  const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(el => el.textContent === name)
+  const tab = [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(el => el.textContent?.startsWith(name))
   if (!tab) throw new Error(`No tab ${name}`)
   tab.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, button: 0 }))
   await settle()
 }
 
+const tab = (name: string) => [...document.querySelectorAll<HTMLElement>('[role="tab"]')].find(el => el.textContent?.startsWith(name))!
 const text = () => document.body.textContent ?? ''
 const hash = () => JSON.parse(decodeURIComponent(window.location.hash.slice(1))) as Record<string, unknown>
 
@@ -69,7 +70,7 @@ describe('a running city', () => {
   it('says what needs you, what is stuck and who works on what', async () => {
     const calls = await show(running)
     expect(text()).toContain('2 things need you, 1 agent is stuck')
-    expect(text()).toContain('of 10, with built-in helpers')
+    expect(text()).toContain('of 10 with built-in helpers. 0 at work')
     expect(text()).toContain('Need a decision')
     expect(text()).toContain('Rig beta is missing')
     expect(button('Open Refactor session store, al-di9')).toBeTruthy()
@@ -78,6 +79,18 @@ describe('a running city', () => {
     // The recorded status was incomplete, and says so.
     expect(text()).toContain('Missing values are unknown and do not mean zero')
     for (const call of gasCalls(calls)) expect(call.args.loadDetails ?? false).toBe(false)
+  })
+
+  it.each([
+    ['every message is listed', 5, 1, 1, 'Mail 5 unread', true],
+    ['some messages are not listed', 5, 1, 2, 'Mail 5 unread', false],
+    ['there is none', 0, 0, 0, 'Mail', false],
+  ])('counts unread mail on its tab, and repeats when %s', async (_, unread, listed, total, label, knowsRepeats) => {
+    const overview = running.get_city_overview
+    const mail = { ...overview.needs_you[0], kind: 'mail' }
+    await show({ ...running, get_city_overview: { ...overview, unread_mail: unread, needs_you: [mail].slice(0, listed), needs_you_total: total } })
+    expect(tab('Mail').textContent).toBe(label)
+    expect(text().includes('1 without repeats')).toBe(knowsRepeats)
   })
 
   it('does not call it quiet when it could not read who works', async () => {
@@ -138,7 +151,7 @@ describe('a running city', () => {
   })
 
   it.each([
-    ['Agents', ['worker-1', 'Stuck', 'Up to 2 sessions at once', 'built-in helpers']],
+    ['Agents', ['worker-1', 'Stuck', 'built-in helpers']],
     ['Rigs', ['3 of 3', 'The folder is missing', 'Open now']],
     ['Convoys', ['Login sprint', 'Work on al-ss7']],
     ['Orders', ['Say hello every minute', 'Every minute', 'orders from packs']],
@@ -198,6 +211,42 @@ describe('a running city', () => {
     expect(text()).toContain('gc --city /work/demo-city order history hello')
     await openTab('Overview')
     expect(text()).toContain('Order hello did not succeed')
+  })
+
+  describe('a failed order', () => {
+    const orders = running.list_city_orders
+    const activity = running.list_city_activity
+    const failing = { ...orders, orders: orders.orders.map(order => order.name === 'hello' ? { ...order, last_outcome: 'failed', last_run: '2026-12-23T08:00:00Z' } : order) }
+    const failure = (at: string, detail: string, subject = 'hello') => ({ ...activity.events[0], key: at, at, kind: 'order.failed', subject, detail, failure: true, bead: null })
+    const earlier = failure('2026-12-23T07:00:00Z', 'An older reason')
+
+    it('says why, and runs again from the overview', async () => {
+      const events = [earlier, failure('2026-12-23T08:00:05Z', 'The disk is full'), failure('2026-12-23T08:00:09Z', 'Not this order', 'other')]
+      await show({ ...running, list_city_orders: failing, list_city_activity: { ...activity, events }, list_order_arguments: [] })
+      expect(text()).toContain('Last result: failed. The disk is full')
+      await click(button('Run again… hello'))
+      expect(document.querySelector('[role="dialog"]')?.textContent).toContain('hello')
+    })
+
+    it('does not give the reason of an earlier run', async () => {
+      await show({ ...running, list_city_orders: failing, list_city_activity: { ...activity, events: [earlier] } })
+      expect(text()).toContain('Last result: failed')
+      expect(text()).not.toContain('An older reason')
+    })
+  })
+
+  it('shows each agent on one line, and the rest when it is opened', async () => {
+    await show(running, { view: 'gascity', gasCityTab: 'agents' })
+    const agent = running.list_city_agents.agents.find(row => row.name === 'alpha/worker-1')!
+    const line = document.querySelector('[data-tour-item="alpha/worker-1"]')!
+    expect(line.textContent).toContain('Stuck')
+    expect(line.textContent).not.toMatch(/sessions at once|Show its instructions/)
+    const name = line.querySelector<HTMLButtonElement>('button[aria-expanded="false"]')!
+    await click(name)
+    expect(name.getAttribute('aria-expanded')).toBe('true')
+    expect(line.textContent).toContain('Up to 2 sessions at once')
+    expect(line.textContent).toContain('Show its instructions')
+    expect(line.querySelector(`[data-tour="gas-city-session"][data-tour-item="${agent.session!.id}"]`)).toBeTruthy()
   })
 
   it('refreshes once a minute, and only the tab on screen', async () => {

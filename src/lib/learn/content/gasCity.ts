@@ -109,7 +109,7 @@ export const gasCity: Introduction = {
         manager: 'Starting a city installs a service that keeps running on that computer. The agents then work without asking, and without a limit on cost. Agree with a developer on both before the first start.',
         developer: '`gc init`, `gc register` and `gc start` install and enable a background service that stays on your computer. Unless you change it, Codex and Claude run commands without asking, and Codex runs without its sandbox. The help below says how to change that.',
       },
-      task: 'Open the line **Session** of coder-1.',
+      task: 'Click the name **coder-1** to open its details.',
       done: {
         manager: 'With these commands a developer sees what the agent is doing. That is needed once after the start, because an agent may be waiting for an answer there. If its issue makes no progress, BeadSpec+ shows it in **Needs you**.',
         developer: 'Check this terminal once after the start. In our run with Codex 0.180 on Linux, the agent asked “Hooks need review” there and waited. If an issue makes no progress, BeadSpec+ lists it in **Needs you** with the likely causes.',

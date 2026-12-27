@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { AttentionItem, CityOverview, CityState, OrderRow, WorkingItem } from '../../../bindings'
+import type { CityEventRow, CityOverview, CityState, OrderRow, WorkingItem } from '../../../bindings'
 import { cn } from '../../../lib/cn'
 import { Skeleton } from '../../ui/Skeleton'
 import { Stack } from '../../ui/Stack'
@@ -12,7 +12,7 @@ import { PlainButton } from '../shared/PlainButton'
 import { Term } from '../shared/Term'
 import { stuckBeads } from '../shared/tone'
 import { useActivity, useAgents, useOrderResults, useOverview } from '../useGasCity'
-import { Attention } from './Attention'
+import { Attention, type Problem } from './Attention'
 import { CityMap } from './CityMap'
 import { districts, uptimeText, type District } from './cityMapModel'
 import { finishedLately, lastHours, perHour, type Finished } from './finished'
@@ -29,7 +29,7 @@ export function OverviewTab() {
   const agents = useAgents()
   const orders = useOrderResults()
   const activity = useActivity(false, false, live)
-  const failedOrders = (orders.data?.orders ?? []).filter(didFail).map(orderProblem)
+  const failedOrders = (orders.data?.orders ?? []).filter(didFail).map(order => orderProblem(order, activity.data?.events ?? []))
   const places = districts(agents.data?.agents ?? [], city.rigs)
   const now = activity.dataUpdatedAt
   const isRead = live && activity.data && !(activity.data.info.partial && activity.data.events.length === 0)
@@ -98,14 +98,14 @@ function Lead({ data, places, stuck, listed, finished, readsFinished, now }: {
       </Stack>
       {!data.info.needs_details && (
         <div className="grid grid-cols-2 gap-(--space-panel) @xl:grid-cols-4">
-          <Fact label="Agents running" value={agents?.running} detail={agents ? `of ${total}, with built-in helpers` : undefined} onClick={() => openTab('agents')} />
+          <Fact label="Agents running" value={agents?.running} detail={agents ? `of ${total} with built-in helpers. ${atWork(data, stuck).busy} at work` : undefined} onClick={() => openTab('agents')} />
           <Fact label="Beads in progress" value={work?.in_progress} detail={work ? `${work.ready} ready to start` : undefined} />
           {data.info.state === 'running' && (readsFinished
             ? <div role="status" aria-label="Loading what was finished"><Skeleton className="h-16 w-32" /></div>
             : <Fact label="Beads finished" value={finished?.beads.length} detail={finished ? lastHours(finished.hours) : undefined} onClick={() => openTab('activity')}>
                 {counts && <HourBars counts={counts} max={Math.max(1, ...counts)} className="h-8" />}
               </Fact>)}
-          <Fact label="Unread mail for you" value={data.unread_mail} onClick={() => openTab('mail')} />
+          <Fact label="Unread mail for you" value={data.unread_mail} detail={withoutRepeats(data)} onClick={() => openTab('mail')} />
         </div>
       )}
     </Stack>
@@ -141,6 +141,20 @@ function nothingStuck(state: CityState, partial: boolean, checkingOrders: boolea
   return checkingOrders ? 'Nothing so far. Still checking the orders.' : 'Nothing looks stuck.'
 }
 
+/** Agents that work on a bead, and agents that hold one without getting on. */
+function atWork({ working }: Pick<CityOverview, 'working'>, stuck: ReadonlySet<string>): { busy: number; held: number } {
+  const running = working.filter(item => item.live)
+  const held = running.filter(item => stuck.has(item.bead.id)).length
+  return { busy: running.length - held, held }
+}
+
+/** An agent that is started again and again writes the same mail each time. Only known when every item is listed. */
+function withoutRepeats({ needs_you, needs_you_total, unread_mail }: CityOverview): string | undefined {
+  const different = needs_you.filter(({ kind }) => kind === 'mail').length
+  if (needs_you.length < needs_you_total || different === 0 || different >= (unread_mail ?? 0)) return undefined
+  return `${different} without repeats`
+}
+
 function headline({ info, agents, needs_you_total, working, stuck: problems }: CityOverview, places: District[], stuck: ReadonlySet<string>): string {
   if (info.state !== 'running') {
     const own = places.reduce((sum, place) => sum + place.agents.length, 0)
@@ -150,9 +164,7 @@ function headline({ info, agents, needs_you_total, working, stuck: problems }: C
     return agents || info.state === 'stopped' || info.state === 'supervisor_off' ? `${setUp}, none running` : setUp
   }
   if (agents?.running === 0) return `${info.city_name} is running, but no agent is`
-  const running = working.filter(item => item.live)
-  const heldBeads = running.filter(item => stuck.has(item.bead.id)).length
-  const busy = running.length - heldBeads
+  const { busy, held: heldBeads } = atWork({ working }, stuck)
   // These have not claimed their bead, so they are not among those that work.
   const held = heldBeads + problems.filter(({ worker }) => worker && worker.problem !== 'unfinished').length
   const work = busy > 0 ? `${busy} ${busy === 1 ? 'agent is' : 'agents are'} working on a bead${held > 0 ? `, ${held} ${held === 1 ? 'is' : 'are'} stuck` : ''}`
@@ -163,16 +175,29 @@ function headline({ info, agents, needs_you_total, working, stuck: problems }: C
   return info.partial || held > 0 ? work : `All quiet: ${work}`
 }
 
-function orderProblem(order: OrderRow): AttentionItem {
+function orderProblem(order: OrderRow, events: readonly CityEventRow[]): Problem {
+  const reason = failureOf(order, events)
   return {
     kind: 'order',
     title: `Order ${order.name} did not succeed`,
-    detail: `Last result: ${order.last_outcome?.replace(/[-_]/g, ' ')}`,
+    detail: `Last result: ${order.last_outcome?.replace(/[-_]/g, ' ')}${reason ? `. ${reason}` : ''}`,
     bead: null,
     at: order.last_run,
     target: order.name,
     worker: null,
+    order,
   }
+}
+
+/** What the log says about the last run. The reason of an earlier run may no longer be true. */
+function failureOf({ name, last_run }: OrderRow, events: readonly CityEventRow[]): string | null {
+  const since = last_run ? Math.floor(Date.parse(last_run) / 1000) * 1000 : 0
+  let newest: CityEventRow | null = null
+  for (const event of events) {
+    if (event.kind !== 'order.failed' || event.subject !== name || !event.at || Date.parse(event.at) < since) continue
+    if (!newest || Date.parse(newest.at!) < Date.parse(event.at)) newest = event
+  }
+  return newest?.detail ?? null
 }
 
 /** Work held by people, or by names the city does not know. */

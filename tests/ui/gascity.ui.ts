@@ -103,6 +103,31 @@ test('an order runs from the same row that shows its history', async ({ page, op
   expect(history.x).toBeGreaterThan(run.x)
 })
 
+test('ten agents fit on one screen, each with what it does now', async ({ page, openDemo }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await openDemo()
+  await openView(page, 'Gas City')
+  await openTab(page, 'Agents')
+  const agents = page.locator('[data-tour=gas-city-agent]:visible')
+  await expect(agents.first()).toBeVisible()
+  const heights = await agents.evaluateAll(rows => rows.map(row => row.getBoundingClientRect().height))
+  expect(heights.filter(height => height <= 48).length).toBeGreaterThanOrEqual(heights.length - 3)
+  const coder = page.locator('[data-tour-item="harbor/coder-1"]')
+  await expect(coder).toContainText('Show the berth number')
+  await coder.getByRole('button', { name: 'coder-1', exact: true }).press('Enter')
+  await expect(coder.getByText('Writes code and tests for one bead at a time')).toBeVisible()
+  await expect(coder.getByRole('button', { name: 'Show its instructions' })).toBeVisible()
+})
+
+test('a failed order says why, and can run again from the overview', async ({ page, openDemo }) => {
+  await openDemo()
+  await openView(page, 'Gas City')
+  const order = page.getByRole('listitem').filter({ hasText: 'Order refresh-tide-tables did not succeed' })
+  await expect(order).toContainText('The tide service answered 503')
+  await order.getByRole('button', { name: /^Run again/ }).click()
+  await expect(page.getByRole('dialog')).toContainText('refresh-tide-tables')
+})
+
 test('leads from an agent to the bead it works on', async ({ page, openDemo }) => {
   await openDemo()
   await openView(page, 'Gas City')
@@ -119,13 +144,13 @@ test('the tabs work with the arrow keys and fit in a narrow window', async ({ pa
   await page.getByRole('tab', { name: 'Overview' }).focus()
   for (const [name, text] of [
     ['Agents', 'Reads every change before it is merged'],
+    ['Mail', 'Text messages need a paid provider.'],
     ['Rigs', 'tidepool'],
     ['Convoys', 'Clearer messages for skippers'],
     ['Orders', 'Run the slow tests and file a bead for each failure'],
     ['Formulas', 'Fix an issue and ask another agent to review it.'],
     ['Waits & loops', 'Sessions resume when'],
     ['Health', 'City health'],
-    ['Mail', 'Text messages need a paid provider.'],
     ['Packs', 'is a ready-made addition to a city'],
     ['Settings', 'These values are in the files of the city.'],
     ['Activity', 'The tide service answered 503'],
@@ -148,13 +173,13 @@ test('remains usable in a 520px window across every tab', async ({ page, openDem
   for (const [name, text] of [
     ['Overview', '1 agent is working on a bead, 2 are stuck'],
     ['Agents', 'Reads every change before it is merged'],
+    ['Mail', 'Text messages need a paid provider.'],
     ['Rigs', 'tidepool'],
     ['Convoys', 'Clearer messages for skippers'],
     ['Orders', 'Run the slow tests and file a bead for each failure'],
     ['Formulas', 'Fix an issue and ask another agent to review it.'],
     ['Waits & loops', 'Sessions resume when'],
     ['Health', 'City health'],
-    ['Mail', 'Text messages need a paid provider.'],
     ['Packs', 'is a ready-made addition to a city'],
     ['Settings', 'These values are in the files of the city.'],
     ['Activity', 'The tide service answered 503'],

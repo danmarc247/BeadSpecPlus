@@ -63,16 +63,20 @@ function useCityQuery<T extends { info: SectionInfo }>(
 
 export const useOverview = () => useCityQuery('overview', 'city', (path, load) => unwrap(commands.getCityOverview(path, load)))
 
-/** Whether a running city takes no new work. Asks once, and then follows what the overview reads. */
-export function useCityPaused(): boolean {
+/** Asks once, and then follows what the overview reads. */
+function useLastOverview() {
   const { city } = useCity()
-  const { data } = useQuery({
+  return useQuery({
     queryKey: [GAS_CITY_KEY, 'overview', city.path, city.state, false, undefined],
     queryFn: () => unwrap(commands.getCityOverview(city.path, false)),
-    staleTime: Infinity, retry: false,
-  })
-  return data?.suspended === true
+    enabled: city.state === 'running', staleTime: Infinity, retry: false,
+  }).data
 }
+
+/** Whether a running city takes no new work. */
+export const useCityPaused = (): boolean => useLastOverview()?.suspended === true
+
+export const useUnreadMail = (): number => useLastOverview()?.unread_mail ?? 0
 export const useAgents = () => useCityQuery('agents', 'city', (path, load) => unwrap(commands.listCityAgents(path, load)))
 export const useRigs = () => useCityQuery('rigs', 'city', (path, load) => unwrap(commands.listCityRigs(path, load)))
 export const useConvoys = () => useCityQuery('convoys', 'all', (path, load) => unwrap(commands.listCityConvoys(path, load)))

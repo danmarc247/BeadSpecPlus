@@ -31,14 +31,14 @@ import { cityAction, powerAction } from './control/cityActions'
 import { ComputerTab } from './computer/ComputerTab'
 import { CityControls } from './control/CityControls'
 import { useCityPower } from './control/power'
-import { CityContext, useCityPlace, type Consent } from './shared/cityContext'
+import { CityContext, useCity, useCityPlace, type Consent } from './shared/cityContext'
 import { Problems } from './shared/Problems'
 import { CopyCommand } from './shared/CopyCommand'
 import { folderOf, gcCommand, shellCommand } from './shared/commands'
 import { CityStatePill, Pill } from './shared/StatePill'
 import { SetupGuide } from './setup/SetupGuide'
-import { CITY_TABS } from './tabs'
-import { GAS_CITY_KEY, useCityList, useCityPaused, useProjectCity } from './useGasCity'
+import { CITY_TABS, type CityTab } from './tabs'
+import { GAS_CITY_KEY, useCityList, useCityPaused, useProjectCity, useUnreadMail } from './useGasCity'
 import { PlainButton } from './shared/PlainButton'
 
 /** Tabs that are not about the chosen city. */
@@ -168,7 +168,7 @@ function City({ city, list, project, updatedAt }: { city: CitySummary; list: Gas
               )}
             </div>
           </header>
-          <OverflowTabs label="Gas City" tabs={tabs} active={active.id} onOpen={tab => openTab(tab)} tour="gas-city-tab" className="mt-2 shrink-0 px-[calc(var(--space-page-x)-0.625rem)]" />
+          <TabRow tabs={tabs} active={active.id} />
           {tabs.map(({ id, Component }) => (
             <Tabs.Content key={id} value={id} data-tour={`gas-city-${id}`} className="min-h-0 flex-1 overflow-y-auto">
               <div className={cn('space-y-4 px-(--space-page-x) py-(--space-page-y)', id === 'overview' ? 'max-w-(--container-ultra)' : 'max-w-6xl')}>
@@ -182,6 +182,13 @@ function City({ city, list, project, updatedAt }: { city: CitySummary; list: Gas
       </CityControls>
     </CityContext.Provider>
   )
+}
+
+function TabRow({ tabs, active }: { tabs: readonly CityTab[]; active: string }) {
+  const { openTab } = useCity()
+  const unread = useUnreadMail()
+  const counted = useMemo(() => tabs.map(tab => tab.id === 'mail' && unread > 0 ? { ...tab, count: { value: unread, of: 'unread' } } : tab), [tabs, unread])
+  return <OverflowTabs label="Gas City" tabs={counted} active={active} onOpen={tab => openTab(tab)} tour="gas-city-tab" className="mt-2 shrink-0 px-[calc(var(--space-page-x)-0.625rem)]" />
 }
 
 const RELOADS = {

@@ -9,6 +9,8 @@ export interface OverflowTab {
   id: string
   label: string
   icon: IconName
+  /** A number after the label. `of` says what it counts, for screen readers. */
+  count?: { value: number; of: string }
   /** Stays in view at the end of the row. For one tab, the last one. */
   pinned?: boolean
 }
@@ -87,7 +89,7 @@ export function OverflowTabs({ label, tabs, active, onOpen, tour, className }: O
             )}
           >
             <Icon name={tab.icon} size="sm" />
-            {tab.label}
+            {tab.label}<Count of={tab.count} />
           </Tabs.Trigger>
         ))}
       </Tabs.List>
@@ -101,12 +103,18 @@ export function OverflowTabs({ label, tabs, active, onOpen, tour, className }: O
           trigger={<Button size="sm" variant="ghost" aria-label="More tabs" className="ml-1 shrink-0" trailingIcon={<Icon name="ChevronDown" size="sm" />}>More</Button>}
         >
           {tabs.filter(tab => cut.includes(tab.id)).map(tab => (
-            <MenuItem key={tab.id} icon={tab.icon} onSelect={() => onOpen(tab.id)}>{tab.label}</MenuItem>
+            <MenuItem key={tab.id} icon={tab.icon} onSelect={() => onOpen(tab.id)}>{tab.label}<Count of={tab.count} /></MenuItem>
           ))}
         </Menu>
       )}
     </div>
   )
+}
+
+function Count({ of: count }: { of: OverflowTab['count'] }) {
+  if (!count) return null
+  // The space separates label and number for screen readers. In a row of tabs it takes no room.
+  return <>{' '}<span className="text-xs tabular-nums text-(--color-fg-muted)">{count.value}<span className="sr-only"> {count.of}</span></span></>
 }
 
 /** The tabs that scroll. */

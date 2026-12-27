@@ -97,7 +97,7 @@ const ACT: Record<string, (app: FrameLocator) => Promise<void>> = {
   'gas-city.orders': app => cityTab(app, 'Orders').click(),
   'gas-city.mail': app => app.getByRole('button', { name: 'Email or text message for skippers?' }).click(),
   'gas-city.cost': app => app.getByRole('button', { name: 'Commands' }).click(),
-  'gas-city.real': app => app.getByText('Session pc-harbor-coder-1').click(),
+  'gas-city.real': app => app.getByRole('button', { name: 'coder-1', exact: true }).first().click(),
   'gas-city.check': app => app.getByRole('button', { name: /Report files the tide importer/ }).first().click(),
 }
 

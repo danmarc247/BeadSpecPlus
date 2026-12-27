@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { AttentionItem, AttentionKind, SessionRow } from '../../../bindings'
+import type { AttentionItem, AttentionKind, OrderRow, SessionRow } from '../../../bindings'
 import { cn } from '../../../lib/cn'
 import { formatRelative } from '../../../lib/format/date'
 import { Button } from '../../ui/Button'
@@ -7,6 +7,7 @@ import { Card } from '../../ui/Card'
 import { Icon, type IconName } from '../../ui/Icon'
 import { BeadButton } from '../shared/BeadButton'
 import { useCityControls } from '../control/controls'
+import { RunOrder } from '../orders/RunOrder'
 import { useCity } from '../shared/cityContext'
 import { gcCommand } from '../shared/commands'
 import { CopyCommand } from '../shared/CopyCommand'
@@ -16,8 +17,13 @@ import { TONE_TEXT, type Tone } from '../shared/tone'
 import { WorkerCauses } from '../shared/WorkerCauses'
 import { useAgents } from '../useGasCity'
 
+export interface Problem extends AttentionItem {
+  /** The order that failed, so that it can run again from here. */
+  order?: OrderRow
+}
+
 interface Problems {
-  items: AttentionItem[]
+  items: Problem[]
   total: number
   /** Said when there are none. */
   nothing: string
@@ -92,11 +98,12 @@ function useAttentionSession({ kind, target }: AttentionItem): SessionRow | unde
   return sessions.find((row): row is SessionRow => row !== null && row.live && [row.id, row.session_name, row.alias].includes(target))
 }
 
-function AttentionRow({ item }: { item: AttentionItem }) {
+function AttentionRow({ item }: { item: Problem }) {
   const { city, openTab } = useCity()
   const { icon, tone } = KINDS[item.kind]
   const { canChange, openSession } = useCityControls()
   const session = useAttentionSession(item)
+  const [isRunning, setRunning] = useState(false)
   const tab = ({ mail: 'mail', order: 'orders', rig: 'rigs', agent: 'agents' } as Partial<Record<AttentionKind, string>>)[item.kind]
   return (
     <li className="flex gap-3 px-(--space-panel) py-2">
@@ -111,6 +118,8 @@ function AttentionRow({ item }: { item: AttentionItem }) {
         {item.detail && <p className="mt-0.5 break-words text-(--color-fg-muted)">{item.detail}</p>}
         {item.bead && item.kind !== 'mail' && <BeadButton bead={item.bead} className="mt-1" />}
         {session && canChange && <Button size="sm" className="mt-2" onClick={() => openSession(session)}>Look at the session</Button>}
+        {item.order?.enabled && canChange && <Button size="sm" className="mt-2" aria-label={`Run again… ${item.order.name}`} onClick={() => setRunning(true)}>Run again…</Button>}
+        {item.order && isRunning && <RunOrder order={item.order} onClose={() => setRunning(false)} />}
         {item.kind === 'question' && item.target && (
           <CopyCommand className="mt-2" label="Answer in its terminal" command={gcCommand(city.path, 'session', 'attach', item.target)} />
         )}
