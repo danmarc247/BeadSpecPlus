@@ -1,5 +1,5 @@
 import { Providers } from '../providers/Providers'
-import { useId, useMemo, useState } from 'react'
+import { useId, useMemo, useState, type ReactNode } from 'react'
 import { openUrl } from '@tauri-apps/plugin-opener'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { CityOperation, CityReport, CityReportRow } from '../../../bindings'
@@ -195,12 +195,16 @@ function ReportRows({ report, rows, partial, truncated, isFetching, onRefresh }:
   )
 }
 
-export function Inspect({ report, subject = '' }: { report: CityReport; subject?: string }) {
+/** A report on request. `beside` stands in the same row, also when there is no report. */
+export function Inspect({ report, subject = '', beside }: { report: CityReport; subject?: string; beside?: ReactNode }) {
   const { city } = useCity()
   const [open, toggle] = useState(false)
-  if (city.state !== 'running') return null
+  if (city.state !== 'running') return beside
   return <div className="space-y-2">
-    <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => toggle(!open)}>{open ? 'Hide' : 'Show'} {reports[report].toLowerCase()}</Button>
+    <div className="flex flex-wrap items-center gap-2">
+      {beside}
+      <Button size="sm" variant="ghost" aria-expanded={open} onClick={() => toggle(!open)}>{open ? 'Hide' : 'Show'} {reports[report].toLowerCase()}</Button>
+    </div>
     {open && <Report key={subject} report={report} subject={subject} />}
   </div>
 }

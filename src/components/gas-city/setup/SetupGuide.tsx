@@ -68,7 +68,7 @@ export function SetupGuide({ gc, unsure, more }: { gc: GasCityList['gc']; unsure
         <p>Unless you change it, Claude Code and Codex run commands without asking, and Codex without its sandbox. <HelpLink topic="gas-city.sandbox" text="What agents may do" /></p>
       </SetupStep>
       <SetupStep number={3} title={<>Add this project as a <Term id="rig">rig</Term></>}>
-        <SetupText>{`When the city exists, open its tab **Rigs** and choose **Add a project…**. ${manager
+        <SetupText>{`When the city exists, choose **Add a project…** in its tab **Rigs**. ${manager
           ? 'This changes the project: it sets up a work list there and may change other project files.'
           : 'This changes the project: it sets up Beads there, edits `.gitignore` and may make a commit.'}`}</SetupText>
       </SetupStep>

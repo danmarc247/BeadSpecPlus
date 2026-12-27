@@ -92,6 +92,17 @@ test('leads from a stuck agent to its session', async ({ page, openDemo }) => {
   await expect(page.getByRole('dialog')).toContainText('harbor/coder-2')
 })
 
+test('an order runs from the same row that shows its history', async ({ page, openDemo }) => {
+  await openDemo()
+  await openView(page, 'Gas City')
+  await openTab(page, 'Orders')
+  const order = page.getByRole('listitem').filter({ has: page.getByRole('button', { name: 'Run now… nightly-tests' }) })
+  const run = (await order.getByRole('button', { name: /^Run now/ }).boundingBox())!
+  const history = (await order.getByRole('button', { name: 'Show order history' }).boundingBox())!
+  expect(history.y).toBe(run.y)
+  expect(history.x).toBeGreaterThan(run.x)
+})
+
 test('leads from an agent to the bead it works on', async ({ page, openDemo }) => {
   await openDemo()
   await openView(page, 'Gas City')
