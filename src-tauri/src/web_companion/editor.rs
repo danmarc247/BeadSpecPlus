@@ -226,13 +226,7 @@ async fn execute(
             {
                 return Err("Only a single issue and supported fields can be edited here.".into());
             }
-            let result = change_all(
-                beads()?,
-                issues,
-                change,
-                chrono::Local::now().fixed_offset(),
-            )
-            .await?;
+            let result = change_all(beads()?, issues, change, &jiff::ZonedDateTime::now()).await?;
             Ok(json!(result))
         }
         Request::AddComment {

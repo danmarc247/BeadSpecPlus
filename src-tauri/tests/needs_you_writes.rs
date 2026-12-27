@@ -9,7 +9,7 @@ use beadspec_lib::commands::issue_changes::{
 use beadspec_lib::commands::needs_you::{
     answer, close_unanswered, load_replies, AnswerOutcome, AnswerThen,
 };
-use chrono::Local;
+use jiff::ZonedDateTime;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::path::Path;
@@ -41,8 +41,8 @@ fn seen(id: &str, status: &str, assignee: Option<&str>, is_question: bool) -> Se
     }
 }
 async fn change(source: &BeadsDataSource, seen: SeenIssue, change: &IssueChange) -> ChangeOutcome {
-    let now = Local::now().fixed_offset();
-    let mut results = change_all(source, &[seen], change, now).await.unwrap();
+    let now = ZonedDateTime::now();
+    let mut results = change_all(source, &[seen], change, &now).await.unwrap();
     results.remove(0).outcome
 }
 fn changed(outcome: ChangeOutcome) -> (IssueState, IssueState) {

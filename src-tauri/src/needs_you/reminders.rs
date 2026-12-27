@@ -7,8 +7,8 @@
 
 use super::is_question;
 use crate::bd::snapshot::IssueSnapshot;
+use crate::clock::parse_ms;
 use crate::commands::issue_changes::{ChangeOutcome, ChangeResult, IssueChange, UndoOutcome};
-use crate::progress::parse_ts_ms;
 use std::collections::BTreeMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, PoisonError};
@@ -201,7 +201,7 @@ fn set(times: &mut Times, id: &str, until: Option<String>) {
 }
 
 fn has_come(until: &str, now_ms: f64) -> bool {
-    parse_ts_ms(until).is_none_or(|until| until <= now_ms)
+    parse_ms(until).is_none_or(|until| until <= now_ms)
 }
 
 fn still_put_off(id: &str, until: &mut String, snapshot: &IssueSnapshot, now_ms: f64) -> bool {
@@ -280,7 +280,7 @@ mod tests {
         let issue = json!({"id": "a", "title": "a", "status": status, "issue_type": "task", "priority": 2,
             "created_at": "2026-01-01T00:00:00Z", "updated_at": now, "defer_until": until});
         let snapshot = IssueSnapshot::from_values(&[issue]);
-        let now_ms = parse_ts_ms(now).unwrap();
+        let now_ms = parse_ms(now).unwrap();
         let found = needs_you(&snapshot, &reminders.due(P, &snapshot, now_ms), now_ms);
         let due = found
             .items

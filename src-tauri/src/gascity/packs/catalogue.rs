@@ -4,13 +4,13 @@
 use super::model::{CataloguePack, PackRegistry, PackRelease};
 use crate::gascity::registry::{safe_source, Configured, Place};
 use crate::tools::version::parse_version;
-use chrono::{DateTime, Utc};
+use jiff::{SignedDuration, Timestamp};
 use std::path::PathBuf;
 use std::time::Duration;
 
 pub(super) const REGISTRY: &str = "https://registry.gascity.com/registry.toml";
 const FILE_NAME: &str = "registry.toml";
-const MAX_AGE: chrono::Duration = chrono::Duration::hours(1);
+const MAX_AGE: SignedDuration = SignedDuration::from_hours(1);
 const MAX_BYTES: usize = 8 * 1024 * 1024;
 const TIMEOUT: Duration = Duration::from_secs(20);
 const USER_AGENT: &str = concat!("BeadSpec/", env!("CARGO_PKG_VERSION"));
@@ -42,7 +42,7 @@ pub(super) async fn own(
             Catalogue { url, folder }.read(refresh).await
         }
         Ok(Place::File(file)) => match read_file(file).await {
-            Ok(packs) => known(packs, Some(Utc::now()), None),
+            Ok(packs) => known(packs, Some(Timestamp::now()), None),
             Err(problem) => known(Vec::new(), None, Some(problem)),
         },
         Err(problem) => known(Vec::new(), None, Some(problem)),
@@ -89,12 +89,12 @@ impl Catalogue {
     /// `refresh` asks the registry even when the copy is less than an hour old.
     pub async fn read(&self, refresh: bool) -> Listed {
         let saved = self.saved();
-        let fresh = |at: &DateTime<Utc>| Utc::now().signed_duration_since(*at) < MAX_AGE;
+        let fresh = |at: &Timestamp| Timestamp::now().duration_since(*at) < MAX_AGE;
         if let Some((packs, at)) = saved.as_ref().filter(|(_, at)| !refresh && fresh(at)) {
             return known(packs.clone(), Some(*at), None);
         }
         match self.download().await {
-            Ok(packs) => known(packs, Some(Utc::now()), None),
+            Ok(packs) => known(packs, Some(Timestamp::now()), None),
             Err(problem) => match saved {
                 Some((packs, at)) => known(packs, Some(at), Some(problem)),
                 None => known(Vec::new(), None, Some(problem)),
@@ -102,11 +102,11 @@ impl Catalogue {
         }
     }
 
-    fn saved(&self) -> Option<(Vec<CataloguePack>, DateTime<Utc>)> {
+    fn saved(&self) -> Option<(Vec<CataloguePack>, Timestamp)> {
         let file = self.folder.as_ref()?.join(FILE_NAME);
         let at = std::fs::metadata(&file).ok()?.modified().ok()?;
         let packs = parse(&std::fs::read_to_string(file).ok()?).ok()?;
-        Some((packs, at.into()))
+        Some((packs, at.try_into().ok()?))
     }
 
     async fn download(&self) -> Result<Vec<CataloguePack>, String> {
@@ -138,10 +138,10 @@ impl Catalogue {
     }
 }
 
-fn known(packs: Vec<CataloguePack>, at: Option<DateTime<Utc>>, problem: Option<String>) -> Listed {
+fn known(packs: Vec<CataloguePack>, at: Option<Timestamp>, problem: Option<String>) -> Listed {
     Listed {
         packs,
-        read_at: at.map(|at| at.to_rfc3339()),
+        read_at: at.map(crate::clock::text),
         problem,
     }
 }

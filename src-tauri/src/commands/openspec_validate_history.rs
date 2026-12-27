@@ -1,9 +1,10 @@
+use crate::clock;
 use crate::commands::external::{derive_workspace_context, WorkspaceContext};
 use crate::db::pool::ProjectRegistry;
 use crate::permissions::require_write_in_project;
 use crate::ruflo::{join_key, key_part, Ruflo};
 use crate::settings::AppSettings;
-use chrono::{TimeZone, Utc};
+use jiff::Timestamp;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::State;
@@ -51,11 +52,8 @@ pub(crate) fn history_value(
     ts_ms: u128,
 ) -> ValidationHistoryEntry {
     let ts_epoch = ((ts_ms / 1000).min(u32::MAX as u128)) as u32;
-    let ts_iso = Utc
-        .timestamp_millis_opt(ts_ms as i64)
-        .single()
-        .unwrap_or_else(Utc::now)
-        .to_rfc3339();
+    let time = Timestamp::from_millisecond(ts_ms as i64);
+    let ts_iso = clock::text(time.unwrap_or_else(|_| Timestamp::now()));
     ValidationHistoryEntry {
         change_slug: change_slug.into(),
         valid,
@@ -148,7 +146,7 @@ mod tests {
     fn history_value_uses_seconds_epoch() {
         let value = history_value("change", false, vec!["err".into()], 2000);
         assert_eq!(value.ts_epoch, 2);
-        assert!(chrono::DateTime::parse_from_rfc3339(&value.ts_iso).is_ok());
+        assert!(clock::parse(&value.ts_iso).is_some());
     }
 
     #[cfg(unix)]

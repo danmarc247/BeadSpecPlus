@@ -13,8 +13,8 @@ use beadspec_lib::commands::issue_changes::{
 };
 use beadspec_lib::commands::seen::unseen_issues;
 use beadspec_lib::seen::Seen;
-use chrono::Local;
 use common::{Mode, Project};
+use jiff::ZonedDateTime;
 use serde_json::Value;
 
 struct App {
@@ -196,8 +196,8 @@ impl App {
             value: None,
             shown: None,
         };
-        let now = Local::now().fixed_offset();
-        let results = change_all(&self.source, &[seen], &change, now).await;
+        let now = ZonedDateTime::now();
+        let results = change_all(&self.source, &[seen], &change, &now).await;
         match results.unwrap().remove(0).outcome {
             ChangeOutcome::Changed { before, after } => FieldChange {
                 change,

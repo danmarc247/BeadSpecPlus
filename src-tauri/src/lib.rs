@@ -7,6 +7,7 @@ mod atomic_file;
 pub mod bd;
 pub mod cass;
 pub mod cli;
+mod clock;
 pub mod code_scan;
 pub mod commands;
 #[cfg(test)]

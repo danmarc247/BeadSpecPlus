@@ -5,7 +5,6 @@
 use super::api::JournalRecord;
 use crate::commands::read::{task_from_issue, Task};
 use crate::similar::{Match, TitleIndex};
-use chrono::DateTime;
 use serde::{Deserialize, Deserializer};
 use serde_json::Value;
 use std::cmp::Reverse;
@@ -463,7 +462,7 @@ impl IssueSnapshot {
     fn build(mut rows: Vec<Arc<IssueRow>>) -> Self {
         // bd's default list order.
         rows.sort_by_cached_key(|row| {
-            let created = DateTime::parse_from_rfc3339(&row.task.created_at).ok();
+            let created = crate::clock::parse(&row.task.created_at);
             (row.task.priority, Reverse(created), row.task.id.clone())
         });
         let mut by_id = HashMap::with_capacity(rows.len());

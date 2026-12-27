@@ -12,7 +12,7 @@ use crate::gitnexus::symbols::{SymbolDetail, SymbolHit};
 use crate::gitnexus::GitnexusError;
 use crate::permissions::require_write_in_project;
 use crate::settings::AppSettings;
-use chrono::Utc;
+use jiff::Timestamp;
 use std::sync::{Arc, Mutex};
 use tauri::{AppHandle, Emitter, State};
 
@@ -70,7 +70,7 @@ fn report(
     stage: GitnexusAnalyzeStage,
     error: Option<GitnexusError>,
 ) -> GitnexusAnalyzeProgress {
-    let now = Utc::now();
+    let now = Timestamp::now();
     let activity = match (stage, &error) {
         (GitnexusAnalyzeStage::Started, _) => {
             Some(("analyze_started", "GitNexus indexing started".to_string()))
@@ -86,8 +86,8 @@ fn report(
         emit_event(
             app,
             ActivityEvent {
-                id: format!("gitnexus:{kind}:{}", now.timestamp_millis()),
-                ts: now.to_rfc3339(),
+                id: format!("gitnexus:{kind}:{}", now.as_millisecond()),
+                ts: crate::clock::text(now),
                 kind: format!("gitnexus.{kind}"),
                 source: "gitnexus".into(),
                 summary,

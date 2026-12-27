@@ -10,9 +10,9 @@ pub mod states;
 mod tests;
 
 use crate::bd::snapshot::IssueRow;
+use crate::clock::parse_ms;
 use crate::commands::issue_fields::days_until;
 use crate::commands::openspec::{ChangeInfo, ChangeProgress};
-use chrono::DateTime;
 use states::{CauseKind, DropRule, ItemState, Items, Role};
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 
@@ -335,13 +335,6 @@ pub fn humanize_slug(slug: &str) -> String {
     joined
 }
 
-/// Parse an RFC 3339 timestamp into epoch milliseconds.
-pub(crate) fn parse_ts_ms(ts: &str) -> Option<f64> {
-    DateTime::parse_from_rfc3339(ts)
-        .ok()
-        .map(|dt| dt.timestamp_millis() as f64)
-}
-
 /// Parse a leading `YYYY-MM-DD-` date prefix from an archived change folder name.
 fn parse_archive_date(folder: &str) -> Option<String> {
     let bytes = folder.as_bytes();
@@ -353,7 +346,7 @@ fn parse_archive_date(folder: &str) -> Option<String> {
         && bytes[8..10].iter().all(u8::is_ascii_digit)
         && bytes[10] == b'-';
     let date = is_prefix.then(|| &folder[..10])?;
-    parse_ts_ms(&format!("{date}T12:00:00Z")).map(|_| date.to_owned())
+    parse_ms(&format!("{date}T12:00:00Z")).map(|_| date.to_owned())
 }
 
 /// The slot that a timestamp falls into. `slot_starts` holds sorted boundaries, any distance
@@ -374,7 +367,7 @@ fn minutes_between(from_ms: f64, to_ms: f64) -> u32 {
 }
 
 fn quiet_minutes(row: &IssueRow, now_ms: f64) -> u32 {
-    parse_ts_ms(&row.task.updated_at).map_or(0, |updated_ms| minutes_between(updated_ms, now_ms))
+    parse_ms(&row.task.updated_at).map_or(0, |updated_ms| minutes_between(updated_ms, now_ms))
 }
 
 fn is_added_later(created_ms: f64, first_ms: Option<f64>) -> bool {
@@ -384,8 +377,8 @@ fn is_added_later(created_ms: f64, first_ms: Option<f64>) -> bool {
 
 /// Close time, and the minutes since the start if bd recorded one.
 fn finished_at(row: &IssueRow) -> Option<(f64, Option<u32>)> {
-    let closed_ms = row.closed_at.as_deref().and_then(parse_ts_ms)?;
-    let started_ms = row.started_at.as_deref().and_then(parse_ts_ms);
+    let closed_ms = row.closed_at.as_deref().and_then(parse_ms)?;
+    let started_ms = row.started_at.as_deref().and_then(parse_ms);
     Some((
         closed_ms,
         started_ms.map(|started_ms| minutes_between(started_ms, closed_ms)),
@@ -735,7 +728,7 @@ pub fn aggregate(
             if let Role::Item(state) = items.roles[i] {
                 counts.add(state);
             }
-            if let Some(ms) = parse_ts_ms(&items.rows[i].task.created_at) {
+            if let Some(ms) = parse_ms(&items.rows[i].task.created_at) {
                 first_ms = Some(first_ms.map_or(ms, |cur| cur.min(ms)));
             }
         }
@@ -753,7 +746,7 @@ pub fn aggregate(
                 continue;
             };
 
-            if let Some(created_ms) = parse_ts_ms(&row.task.created_at) {
+            if let Some(created_ms) = parse_ms(&row.task.created_at) {
                 series.add(created_ms, is_added_later(created_ms, first_ms));
             }
             if state == ItemState::Done {
@@ -841,7 +834,7 @@ pub fn aggregate(
             continue;
         };
         let row = items.rows[i];
-        let created_ms = parse_ts_ms(&row.task.created_at);
+        let created_ms = parse_ms(&row.task.created_at);
         let added_slot = created_ms.and_then(|ms| slot_of(ms, slot_starts));
         let earliest_piece_start = piece_list
             .iter()
@@ -871,7 +864,7 @@ pub fn aggregate(
             continue;
         };
         outside_counts.add(state);
-        if let Some(created_ms) = parse_ts_ms(&row.task.created_at) {
+        if let Some(created_ms) = parse_ms(&row.task.created_at) {
             outside.add(created_ms, false);
         }
         if state == ItemState::Done {
@@ -942,7 +935,7 @@ pub fn aggregate(
         let Some(due_at) = row.task.due_at.as_ref().filter(|_| is_open) else {
             continue;
         };
-        let (Some(at), Some(days)) = (parse_ts_ms(due_at), days_until(due_at, now_ms)) else {
+        let (Some(at), Some(days)) = (parse_ms(due_at), days_until(due_at, now_ms)) else {
             continue;
         };
         if days > i64::from(DUE_SOON_DAYS) {

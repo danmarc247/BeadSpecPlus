@@ -5,9 +5,10 @@
 pub mod reminders;
 
 use crate::bd::snapshot::{IssueRow, IssueSnapshot};
+use crate::clock::parse_ms;
 use crate::commands::issue_fields::is_overdue;
 use crate::progress::states::{is_question, CauseKind, ItemState, Items, Role};
-use crate::progress::{clean_item_title, parse_ts_ms, ItemRef, MS_PER_MINUTE, QUIET_MINUTES};
+use crate::progress::{clean_item_title, ItemRef, MS_PER_MINUTE, QUIET_MINUTES};
 use reminders::Times;
 use serde_json::Value;
 use std::cmp::Reverse;
@@ -231,7 +232,7 @@ pub fn needs_you(snapshot: &IssueSnapshot, reminders: &Times, now_ms: f64) -> Ne
         let is_quiet = || {
             let since = now_ms - f64::from(QUIET_MINUTES) * MS_PER_MINUTE;
             items.roles[i] == Role::Item(ItemState::Active)
-                && parse_ts_ms(&row.task.updated_at).is_some_and(|updated| updated <= since)
+                && parse_ms(&row.task.updated_at).is_some_and(|updated| updated <= since)
         };
         let kind = if is_question(row) {
             NeedKind::Question

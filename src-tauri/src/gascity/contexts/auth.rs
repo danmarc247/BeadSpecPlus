@@ -221,9 +221,11 @@ const INVALID: &str = "The helper returned an invalid or expired credential.";
 
 fn bearer(credential: &Value, expiry: &Value) -> Result<HeaderValue, String> {
     let credential = credential.as_str().ok_or(INVALID)?;
-    let expiry = chrono::DateTime::parse_from_rfc3339(expiry.as_str().ok_or(INVALID)?)
-        .map_err(|_| INVALID)?;
-    if expiry <= chrono::Utc::now()
+    let expiry = expiry
+        .as_str()
+        .and_then(crate::clock::parse)
+        .ok_or(INVALID)?;
+    if expiry <= jiff::Timestamp::now()
         || credential.is_empty()
         || credential.chars().any(char::is_whitespace)
     {

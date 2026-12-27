@@ -21,7 +21,7 @@ pub use credentials::{CredentialSource, Token, TrackerCredentials};
 pub use reference::OutsideLink;
 pub use sync::{TrackerSyncDirection, TrackerSyncPreview, TrackerSyncResult};
 
-use chrono::{DateTime, Utc};
+use crate::clock;
 use client::Client;
 use serde::Serialize;
 use specta::Type;
@@ -196,7 +196,7 @@ pub async fn read_issues(
     Ok(TrackerReading {
         issues,
         pull_requests: pull_requests.into_iter().collect(),
-        read_at: rfc3339(Utc::now()),
+        read_at: clock::now_text(),
         capped,
         requests: client.requests(),
     })
@@ -226,17 +226,10 @@ fn some_text(value: &serde_json::Value) -> Option<String> {
     Some(short_text(value)).filter(|text| !text.is_empty())
 }
 
-fn rfc3339(time: DateTime<Utc>) -> String {
-    time.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string()
-}
-
 /// Every web view can read RFC 3339. Jira writes the offset without a colon.
 fn time(value: &serde_json::Value) -> String {
     let text = value.as_str().unwrap_or_default();
-    DateTime::parse_from_rfc3339(text)
-        .or_else(|_| DateTime::parse_from_str(text, "%Y-%m-%dT%H:%M:%S%.f%z"))
-        .map(|time| rfc3339(time.with_timezone(&Utc)))
-        .unwrap_or_default()
+    clock::parse(text).map(clock::text).unwrap_or_default()
 }
 
 /// GitHub and GitLab only know open and closed. bd adds the rest with `status::` labels.

@@ -12,8 +12,9 @@ mod store;
 
 use crate::bd::own_writes::OwnWrite;
 use crate::bd::snapshot::{IssueRow, IssueSnapshot};
+use crate::clock::parse_ms;
 use crate::progress::states::{ItemState, Items, Role};
-use crate::progress::{clean_item_title, parse_ts_ms, ItemRef, MS_PER_MINUTE};
+use crate::progress::{clean_item_title, ItemRef, MS_PER_MINUTE};
 use plans::PlanState;
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 pub use store::Seen;
@@ -117,7 +118,7 @@ fn is_watched(row: &IssueRow) -> bool {
 }
 
 fn created_ms(row: &IssueRow) -> f64 {
-    parse_ts_ms(&row.task.created_at).unwrap_or(0.0)
+    parse_ms(&row.task.created_at).unwrap_or(0.0)
 }
 
 impl Memory {
@@ -332,7 +333,7 @@ impl Visit {
         let since_ms = self.since_ms?;
         let is_after = |at: &Option<String>| {
             at.as_deref()
-                .and_then(parse_ts_ms)
+                .and_then(parse_ms)
                 .is_some_and(|at| at > since_ms)
         };
         let items = Items::new(snapshot.rows().collect(), now_ms);
@@ -362,7 +363,7 @@ impl Visit {
                 }
                 _ => continue,
             };
-            let at = at.as_deref().and_then(parse_ts_ms);
+            let at = at.as_deref().and_then(parse_ms);
             newest.insert(&row.task.id, at.unwrap_or_else(|| created_ms(row)));
             group.total += 1;
             group.items.push(ItemRef {

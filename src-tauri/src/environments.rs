@@ -186,7 +186,7 @@ fn parse_probe_line(output: &str) -> Option<(Option<String>, Option<String>, Opt
 
 /// Probe reachability, OS, architecture, and login PATH for an environment ID.
 pub async fn check_environment_health(environment_id: &str) -> Result<EnvironmentHealth, String> {
-    let checked_at = chrono::Utc::now().to_rfc3339();
+    let checked_at = crate::clock::now_text();
     let id = environment_id.trim();
     if id == "local" {
         return Ok(EnvironmentHealth {

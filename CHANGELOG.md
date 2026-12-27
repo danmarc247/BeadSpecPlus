@@ -47,6 +47,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Issue filters sort matching references before copying results. The web server writes the task response directly to JSON.
 - Browser navigation hides unsupported views and offers project discovery help.
 - Managed Linux upgrades prevent concurrent changes, verify the web bundle and restore the previous program, settings and service if the new version fails to start.
+- Dates and times are handled by `jiff`. It replaces `chrono`, which is no longer maintained.
 
 ### Fixed
 - On phones, browser Back restores the last search even when you open an issue immediately after typing.
@@ -63,6 +64,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Two windows that save the same list of packs, tool versions or city files at the same time no longer write into one temporary file
 - **Worktrees of a change:** when Git cannot check a worktree, BeadSpec+ says so and does not remove it. Until now it counted as clean. Git commands that hang are ended, and **bd** is the one chosen in Settings
 - In the **Web View**, the page is no longer higher than the window, so the navigation at the bottom of a phone is always in view
+- Activity lists events that happened within the same second in the right order.
 
 ## [0.6.1] - 2026-12-26
 

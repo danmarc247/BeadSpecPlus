@@ -6,8 +6,10 @@
 //! replace a text without `--force` and to clear it at all; an estimate cannot be removed,
 //! only set to 0.
 use super::external::is_valid_issue_id;
-use crate::progress::parse_ts_ms;
-use chrono::{Local, NaiveDate, SecondsFormat, TimeZone};
+use crate::clock::{self, parse_ms};
+use jiff::civil::Date;
+use jiff::tz::TimeZone;
+use jiff::ZonedDateTime;
 use serde_json::Value;
 
 /// The longest title bd accepts.
@@ -139,25 +141,29 @@ impl IssueField {
 }
 
 /// The first moment of a day on the clock of this computer.
-fn day_start(text: &str) -> Option<chrono::DateTime<Local>> {
-    let day = NaiveDate::parse_from_str(text, "%Y-%m-%d").ok()?;
-    // Where the clocks change at midnight, the day starts an hour later.
-    (0..3).find_map(|hour| {
-        Local
-            .from_local_datetime(&day.and_hms_opt(hour, 0, 0)?)
-            .earliest()
-    })
+fn day_start(text: &str) -> Option<ZonedDateTime> {
+    day_start_in(text, TimeZone::system())
+}
+
+fn day_start_in(text: &str, zone: TimeZone) -> Option<ZonedDateTime> {
+    let day = Date::strptime("%Y-%m-%d", text).ok()?;
+    // Not always midnight: in some zones the clocks change then.
+    day.to_zoned_datetime(zone).ok()?.start_of_day().ok()
+}
+
+fn ms_of(time: &ZonedDateTime) -> f64 {
+    time.timestamp().as_millisecond() as f64
 }
 
 fn moment(text: &str) -> Option<f64> {
-    parse_ts_ms(text).or_else(|| Some(day_start(text)?.timestamp_millis() as f64))
+    parse_ms(text).or_else(|| Some(ms_of(&day_start(text)?)))
 }
 
 /// bd can run on a machine with another time zone, as in WSL or over SSH, so it gets the moment
 /// and not the day.
 fn with_time(text: &str) -> String {
     match day_start(text) {
-        Some(start) => start.to_rfc3339_opts(SecondsFormat::Secs, false),
+        Some(start) => start.strftime("%Y-%m-%dT%H:%M:%S%:z").to_string(),
         None => text.to_owned(),
     }
 }
@@ -165,12 +171,10 @@ fn with_time(text: &str) -> String {
 /// The end of the time for work that is due at `due_at`, in milliseconds since 1970. A day has
 /// no time of its own in Beads: it is stored as its first moment, and is over a day later.
 pub fn due_end_ms(due_at: &str) -> Option<f64> {
-    let ms = parse_ts_ms(due_at)?;
-    let local = Local.timestamp_millis_opt(ms as i64).single()?;
-    let day = local.date_naive().to_string();
-    if day_start(&day).is_some_and(|start| start.timestamp_millis() == local.timestamp_millis()) {
-        let next = local.date_naive().succ_opt()?.to_string();
-        return day_start(&next).map(|next| next.timestamp_millis() as f64);
+    let ms = parse_ms(due_at)?;
+    let local = clock::local(ms)?;
+    if local.start_of_day().ok()? == local {
+        return Some(ms_of(&local.tomorrow().ok()?.start_of_day().ok()?));
     }
     Some(ms)
 }
@@ -181,8 +185,9 @@ pub fn is_overdue(due_at: &str, now_ms: f64) -> bool {
 
 /// How many days from today the work is due, by the calendar of this computer.
 pub fn days_until(due_at: &str, now_ms: f64) -> Option<i64> {
-    let day = |ms: f64| Some(Local.timestamp_millis_opt(ms as i64).single()?.date_naive());
-    Some((day(parse_ts_ms(due_at)?)? - day(now_ms)?).num_days())
+    let day = |ms: f64| Some(clock::local(ms)?.date());
+    let days = day(now_ms)?.duration_until(day(parse_ms(due_at)?)?);
+    Some(days.as_hours() / 24)
 }
 
 #[cfg(test)]
@@ -303,17 +308,31 @@ mod tests {
     #[test]
     fn a_day_is_over_at_its_end_and_a_time_at_once() {
         let start = day_start("2027-01-04").unwrap();
-        let next = day_start("2027-01-05").unwrap().timestamp_millis() as f64;
-        assert_eq!(due_end_ms(&start.to_rfc3339()), Some(next));
-        let noon = (start + chrono::Duration::hours(12)).to_rfc3339();
-        assert_eq!(due_end_ms(&noon), parse_ts_ms(&noon));
+        let next = ms_of(&day_start("2027-01-05").unwrap());
+        assert_eq!(due_end_ms(&start.timestamp().to_string()), Some(next));
+        let noon = (start.timestamp() + jiff::SignedDuration::from_hours(12)).to_string();
+        assert_eq!(due_end_ms(&noon), parse_ms(&noon));
         assert_eq!(due_end_ms("no date"), None);
 
-        let due = start.to_rfc3339();
+        let due = start.timestamp().to_string();
         assert!(!is_overdue(&due, next - 1.0));
         assert!(is_overdue(&due, next));
         assert_eq!(days_until(&due, next - 1.0), Some(0));
         assert_eq!(days_until(&due, next), Some(-1));
         assert_eq!(days_until("no date", next), None);
+    }
+
+    #[test]
+    fn a_day_starts_later_where_the_clocks_change_at_midnight() {
+        let start = |day, zone| {
+            let start = day_start_in(day, TimeZone::get(zone).unwrap()).unwrap();
+            start.strftime("%H:%M%:z").to_string()
+        };
+        assert_eq!(start("2018-11-04", "America/Sao_Paulo"), "01:00-02:00");
+        assert_eq!(start("2018-11-05", "America/Sao_Paulo"), "00:00-02:00");
+        assert_eq!(start("2026-03-29", "Europe/Berlin"), "00:00+01:00");
+        assert!(day_start("2026-02-30").is_none());
+        assert!(day_start("2026-02-03T10:00").is_none());
+        assert!(day_start("tomorrow").is_none());
     }
 }

@@ -491,6 +491,5 @@ fn parse_timestamp_ms(value: Option<&Value>) -> Option<f64> {
         };
         return (number > 0.0).then_some(ms);
     }
-    let time = chrono::DateTime::parse_from_rfc3339(value.as_str()?).ok()?;
-    Some(time.timestamp_millis() as f64)
+    crate::clock::parse_ms(value.as_str()?)
 }

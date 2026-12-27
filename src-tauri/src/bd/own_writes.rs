@@ -141,7 +141,7 @@ impl OwnWrites {
         notes.writes.push_back(OwnWrite {
             ids,
             aspects,
-            started_ms: chrono::Utc::now().timestamp_millis() as f64,
+            started_ms: crate::clock::now_ms(),
             serial,
             is_done: false,
         });

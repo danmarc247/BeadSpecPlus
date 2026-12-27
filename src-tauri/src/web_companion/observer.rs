@@ -139,7 +139,7 @@ async fn summarize_single_project(
             _ => summary.open_count += 1,
         }
     }
-    summary.ready_count = count_ready(&snapshot, chrono::Utc::now().timestamp_millis() as f64);
+    summary.ready_count = count_ready(&snapshot, crate::clock::now_ms());
     summary.revision = snapshot.revision;
     summary
 }
@@ -188,7 +188,7 @@ pub(crate) async fn collect_multi_project_overview(
         total_blocked,
         total_closed,
         total_issues,
-        generated_at: chrono::Utc::now().to_rfc3339(),
+        generated_at: crate::clock::now_text(),
     }
 }
 

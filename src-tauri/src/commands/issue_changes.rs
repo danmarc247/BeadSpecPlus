@@ -5,15 +5,16 @@
 //! move an issue's revision, so for them the value itself is compared.
 
 use crate::bd::api::{encode_segment, BeadsDataSource};
+use crate::clock::parse_ms;
 use crate::commands::external::is_valid_issue_id;
 use crate::commands::issue_fields::{IssueField, MAX_TITLE};
 use crate::commands::read::{issue_labels, TaskLink};
 use crate::db::pool::ProjectRegistry;
 use crate::needs_you::reminders::{Project, Reminders};
 use crate::permissions::{require_write_for_source, require_write_state};
-use crate::progress::parse_ts_ms;
 use crate::settings::AppSettings;
-use chrono::{DateTime, FixedOffset, Local, NaiveDate};
+use jiff::civil::Date;
+use jiff::ZonedDateTime;
 use serde_json::{json, Map, Value};
 use std::collections::BTreeSet;
 use std::sync::{Arc, Mutex};
@@ -134,7 +135,7 @@ impl Shown {
 /// The sources differ in how many decimals they write.
 fn is_same_second(a: &Option<String>, b: &Option<String>) -> bool {
     let second = |time: &Option<String>| {
-        let ms = parse_ts_ms(time.as_deref()?)?;
+        let ms = parse_ms(time.as_deref()?)?;
         Some((ms / 1000.0).floor())
     };
     second(a).is_some_and(|a| second(b) == Some(a))
@@ -261,7 +262,7 @@ impl IssueChange {
         }
     }
 
-    fn check(&self, issues: &[&str], now: DateTime<FixedOffset>) -> Result<(), String> {
+    fn check(&self, issues: &[&str], now: &ZonedDateTime) -> Result<(), String> {
         issues.iter().try_for_each(|id| check_id(id))?;
         match self {
             Self::Edit { field, value } => issues
@@ -298,16 +299,16 @@ impl IssueChange {
                 check_label(&label)
             }
             Self::PutOff { until: Some(until) } => {
-                if let Some(at) = parse_ts_ms(until) {
-                    return if at <= now.timestamp_millis() as f64 {
+                if let Some(at) = parse_ms(until) {
+                    return if at <= now.timestamp().as_millisecond() as f64 {
                         Err("Choose a time after now".into())
                     } else {
                         Ok(())
                     };
                 }
-                let day = NaiveDate::parse_from_str(until, "%Y-%m-%d")
+                let day = Date::strptime("%Y-%m-%d", until)
                     .map_err(|_| format!("'{until}' is not a date"))?;
-                if day <= now.date_naive() {
+                if day <= now.date() {
                     return Err("Choose a day after today".into());
                 }
                 Ok(())
@@ -794,7 +795,7 @@ pub async fn change_all(
     source: &BeadsDataSource,
     issues: &[SeenIssue],
     change: &IssueChange,
-    now: DateTime<FixedOffset>,
+    now: &ZonedDateTime,
 ) -> Result<Vec<ChangeResult>, String> {
     let ids: Vec<&str> = issues.iter().map(|issue| issue.id.as_str()).collect();
     change.check(&ids, now)?;
@@ -1096,7 +1097,7 @@ pub async fn change_issues(
         folder: &project_path,
     };
     let before = reminders.times(project);
-    let results = change_all(&source, &issues, &change, Local::now().fixed_offset()).await?;
+    let results = change_all(&source, &issues, &change, &ZonedDateTime::now()).await?;
     reminders.after_change(project, &change, &before, &results);
     Ok(results)
 }

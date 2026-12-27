@@ -303,8 +303,7 @@ fn count(value: &Value) -> Option<u32> {
 
 fn time(value: &Value) -> Option<f64> {
     if let Some(text) = value.as_str() {
-        let time = chrono::DateTime::parse_from_rfc3339(text).ok()?;
-        return Some(time.timestamp_millis() as f64);
+        return crate::clock::parse_ms(text);
     }
     let number = value.as_f64().filter(|number| *number > 0.0)?;
     Some(if number < FIRST_MILLISECONDS {

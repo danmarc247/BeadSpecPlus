@@ -1,7 +1,9 @@
 //! Reads the log of the Slack service. Gas City reports the service as ready also while Slack
 //! refuses the connection, so the log decides.
 use super::model::{ChatMessage, ChatProblem};
-use chrono::{FixedOffset, NaiveDateTime, TimeZone};
+use crate::clock;
+use jiff::civil::DateTime;
+use jiff::tz::Offset;
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(super) struct LogState {
@@ -26,10 +28,10 @@ impl LogState {
 }
 
 /// Splits Go's `2026/12/24 10:00:00 ` from a line. Lines of the start script have no time.
-fn split_time(line: &str, offset: FixedOffset) -> (Option<String>, &str) {
+fn split_time(line: &str, offset: Offset) -> (Option<String>, &str) {
     let time = line.get(..19).and_then(|text| {
-        let time = NaiveDateTime::parse_from_str(text, "%Y/%m/%d %H:%M:%S").ok()?;
-        Some(offset.from_local_datetime(&time).single()?.to_rfc3339())
+        let time = DateTime::strptime("%Y/%m/%d %H:%M:%S", text).ok()?;
+        Some(clock::text(offset.to_timestamp(time).ok()?))
     });
     match time {
         Some(time) => (Some(time), line[19..].trim_start()),
@@ -38,7 +40,7 @@ fn split_time(line: &str, offset: FixedOffset) -> (Option<String>, &str) {
 }
 
 /// `date +%z`, such as `+0100`.
-pub(super) fn offset(text: &str) -> FixedOffset {
+pub(super) fn offset(text: &str) -> Offset {
     let text = text.trim();
     let minutes = text.get(1..3).zip(text.get(3..5)).and_then(|(h, m)| {
         let minutes = h.parse::<i32>().ok()? * 60 + m.parse::<i32>().ok()?;
@@ -48,8 +50,7 @@ pub(super) fn offset(text: &str) -> FixedOffset {
             minutes
         })
     });
-    FixedOffset::east_opt(minutes.unwrap_or(0) * 60)
-        .unwrap_or_else(|| FixedOffset::east_opt(0).expect("zero is a valid offset"))
+    Offset::from_seconds(minutes.unwrap_or(0) * 60).unwrap_or(Offset::UTC)
 }
 
 fn field<'a>(text: &'a str, name: &str) -> &'a str {
@@ -58,7 +59,7 @@ fn field<'a>(text: &'a str, name: &str) -> &'a str {
         .unwrap_or_default()
 }
 
-pub(super) fn read(log: &str, offset: FixedOffset) -> LogState {
+pub(super) fn read(log: &str, offset: Offset) -> LogState {
     let mut state = LogState::default();
     for line in log.lines() {
         let (time, text) = split_time(line, offset);
@@ -214,7 +215,7 @@ mod tests {
         assert_eq!(
             state.last_message,
             Some(ChatMessage {
-                time: Some("2026-12-24T10:01:00+01:30".into()),
+                time: Some("2026-12-24T08:31:00.000Z".into()),
                 channel: "C0HARBOR".into(),
                 agent: "harbor/reviewer".into(),
             })

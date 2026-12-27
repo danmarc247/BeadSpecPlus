@@ -39,9 +39,9 @@ pub use host::LocalTools;
 
 use crate::bd::runner::ManagedOutput;
 use api::{Api, ApiCity};
-use chrono::Utc;
 use detect::CityFiles;
 use host::{GcFailure, Host, GC_TIMEOUT};
+use jiff::Timestamp;
 use model::*;
 use read::{count, flag, list, number, text, Reader, MAX_EVENTS, MAX_HIGHLIGHTS, MAX_ROWS};
 use serde_json::Value;
@@ -642,7 +642,7 @@ impl GasCity {
                     mail,
                     suspended: flag(&status, "suspended"),
                 },
-                Utc::now(),
+                Timestamp::now(),
             )
         });
         let stuck = stuck(StuckInput {
@@ -1054,10 +1054,7 @@ impl GasCity {
                     row.bead = None;
                 }
             }
-            let at = |row: &CityEventRow| {
-                let at = chrono::DateTime::parse_from_rfc3339(row.at.as_deref()?);
-                at.ok().map(|at| at.timestamp_millis())
-            };
+            let at = |row: &CityEventRow| crate::clock::parse(row.at.as_deref()?);
             rows.sort_by_key(|row| std::cmp::Reverse(at(row)));
         }
         let (events, _, truncated) = bounded(rows, None, MAX_EVENTS);

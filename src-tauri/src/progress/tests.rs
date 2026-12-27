@@ -6,7 +6,7 @@ const HOUR: f64 = 60.0 * MS_PER_MINUTE;
 
 /// Boundaries `slot_ms` apart that end at `end_iso`.
 fn slots_of(end_iso: &str, count: usize, slot_ms: f64) -> Vec<f64> {
-    let end_ms = parse_ts_ms(end_iso).expect("valid end_iso");
+    let end_ms = parse_ms(end_iso).expect("valid end_iso");
     (0..=count)
         .map(|i| end_ms - ((count - i) as f64) * slot_ms)
         .collect()
@@ -663,7 +663,7 @@ fn work_put_off_until_a_time_goes_on_when_that_time_has_passed() {
         postponed,
         ..StateCounts::default()
     };
-    let returns = parse_ts_ms(until);
+    let returns = parse_ms(until);
     assert_eq!(at("2026-12-23T14:59:59Z"), (counts(0, 0, 1, 3), 1, returns));
     assert_eq!(at(until), (counts(2, 1, 0, 1), 0, None));
 }

@@ -5,7 +5,6 @@ use crate::gascity::model::{CityRuns, SendResult};
 use crate::gascity::GasCity;
 use crate::permissions::{require_write_in_project, require_write_state};
 use crate::settings::AppSettings;
-use chrono::Utc;
 use std::sync::{Arc, Mutex};
 use tauri::State;
 
@@ -43,7 +42,7 @@ pub async fn send_city_formula(
             formula: Some(&formula),
         },
         &snapshot,
-        Utc::now().timestamp_millis() as f64,
+        crate::clock::now_ms(),
     )
     .await
 }

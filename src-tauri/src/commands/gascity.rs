@@ -9,7 +9,6 @@ use crate::gascity::settings::model::CitySettings;
 use crate::gascity::GasCity;
 use crate::permissions::{require_write_for_source, require_write_state};
 use crate::settings::AppSettings;
-use chrono::Utc;
 use std::collections::BTreeMap;
 use std::sync::{Arc, Mutex};
 use tauri::State;
@@ -275,7 +274,7 @@ pub async fn mark_city_mail(
 }
 
 fn now_ms() -> f64 {
-    Utc::now().timestamp_millis() as f64
+    crate::clock::now_ms()
 }
 
 /// What handing over a change, or the given issues, would do. Reads only the project.

@@ -1,7 +1,7 @@
 use super::*;
 
-fn now() -> DateTime<FixedOffset> {
-    DateTime::parse_from_rfc3339("2026-12-23T21:30:00+01:00").unwrap()
+fn now() -> ZonedDateTime {
+    "2026-12-23T21:30:00[Europe/Berlin]".parse().unwrap()
 }
 fn issue(extra: Value) -> IssueState {
     let mut issue = json!({"id": "B-1", "issue_type": "task", "status": "open", "priority": 2,
@@ -101,7 +101,10 @@ fn moving_to_another_plan_replaces_the_label_in_one_command() {
     assert!(plan(None).is_done(&issue(json!({"labels": ["openspec:paused"]}))));
     assert!(!plan(None).is_done(&planned));
     for name in ["", "two words", "paused"] {
-        assert!(plan(Some(name)).check(&["B-1"], now()).is_err(), "{name:?}");
+        assert!(
+            plan(Some(name)).check(&["B-1"], &now()).is_err(),
+            "{name:?}"
+        );
     }
 }
 
@@ -237,7 +240,7 @@ fn a_link_goes_the_way_it_points() {
     let write = remove(link("B-2", "relates-to", false)).write(&state);
     assert_eq!(args(&write), "dep unrelate B-2 B-1");
 
-    let check = |change: IssueChange| change.check(&["B-1"], now());
+    let check = |change: IssueChange| change.check(&["B-1"], &now());
     assert!(check(remove(link("external:x:y", "blocks", true))).is_ok());
     assert!(check(add(link("external:x:y", "blocks", true))).is_err());
     assert!(check(add(link("B-1", "blocks", true))).is_err());
@@ -391,14 +394,14 @@ fn refuses_values_that_mean_something_else_to_bd() {
             until: Some("2026-12-23T20:30:00Z".into()),
         },
     ] {
-        assert!(change.check(&["B-1"], now()).is_err(), "{change:?}");
+        assert!(change.check(&["B-1"], &now()).is_err(), "{change:?}");
     }
-    assert!(label("openspec:add-berths").check(&["B-1"], now()).is_ok());
+    assert!(label("openspec:add-berths").check(&["B-1"], &now()).is_ok());
     // bd stores the time, and lists the issue as ready again once it has passed.
     let in_an_hour = IssueChange::PutOff {
         until: Some("2026-12-23T21:30:00Z".into()),
     };
-    assert!(in_an_hour.check(&["B-1"], now()).is_ok());
+    assert!(in_an_hour.check(&["B-1"], &now()).is_ok());
     assert_eq!(
         args(&in_an_hour.write(&issue(json!({})))),
         "update B-1 --status=deferred --defer=2026-12-23T21:30:00Z --if-revision=-42"
@@ -483,7 +486,7 @@ mod with_a_stand_in {
         bd.answer("update", &json!({}));
         let source = bd.connect().await;
         let issues = [seen("B-1"), seen("B-2"), seen("B-3")];
-        let results = change_all(&source, &issues, &status("in_progress"), now())
+        let results = change_all(&source, &issues, &status("in_progress"), &now())
             .await
             .unwrap();
         // The stand-in changes nothing, which must not be reported as done.
@@ -511,7 +514,7 @@ mod with_a_stand_in {
         let bd = FakeBd::new();
         bd.answer("show", &json!([row("B-1", "blocked")]));
         let source = bd.connect().await;
-        let results = change_all(&source, &[seen("B-1")], &status("blocked"), now())
+        let results = change_all(&source, &[seen("B-1")], &status("blocked"), &now())
             .await
             .unwrap();
         assert_eq!(results[0].outcome, ChangeOutcome::Unchanged);
@@ -535,7 +538,9 @@ mod with_a_stand_in {
             let mut issue = seen("B-1");
             issue.value = Some("old".into());
             let change = edit(IssueField::Design, Some("mine"));
-            let results = change_all(&source, &[issue], &change, now()).await.unwrap();
+            let results = change_all(&source, &[issue], &change, &now())
+                .await
+                .unwrap();
             let ChangeOutcome::Conflict { now: Some(now) } = &results[0].outcome else {
                 panic!("{results:?}")
             };

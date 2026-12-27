@@ -221,7 +221,7 @@ impl GasCity {
         let earlier = changes.saved(city_path);
         let mut saved = Saved {
             city: city_path.to_owned(),
-            at: chrono::Utc::now().to_rfc3339(),
+            at: crate::clock::now_text(),
             change: tried.change.clone(),
             before: tried.before.clone(),
             after: None,

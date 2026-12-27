@@ -52,13 +52,8 @@ When either Cargo subcommand is absent, `bun run deps:check` still completes and
 
 ## Crate decisions
 
-### `chrono` vs `jiff`
+### `jiff` for dates and times
 
-`chrono` (`0.4`) is kept in `src-tauri/Cargo.toml` rather than replaced with `jiff` or a minimal RFC 3339 parser. A codebase audit showed `chrono` is used in more than 20 modules across the backend, including:
+`jiff` replaced `chrono`, which RUSTSEC-2026-0543 reports as unmaintained. `rmcp` brings `jiff` as well, so the app now contains one date library instead of two.
 
-- Local-timezone day-boundary calculations (`Local`, `NaiveDate`, `FixedOffset`, `TimeZone`) in `commands/issue_fields.rs`, `commands/issue_changes.rs`, and `gascity/chat/log.rs`.
-- RFC 3339 parsing and timestamp arithmetic (`DateTime::parse_from_rfc3339`, `Duration`) in `bd/snapshot.rs`, `commands/read.rs`, `events/activity.rs`, `progress/mod.rs`, `gascity/*`, `trackers/mod.rs`, and `tools/*`.
-
-Replacing `chrono` across those modules would carry timezone-handling regression risk without removing transitive date/time dependencies already pulled by other crates.
-
-Since then, RUSTSEC-2026-0543 reports `chrono` as unmaintained. It names no vulnerability. The replacement is planned for 0.7 (`BEADSPEC-de6uc`).
+Reading and writing times is done in `src-tauri/src/clock.rs`. Every time that BeadSpec+ writes is UTC with milliseconds (`2026-12-27T09:30:00.000Z`), so texts sort like the times they name. Calendar days use the time zone of the computer (`commands/issue_fields.rs`, `commands/issue_changes.rs`). On Windows, which has no time zone database of its own, `jiff` includes one.

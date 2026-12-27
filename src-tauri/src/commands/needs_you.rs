@@ -9,7 +9,6 @@ use crate::needs_you::{
     latest_reply, needs_you, reply_candidates, waiting_work, NeedsYou, Reply, WaitingItem,
 };
 use crate::progress::clean_item_title;
-use chrono::Utc;
 use serde_json::Value;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -340,7 +339,7 @@ async fn writable(
 }
 
 fn now_ms() -> f64 {
-    Utc::now().timestamp_millis() as f64
+    crate::clock::now_ms()
 }
 
 #[tauri::command]

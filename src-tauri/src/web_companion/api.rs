@@ -274,7 +274,7 @@ pub(super) fn recent_issues(snapshot: &crate::bd::snapshot::IssueSnapshot) -> se
         if row.task.is_system || row.is_deleted() {
             continue;
         }
-        let Ok(updated) = chrono::DateTime::parse_from_rfc3339(&row.task.updated_at) else {
+        let Some(updated) = crate::clock::parse(&row.task.updated_at) else {
             continue;
         };
         let key = (Reverse(updated), row.task.id.as_str());

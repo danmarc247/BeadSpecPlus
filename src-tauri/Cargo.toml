@@ -54,7 +54,7 @@ reqwest = { version = "0.13.3", default-features = false, features = ["json", "s
 # Only to recognise a refused certificate in an error of reqwest.
 rustls = { version = "0.23", default-features = false }
 # Recovery diagnostics
-chrono = "0.4"
+jiff = "1"
 # Async runtime
 tokio = { version = "1", features = ["fs", "io-util", "macros", "net", "process", "rt-multi-thread", "signal", "sync", "time"] }
 # Type-safe IPC bindings generation

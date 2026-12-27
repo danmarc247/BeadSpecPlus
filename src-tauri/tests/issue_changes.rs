@@ -12,8 +12,8 @@ use beadspec_lib::commands::issue_changes::{
 };
 use beadspec_lib::commands::issue_fields::IssueField;
 use beadspec_lib::commands::read::{load_task_detail, TaskLink};
-use chrono::Local;
 use common::{Mode, Project};
+use jiff::ZonedDateTime;
 use serde_json::{json, Value};
 
 struct App<'a> {
@@ -37,12 +37,12 @@ impl App<'_> {
         }
     }
     async fn change(&self, id: &str, change: &IssueChange) -> ChangeOutcome {
-        let now = Local::now().fixed_offset();
+        let now = ZonedDateTime::now();
         let mut seen = self.seen(id);
         if let IssueChange::Edit { field, .. } = change {
             seen.value = field.read(&self.show(id));
         }
-        let mut results = change_all(&self.source, &[seen], change, now)
+        let mut results = change_all(&self.source, &[seen], change, &now)
             .await
             .unwrap();
         results.remove(0).outcome
@@ -259,13 +259,13 @@ async fn an_edit_never_replaces_the_text_of_somebody_else(mode: Mode) {
         project: &project,
     };
     let id = project.create("Contested");
-    let now = Local::now().fixed_offset();
+    let now = ZonedDateTime::now();
     let mine = edit(IssueField::Notes, Some("mine"));
     let seen = app.seen(&id);
 
     // Another field is no reason to stop, not even for the undo.
     project.bd(&["update", &id, "--priority=0", "--design=theirs"]);
-    let results = change_all(&app.source, std::slice::from_ref(&seen), &mine, now).await;
+    let results = change_all(&app.source, std::slice::from_ref(&seen), &mine, &now).await;
     let ChangeOutcome::Changed { before, after } = results.unwrap().remove(0).outcome else {
         panic!("not changed")
     };
@@ -285,7 +285,7 @@ async fn an_edit_never_replaces_the_text_of_somebody_else(mode: Mode) {
         &app.source,
         &[seen],
         &edit(IssueField::Notes, Some("b")),
-        now,
+        &now,
     )
     .await;
     let ChangeOutcome::Conflict { now: Some(now) } = &results.unwrap()[0].outcome else {
@@ -368,8 +368,8 @@ async fn somebody_else_was_faster(mode: Mode) {
     // Closed between looking and changing: nothing is written.
     let seen = app.seen(&id);
     project.bd(&["close", &id]);
-    let now = Local::now().fixed_offset();
-    let results = change_all(&app.source, &[seen], &priority, now).await;
+    let now = ZonedDateTime::now();
+    let results = change_all(&app.source, &[seen], &priority, &now).await;
     let outcome = &results.unwrap()[0].outcome;
     assert!(
         matches!(outcome, ChangeOutcome::Conflict { now: Some(now) } if now.status == "closed")
@@ -488,7 +488,7 @@ async fn many_with_failures(mode: Mode) {
     let change = IssueChange::Status {
         status: text("in_progress"),
     };
-    let results = change_all(&app.source, &seen, &change, Local::now().fixed_offset())
+    let results = change_all(&app.source, &seen, &change, &ZonedDateTime::now())
         .await
         .unwrap();
     let kinds: Vec<&str> = results

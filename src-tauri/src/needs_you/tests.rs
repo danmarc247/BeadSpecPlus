@@ -7,7 +7,7 @@ const LIST: &str = include_str!("../../tests/fixtures/needs-you/list.json");
 const COMMENTS: &str = include_str!("../../tests/fixtures/needs-you/comments.json");
 
 fn at(time: &str) -> f64 {
-    parse_ts_ms(time).unwrap()
+    parse_ms(time).unwrap()
 }
 fn recorded() -> IssueSnapshot {
     let rows: Vec<Value> = serde_json::from_str(LIST).unwrap();

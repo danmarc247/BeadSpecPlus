@@ -15,7 +15,7 @@ use beadspec_lib::commands::read::load_task_detail;
 use beadspec_lib::commands::write::write_issue;
 use beadspec_lib::db::sse::SseParser;
 use beadspec_lib::needs_you::{needs_you, reminders, reminders::Reminders, NeedKind};
-use chrono::Utc;
+use jiff::{SignedDuration, Timestamp};
 use serde_json::Value;
 use std::path::Path;
 use std::time::Duration;
@@ -353,9 +353,9 @@ async fn work_that_was_put_off_comes_back_after_bd_has_opened_it() {
         folder: other_path,
     };
 
-    let now = Utc::now();
-    let until = now + Duration::from_secs(8);
-    let until = until.format("%Y-%m-%dT%H:%M:%S%.3fZ").to_string();
+    let now = Timestamp::now();
+    let until = now + SignedDuration::from_secs(8);
+    let until = format!("{until:.3}");
     let change = IssueChange::PutOff { until: Some(until) };
     let seen = SeenIssue {
         id: id.clone(),
@@ -365,9 +365,14 @@ async fn work_that_was_put_off_comes_back_after_bd_has_opened_it() {
         value: None,
         shown: None,
     };
-    let results = change_all(source, &[seen], &change, now.fixed_offset())
-        .await
-        .unwrap();
+    let results = change_all(
+        source,
+        &[seen],
+        &change,
+        &now.to_zoned_datetime(jiff::tz::TimeZone::system()),
+    )
+    .await
+    .unwrap();
     reminders.after_change(main, &change, &Default::default(), &results);
     assert_eq!(
         project.issue(&id).await["status"],
@@ -389,7 +394,7 @@ async fn work_that_was_put_off_comes_back_after_bd_has_opened_it() {
             .get(&id)
             .is_some_and(|row| row.task.status == "open")
         {
-            let now_ms = Utc::now().timestamp_millis() as f64;
+            let now_ms = Timestamp::now().as_millisecond() as f64;
             let due = reminders.due(in_worktree, &snapshot, now_ms);
             let needs = needs_you(&snapshot, &due, now_ms);
             found = needs.items.into_iter().find(|item| item.id == id);

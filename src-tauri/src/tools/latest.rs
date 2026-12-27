@@ -243,7 +243,7 @@ impl VersionBook {
     }
 
     pub async fn look_up(&self, sources: HashSet<Source>, check: LatestCheck) -> Known {
-        self.look_up_at(sources, check, chrono::Utc::now().timestamp_millis())
+        self.look_up_at(sources, check, jiff::Timestamp::now().as_millisecond())
             .await
     }
 

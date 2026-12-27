@@ -5,13 +5,12 @@ use crate::bd::snapshot::IssueSnapshot;
 use crate::db::pool::{canonical_path, ProjectRegistry};
 use crate::seen::plans::{read_plans, PlanState, TextCache};
 use crate::seen::{Seen, UnseenIssues, UnseenPlan};
-use chrono::Utc;
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 use tauri::State;
 
 fn now_ms() -> f64 {
-    Utc::now().timestamp_millis() as f64
+    crate::clock::now_ms()
 }
 
 /// An open project: its issues, if it has any, and the name under which its marks are kept.

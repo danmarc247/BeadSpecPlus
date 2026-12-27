@@ -8,7 +8,7 @@ use super::model::*;
 use super::read::{agent_counts, flag, list, status_agents, text, time};
 use super::workers::{stuck_workers, WorkerInput, WorkerSignals};
 use super::{bounded, stuck, Answer, City, GasCity, Gather, StuckInput};
-use chrono::Utc;
+use jiff::Timestamp;
 use serde_json::{json, Value};
 use std::collections::HashMap;
 
@@ -159,7 +159,7 @@ impl GasCity {
                 mail: list(&mail, "items"),
                 suspended: flag(&status, "suspended"),
             },
-            Utc::now(),
+            Timestamp::now(),
         );
         let stuck = stuck(StuckInput {
             workers,

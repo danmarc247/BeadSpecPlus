@@ -5,7 +5,6 @@
 //! usernames, and credential/token patterns are redacted before writing and again when
 //! building a diagnostics report.
 
-use chrono::Utc;
 use regex::Regex;
 use std::io::Write;
 use std::panic::PanicHookInfo;
@@ -243,7 +242,7 @@ fn format_line(level: &str, message: &str) -> String {
     } else {
         clean
     };
-    format!("{} [{level}] {bounded}", Utc::now().to_rfc3339())
+    format!("{} [{level}] {bounded}", crate::clock::now_text())
 }
 
 fn record(level: &str, message: &str, to_stderr: bool) {

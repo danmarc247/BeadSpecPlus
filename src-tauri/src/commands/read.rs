@@ -1,8 +1,10 @@
 use crate::bd::api::BeadsDataSource;
 use crate::bd::snapshot::IssueSnapshot;
+use crate::clock;
 use crate::commands::issue_fields::IssueField;
 use crate::commands::workers::{parse_worker_provenance, WorkerProvenance};
 use crate::db::pool::ProjectRegistry;
+use jiff::SignedDuration;
 use serde_json::{json, Value};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
@@ -139,12 +141,8 @@ pub(crate) fn string_field(value: &Value, field: &str) -> String {
 }
 
 pub(crate) fn compare_timestamps(a: &str, b: &str) -> std::cmp::Ordering {
-    use chrono::DateTime;
-    match (
-        DateTime::parse_from_rfc3339(a),
-        DateTime::parse_from_rfc3339(b),
-    ) {
-        (Ok(a), Ok(b)) => a.cmp(&b),
+    match (clock::parse(a), clock::parse(b)) {
+        (Some(a), Some(b)) => a.cmp(&b),
         _ => a.cmp(b),
     }
 }
@@ -859,23 +857,18 @@ pub(crate) fn task_history_from_values(
     for snapshot in snapshots {
         let new = snapshot["Issue"]["status"].as_str().map(ToOwned::to_owned);
         let timestamp = string_field(snapshot, "CommitDate");
-        let commit_time = chrono::DateTime::parse_from_rfc3339(&timestamp)
-            .ok()
-            .map(|date| date.timestamp());
+        let commit_time = clock::parse(&timestamp).map(|date| date.as_second());
         // Commit dates have second precision; audit events can retain subsecond precision.
         let covered_by_audit = entries.iter().any(|entry| {
             entry.field == "status"
                 && entry.id.starts_with("event-")
                 && entry.old_value == previous
                 && entry.new_value == new
-                && match (
-                    chrono::DateTime::parse_from_rfc3339(&entry.timestamp).ok(),
-                    commit_time,
-                ) {
+                && match (clock::parse(&entry.timestamp), commit_time) {
                     (Some(event_time), Some(commit_time)) => {
-                        event_time.timestamp() <= commit_time + 1
+                        event_time.as_second() <= commit_time + 1
                             && previous_time.is_none_or(|previous_time| {
-                                event_time.timestamp() >= previous_time - 1
+                                event_time.as_second() >= previous_time - 1
                             })
                     }
                     _ => entry.timestamp == timestamp,
@@ -906,14 +899,11 @@ pub(crate) fn task_history_from_values(
         .filter(|event| event["event_type"] == "created")
         .filter_map(|event| Some(format!("event-{}-status", value_text(&event["id"])?)))
         .collect();
-    let sorted_at = |entry: &HistoryEntry| {
-        let date = chrono::DateTime::parse_from_rfc3339(&entry.timestamp);
-        match date {
-            Ok(date) if creations.contains(&entry.id) => {
-                (date - chrono::Duration::seconds(1)).to_rfc3339()
-            }
-            _ => entry.timestamp.clone(),
+    let sorted_at = |entry: &HistoryEntry| match clock::parse(&entry.timestamp) {
+        Some(date) if creations.contains(&entry.id) => {
+            (date - SignedDuration::from_secs(1)).to_string()
         }
+        _ => entry.timestamp.clone(),
     };
     entries.sort_by(|a, b| {
         compare_timestamps(&sorted_at(a), &sorted_at(b))

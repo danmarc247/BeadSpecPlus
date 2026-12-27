@@ -9,7 +9,7 @@ const START: &str = "2026-01-02T08:00:00Z";
 const HOUR_MS: f64 = 3_600_000.0;
 
 fn ms(at: &str) -> f64 {
-    parse_ts_ms(at).unwrap()
+    parse_ms(at).unwrap()
 }
 fn issue(id: &str, status: &str) -> Value {
     json!({"id": id, "title": id, "status": status, "issue_type": "task", "priority": 2,
@@ -116,7 +116,7 @@ fn everything_can_be_marked_as_seen_and_that_can_be_taken_back() {
 fn own_changes_are_no_news_but_what_others_did_to_the_same_issue_is() {
     let (_folder, seen) = folder();
     news(&seen, &[issue("B-1", "open")]);
-    let now = chrono::Utc::now().to_rfc3339();
+    let now = crate::clock::now_text();
     let after = snapshot(&[
         with(
             issue("B-1", "blocked"),

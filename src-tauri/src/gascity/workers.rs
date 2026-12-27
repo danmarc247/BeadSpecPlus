@@ -8,7 +8,8 @@
 use super::model::*;
 use super::read::{count, flag, is_bookkeeping, is_built_in_agent, list, text, time, Reader};
 use super::{Answer, City, Gather};
-use chrono::{DateTime, Utc};
+use crate::clock;
+use jiff::Timestamp;
 use serde_json::Value;
 use std::collections::HashSet;
 
@@ -77,13 +78,12 @@ pub(super) struct WorkerInput<'a> {
     pub suspended: bool,
 }
 
-fn moment(value: &Value, key: &str) -> Option<DateTime<Utc>> {
-    let time = DateTime::parse_from_rfc3339(&time(value, key)?).ok()?;
-    Some(time.to_utc())
+fn moment(value: &Value, key: &str) -> Option<Timestamp> {
+    clock::parse(&time(value, key)?)
 }
 
 /// The agent that a task was given to, if anybody could start on it now.
-fn waiting_route(bead: &Value, now: DateTime<Utc>) -> Option<String> {
+fn waiting_route(bead: &Value, now: Timestamp) -> Option<String> {
     let is_free = text(bead, "status").as_deref() == Some("open")
         && text(bead, "assignee").is_none()
         && !flag(bead, "is_blocked")
@@ -104,13 +104,13 @@ fn is_named(row: &SessionRow, name: &str) -> bool {
 }
 
 impl WorkerInput<'_> {
-    fn is_idle(&self, row: &SessionRow, in_progress: &[Value], now: DateTime<Utc>) -> bool {
+    fn is_idle(&self, row: &SessionRow, in_progress: &[Value], now: Timestamp) -> bool {
         let is_old = self
             .sessions
             .iter()
             .find(|session| text(session, "id").as_ref() == Some(&row.id))
             .and_then(|session| moment(session, "created_at"))
-            .is_some_and(|start| (now - start).num_minutes() >= PATIENCE_MINUTES);
+            .is_some_and(|start| now.duration_since(start).as_mins() >= PATIENCE_MINUTES);
         let has_work = || {
             in_progress
                 .iter()
@@ -122,7 +122,7 @@ impl WorkerInput<'_> {
     }
 
     /// Whether the worker wrote that it cannot commit, since it has this task.
-    fn says_git_is_read_only(&self, agent: &str, since: Option<DateTime<Utc>>) -> bool {
+    fn says_git_is_read_only(&self, agent: &str, since: Option<Timestamp>) -> bool {
         self.mail.iter().any(|message| {
             let is_from_worker = text(message, "from").is_some_and(|from| {
                 from == agent
@@ -209,7 +209,7 @@ fn stops_of<'a>(events: &'a [Value], kind: &str, key: &str, id: &str) -> Option<
 }
 
 /// One entry for a task. An agent with several waiting tasks gets one for the oldest.
-pub(super) fn stuck_workers(input: &WorkerInput<'_>, now: DateTime<Utc>) -> Vec<AttentionItem> {
+pub(super) fn stuck_workers(input: &WorkerInput<'_>, now: Timestamp) -> Vec<AttentionItem> {
     let mut stuck = Vec::new();
     let mut agents = HashSet::new();
     let mut add = |bead: &Value, since: &str, row: Option<&SessionRow>, worker: StuckWorker| {
@@ -266,11 +266,11 @@ pub(super) fn stuck_workers(input: &WorkerInput<'_>, now: DateTime<Utc>) -> Vec<
             .get("metadata")
             .and_then(|metadata| time(metadata, "gc.claimed_at"))
             .unwrap_or(updated);
-        let claimed = DateTime::parse_from_rfc3339(&since).ok();
+        let claimed = clock::parse(&since);
         let row = input.session_of(&agent);
         let mut worker = input.worker(WorkerProblem::Unfinished, agent, row);
         worker.stops = count(events.len());
-        if input.says_git_is_read_only(&worker.agent, claimed.map(|time| time.to_utc())) {
+        if input.says_git_is_read_only(&worker.agent, claimed) {
             worker.evidence.push(WorkerEvidence::GitReadOnly);
         }
         add(bead, &since, row, worker);
@@ -305,8 +305,7 @@ pub(super) fn stuck_workers(input: &WorkerInput<'_>, now: DateTime<Utc>) -> Vec<
         return stuck;
     };
     let is_overdue = |bead: &Value| {
-        moment(bead, "updated_at")
-            .is_some_and(|since| (now - since).num_minutes() >= PATIENCE_MINUTES)
+        moment(bead, "updated_at").is_some_and(|since| (now - since).as_mins() >= PATIENCE_MINUTES)
     };
     // gc lists the newest first.
     for (bead, agent, since) in waiting.iter().rev().filter(|(bead, ..)| is_overdue(bead)) {

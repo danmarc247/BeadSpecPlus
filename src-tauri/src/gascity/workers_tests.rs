@@ -63,7 +63,7 @@ impl Case {
                 mail: &self.mail,
                 suspended: self.suspended,
             },
-            DateTime::parse_from_rfc3339(now).unwrap().to_utc(),
+            clock::parse(now).unwrap(),
         )
     }
 }

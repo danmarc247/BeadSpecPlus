@@ -1,7 +1,7 @@
 //! Which Beads records are items of work, and the one state each item is in.
 
-use super::parse_ts_ms;
 use crate::bd::snapshot::IssueRow;
+use crate::clock::parse_ms;
 use std::collections::HashMap;
 
 /// Exactly one per item. The first rule that matches wins, in this order.
@@ -77,7 +77,7 @@ fn is_put_off(row: &IssueRow, now_ms: f64) -> bool {
         && !row
             .defer_until
             .as_deref()
-            .and_then(parse_ts_ms)
+            .and_then(parse_ms)
             .is_some_and(|until| until <= now_ms)
 }
 
@@ -226,7 +226,7 @@ impl<'a> Items<'a> {
     pub fn next_return_ms(&self) -> Option<f64> {
         (0..self.rows.len())
             .filter(|&i| self.put_off[i] && self.roles[i] != Role::System)
-            .filter_map(|i| parse_ts_ms(self.rows[i].defer_until.as_deref()?))
+            .filter_map(|i| parse_ms(self.rows[i].defer_until.as_deref()?))
             .min_by(f64::total_cmp)
     }
 
