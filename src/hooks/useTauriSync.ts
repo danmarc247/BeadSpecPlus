@@ -3,26 +3,15 @@ import { useQueryClient } from '@tanstack/react-query'
 import { listen } from '@tauri-apps/api/event'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import { collectChanges } from './changeCollector'
-import { invalidateChangedTasks } from './projectInvalidation'
+import { invalidateChangedTasks, isCurrentList } from './projectInvalidation'
 import { getIssueRevision } from '../ipc'
 import { isWebCompanionBrowser } from '../lib/ipcTransport'
-import type { ProjectBackendStatus, TasksResponse } from '../bindings'
+import type { ProjectBackendStatus } from '../bindings'
 import { issueListKey } from '../lib/issueCache'
 
 interface TasksChangedPayload {
   project: string
   task_ids: string[]
-}
-
-/** Read the highest cached issue revision we already have on screen for `project`. */
-function cachedRevision(queryClient: ReturnType<typeof useQueryClient>, project: string): number | null {
-  let highest: number | null = null
-  for (const [, data] of queryClient.getQueriesData<TasksResponse>({ queryKey: issueListKey(project) })) {
-    if (data && typeof data.revision === 'number' && data.revision > 0) {
-      highest = highest === null ? data.revision : Math.max(highest, data.revision)
-    }
-  }
-  return highest
 }
 
 /** Journal events and focus reconcile all issue-derived views in this workspace. */
@@ -31,6 +20,7 @@ export function useTauriSync(activeProject?: string) {
   const lastRevisionRef = useRef<{ project: string; revision: number } | null>(null)
 
   useEffect(() => {
+    let disposed = false
     const changes = activeProject ? collectChanges(found => invalidateChangedTasks(queryClient, activeProject, found)) : null
     const refresh = (project: string, ids: string[]) => {
       if (changes && project === activeProject) changes.add(ids)
@@ -40,24 +30,33 @@ export function useTauriSync(activeProject?: string) {
     const checkFocusRevision = async (project: string) => {
       try {
         const current = await getIssueRevision(project)
-        const known =
-          cachedRevision(queryClient, project) ??
-          (lastRevisionRef.current?.project === project
-            ? lastRevisionRef.current.revision
-            : null)
+        if (disposed) return
+        const lists = queryClient.getQueryCache().findAll({
+          queryKey: issueListKey(project),
+          predicate: query => query.state.data !== undefined || query.state.status === 'error',
+        })
+        const previous = lastRevisionRef.current
+        const unchanged = lists.length
+          ? lists.every(query => isCurrentList(query, current))
+          : current > 0 && previous?.project === project && previous.revision === current
         lastRevisionRef.current = { project, revision: current }
-        if (known === null || known !== current) {
-          changes?.add([])
-        }
+        if (!unchanged) changes?.add([])
       } catch {
-        // Fall back to invalidation if the revision probe fails.
-        changes?.add([])
+        if (!disposed) changes?.add([])
       }
     }
     const onFocus = () => { if (activeProject) void checkFocusRevision(activeProject) }
-    // A page in a browser has no window of the app and gets none of its events.
+    // A tab can become visible without gaining focus. Coalesce paired events on resume.
+    let resumeTimer: ReturnType<typeof setTimeout> | undefined
+    const onResume = () => {
+      clearTimeout(resumeTimer)
+      if (!document.hidden) resumeTimer = setTimeout(onFocus, 50)
+    }
     const isBrowser = isWebCompanionBrowser()
-    if (isBrowser) window.addEventListener('focus', onFocus)
+    if (isBrowser) {
+      window.addEventListener('focus', onResume)
+      document.addEventListener('visibilitychange', onResume)
+    }
     const listeners = isBrowser ? [] : [
       listen<TasksChangedPayload>('tasks_changed', event =>
         refresh(event.payload.project, event.payload.task_ids ?? []),
@@ -70,9 +69,12 @@ export function useTauriSync(activeProject?: string) {
     ]
     listeners.forEach(listener => { listener.catch(() => {}) })
     return () => {
+      disposed = true
+      clearTimeout(resumeTimer)
       const missed = changes?.stop()
       if (missed && activeProject) void invalidateChangedTasks(queryClient, activeProject, missed, 'mark')
-      window.removeEventListener('focus', onFocus)
+      window.removeEventListener('focus', onResume)
+      document.removeEventListener('visibilitychange', onResume)
       listeners.forEach(listener => { void listener.then(unlisten => unlisten()).catch(() => {}) })
     }
   }, [queryClient, activeProject])

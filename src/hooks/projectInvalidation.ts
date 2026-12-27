@@ -44,15 +44,18 @@ export function invalidateProjectData(client: QueryClient, project: string) {
   })
 }
 
+export function isCurrentList({ state }: Query, revision: number) {
+  return revision > 0 && state.status === 'success' && !state.isInvalidated
+    && (state.data as TasksResponse).revision === revision
+}
+
 /**
  * The same for a project whose issues are known to be at `revision` (0 when that is not known).
  * Issue lists of this revision are kept, and count as just loaded. Everything else can also
  * depend on the time or on files, so it is loaded again.
  */
 export function refreshProjectData(client: QueryClient, project: string, revision: number, scope: 'project' | 'workspace' = 'project') {
-  const isCurrent = ({ state }: Query) => revision > 0 && state.status === 'success' && !state.isInvalidated
-    && (state.data as TasksResponse).revision === revision
-  const kept = new Set(client.getQueryCache().findAll({ queryKey: issueListKey(project), predicate: isCurrent }))
+  const kept = new Set(client.getQueryCache().findAll({ queryKey: issueListKey(project), predicate: query => isCurrentList(query, revision) }))
   for (const { queryKey, state } of kept) client.setQueryData(queryKey, state.data)
   return client.invalidateQueries({
     // A manual refresh also checks access, available projects and non-issue views.

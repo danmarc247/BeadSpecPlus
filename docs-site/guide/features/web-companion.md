@@ -24,7 +24,7 @@ If someone else runs the server, ask them for a private link. Keep it out of cha
 
 Choose **No project** or the current project name to switch folders. **All projects** opens `/observer`, where you can compare projects and check which tools and versions the host has installed. In the 0.7 preview, **Refresh** checks the active Beads project for changes. The button shows a spinner while the check runs. You can also use **Refresh** in the command palette.
 
-If the host confirms the issue list is current, the browser keeps it and checks other data, including your editing permissions. A change in another project can trigger the same check. After a reconnect, the browser reloads active data because a restarted host can reuse a revision number.
+If the host confirms the issue list is current, the browser keeps it and checks other data, including your editing permissions. A change in another project can trigger the same check. When you return to a tab, Web View checks the issue revision before reloading a stale list. If the revision is unknown or the check fails, the browser reloads the list. After a reconnect, the browser reloads active data because a restarted host can reuse a revision number.
 
 The workspace opens after the server accepts your token. If your private link has expired, use a fresh link from the host. A temporary network outage leaves the workspace open while the tab reconnects.
 

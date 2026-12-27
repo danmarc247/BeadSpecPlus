@@ -19,7 +19,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Web View prepares up to two issue lists at once. It uses the same filter and ordering rules as desktop without copying each issue into a second list.
 - Overlapping refreshes can share a full Beads database check. Standalone servers skip personal reply scans, and project connections keep replies separate by actor.
 - Narrow windows skip the hidden start pane’s requests for ready work and Git details while you browse the issue list.
-- Desktop and Web View share one revision check per manual refresh. An unchanged issue list stays in memory. The Web View bar shows progress while it checks.
+- Desktop and Web View share one revision check per manual refresh. An unchanged issue list stays in memory. Returning to a browser tab now checks the revision before downloading a stale list. The Web View bar shows progress while it checks.
 - Issue filters sort matching references before copying results. The web server writes the task response directly to JSON.
 - Browser navigation hides unsupported views and offers project discovery help.
 - Managed Linux upgrades prevent concurrent changes, verify the web bundle and restore the previous program, settings and service if the new version fails to start.

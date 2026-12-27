@@ -169,3 +169,11 @@ Desktop and Web View SHALL keep the change name, status, saved cost and age read
 - **WHEN** a reader opens Changes at 390 CSS pixels with a saved cost and an imported epic
 - **THEN** the name has visible text and the cost and age do not overlap
 - **AND** the toolbar offers no actions to create, import or validate changes
+
+### Requirement: Recheck the issue revision on browser resume
+When Web View becomes visible, it SHALL verify the project revision before downloading a stale full list. Only a valid list with a matching positive revision may be reused. Server reconnects SHALL still invalidate active data.
+
+#### Scenario: Returning to an unchanged list
+- **WHEN** a browser tab becomes visible after the list freshness period, with or without a focus event
+- **THEN** the browser checks the revision and keeps the current list if it matches
+- **AND** a changed, unknown or failed revision check reloads the active list

@@ -356,6 +356,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     let readyRequests = 0
     let gitRequests = 0
     let lists = 0
+    let revision = 1
+    let probeFails = false
     let finishCheck!: () => void
     const check = new Promise<void>(resolve => { finishCheck = resolve })
     await page.route('**/api/**', async route => {
@@ -369,8 +371,11 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         case 'web_project_permission': return ok('view_only')
         case 'list_ready_issues': readyRequests++; return ok([])
         case 'web_git_summary': gitRequests++; return ok(null)
-        case 'get_issue_revision': await check; return ok(1)
-        case 'list_tasks': lists++; return ok({ tasks, total_count: tasks.length, revision: 1 })
+        case 'get_issue_revision':
+          await check
+          if (probeFails) return route.fulfill({ json: { status: 'error', error: 'Revision unavailable' } })
+          return ok(revision)
+        case 'list_tasks': lists++; return ok({ tasks, total_count: tasks.length, revision })
         case 'get_task': return ok(tasks.find(t => t.id === request.postDataJSON().issueId))
         case 'get_task_history': return ok([])
         default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
@@ -437,6 +442,31 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await page.reload()
     await expect(rows.first()).toBeVisible()
     await expect(back).toHaveCount(0)
+
+    // Tab visibility can return without a focus event on mobile browsers.
+    const resume = async (withFocus: boolean) => {
+      const probe = page.waitForResponse('**/api/invoke/get_issue_revision')
+      await page.evaluate(focus => {
+        document.dispatchEvent(new Event('visibilitychange', { bubbles: true }))
+        if (focus) window.dispatchEvent(new Event('focus'))
+      }, withFocus)
+      await probe
+    }
+    const loaded = lists
+    await page.clock.setFixedTime(new Date(Date.now() + 31_000))
+    await resume(true)
+    expect(lists).toBe(loaded)
+    for (const next of [2, 0, 0, 3]) {
+      revision = next
+      const reload = page.waitForResponse('**/api/invoke/list_tasks')
+      await resume(false)
+      await reload
+    }
+    probeFails = true
+    const fallback = page.waitForResponse('**/api/invoke/list_tasks')
+    await resume(false)
+    await fallback
+    expect(lists).toBe(loaded + 5)
   })
 
   test('sign in, search and create a child issue by touch', async ({ page, context, baseURL }) => {

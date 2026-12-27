@@ -12,6 +12,7 @@ import { useChangedOnly } from '../stores/changedOnly'
 import { isGitContextKey, useGitViews } from '../stores/moduleSettings'
 import { useActiveProject, useHasBeads, useProjectStore, useWorkspaceContext } from './useProject'
 import { useUnseenIssues } from './useUnseen'
+import { isWebCompanionBrowser } from '../lib/ipcTransport'
 import { issueListKey } from '../lib/issueCache'
 
 const NO_TASKS: Task[] = []
@@ -32,6 +33,8 @@ function useTasksQuery(enabled = true) {
     queryFn: () => unwrap(commands.listTasks(project!, null, null, null, null, null)),
     enabled: enabled && !!project && hasBeads,
     subscribed: enabled,
+    // useTauriSync checks the revision first when a browser tab becomes visible.
+    refetchOnWindowFocus: !isWebCompanionBrowser(),
     staleTime: 30_000,
   }
 }

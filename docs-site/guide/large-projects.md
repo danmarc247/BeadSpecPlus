@@ -51,7 +51,7 @@ Several defaults further reduce render cost on large repositories:
 
 In the 0.7 preview, **Refresh** checks the active Beads project before asking for the list. The toolbar, keyboard shortcut, command palette and Web View use the same check. Repeated clicks share a request. If another project update arrives during the check, Web View checks again afterward.
 
-A matching revision lets the app keep a valid issue list in memory. An unknown revision, a failed check or an outdated list triggers a reload. Open views still check time-sensitive data, plans and permissions. Reconnecting to a browser server also reloads the list. The first load and the first refresh after an edit can still transfer the entire list.
+A matching revision lets the app keep a valid issue list in memory. Web View also checks the revision when you return to a tab, even if the browser has marked the list as stale. An unknown revision, a failed check or an outdated list triggers a reload. Open views still check time-sensitive data, plans and permissions. Reconnecting to a browser server also reloads the list. The first load and the first refresh after an edit can still transfer the entire list.
 
 In a narrow window, **All** skips the Ready query and Git summary for the hidden start pane. Open **Ready** for the full list of available work. Widen the window with no issue open to see suggested work beside the list.
 
