@@ -116,7 +116,7 @@ export function LiveModeToggle() {
       role="group"
       aria-label="Live refresh controls"
       className={cn(
-        'inline-flex h-7 flex-shrink-0 items-center rounded-md border transition-colors',
+        'inline-flex h-7 max-sm:h-auto flex-shrink-0 items-center rounded-md border transition-colors',
         enabled
           ? 'border-(--color-accent) bg-(--color-accent)/10'
           : 'border-(--color-border-strong) bg-(--color-surface)',
@@ -132,7 +132,7 @@ export function LiveModeToggle() {
           onMouseEnter={() => setNow(Date.now())}
           onFocus={() => setNow(Date.now())}
           className={cn(
-            'h-full rounded-l-md rounded-r-none border-0 px-2 gap-1.5 whitespace-nowrap focus-visible:ring-inset',
+            'h-full max-sm:h-11 rounded-l-md rounded-r-none border-0 px-2 gap-1.5 whitespace-nowrap focus-visible:ring-inset',
             enabled
               ? 'text-(--color-fg) hover:bg-(--color-accent)/15'
               : 'text-(--color-fg-muted) hover:bg-(--color-surface-hi) hover:text-(--color-fg)',
@@ -177,7 +177,7 @@ export function LiveModeToggle() {
             size="xs"
             aria-label={`Live refresh interval: ${shortInterval}`}
             className={cn(
-              'h-full rounded-l-none rounded-r-md border-0 px-1.5 gap-0.5 whitespace-nowrap tabular-nums focus-visible:ring-inset',
+              'h-full max-sm:h-11 max-sm:min-w-11 rounded-l-none rounded-r-md border-0 px-1.5 gap-0.5 whitespace-nowrap tabular-nums focus-visible:ring-inset',
               enabled
                 ? 'text-(--color-fg) hover:bg-(--color-accent)/15'
                 : 'text-(--color-fg-muted) hover:bg-(--color-surface-hi) hover:text-(--color-fg)',
@@ -230,7 +230,7 @@ export function LiveModeToggle() {
                     onKeyDown={handleOptionKeyDown}
                     onClick={() => selectInterval(ms)}
                     className={cn(
-                      'h-auto min-h-7 w-full justify-between gap-2 rounded px-2 py-1 text-left font-normal focus-visible:ring-inset',
+                      'h-auto min-h-7 max-sm:min-h-11 w-full justify-between gap-2 rounded px-2 py-1 text-left font-normal focus-visible:ring-inset',
                       isSelected
                         ? 'bg-(--color-accent)/10 font-medium text-(--color-fg)'
                         : 'text-(--color-fg) hover:bg-(--color-surface-hi)',

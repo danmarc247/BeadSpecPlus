@@ -1811,6 +1811,36 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(requests).toEqual([])
   })
 
+  test('Choose a Live interval and pause refresh by touch', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    await page.route('**/api/invoke/get_issue_revision', route => route.fulfill({ json: { status: 'ok', data: 1 } }))
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await expect(page.locator('[data-issue-row]').first()).toBeVisible()
+    await page.getByRole('button', { name: 'More views' }).tap()
+    const toggle = page.getByRole('button', { name: /^Live refresh:/ })
+    const interval = page.getByRole('button', { name: /^Live refresh interval:/ })
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    for (const control of [toggle, interval]) {
+      expect(await control.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
+    }
+    await interval.tap()
+    const choices = page.getByRole('radiogroup', { name: 'Refresh interval' })
+    await expect(choices).toBeInViewport({ ratio: 1 })
+    await expect(choices.getByRole('radio')).toHaveCount(3)
+    for (const option of await choices.getByRole('radio').all()) {
+      expect(await option.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
+    }
+    await choices.getByRole('radio', { name: /Every 30 seconds/ }).tap()
+    const probe = page.waitForResponse('**/api/invoke/get_issue_revision')
+    await toggle.tap()
+    await probe
+    await expect(toggle).toHaveAccessibleName('Live refresh: on, every 30 seconds')
+    await expect(interval).toHaveText('30s')
+    await toggle.tap()
+    await expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  })
+
   test('Live mode checks once when a tab becomes visible and gains focus', async ({ page }) => {
     await mockTouchIssues(page, false)
     await page.addInitScript(() => localStorage.setItem('beadspec:live-mode', JSON.stringify({ enabled: true, intervalMs: 30000 })))

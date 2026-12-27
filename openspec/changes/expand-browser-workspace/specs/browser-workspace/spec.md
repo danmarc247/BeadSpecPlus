@@ -503,3 +503,10 @@ Web View SHALL coordinate focus and visibility events with Live mode so a single
 - **WHEN** the user requests Refresh while a resume check is pending
 - **THEN** the existing check also refreshes workspace data and permissions
 - **AND** a later update event still requires another check, while a project switch or reconnect discards the old result
+
+### Requirement: Touch controls for Live mode
+The shared Live mode control SHALL provide targets at least 44 CSS pixels wide and tall on phones for the switch, interval selector and each interval.
+
+#### Scenario: Choose a slower interval on a phone
+- **WHEN** a user opens More, selects 30 seconds and enables Live mode
+- **THEN** the control shows the selected interval, the user can turn it off by touch and the menu fits in portrait
