@@ -202,8 +202,10 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
             >
               <Icon name={copiedKey === task.id ? "Check" : "Copy"} size="sm" />
             </IconButton>
-            <OpenInMenu issue={task} project={project ?? ""} />
-            <TaskHeaderActions task={task} project={project ?? ""} />
+            <div className="flex items-center gap-(--space-inline)">
+              <OpenInMenu issue={task} project={project ?? ""} />
+              <TaskHeaderActions task={task} project={project ?? ""} />
+            </div>
           </div>
         </div>
 

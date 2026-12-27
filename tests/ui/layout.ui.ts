@@ -156,13 +156,33 @@ test('all tabs of an issue are in reach in a split pane', async ({ page, openDem
 })
 
 test('the search field of the issue list stays usable beside the help', async ({ page, openDemo }) => {
-  await openDemo({ task: ISSUE.id })
+  await openDemo()
+  await issueRow(page, ISSUE.title).click()
   const search = page.getByRole('textbox', { name: 'Search issues' })
   const width = async () => (await search.boundingBox())!.width
   expect(await width()).toBeGreaterThanOrEqual(56)
   await page.keyboard.press('F1')
   await expect(page.getByRole('complementary', { name: 'Help' })).toBeVisible()
   await expect.poll(width).toBeGreaterThanOrEqual(56)
+})
+
+test('the views and the actions of an issue stay in reach beside the help', async ({ page, openDemo }) => {
+  await openDemo()
+  await issueRow(page, ISSUE.title).click()
+  const detail = page.locator(`[data-issue-detail="${ISSUE.id}"]`)
+  await expect(detail.getByRole('button', { name: 'More actions' })).toBeVisible()
+  await page.keyboard.press('F1')
+  await expect(page.getByRole('complementary', { name: 'Help' })).toBeVisible()
+
+  const views = page.getByRole('group', { name: 'Work mode' })
+  for (const name of ['All', 'Focus', 'Ready', 'Board']) {
+    await expect(views.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
+  }
+  const middle = async (name: string) => {
+    const box = (await detail.getByRole('button', { name, exact: true }).boundingBox())!
+    return box.y + box.height / 2
+  }
+  expect(Math.abs(await middle('Close') - await middle('More actions'))).toBeLessThan(4)
 })
 
 test('the bar for selected issues needs one line', async ({ page, openDemo }) => {

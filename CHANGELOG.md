@@ -72,6 +72,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - In the **Web View**, the page is no longer higher than the window, so the navigation at the bottom of a phone is always in view
 - Activity lists events that happened within the same second in the right order.
 - The search field of the issue list moves to its own line when the list is narrow, for example beside the help. Before, it could shrink until it was unusable.
+- Focus, Ready and Board stay in reach above a narrow issue list, and the menu of an issue stays beside its Close button.
 
 ## [0.6.1] - 2026-12-26
 
