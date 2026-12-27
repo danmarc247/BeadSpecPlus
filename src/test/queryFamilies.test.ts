@@ -16,6 +16,8 @@ const listed = new Set([...ISSUE_QUERY_FAMILIES, ...MENTION_FAMILIES, ...SPEC_QU
 
 /** Not loaded again when an issue or a spec changes, by reason. */
 const INDEPENDENT = [
+  // A mutation key guards pending sends. Only task-history is a cached read.
+  'add-comment',
   // Read every time the dialog or editor opens. Saving checks that nothing changed in between.
   'archive-preview', 'change-details', 'code-scan', 'formula-form', 'formula-preview', 'import-preview', 'planning-file',
   // A check that somebody starts, or whose key changes with what it checks.
