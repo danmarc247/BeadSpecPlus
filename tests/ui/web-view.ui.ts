@@ -1546,6 +1546,52 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(lists).toEqual([])
   })
 
+  for (const editor of [false, true]) {
+    test(`Compare saved plan usage as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      const changes = planChanges.map((change, i) => ({
+        ...change, tasks: i === 2 ? { state: 'missing' } : { state: 'counted', done: i ? 0 : 2, total: 5 },
+      }))
+      const runs = changes.map(({ info }, i) => ({
+        change_name: info.name, driver: 'codex', input_tokens: 800, output_tokens: 200, turns: 2, cost_usd_estimate: 1.5 - i / 2,
+      }))
+      runs.push({ ...runs[0], driver: 'claude', cost_usd_estimate: 0.5 })
+      runs.push({ ...runs[0], change_name: '2026-12-01-reserve-a-berth', input_tokens: 5000, cost_usd_estimate: 0.1 })
+      let reads = 0
+      page.on('request', request => { if (/\/(list_tasks|web_run_costs|list_change_summaries)$/.test(request.url())) reads++ })
+      await page.route('**/api/invoke/detect_project_capabilities', route =>
+        route.fulfill({ json: { status: 'ok', data: { has_beads: true, has_openspec: true } } }))
+      await page.route('**/api/invoke/list_change_summaries', route =>
+        route.fulfill({ json: { status: 'ok', data: { changes, beads_error: null } } }))
+      await page.route('**/api/invoke/web_run_costs', route => route.fulfill({ json: { status: 'ok', data: runs } }))
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'costs' })))
+      const saved = page.getByRole('region', { name: 'Saved runs' })
+      const rows = saved.getByRole('listitem')
+      await expect(rows).toHaveCount(5)
+      const search = saved.getByRole('searchbox')
+      await search.fill('claude')
+      await saved.getByLabel('Group saved runs').selectOption('plan')
+      await expect(search).toHaveValue('claude')
+      await expect(rows).toHaveCount(1)
+      await expect(rows).toContainText('claude, codex · 2 runs')
+      await expect(rows).toContainText('$2.00')
+      await expect(rows).toContainText('2 of 5 tasks complete · $1.00 per completed task')
+      await search.clear()
+      await expect(rows).toHaveCount(4)
+      await expect(rows.nth(1)).toContainText('0 of 5 tasks complete')
+      await expect(rows.nth(2)).toContainText('Progress unavailable')
+      await expect(saved.getByText(/per completed task/)).toHaveCount(1)
+      await saved.getByLabel('Sort saved runs').selectOption('tokens')
+      await expect(rows.first()).toContainText('2026-12-01-reserve-a-berth')
+      await expect(rows.first()).toContainText('Progress unavailable')
+      await expect(rows.first().getByRole('button')).toHaveCount(0)
+      expect(await saved.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(reads).toBe(2)
+      expect(writes).toEqual([])
+    })
+  }
+
   test('saved runs recover, page, search and open plans', async ({ page }) => {
     await mockTouchIssues(page, false)
     let issueReads = 0
@@ -1594,6 +1640,11 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await saved.getByRole('button', { name: 'Previous' }).tap()
     await expect(links).toHaveCount(20)
     await saved.getByRole('button', { name: 'Next' }).tap()
+    await saved.getByLabel('Group saved runs').selectOption('plan')
+    await expect(links).toHaveCount(20)
+    await saved.getByRole('button', { name: 'Next' }).tap()
+    await saved.getByLabel('Sort saved runs').selectOption('tokens')
+    await expect(links).toHaveCount(20)
     const search = saved.getByRole('searchbox', { name: 'Search plans or drivers' })
     await search.fill('CLAUDE')
     await expect(links).toHaveAccessibleName('Open plan send-arrival-reminders')
@@ -2271,7 +2322,10 @@ for (const view of ['needs-you', 'gascity', 'changes', 'costs'] as const) {
     await expect(page.getByTestId('project-permission-pill')).toBeVisible()
     if (view === 'changes') await expect(page.getByText('No specs yet')).toBeVisible()
     if (view === 'gascity') await expect(page.getByRole('heading', { name: 'Gas City · Harbor' })).toBeVisible()
-    if (view === 'costs') await expect(page.getByText('No cost or token usage recorded yet')).toBeVisible()
+    if (view === 'costs') {
+      await expect(page.getByText('No cost or token usage recorded yet')).toBeVisible()
+      await expect(page.getByText(/only the test driver/)).toBeVisible()
+    }
     if (view === 'needs-you') await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
     expect(lists).toBe(0)
     // The Needs you badge shares plan summaries. The Changes panel stays unmounted until first use.

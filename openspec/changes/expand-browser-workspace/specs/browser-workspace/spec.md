@@ -550,3 +550,17 @@ Web View SHALL share the desktop task walkthrough and tool guide. Only project e
 - **WHEN** an authorized editor opens the city
 - **THEN** the view shows known questions and flags incomplete results
 - **AND** a failed check replaces the count with a retry without clearing the inventory search
+
+### Requirement: Compare saved usage with checklist progress
+Desktop and Web View SHALL allow combining saved counters by exact plan across drivers and ordering groups by estimated spend or tokens without additional reads.
+
+#### Scenario: Compare a plan with several drivers
+- **WHEN** a reader or editor switches from the default plan and driver grouping to plan totals
+- **THEN** each plan lists its contributing drivers and full counters even when searching for one driver
+- **AND** dated archives remain separate from active plans
+- **AND** only an exact active plan with known progress shows completion and only positive completed counts allow an estimate per completed task
+- **AND** changing order or grouping returns to the first page without clearing search
+
+#### Scenario: No eligible saved counters
+- **WHEN** a browser receives no eligible usage
+- **THEN** it explains the test driver exclusion and where other sources are available

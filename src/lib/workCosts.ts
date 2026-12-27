@@ -255,19 +255,28 @@ function* savedUsage(runs: readonly AgentCostCounters[]) {
 }
 
 /** Keep dated archives separate from active plans that reuse the same slug. */
-export function groupSavedRuns(runs: readonly AgentCostCounters[]) {
-  const groups = new Map<string, { key: string; plan: string; driver: string; count: number; cost: WorkCost }>()
+export function groupSavedRuns(runs: readonly AgentCostCounters[], { byPlan, byTokens }: {
+  byPlan?: boolean
+  byTokens?: boolean
+} = {}) {
+  const groups = new Map<string, { key: string; plan: string; drivers: Set<string>; count: number; cost: WorkCost }>()
   for (const { run, cost } of savedUsage(runs)) {
     const { change_name: plan, driver } = run
-    const key = JSON.stringify([plan, driver])
+    const key = byPlan ? plan : JSON.stringify([plan, driver])
     const group = groups.get(key)
     if (group) {
+      group.drivers.add(driver)
       group.count++
       group.cost = mergeWorkCost(group.cost, cost, 'agent-runs')
     } else {
-      groups.set(key, { key, plan, driver, count: 1, cost })
+      groups.set(key, { key, plan, drivers: new Set([driver]), count: 1, cost })
     }
   }
-  return [...groups.values()].sort((a, b) => b.cost.costUsd - a.cost.costUsd ||
-    totalTokens(b.cost) - totalTokens(a.cost) || a.key.localeCompare(b.key))
+  return [...groups.values()].map(({ drivers, ...group }) => ({
+    ...group, driver: [...drivers].sort().join(', '),
+  })).sort((a, b) => {
+    const spend = b.cost.costUsd - a.cost.costUsd
+    const tokens = totalTokens(b.cost) - totalTokens(a.cost)
+    return (byTokens ? tokens || spend : spend || tokens) || a.key.localeCompare(b.key)
+  })
 }

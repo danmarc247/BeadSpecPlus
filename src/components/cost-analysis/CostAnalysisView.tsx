@@ -120,7 +120,7 @@ export function CostAnalysisView() {
             <span role="alert">{saved.data ? 'Showing saved runs from the last successful request.' : 'Could not load saved runs.'}</span>
           ) : (
             <span role="status" className="text-(--color-fg-muted)">
-              {saved.isPending ? 'Loading saved runs…' : saved.isFetching ? 'Refreshing saved runs…' : browser ? 'Grouped by plan and driver' : 'Saved BeadSpec+ runs'}
+              {saved.isPending ? 'Loading saved runs…' : saved.isFetching ? 'Refreshing saved runs…' : browser ? 'Project estimates' : 'Saved BeadSpec+ runs'}
             </span>
           )}
           <Button size="sm" className="min-h-11 shrink-0" disabled={saved.isFetching} onClick={() => void saved.refetch()}>
@@ -133,7 +133,7 @@ export function CostAnalysisView() {
           <EmptyState
             icon={<Icon name="BarChart3" size="lg" />}
             title="No cost or token usage recorded yet"
-            description={browser ? 'Saved BeadSpec+ runs on the host supply token counts and estimated costs. Browser views do not scan personal agent logs.' : 'Cost analysis combines Gas City run costs (gc costs) and optional local coding-agent token logs (~/.claude, ~/.codex, OpenCode).'}
+            description={browser ? 'Web View shows saved BeadSpec+ usage on this host. The built-in launcher currently runs only the test driver, which Costs excludes. Use desktop for Gas City usage or optional local agent logs.' : 'Cost analysis combines Gas City run costs (gc costs) and optional local coding-agent token logs (~/.claude, ~/.codex, OpenCode).'}
             action={(
               <div className="flex flex-wrap items-center justify-center gap-2">
                 {!browser && !settings.localAgentCosts && (

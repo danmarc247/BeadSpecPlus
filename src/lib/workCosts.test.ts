@@ -187,3 +187,15 @@ it('groups saved usage by exact plan and driver and excludes synthetic runs', ()
   expect(groups[0]).toMatchObject({ plan: 'berths', driver: 'claude', count: 2,
     cost: { costUsd: 0.5, inputTokens: 160, outputTokens: 40 } })
 })
+
+it('combines exact plan counters across drivers and can rank by tokens instead of spend', () => {
+  const run = agentRun('berths', 0.25, 80, 20)
+  const runs: AgentRunSummary[] = [run, run, { ...run, driver: 'codex' }, { ...run, driver: 'fake' },
+    agentRun('2026-12-01-berths', 0.1, 900, 20)]
+  const plans = groupSavedRuns(runs, { byPlan: true })
+  expect(plans).toHaveLength(2)
+  expect(plans[0]).toMatchObject({ plan: 'berths', driver: 'claude, codex', count: 3,
+    cost: { costUsd: 0.75, inputTokens: 240, outputTokens: 60 } })
+  expect(groupSavedRuns(runs, { byPlan: true, byTokens: true })[0].plan).toBe('2026-12-01-berths')
+  expect(groupSavedRuns(runs)).toHaveLength(3)
+})
