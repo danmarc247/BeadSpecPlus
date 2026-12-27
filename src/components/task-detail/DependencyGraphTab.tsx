@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { getTaskSummaries } from '../../ipc'
 import type { TaskDetail } from '../../bindings'
 import { useOpenTask } from '../../hooks/useOpenTask'
@@ -72,15 +72,22 @@ export function DependencyGraphTab({ task, project }: Props) {
   const [expanded, setExpanded] = useState(NOTHING_EXPANDED)
   const isLinked = task.dependencies.length + task.dependents.length > 0
 
-  const { data: map, error, refetch } = useQuery({
+  const [previous, setPrevious] = useState<{ map: Summaries; expanded: Expanded }>()
+  const { data, error, refetch, isFetching } = useQuery({
     queryKey: ['dep-graph', project, task.id, [...expanded.before].sort(), [...expanded.after].sort()],
-    queryFn: () => loadGraph(task.id, expanded, async ids => (await getTaskSummaries(project, ids)).tasks),
+    queryFn: async () => ({
+      map: await loadGraph(task.id, expanded, async ids => (await getTaskSummaries(project, ids)).tasks),
+      expanded,
+    }),
     enabled: isLinked && !!project,
-    // Opening one more branch keeps what is already drawn.
-    placeholderData: keepPreviousData,
+    retry: false,
     staleTime: 30_000,
   })
 
+  // Keep the map and its expansion controls together, including after a failed read.
+  if (data && data !== previous) setPrevious(data)
+  const snapshot = data ?? previous
+  const map = snapshot?.map
   const mapRef = useRef<Summaries | undefined>(undefined)
   useEffect(() => { mapRef.current = map }, [map])
   useEffect(() => {
@@ -93,8 +100,8 @@ export function DependencyGraphTab({ task, project }: Props) {
   }, [task.id, project, queryClient])
 
   const toggle = useCallback(({ id, side }: GraphItem) => {
-    if (side) setExpanded(current => ({ ...current, [side]: toggled(current, side, id) }))
-  }, [])
+    if (side && snapshot) setExpanded({ ...snapshot.expanded, [side]: toggled(snapshot.expanded, side, id) })
+  }, [snapshot])
 
   return (
     <div ref={ref} data-tour="dependencies" className="h-full">
@@ -108,12 +115,22 @@ export function DependencyGraphTab({ task, project }: Props) {
         />
       ) : error && !map ? (
         <ErrorState title="Could not load the dependencies" details={errorMessage(error)} retry={() => void refetch()} />
-      ) : !map || !size ? (
+      ) : !snapshot || !map || !size ? (
         <div className="p-6" aria-busy="true"><Skeleton className="h-28 w-full max-w-lg" /></div>
       ) : !map.has(task.id) ? (
         <ErrorState title="This item is no longer in the project" retry={() => void refetch()} />
       ) : (
-        <Dependencies focus={task.id} map={map} expanded={expanded} toggle={toggle} size={size} />
+        <div className="flex h-full flex-col overflow-y-auto">
+          {error && (
+            <div role="alert" className="flex flex-wrap items-center gap-2 px-4 pt-2 text-sm text-(--color-danger-fg)">
+              Could not update dependencies. Showing the previous results.
+              <Button size="xs" className="max-sm:min-h-(--target-touch)" disabled={isFetching} onClick={() => void refetch()}>Try again</Button>
+            </div>
+          )}
+          <div className="min-h-64 flex-1" aria-busy={isFetching}>
+            <Dependencies focus={task.id} map={map} expanded={snapshot.expanded} toggle={toggle} size={size} />
+          </div>
+        </div>
       )}
     </div>
   )
@@ -154,22 +171,27 @@ function Dependencies({ focus, map, expanded, toggle, size }: DependenciesProps)
   const parent = others.find(item => item.relation === 'Part of' && item.summary)
   const rest = others.length - (parent ? 1 : 0)
 
+  const compact = size.height < 360 && size.width < 480
   const canDraw = items.length > 1
   const suggested: View =
     size.width < SMALLEST_PANE.width || size.height < SMALLEST_PANE.height || items.length > MANY ? 'list' : 'graph'
   const view = canDraw ? chosen ?? suggested : 'list'
 
   return (
-    <div className="flex h-full flex-col">
-      <div className="flex shrink-0 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-6 pt-4 pb-3">
+    <div className="flex h-full flex-col overflow-y-auto">
+      <div className={compact
+        ? 'flex shrink-0 items-center gap-2 px-4 py-1'
+        : 'flex shrink-0 flex-wrap items-start justify-between gap-x-4 gap-y-1 px-6 pt-4 pb-3'}>
         <p className="min-w-0 flex-1 basis-60 py-1 text-sm text-(--color-fg-muted)">{sentence(focus, map)}</p>
         {canDraw && (
           <Button
             variant="ghost"
+            className={compact ? 'size-(--target-touch) shrink-0 p-0' : 'max-sm:min-h-(--target-touch)'}
+            aria-label={view === 'graph' ? 'Show as list' : 'Show as graph'}
             leadingIcon={<Icon name={view === 'graph' ? 'List' : 'Workflow'} size="sm" />}
             onClick={() => choose(view === 'graph' ? 'list' : 'graph')}
           >
-            {view === 'graph' ? 'Show as list' : 'Show as graph'}
+            {compact ? null : view === 'graph' ? 'Show as list' : 'Show as graph'}
           </Button>
         )}
       </div>
@@ -189,7 +211,7 @@ function Dependencies({ focus, map, expanded, toggle, size }: DependenciesProps)
           )}
         </p>
       )}
-      <div className="min-h-0 flex-1">
+      <div className="min-h-48 flex-1">
         {view === 'graph'
           ? <DependencyCanvas graph={graph} items={items} width={size.width} actions={actions} />
           : <DependencyList items={items} others={others} actions={actions} />}

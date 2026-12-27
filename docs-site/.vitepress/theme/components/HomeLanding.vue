@@ -70,7 +70,7 @@ const STAGES: Stage[] = [
     code: 'Impact',
     title: 'Check what a change could affect',
     subtitle: 'Dependencies and GitNexus',
-    body: 'The issue graph shows which tasks depend on this one. GitNexus shows which functions call the code you plan to change.',
+    body: 'Trace blockers in the graph or search the dependency list and hide closed issues. GitNexus shows which functions call the code you plan to change.',
     metric: 'Issue dependencies and code references',
     shot: '/screenshots/dependency-graph.webp',
     alt: 'Interactive React Flow dependency graph showing upstream blockers and downstream work',

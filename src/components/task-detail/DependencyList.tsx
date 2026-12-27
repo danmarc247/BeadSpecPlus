@@ -1,4 +1,4 @@
-import { useMemo, useRef, type RefObject } from 'react'
+import { useMemo, useRef, useState, type RefObject } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
 import { cn } from '../../lib/cn'
 import { Button } from '../ui/Button'
@@ -29,6 +29,10 @@ function VirtualDependencyRows({
 }) {
   const virtualizer = useVirtualizer({
     count: rows.length,
+    getItemKey: index => {
+      const row = rows[index]
+      return row.kind === 'header' ? 'section:' + row.title : row.item.id
+    },
     getScrollElement: () => scrollRef.current,
     estimateSize: index => (rows[index].kind === 'header' ? 32 : 68),
     initialRect: { width: 600, height: 480 },
@@ -63,7 +67,10 @@ function VirtualDependencyRows({
 /** The dependency graph as text: the same items, states and actions, one below the other. */
 export function DependencyList({ items, others, actions }: DependencyListProps) {
   const scrollRef = useRef<HTMLDivElement>(null)
-  const sections = useMemo(() => {
+  const [search, setSearch] = useState('')
+  const [hideClosed, setHideClosed] = useState(false)
+  const needle = search.trim().toLowerCase()
+  const all = useMemo(() => {
     const focus = items.filter(item => item.side === null)
     return [
       { title: 'Needed first', items: nested(items, 'before') },
@@ -76,6 +83,17 @@ export function DependencyList({ items, others, actions }: DependencyListProps) 
     ].filter(section => section.items.length > 0)
   }, [items, others])
 
+  // Flatten each branch first so a hidden parent cannot hide a matching child.
+  const sections = useMemo(() => {
+    if (!needle && !hideClosed) return all
+    return all.map(({ title, items }) => ({
+      title,
+      items: items.filter(item => (!hideClosed || item.summary?.status !== 'closed') &&
+        (!needle || item.id.toLowerCase().includes(needle) || item.title.toLowerCase().includes(needle))),
+    })).filter(section => section.items.length)
+  }, [all, needle, hideClosed])
+  const total = all.reduce((sum, section) => sum + section.items.length, 0)
+  const top = () => { if (scrollRef.current) scrollRef.current.scrollTop = 0 }
   const totalItems = useMemo(() => sections.reduce((sum, s) => sum + s.items.length, 0), [sections])
   const flatRows = useMemo<FlatDependencyRow[]>(() => {
     if (totalItems <= VIRTUALIZE_THRESHOLD) return []
@@ -87,19 +105,39 @@ export function DependencyList({ items, others, actions }: DependencyListProps) 
     return rows
   }, [sections, totalItems])
 
-  if (totalItems > VIRTUALIZE_THRESHOLD) {
-    return (
-      <div ref={scrollRef} role="group" aria-label="Dependency list" className="h-full overflow-y-auto px-6 pb-6">
-        <VirtualDependencyRows rows={flatRows} scrollRef={scrollRef} actions={actions} />
-      </div>
-    )
-  }
-
   return (
-    <div className="flex h-full flex-col gap-5 overflow-y-auto px-6 pb-6">
-      {sections.map(section => (
-        <Group key={section.title} title={section.title} items={section.items} actions={actions} />
-      ))}
+    <div className="flex h-full flex-col">
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 px-6 pb-2 text-xs text-(--color-fg-muted) max-sm:px-4">
+        <input
+          type="search" aria-label="Search dependencies" placeholder="Find by title or ID…"
+          className="h-(--control-h) min-w-0 flex-1 basis-44 rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg) max-sm:min-h-(--target-touch) max-sm:basis-full max-sm:text-base"
+          value={search} onChange={event => { top(); setSearch(event.target.value) }}
+        />
+        <label className="flex items-center gap-2 max-sm:min-h-(--target-touch)">
+          <input type="checkbox" checked={hideClosed} onChange={event => { top(); setHideClosed(event.target.checked) }} />
+          Hide closed
+        </label>
+        <span role="status" className="tabular-nums">{totalItems} of {total}</span>
+        {(search || hideClosed) && (
+          <Button size="xs" className="max-sm:min-h-(--target-touch)" onClick={() => {
+            top()
+            setSearch('')
+            setHideClosed(false)
+          }}>Reset</Button>
+        )}
+      </div>
+      <div ref={scrollRef} role="group" aria-label="Dependency list" className="min-h-0 flex-1 overflow-y-auto px-6 pb-6">
+        {!totalItems && <p className="text-sm text-(--color-fg-muted)">No matching issues in this list.</p>}
+        {flatRows.length ? (
+          <VirtualDependencyRows rows={flatRows} scrollRef={scrollRef} actions={actions} />
+        ) : (
+          <div className="flex flex-col gap-5">
+            {sections.map(section => (
+              <Group key={section.title} title={section.title} items={section.items} actions={actions} />
+            ))}
+          </div>
+        )}
+      </div>
     </div>
   )
 }

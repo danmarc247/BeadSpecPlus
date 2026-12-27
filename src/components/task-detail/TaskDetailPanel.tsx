@@ -287,7 +287,7 @@ export function TaskDetailPanel({ taskId, paneId }: TaskDetailPanelProps) {
         <Tabs.Content value="dependencies" className="flex-1 min-h-0 overflow-hidden">
           <ErrorBoundary key="dependencies">
             <DependencyGraphTab
-              key={task.id}
+              key={JSON.stringify([project, task.id])}
               task={task}
               project={project ?? ""}
             />

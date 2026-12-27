@@ -345,6 +345,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
           revision: 1, missing: [],
           tasks: request.postDataJSON().ids.map((id: string) => ({
             ...tasks[0], id, title: id === 'H-1' ? tasks[0].title : 'Prepare ' + id,
+            status: id === 'H-249' ? 'closed' : 'open',
             links: id === 'H-1' ? dependencies.map(other => ({ id: other, kind: 'blocks', outgoing: true })) : [],
           })),
         })
@@ -547,6 +548,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       }
       await dialog.getByRole('button', { name: 'Close', exact: true }).tap()
       await expect(show).toBeVisible()
+      let reads = 0
+      page.on('request', request => { if (request.url().endsWith('/get_task_summaries')) reads++ })
       await dependencies.tap()
       const list = detail.getByRole('group', { name: 'Dependency list' })
       await expect(list).toBeInViewport()
@@ -556,6 +559,22 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         return boxes.length > 1 && boxes.length < 100 && boxes.every((box, i) => !i || boxes[i - 1].bottom <= box.top)
       })
       await expect.poll(separate).toBe(true)
+      const loaded = reads
+      expect(loaded).toBeGreaterThan(0)
+      const search = detail.getByRole('searchbox', { name: 'Search dependencies' })
+      await search.fill('h-249')
+      await expect(rows).toHaveCount(1)
+      await expect(rows.first()).toBeInViewport()
+      await expect(detail.getByText('1 of 151')).toBeVisible()
+      await detail.getByLabel('Hide closed').tap()
+      await expect(list.getByText('No matching issues in this list.')).toBeVisible()
+      await search.fill('PREPARE')
+      await expect(detail.getByText('149 of 151')).toBeVisible()
+      await detail.getByRole('button', { name: 'Reset', exact: true }).tap()
+      await expect(search).toHaveValue('')
+      await expect(detail.getByText('151 of 151')).toBeVisible()
+      await expect.poll(separate).toBe(true)
+      expect(reads).toBe(loaded)
       await list.evaluate(el => { el.scrollTop = el.scrollHeight })
       await expect(list.getByText('This item', { exact: true })).toBeInViewport()
       await expect.poll(separate).toBe(true)

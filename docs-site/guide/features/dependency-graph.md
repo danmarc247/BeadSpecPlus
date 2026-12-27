@@ -36,6 +36,12 @@ Every action also works with the keyboard: `Tab` moves from card to card, `Enter
 
 **Show as list** shows the same issues as text, in the same order. Your choice is saved. Until you choose, the list is used in a narrow or low pane and for more than 50 issues.
 
+In the 0.7 preview, type part of a title or ID to search the current issue and its displayed branches. The search includes rows outside the screen. Expand a branch before searching for issues deeper in it. Searching uses the data already loaded.
+
+**Hide closed** removes closed issues but keeps matching children. The count includes the current issue if it matches. **Reset** clears both filters. The sentence above the list still describes the whole issue.
+
+If a branch fails to load, the last successful results stay visible. Choose **Try again** to repeat the request.
+
 On a phone, tap **Dependencies** to give the list more room. Tap an issue to open it, or **Details** to return to the current issue’s fields. Both Web View roles can follow dependencies. Add or remove links in the desktop app.
 
-<img src="../../public/screenshots/mobile-dependencies.webp" alt="A phone showing the Needed first section for an issue with 150 dependencies" width="300" />
+<img src="../../public/screenshots/mobile-dependencies.webp" alt="A search for berth with Hide closed selected, showing five of 151 rows" width="300" />

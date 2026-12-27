@@ -111,7 +111,7 @@ The browser can also show [Git checkout details and saved run costs](./docs-site
 
 In the 0.7 preview, tap **More → Search issues and actions** to find an issue by title or ID. Open an issue from **All**, then use your browser’s **Back** button to return to the same place in the filtered list. **Forward** reopens the issue. Editors can tap **+** in **All** to create an issue.
 
-In **Details**, tap **Labels** to see all labels. [Find or edit a label](./docs-site/guide/features/web-companion.md#manage-labels-on-a-phone) without losing your place in the issue. Switch to **Dependencies** or **Activity** to give the list or history more room.
+In **Details**, tap **Labels** to see all labels. [Find or edit a label](./docs-site/guide/features/web-companion.md#manage-labels-on-a-phone) without losing your place in the issue. Open [**Dependencies**](./docs-site/guide/features/dependency-graph.md#the-list) to search by title or ID and hide closed issues. The list includes matches outside the visible rows.
 
 | Issue list | Issue details | Check for duplicates |
 |---|---|---|

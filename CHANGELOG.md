@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- In the dependency list, find an issue by title or ID, hide closed issues and see how many rows match. If expanding a branch fails, you can retry while the previous results stay on screen.
 - Desktop and Web View show 20 comments or Activity entries at a time. Search long discussions by author or text, jump to the comment box and compare events across pages. Reader links hide drafts. Editors can check for matching text after an unconfirmed send.
 - On phones, open **Labels** to search a long list or edit labels by touch. Issue tabs stay reachable, and long dependency lists measure each row to prevent overlap. Web View opens HTTP and HTTPS issue references in a new tab and omits desktop-only field controls and Dolt revision requests.
 - On phones, **Filters** reveals list grouping and Board columns. Clear the search text without resetting filters. Work modes and filter controls have larger touch targets. The toolbar waits until you open Filters to scan project labels, statuses and due dates.

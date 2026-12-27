@@ -115,19 +115,42 @@ describe('dependency graph', () => {
     expect(host.textContent).not.toContain('Add reservation table')
   })
 
+  it('keeps the previous branch on failure and shows nested matches after retry', async () => {
+    let fail = false
+    const { host } = await show('harbor-9k2.4', ids => {
+      if (fail) throw 'connection lost'
+      const result = demo.summaries(ids)
+      return { ...result, tasks: result.tasks.map(task => ({
+        ...task, status: task.id === FOCUS ? 'closed' : 'open',
+      })) }
+    }, 420)
+    fail = true
+    await click(button(/^Show 1 more needed before/))
+    expect(host.querySelector('[role=alert]')?.textContent).toContain('Showing the previous results')
+    expect(host.textContent).toContain('Reject overlapping')
+    expect(host.textContent).not.toContain('Add reservation table')
+    fail = false
+    await click(button('Try again'))
+    expect(host.querySelector('[role=alert]')).toBeNull()
+    expect(host.textContent).toContain('Add reservation table')
+    await click(host.querySelector('input[type=checkbox]')!)
+    expect(host.textContent).not.toContain('Reject overlapping')
+    expect(host.textContent).toContain('Add reservation table')
+    await click(button('Reset'))
+    expect(host.textContent).toContain('Reject overlapping')
+  })
+
   it('says when loading failed and tries again', async () => {
     let fail = true
     const { host } = await show(FOCUS, ids => {
       if (fail) throw 'connection lost'
       return demo.summaries(ids)
     })
-    // The query itself tries again a few times before it gives up.
-    await new Promise(resolve => setTimeout(resolve, 8000))
     expect(host.textContent).toContain('Could not load the dependencies')
     fail = false
     await click(button('Try again'))
     expect(host.textContent).toContain('Nothing stands in its way.')
-  }, 20_000)
+  })
 
   it('has a plain empty state', async () => {
     const free = [...demo.tasks.values()].find(task => task.dependencies.length + task.dependents.length === 0)!

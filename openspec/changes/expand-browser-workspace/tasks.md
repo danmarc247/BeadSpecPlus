@@ -44,3 +44,4 @@
 - [x] 2.38 Keep issue tabs reachable, add phone label management and measure long dependency lists.
 - [x] 2.39 Show supported issue references in Web View and omit the desktop field menu.
 - [x] 2.40 Share paged issue history, search long discussions and guard drafts and comment sends.
+- [x] 2.41 Search and filter the full dependency list, keep earlier results on errors and retry expansions.

@@ -300,3 +300,14 @@ The issue details, activity and Needs you conversation SHALL share history reads
 #### Scenario: The host does not confirm the comment
 - **WHEN** sending fails
 - **THEN** the unsent text remains, the editor can check the latest comments without posting again and the app does not automatically retry the write
+
+### Requirement: Find issues in a dependency list
+Desktop and Web View SHALL filter all shown dependency branches by title or ID and optionally hide closed issues. Filtering SHALL keep matching descendants, show counts, allow clearing both filters and require no additional reads. On failure the view SHALL retain the last successful dependency snapshot for this project and issue and offer retry.
+
+#### Scenario: Search outside the rendered rows
+- **WHEN** a reader searches for an offscreen issue in a long dependency list
+- **THEN** the matching row is reachable, and clearing the filters restores all loaded rows
+
+#### Scenario: Expand while offline
+- **WHEN** a request to expand a branch fails
+- **THEN** earlier rows remain readable and retry can display the requested branch

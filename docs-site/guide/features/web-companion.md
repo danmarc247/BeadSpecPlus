@@ -184,7 +184,9 @@ A web address in **Reference** opens in a new tab when you tap it. Other referen
 
 **Dependencies** and **Activity** hide the issue header to make room for the list. Tap **Details** to see it again. [Dependencies](./dependency-graph.md#the-list) starts in list view on a phone unless you chose the graph before. **Activity** shows the history reported by Beads. Dolt revisions are available on desktop.
 
-<img src="../../public/screenshots/mobile-dependencies.webp" alt="Dependencies tab listing the first of 150 issues that must be closed before H-1" width="300" />
+In the 0.7 preview, search the list by title or issue ID. **Hide closed** keeps unfinished work visible even when its parent is closed. **Reset** clears both filters. The count includes the current issue. Expand branches to include more issues in your search. If the server stops responding, tap **Try again** to update the previous results.
+
+<img src="../../public/screenshots/mobile-dependencies.webp" alt="Searching for berth with Hide closed selected returns five of 151 rows" width="300" />
 
 ### Use the Board on a phone
 
