@@ -34,7 +34,6 @@ use tokio::io::{AsyncReadExt, AsyncWriteExt};
 use tokio::net::TcpStream;
 
 #[cfg(unix)]
-#[cfg(unix)]
 const FAKE_PLATFORM_SHIM: &str = "#!/bin/sh\n\
 for arg in \"$@\"; do\n\
   if [ \"$arg\" = \"--help\" ]; then echo \"HELP:$*\"; exit 0; fi\n\

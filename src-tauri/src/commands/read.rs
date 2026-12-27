@@ -899,9 +899,24 @@ pub(crate) fn task_history_from_values(
         previous = new;
         previous_time = commit_time;
     }
+    // Beads rounds dates to the second, and not all in the same direction. An issue is there
+    // before its first comment.
+    let creations: HashSet<_> = events
+        .iter()
+        .filter(|event| event["event_type"] == "created")
+        .filter_map(|event| Some(format!("event-{}-status", value_text(&event["id"])?)))
+        .collect();
+    let sorted_at = |entry: &HistoryEntry| {
+        let date = chrono::DateTime::parse_from_rfc3339(&entry.timestamp);
+        match date {
+            Ok(date) if creations.contains(&entry.id) => {
+                (date - chrono::Duration::seconds(1)).to_rfc3339()
+            }
+            _ => entry.timestamp.clone(),
+        }
+    };
     entries.sort_by(|a, b| {
-        // Beads has dates to the second, and an issue is there before its first comment.
-        compare_timestamps(&a.timestamp, &b.timestamp)
+        compare_timestamps(&sorted_at(a), &sorted_at(b))
             .then_with(|| (a.body.is_some(), &a.id).cmp(&(b.body.is_some(), &b.id)))
     });
     entries
@@ -1012,6 +1027,27 @@ mod tests {
             task.worker_provenance.unwrap().notes_first_line,
             "Auto-filed by ruflo-alpha worker on 2026-05-17"
         );
+    }
+
+    #[test]
+    fn an_issue_is_created_before_its_comments_although_beads_rounds_the_dates() {
+        let order = |created_at: &str| {
+            let created = json!({"id": 9, "event_type": "created", "new_value": "open", "created_at": created_at});
+            let comment = json!({"id": 1, "text": "First", "created_at": "2026-12-27T00:00:01Z"});
+            let history = task_history_from_values(&[created], &[], &[comment]);
+            let kinds = history
+                .into_iter()
+                .map(|entry| (entry.entry_type, entry.timestamp));
+            kinds.collect::<Vec<_>>()
+        };
+        let rounded = order("2026-12-27T00:00:02Z");
+        assert_eq!(rounded[0].0, "field_change");
+        assert_eq!(
+            rounded[0].1, "2026-12-27T00:00:02Z",
+            "the date itself stays"
+        );
+        // Imported comments can be older than the issue.
+        assert_eq!(order("2026-12-27T00:00:03Z")[0].0, "comment");
     }
 
     #[test]

@@ -33,6 +33,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Managed Linux upgrades prevent concurrent changes, verify the web bundle and restore the previous program, settings and service if the new version fails to start.
 
 ### Fixed
+- The history of an issue lists its creation before the first comment, also when Beads rounds the two dates differently
 - Choosing **Add a field** waits for the menu to close so it cannot take focus back from the editor on a busy machine.
 - On narrow screens, browser Back returns to the filtered issue list and Forward reopens the issue in the same project. Web View hides the desktop-only Code changes and Impact tabs.
 - The command palette and issue picker clear previous matches immediately when the search text changes.

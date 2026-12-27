@@ -25,6 +25,8 @@ pub struct Project {
     pub mode: Mode,
     /// Where the issues of a joined project are.
     shared: Option<Box<SharedServer>>,
+    /// Its address, also after it was stopped.
+    joined: Option<String>,
 }
 
 /// A real `bd serve`, as a team would run it.
@@ -94,11 +96,13 @@ impl Project {
     pub fn new(mode: Mode) -> Self {
         let bd = std::env::var("BEADSPEC_TEST_BD").expect("BEADSPEC_TEST_BD: path of a bd binary");
         let dir = tempfile::tempdir().unwrap();
+        let shared = (mode == Mode::Joined).then(|| Box::new(SharedServer::start()));
         let project = Self {
             dir,
             bd,
             mode,
-            shared: (mode == Mode::Joined).then(|| Box::new(SharedServer::start())),
+            joined: shared.as_ref().map(|shared| shared.address.clone()),
+            shared,
         };
         let git = Command::new("git")
             .args(["init", "-q"])
@@ -130,6 +134,7 @@ impl Project {
             bd: self.bd.clone(),
             mode: self.mode,
             shared: None,
+            joined: None,
         }
     }
     fn command(&self, args: &[&str]) -> Command {
@@ -180,6 +185,11 @@ impl Project {
 
 impl Drop for Project {
     fn drop(&mut self) {
+        // The next server on this port can be a database without a password. bd would send it the
+        // token and be refused. The server itself ends after this, so the port is still taken.
+        if let Some(address) = &self.joined {
+            set_token(address, None);
+        }
         if matches!(self.mode, Mode::ServerHttp | Mode::ServerCli) {
             let _ = self.command(&["dolt", "stop"]).output();
             self.stop_proxy();
