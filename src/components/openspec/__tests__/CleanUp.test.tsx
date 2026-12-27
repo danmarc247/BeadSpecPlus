@@ -6,7 +6,7 @@ import { useProjectStore } from '../../../hooks/useProject'
 import { useChangeDialog } from '../../../stores/changeDialog'
 import { useStillNeeded } from '../../../stores/stillNeeded'
 import { useWorkspaceStore } from '../../../stores/workspace'
-import { button, cleanupApps, click, findButton, mockCommands, renderApp, settle } from '../../../test/renderApp'
+import { button, cleanupApps, click, findButton, mockCommands, renderApp, settle, type } from '../../../test/renderApp'
 import { HARBOR } from '../../../test/app'
 import { CleanUp } from '../CleanUp'
 
@@ -157,6 +157,27 @@ describe('CleanUp', () => {
   const archived = (name: string): ChangeSummary => ({ ...finished(name), info: info(name, { is_archived: true, slug: name.slice(11) }) })
   const deleted = (calls: Awaited<ReturnType<typeof open>>['calls']) => calls.filter(call => call.command === 'delete_archived_changes').map(call => call.args.names)
 
+  it('pages archive matches, keeps checks between pages and drops them when the search changes', async () => {
+    const changes = Array.from({ length: 42 }, (_, i) => archived('2024-01-01-café-' + i))
+    const { host, calls } = await open({ changes: [...changes, archived('2024-01-01-other')] })
+    const search = host.querySelector<HTMLInputElement>('[aria-label="Search archived changes"]')!
+    await type(search, 'CAFE 2024')
+    expect(host.textContent).toContain('42 of 43 archived')
+    expect(host.querySelectorAll('input[aria-label^="Select 2024-"]')).toHaveLength(20)
+    await click(box('Select all matches in archived changes'))
+    await click(button('Next'))
+    expect(box('Select 2024-01-01-café-27').checked).toBe(true)
+    await click(button('Delete 42 changes…'))
+    expect(dialog().querySelectorAll('li')).toHaveLength(42)
+    expect(dialog().textContent).not.toContain('2024-01-01-other')
+    await click(button('Cancel'))
+    await type(search, 'other')
+    expect(button('Delete…').hasAttribute('disabled')).toBe(true)
+    await type(search, '')
+    expect(box('Select 2024-01-01-café-0').checked).toBe(false)
+    expect(deleted(calls)).toEqual([])
+  })
+
   it('deletes archived changes of a certain age, after a dialog that names them', async () => {
     const today = new Date().toISOString().slice(0, 10)
     const { host, calls } = await open({ changes: [archived(`${today}-new`), archived('2025-02-01-tides'), archived('2025-01-01-boats')] })
@@ -164,7 +185,7 @@ describe('CleanUp', () => {
     const age = host.querySelector<HTMLSelectElement>('select[aria-label="Age of the archived changes"]')!
     await act(async () => { age.value = '90'; age.dispatchEvent(new Event('change', { bubbles: true })) })
     expect(box(`Select ${today}-new`)).toBeUndefined()
-    await click(box('Select all archived changes'))
+    await click(box('Select all matches in archived changes'))
     await click(button('Delete 2 changes…'))
     expect([...dialog().querySelectorAll('li')].map(row => row.textContent)).toEqual(['2025-01-01-boats', '2025-02-01-tides'])
     expect(dialog().textContent).toContain('BeadSpec+ cannot undo this.')
@@ -178,7 +199,7 @@ describe('CleanUp', () => {
 
   it('names the archived changes that could not be deleted', async () => {
     await open({ changes: [archived('2025-02-01-tides'), archived('2025-01-01-boats')], stuck: '2025-02-01-tides' })
-    await click(box('Select all archived changes'))
+    await click(box('Select all matches in archived changes'))
     await click(button('Delete 2 changes…'))
     await click(button('Delete 2 changes'))
     await settle()

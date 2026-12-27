@@ -99,7 +99,7 @@ function ProjectOpenSpec({ project }: { project: string }) {
         <StoreBanner project={project} onManage={() => setDialog({ tool: 'external' })} />
         <Tabs.Content forceMount value="changes" className={cn('min-h-0 flex-1', tab !== 'changes' && 'hidden')}>{visitedChanges && <ChangesBrowser />}</Tabs.Content>
         <Tabs.Content value="specs" className="min-h-0 flex-1"><SpecsBrowser project={project} selected={spec} onNavigate={navigate} /></Tabs.Content>
-        <Tabs.Content value="cleanup" className="min-h-0 flex-1"><CleanUp project={project} onNavigate={navigate} /></Tabs.Content>
+        <Tabs.Content value="cleanup" className="min-h-0 flex-1"><CleanUp key={project} project={project} onNavigate={navigate} /></Tabs.Content>
       </Tabs.Root>
       {dialog !== null && typeof dialog === 'object' && <WorkspaceTools project={project} start={dialog.tool} onClose={() => setDialog(null)} />}
       {dialog === 'new' && <NewChangeDialog project={project} onClose={() => setDialog(null)} onCreated={name => navigate({ change: name, section: 'overview' })} />}

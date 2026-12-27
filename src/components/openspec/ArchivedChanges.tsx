@@ -10,6 +10,8 @@ import { errorMessage } from '../../lib/errorMessage'
 import { archivedBefore } from '../../lib/openspec/cleanup'
 import { useGitViews } from '../../stores/moduleSettings'
 import { HelpLink } from '../help/HelpLink'
+import { fold } from '../../lib/view-filters/rowIndex'
+import { TextInput } from '../ui/Field'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { useToast } from '../../stores/toasts'
@@ -17,8 +19,6 @@ import { Notice, Section } from './parts'
 import { StoreLine } from './PlanningStore'
 
 const AGES = [[0, 'All'], [30, 'Older than 30 days'], [90, 'Older than 90 days'], [365, 'Older than a year']] as const
-/** Rows at first. */
-const FEW = 20
 const countChanges = (count: number) => `${count.toLocaleString()} ${count === 1 ? 'change' : 'changes'}`
 
 /** The folders in the archive, to delete those that are no longer needed. */
@@ -27,11 +27,18 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
 }) {
   const browser = isWebCompanionBrowser()
   const [age, setAge] = useState(0)
-  const [showsAll, setShowsAll] = useState(false)
+  const [search, setSearch] = useState('')
   const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
   const [asking, setAsking] = useState(false)
-  const listed = useMemo(() => archivedBefore(changes, age, Date.now()), [changes, age])
-  const shown = showsAll ? listed : listed.slice(0, FEW)
+  const eligible = useMemo(() => archivedBefore(changes, age, Date.now()), [changes, age])
+  const listed = useMemo(() => {
+    const words = fold(search).split(/\s+/).filter(Boolean)
+    if (!words.length) return eligible
+    return eligible.filter(({ name }) => {
+      const text = fold(name)
+      return words.every(word => text.includes(word))
+    })
+  }, [eligible, search])
   const chosen = listed.filter(({ name }) => ticked.has(name))
   const total = changes.filter(change => change.is_archived).length
   const isAll = listed.length > 0 && chosen.length === listed.length
@@ -42,38 +49,46 @@ export function ArchivedChanges({ project, changes, onNavigate }: {
       {!browser && <p className="mb-3 max-w-[70ch] leading-6 text-(--color-fg-muted)">
         The requirements of these changes are part of the main specs. The folders in the archive keep the reasons, designs and tasks. You can delete folders that are no longer needed.
       </p>}
-      <div className="mb-2 flex min-h-8 flex-wrap items-center gap-3 px-3">
-        {!browser && <input
-          type="checkbox" aria-label="Select all archived changes" checked={isAll} disabled={listed.length === 0}
-          ref={box => { if (box) box.indeterminate = chosen.length > 0 && !isAll }}
-          onChange={event => setTicked(new Set(event.target.checked ? listed.map(({ name }) => name) : []))} className="h-4 w-4 accent-(--color-accent)"
-        />}
+      <div className="mb-2 flex flex-wrap items-center gap-2">
+        <TextInput
+          type="search" aria-label="Search archived changes" placeholder="Search archived changes"
+          value={search} onChange={event => { setSearch(event.target.value); setTicked(new Set()) }}
+          className="min-w-0 flex-auto basis-52 @max-2xl:h-11 @max-2xl:text-base"
+        />
         <select
           aria-label="Age of the archived changes" value={age} onChange={event => { setAge(Number(event.target.value)); setTicked(new Set()) }}
           className="h-7 max-w-full @max-2xl:min-h-11 @max-2xl:text-base rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg)"
         >
           {AGES.map(([days, label]) => <option key={days} value={days}>{label}</option>)}
         </select>
+      </div>
+      <div className="mb-2 flex min-h-8 flex-wrap items-center gap-2 text-xs">
+        <span role="status" className="mr-auto text-(--color-fg-muted)">{listed.length} of {total} archived</span>
+        {!browser && <label className="flex items-center gap-2">
+          <input
+            type="checkbox" aria-label="Select all matches in archived changes" checked={isAll} disabled={listed.length === 0}
+            ref={box => { if (box) box.indeterminate = chosen.length > 0 && !isAll }}
+            onChange={event => setTicked(new Set(event.target.checked ? listed.map(({ name }) => name) : []))} className="h-4 w-4 accent-(--color-accent)"
+          />
+          Select all matches
+        </label>}
         {!browser && <Button size="sm" disabled={chosen.length === 0} onClick={() => setAsking(true)}>{chosen.length === 0 ? 'Delete…' : `Delete ${countChanges(chosen.length)}…`}</Button>}
       </div>
-      {listed.length === 0 ? <p className="px-3 text-(--color-fg-muted)">No archived change is this old.</p> : browser ? (
-        <ReviewPage key={age} items={listed} render={({ name }) => (
-          <li key={name} className="px-3 py-1.5"><ChangeLink name={name} onNavigate={onNavigate} /></li>
-        )} />
+      {listed.length === 0 ? (
+        <p className="text-(--color-fg-muted)">{eligible.length ? 'No archived changes match this search.' : 'No archived change is this old.'}</p>
       ) : (
-        <ul className="divide-y divide-(--color-border) rounded-lg border border-(--color-border)">
-          {shown.map(({ name }) => (
-            <li key={name} className="flex items-center gap-3 px-3 py-1.5">
+        <ReviewPage key={`${age}:${search}`} items={listed} render={({ name }) => (
+          <li key={name} className="flex items-center gap-3 px-3 py-1.5">
+            {!browser && (
               <input
                 type="checkbox" aria-label={`Select ${name}`} checked={ticked.has(name)} className="h-4 w-4 shrink-0 accent-(--color-accent)"
                 onChange={event => { const next = new Set(ticked); if (event.target.checked) next.add(name); else next.delete(name); setTicked(next) }}
               />
-              <Button variant="link" size="xs" className="h-6 min-w-0 justify-start truncate px-0 font-mono" onClick={() => onNavigate({ change: name, section: 'overview' })}>{name}</Button>
-            </li>
-          ))}
-        </ul>
+            )}
+            <ChangeLink name={name} onNavigate={onNavigate} />
+          </li>
+        )} />
       )}
-      {!browser && shown.length < listed.length && <Button variant="ghost" size="xs" className="mt-1" onClick={() => setShowsAll(true)}>Show all {listed.length}</Button>}
       {!browser && asking && <DeleteDialog project={project} names={chosen.map(({ name }) => name)} onClose={() => { setAsking(false); setTicked(new Set()) }} />}
     </Section>
   )

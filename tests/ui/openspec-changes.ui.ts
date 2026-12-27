@@ -131,7 +131,7 @@ for (const theme of ['dark', 'oled', 'light', 'cream'] as const) {
     await page.keyboard.press('Escape')
 
     await openTab(page, 'Clean up')
-    await page.getByRole('checkbox', { name: 'Select all archived changes' }).check()
+    await page.getByRole('checkbox', { name: 'Select all matches in archived changes' }).check()
     await expect(page.getByRole('button', { name: /^Delete \d+ changes?…/ })).toBeVisible()
     expect((await auditRegionContrast(page, '[data-tour="openspec-clean-up"]')).failures).toEqual([])
     await page.getByRole('button', { name: /^Delete \d+ changes?…/ }).click()

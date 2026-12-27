@@ -71,7 +71,6 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
             )}
           </>
         )}
-        {changes && <ArchivedChanges project={project} changes={infos} onNavigate={openPlan} />}
         {hasBeads && (browser && !reviewIssues ? (
           <Section title="Review open issues">
             <p className="mb-2 text-(--color-fg-muted)">Load all issues to find stalled work and issues linked to archived or missing plans.</p>
@@ -85,6 +84,7 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
             <ReviewPage items={forgotten} render={entry => <IssueRow key={entry.issue.id} entry={entry} />} />
           </Section>
         ) : <Forgotten project={project} issues={forgotten} />)}
+        {changes && <ArchivedChanges project={project} changes={infos} onNavigate={openPlan} />}
       </div>
     </div>
   )

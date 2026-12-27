@@ -77,3 +77,4 @@
 - [x] 2.71 Expose chronological Updated sorting, fit touch controls at 320px and reuse priority-ordered lists.
 - [x] 2.72 Set the phone layout before initial rendering and check on-demand Git reads with a delayed resize callback.
 - [x] 2.73 Show row ranges and jumps for long lists, reset scroll and action targets on sort, and keep order through empty results.
+- [x] 2.74 Share archive search and paging, scope desktop selections to matching plans, and verify on-demand issue review before archives on phones.

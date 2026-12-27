@@ -624,3 +624,16 @@ Desktop and Web View SHALL show the visible range above lists with more than 100
 - **WHEN** a user explicitly changes order
 - **THEN** the list returns to the start, preserving checked issues and clearing stale keyboard and range anchors
 - **AND** an empty search followed by results restores the chosen order within the same project
+
+### Requirement: Search archives across review pages
+Desktop and Web View SHALL filter archive names by search and age before paging in groups of twenty. Web View SHALL offer issue review before archives without loading issues automatically.
+
+#### Scenario: Find an old plan
+- **WHEN** a reader searches across a thousand archived plans
+- **THEN** the matching count and first page update locally, and returning from a plan preserves the search, age and page
+- **AND** clearing the search restores the age-filtered archive
+
+#### Scenario: Change a desktop archive selection
+- **WHEN** a desktop user selects all matching archives
+- **THEN** the selection includes every matching page and excludes other plans
+- **AND** changing search or age clears that selection before the next deletion review
