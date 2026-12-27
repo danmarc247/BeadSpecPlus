@@ -3,6 +3,7 @@ import {
   actionLabel, findAction, hasOptions, offer, offeredActions, type Action, type ActionContext, type ActionOption, type OfferedAction,
 } from '../../lib/actions/registry'
 import { countIssues, type IssueInfo } from '../../lib/issueChanges'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { shortcutLabel } from '../../lib/shortcuts'
 import { Menu, MenuHeading, MenuItem, MenuSeparator } from '../ui/Menu'
 import { openPalette } from './uiState'
@@ -32,7 +33,15 @@ const CONNECT = 'connect'
 export function ActionMenu({ issues, actionId, without, availableOnly, ...menu }: ActionMenuProps) {
   const getContext = useActionContext()
   const [page, setPage] = useState<string | null>(null)
-  const shown = actionId ?? page
+  const context = menu.open ? getContext(issues) : null
+  const permittedOnly = availableOnly || isWebCompanionBrowser()
+  // Space can request a status menu for a read-only selection. Offer its usable actions instead.
+  let shortcut = actionId
+  if (shortcut && context && permittedOnly) {
+    const entry = offer(findAction(shortcut), context)
+    if (!entry || entry.reason) shortcut = undefined
+  }
+  const shown = shortcut ?? page
   const label = issues.length === 1 ? issues[0].id : countIssues(issues.length)
 
   return (
@@ -41,21 +50,21 @@ export function ActionMenu({ issues, actionId, without, availableOnly, ...menu }
       label={`Actions for ${label}`}
       page={shown ?? ''}
       isTall={shown === null}
-      onBack={page && !actionId ? () => setPage(null) : undefined}
+      onBack={page && !shortcut ? () => setPage(null) : undefined}
       onOpenChange={open => { setPage(null); menu.onOpenChange(open) }}
     >
-      {menu.open && (shown === CONNECT
+      {context && (shown === CONNECT
         ? (
           <>
             <MenuHeading>Connect {label}</MenuHeading>
-            <Entries offered={offeredActions(getContext(issues), 'issue').filter(({ action }) => action.section === 'connect')} context={getContext(issues)} onPage={setPage} />
+            <Entries offered={offeredActions(context, 'issue').filter(({ action, reason }) => action.section === 'connect' && (!permittedOnly || !reason))} context={context} onPage={setPage} />
           </>
         )
-        : shown ? <Options action={findAction(shown)} context={getContext(issues)} issues={issues} />
+        : shown ? <Options action={findAction(shown)} context={context} issues={issues} />
         : (
           <>
             <MenuHeading>{issues.length === 1 ? `${issues[0].id} · ${issues[0].title}` : `${label} selected`}</MenuHeading>
-            <FirstPage context={getContext(issues)} without={without} availableOnly={availableOnly} onPage={setPage} />
+            <FirstPage context={context} without={without} availableOnly={permittedOnly} onPage={setPage} />
           </>
         ))}
     </Menu>

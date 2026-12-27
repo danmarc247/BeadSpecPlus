@@ -681,3 +681,12 @@ Where the header has no room for issue counts, Web View SHALL offer readers and 
 - **THEN** the picker requests no issue list until the user expands Issue counts
 - **AND** the breakdown respects system item visibility, ignores list filters and offers retry on failure
 - **AND** tapping the total, a status or OpenSpec paused opens All with just the chosen filter across the project
+
+### Requirement: Copy a selection in Web View
+Readers and editors SHALL be able to copy checked issue IDs or BeadSpec+ references directly from the list and Board selection toolbar, with one entry per line and a manual fallback.
+
+#### Scenario: Copy checked issues across filters
+- **WHEN** a filter leaves selected issues outside the list
+- **THEN** the toolbar shows how many are outside and allows deselecting just those issues
+- **AND** copying includes all remaining checked issues without changing them
+- **AND** single-issue actions remain available according to permissions and multi-selection never offers browser writes

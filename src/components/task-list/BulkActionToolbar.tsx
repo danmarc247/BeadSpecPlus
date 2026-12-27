@@ -1,7 +1,8 @@
 import { useMemo, useState } from 'react'
 import type { Task } from '../../bindings'
 import { useTasks } from '../../hooks/useTasks'
-import { findAction, actionLabel } from '../../lib/actions/registry'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { findAction, actionLabel, hasOptions, offer } from '../../lib/actions/registry'
 import { useSelectedIds, useSelection } from '../../stores/selection'
 import { ActionMenu } from '../actions/ActionMenu'
 import { useActionContext } from '../actions/useActionContext'
@@ -12,6 +13,8 @@ import { IconButton } from '../ui/IconButton'
 /** Most used first. "More" has the rest of the action list. */
 const BUTTONS = ['issue.status', 'issue.priority', 'issue.assign'] as const
 
+const COPY = ['issue.copyId', 'issue.copyLink'] as const
+
 /** What can be done with the ticked issues. Every change is shown before it is made. */
 export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
   const selected = useSelectedIds()
@@ -21,13 +24,18 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
   // Issues that were deleted since are no longer counted.
   const issues = useMemo(() => (selected.size > 0 ? allTasks.filter(task => selected.has(task.id)) : []), [allTasks, selected])
   const outside = useMemo(() => {
-    if (issues.length === 0) return 0
-    const shown = new Set(visible.map(task => task.id))
-    return issues.filter(issue => !shown.has(issue.id)).length
+    const hidden = new Set(issues.map(issue => issue.id))
+    for (const task of visible) {
+      if (!hidden.size) break
+      hidden.delete(task.id)
+    }
+    return hidden
   }, [issues, visible])
 
-  if (issues.length === 0) return null
-  const { audience } = getContext(issues)
+  const browser = isWebCompanionBrowser()
+  if (issues.length === 0 || (!browser && visible.length === 0)) return null
+  const context = getContext(issues)
+  const { audience, project } = context
   const menu = (id: string) => ({ issues, open: open === id, onOpenChange: (next: boolean) => setOpen(next ? id : null) })
 
   return (
@@ -39,9 +47,23 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
         <span role="status" className="mr-0.5 whitespace-nowrap text-2xs font-medium text-(--color-fg)">
-          {issues.length.toLocaleString()} selected{outside > 0 && <span className="font-normal text-(--color-fg-muted)">, {outside.toLocaleString()} outside this list</span>}
+          {issues.length.toLocaleString()} selected{outside.size > 0 && <span className="font-normal text-(--color-fg-muted)">, {outside.size.toLocaleString()} outside this list</span>}
         </span>
-        {BUTTONS.map(id => {
+        {browser && outside.size > 0 && project && (
+          <Button size="xs" className="min-h-11" onClick={() => useSelection.getState().drop(project.path, outside)}>
+            Deselect hidden
+          </Button>
+        )}
+        {browser ? COPY.map(id => {
+          const action = findAction(id)
+          const entry = offer(action, context)
+          if (!entry || entry.reason || hasOptions(action)) return null
+          return (
+            <Button key={id} size="xs" className="min-h-11" onClick={() => action.run(context)}>
+              {id === 'issue.copyId' ? 'Copy IDs' : 'Copy references'}
+            </Button>
+          )
+        }) : BUTTONS.map(id => {
           const action = findAction(id)
           return (
             <ActionMenu
@@ -52,9 +74,12 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
             />
           )
         })}
-        <ActionMenu {...menu('more')} without={BUTTONS} trigger={<Button size="xs" className="gap-0.5 px-1 text-2xs" trailingIcon={<Icon name="ChevronDown" size="sm" />}>More</Button>} />
+        {(!browser || issues.length === 1) && (
+          <ActionMenu {...menu('more')} without={browser ? COPY : BUTTONS}
+            trigger={<Button size="xs" className={browser ? 'min-h-11' : 'gap-0.5 px-1 text-2xs'} trailingIcon={<Icon name="ChevronDown" size="sm" />}>More</Button>} />
+        )}
       </div>
-      <IconButton size="sm" label="Clear the selection" shortcut="Esc" onClick={useSelection.getState().clear}><Icon name="X" size="sm" /></IconButton>
+      <IconButton size="sm" className={browser ? 'min-h-11 min-w-11' : undefined} label="Clear the selection" shortcut="Esc" onClick={useSelection.getState().clear}><Icon name="X" size="sm" /></IconButton>
     </div>
   )
 }

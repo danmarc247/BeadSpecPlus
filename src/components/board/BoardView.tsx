@@ -7,7 +7,6 @@ import { useSelectedIds, useSelection } from '../../stores/selection'
 import { areTabsAlone, hasOpenTab, useWorkspaceStore } from '../../stores/workspace'
 import { useShortcut } from '../../hooks/useShortcut'
 import { useFocusShownPart } from '../layout/useFocusShownPart'
-import { BulkActionToolbar } from '../task-list/BulkActionToolbar'
 import { IssuesFrame } from '../task-list/IssuesFrame'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
@@ -43,7 +42,6 @@ export function BoardView() {
     <div data-tour="board" className="relative flex h-full overflow-hidden">
       <div ref={listRef} inert={panelAlone} onFocus={rememberFocus} className={cn('min-w-0 flex-1', panelAlone && 'out-of-sight')}>
         <IssuesFrame view={view} label="Board" columnsMenu={<ColumnsMenu />}>
-          <BulkActionToolbar visible={view.visible} />
           <Board key={JSON.stringify([project, by])} tasks={view.visible} by={by} filters={view.filters} runs={view.runs} isSearching={Boolean(view.filters.search) || view.changedOnly} showsPanel={showsPanel} panelAlone={panelAlone} />
         </IssuesFrame>
       </div>

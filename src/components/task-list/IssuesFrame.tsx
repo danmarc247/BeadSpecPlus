@@ -12,6 +12,8 @@ import { viewOnlyExplanation } from '../../lib/projectGovernance'
 import { formatCombo, isMac } from '../../lib/shortcuts'
 import type { ListState } from '../../lib/taskView'
 import { useChangedOnly } from '../../stores/changedOnly'
+import { useSelectedIds } from '../../stores/selection'
+import { onDemand } from '../onDemand'
 import { openNewIssue } from '../../stores/newIssue'
 import { areTabsAlone, useWorkspaceStore } from '../../stores/workspace'
 import { FilterBar } from '../filters/FilterBar'
@@ -23,6 +25,8 @@ import { EmptyState } from '../ui/EmptyState'
 import { ErrorState } from '../ui/ErrorState'
 import { Icon } from '../ui/Icon'
 import { TaskListSkeleton } from '../ui/Skeleton'
+
+const BulkActionToolbar = onDemand(async () => (await import('./BulkActionToolbar')).BulkActionToolbar)
 
 type View = ReturnType<typeof useTaskView>
 
@@ -39,6 +43,7 @@ export function IssuesFrame({ view, label, columnsMenu, children }: IssuesFrameP
   useKeepChanged(view.changedOnly)
   const showFilters = !['no-project', 'loading', 'error'].includes(view.listState)
 
+  const selected = useSelectedIds()
   const exact = showFilters ? view.hiddenMatch : null
 
   useShortcut('focusSearch', () => {
@@ -62,6 +67,7 @@ export function IssuesFrame({ view, label, columnsMenu, children }: IssuesFrameP
           <Button variant="link" size="xs" onClick={view.retry} className="h-auto p-0">Try again</Button>
         </div>
       )}
+      {showFilters && selected.size > 0 && <BulkActionToolbar visible={view.visible} />}
       {exact && <HiddenIssue match={exact} />}
       {view.listState === 'list'
         ? children

@@ -129,7 +129,7 @@ export function useActionContext(): (issues?: readonly IssueInfo[]) => ActionCon
     const inWorkView = hasBeads && WORK_VIEWS.has(activeView)
     const selection = useSelection.getState()
     const current = useCurrentIssue.getState()
-    const selected = project && inWorkView && selection.project === project ? loadedIssues(client, project, selection.ids) : NO_ISSUES
+    const selected = given === undefined && project && inWorkView && selection.project === project ? loadedIssues(client, project, selection.ids) : NO_ISSUES
     const fromSelection = given === undefined && selected.length > 0
     const issues = given ?? (fromSelection ? selected
       : project && inWorkView && current.project === project && current.id ? loadedIssues(client, project, [current.id]) : NO_ISSUES)

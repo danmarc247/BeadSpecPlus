@@ -129,6 +129,10 @@ A finding that has an issue already is left out, also if that issue is closed, s
 
 Results that the scanner marks as passed, fixed or suppressed are not shown. A file can have up to 64 MB, and the first 5,000 findings are shown.
 
+## Copy several issues
+
+In [Web View](./web-companion.md#copy-checked-issues), check rows or Board cards and choose **Copy IDs** or **Copy references**. Each issue gets its own line. Selections survive searches. **Deselect hidden** removes checked issues outside the filtered list, and **×** clears all checkmarks.
+
 ## Change several issues
 
 On desktop, select issues with their checkboxes, with `X`, or with `⌘`/`Ctrl`+click. `Shift`+click selects a range and `⌘A` / `Ctrl+A` the whole list. The toolbar that appears sets the status, priority and assignee; **More** has labels, putting off, and closing with a reason. The same actions are in the menu you get with a right click.

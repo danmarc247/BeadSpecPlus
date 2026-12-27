@@ -39,6 +39,7 @@ The development build adds the features below. An editor link includes reader ac
 | Task | Reader | Editor in a granted project | Desktop |
 | --- | --- | --- | --- |
 | Find an issue | Search by title or ID in the command palette or [open a filtered issue](#open-a-filtered-issue) by ID | Same as reader | Same search |
+| [Copy checked issues](#copy-checked-issues) | Copy IDs or references from a list or Board | Same as reader | Also change several issues after a preview |
 | Check [issue counts](#check-project-issue-counts) | Open counts on demand and jump to a status on a phone | Same as reader | Filter by status in the wide header |
 | Check [recent issues](#find-recent-issues) | Search recent issues and compare history | Same as reader | Also read workflow events |
 | Trace dependencies | Follow links, filter blockers and see what can start next | Same as reader | Also change dependency links |
@@ -343,6 +344,18 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 
 [Read a plan](#read-a-plan) to compare a proposal with its tasks and spec changes on your phone.
 
+### Copy checked issues
+
+In **All**, **Focus**, **Ready** or **Board**, check the issues you want to share. Readers and editors can choose **Copy IDs** for a list of IDs or **Copy references** for IDs with titles in brackets. Both put one issue per line on the clipboard. If the browser blocks copying, select the text in **Copy manually**.
+
+Search and filters keep your checkmarks. The toolbar counts selected issues outside the current list. Choose **Deselect hidden** to leave them out before copying. This also works when the search has no matches. On the Board, switching columns keeps matching cards in the selection. Use **×** to clear the whole selection.
+
+| Two issues checked | After filtering by title |
+|---|---|
+| ![Two checked issues with Copy IDs and Copy references](../../public/screenshots/mobile-issue-selection.webp) | ![One checked issue outside the filtered list with Deselect hidden available](../../public/screenshots/mobile-selection-filter.webp) |
+
+With one issue checked, **More** shows its available actions. On a keyboard, pressing **Space** on a checked Board card with several cards selected opens copy actions. Changing several issues at once requires the desktop app.
+
 ### Copy an issue reference
 
 In the 0.7 preview, open **Details** and tap the issue ID below the title. Readers and editors have the same four choices. Each button previews the text it copies.
@@ -431,7 +444,7 @@ Only an editor in a granted project can retry. **Cancel** leaves the issue open.
 
 In the 0.7 preview, tap **Board** in the bottom bar. Use **Filters → Columns** to switch between status, assignee, priority and plan when available. The first column with issues opens automatically. For up to eight columns, swipe across the names and tap one to see its cards. For more, [search the columns](#find-a-board-column). Tap the card itself to read the issue and **Back to the board** to return. For a workflow, expand the group to see individual issues.
 
-Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or a [BeadSpec+ reference](#copy-an-issue-reference). With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
+Use the checkboxes to [copy several cards](#copy-checked-issues). Tap **…** on a card for actions on that issue alone, even if you selected other cards. With a reader link you can open the issue or copy its ID or a [BeadSpec+ reference](#copy-an-issue-reference). With an editor link in a granted project, choose **Set status → In Progress**, then tap the **In Progress** column to see the moved card. You can also change priority, assign work or add a label.
 
 | Board | Editor actions |
 |---|---|

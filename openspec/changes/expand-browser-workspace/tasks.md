@@ -82,3 +82,4 @@
 - [x] 2.76 Share search, reason filters and bounded flagged issue pages with scoped desktop actions and filtered focus restoration.
 - [x] 2.77 Rank up to five active plans with spend and low checklist progress in browser Costs without loading issues.
 - [x] 2.78 Offer on-demand project totals, statuses and paused issue links in narrow browser project pickers.
+- [x] 2.79 Copy checked issues across lists and Board, filter out hidden selections on request and show only permitted browser actions.
