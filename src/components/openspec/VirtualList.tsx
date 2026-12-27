@@ -48,18 +48,21 @@ export function VirtualList({ count, itemKey, estimate, render, label, gap = 0, 
     return () => cancelAnimationFrame(frame)
   }, [virtualizer])
 
+  // Keep the mounted rows in normal flow so an async preview can grow before
+  // ResizeObserver updates the virtual offsets (especially on mobile WebKit).
+  const items = virtualizer.getVirtualItems()
   return (
     <div ref={scroller} className={cn('overflow-y-auto', className)}>
-      <ul aria-label={label} className="relative w-full" style={{ height: virtualizer.getTotalSize() }}>
-        {virtualizer.getVirtualItems().map(({ key, index, start }) => (
+      <ul aria-label={label} className="flex w-full flex-col"
+        style={{ minHeight: virtualizer.getTotalSize(), paddingTop: items[0]?.start ?? 0, gap }}>
+        {items.map(({ key, index }) => (
           <li
             key={key}
             data-index={index}
             ref={virtualizer.measureElement}
             aria-setsize={count}
             aria-posinset={index + 1}
-            className={cn('absolute left-0 top-0 w-full', itemClassName)}
-            style={{ transform: `translateY(${start}px)` }}
+            className={cn('relative w-full shrink-0', itemClassName)}
           >
             {render(index)}
           </li>

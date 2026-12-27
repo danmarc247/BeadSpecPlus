@@ -700,3 +700,11 @@ Desktop and Web View SHALL let users inspect checked issues across lists and Boa
 - **AND** the review shows up to eight rows at once and searches the entire selection by ID, title or assignee
 - **AND** the user can isolate issues outside the current list even when the list is empty
 - **AND** unchecked rows stay pending across pages and searches until confirmed, while cancel preserves all checks
+
+### Requirement: Plan issue status breakdown
+Both clients SHALL let readers narrow linked issues by status without loading other project issues or changing the full plan counts.
+
+#### Scenario: Review unfinished work
+- **WHEN** a reader combines a search with a status or hides closed issues
+- **THEN** the linked list shows the matches, keeps full status counts and offers a reset
+- **AND** desktop Epic Progress groups each child once, including deferred and custom statuses, with readiness taking precedence only for open children

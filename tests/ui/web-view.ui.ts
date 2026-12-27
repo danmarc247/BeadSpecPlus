@@ -2467,7 +2467,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     const issues = Array.from({ length: 1000 }, (_, i) => ({
       id: 'H-' + (i + 1), labels: ['openspec:reserve-a-berth'],
       title: ['Hold a berth during booking', 'Show available berths', 'Release cancelled reservations', 'Check the arrival date'][i] ?? 'Check berth ' + i,
-      status: i === 1 ? 'closed' : i === 0 ? 'in_progress' : 'open',
+      status: ['in_progress', 'closed', 'deferred', 'triage'][i] ?? 'open',
       assignee: i === 999 ? 'Lee' : i % 2 ? 'Sam' : 'Alex',
     }))
     await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
@@ -2518,7 +2518,21 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(details).toEqual([])
     await dialog.getByRole('button', { name: /Hold a berth/ }).tap()
     await expect(dialog.getByText(/Keep the berth/)).toBeVisible()
-    await dialog.getByLabel('Hide closed').check()
+    const rows = dialog.getByRole('listitem')
+    await expect.poll(() => rows.evaluateAll(items =>
+      items.length >= 2 && items[0].getBoundingClientRect().bottom <= items[1].getBoundingClientRect().top + 1
+    )).toBe(true)
+    const status = dialog.getByLabel('Linked issue status')
+    await expect(dialog.getByText('1 closed')).toBeVisible()
+    await status.selectOption({ label: 'Deferred (1)' })
+    await expect(dialog.getByRole('button', { name: /H-3/ })).toBeVisible()
+    await status.selectOption({ label: 'Triage (1)' })
+    await expect(dialog.getByRole('button', { name: /H-4/ })).toBeVisible()
+    await dialog.getByRole('searchbox').fill('Alex')
+    await expect(dialog.getByText('No matching issues.')).toBeVisible()
+    await dialog.getByRole('button', { name: 'Reset' }).tap()
+    await expect(dialog.getByText('1000 of 1000')).toBeVisible()
+    await status.selectOption({ label: 'Hide closed' })
     await expect(dialog.getByText('999 of 1000')).toBeVisible()
     const search = dialog.getByRole('searchbox')
     await search.fill('H-1000')

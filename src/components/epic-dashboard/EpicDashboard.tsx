@@ -11,7 +11,8 @@ import { usePlanIssues } from '../../hooks/usePlanIssues'
 import { claimTask, getEpicReadySnapshot, runOpenspecValidate } from '../../ipc'
 import type { Task } from '../../bindings'
 import { errorMessage } from '../../lib/errorMessage'
-import { STATUS_PALETTE } from '../../lib/palettes'
+import { planIssueGroups, readyGroup } from '../../lib/planIssueGroups'
+import { STATUS_PALETTE, resolveStatus } from '../../lib/palettes'
 import { isGitContextLabel, useGitViews } from '../../stores/moduleSettings'
 import { labelChipClass, formatLabel } from '../task-list/TaskListItem'
 import { PanelHeader } from '../shared/PanelHeader'
@@ -22,6 +23,13 @@ import { Icon } from '../ui/Icon'
 import { IssueAgentButton } from '../gas-city/dispatch/IssueAgentButton'
 import { Tooltip } from '../ui/Tooltip'
 import { useToast } from '../../stores/toasts'
+
+function groupTitle(status: string | typeof readyGroup) {
+  if (status === readyGroup) return 'Ready'
+  if (status === 'open') return 'Open (not ready)'
+  if (status === 'ready') return 'Ready (status)'
+  return resolveStatus(status).label
+}
 
 function paletteClass(status: string) {
   const palette = STATUS_PALETTE[status] ?? STATUS_PALETTE.open
@@ -43,7 +51,8 @@ export function EpicDashboard({ change, epicId }: { change: string; epicId: stri
   const children = useMemo(() => (childQuery.data?.tasks ?? []).filter(t => t.id !== epicId), [childQuery.data, epicId])
   const workCosts = useChangeCosts(project)
   const epicCost = workCosts.byChange.get(change) ?? workCosts.byIssue.get(epicId)
-  const grouped = groupChildren(children, snapshot.data?.ready ?? [])
+  const grouped = useMemo(() => planIssueGroups(children, snapshot.data?.ready), [children, snapshot.data?.ready])
+  const paused = useMemo(() => new Set(snapshot.data?.paused_task_ids), [snapshot.data?.paused_task_ids])
 
   if (!project) return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -65,7 +74,7 @@ export function EpicDashboard({ change, epicId }: { change: string; epicId: stri
           <div>
             <div className="text-sm font-semibold text-(--color-fg)">Epic: {epicId}</div>
             <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-(--color-fg-subtle)">
-              <span>{(snapshot.data?.ready.length ?? 0)} ready · {snapshot.data?.total_in_progress ?? 0} in progress · via {snapshot.data?.source ?? 'loading'}</span>
+              <span>{(grouped.get(readyGroup)?.length ?? 0)} ready · {grouped.get('in_progress')?.length ?? 0} in progress · via {snapshot.data?.source ?? 'loading'}</span>
               {epicCost && (
                 <span
                   title={formatWorkCostDetail(epicCost)}
@@ -117,6 +126,8 @@ export function EpicDashboard({ change, epicId }: { change: string; epicId: stri
           description={errorMessage(childQuery.error, 'The epic task list could not be loaded.')}
           retry={() => childQuery.refetch()}
         />
+      ) : childQuery.isPending || snapshot.isPending ? (
+        <p role="status">Loading epic tasks…</p>
       ) : children.length === 0 ? (
         <EmptyState
           icon={<Icon name="Inbox" size="lg" />}
@@ -124,11 +135,11 @@ export function EpicDashboard({ change, epicId }: { change: string; epicId: stri
           description="Run openspec-beads-import to populate this epic dashboard."
         />
       ) : (
-        Object.entries(grouped).map(([name, tasks]) => tasks.length > 0 && (
-          <section key={name} className="rounded-lg border border-(--color-border)/60 bg-(--color-surface)/30">
-            <div className="border-b border-(--color-border) px-4 py-2 text-xs font-medium text-(--color-fg-muted)">{name} ({tasks.length})</div>
+        [...grouped].map(([status, tasks]) => tasks.length > 0 && (
+          <section key={status === readyGroup ? 'snapshot' : 'status:' + status} className="rounded-lg border border-(--color-border)/60 bg-(--color-surface)/30">
+            <div className="border-b border-(--color-border) px-4 py-2 text-xs font-medium text-(--color-fg-muted)">{groupTitle(status)} ({tasks.length})</div>
             <div className="divide-y divide-(--color-border)">
-              {tasks.map(task => <EpicTaskRow key={task.id} task={task} paused={snapshot.data?.paused_task_ids.includes(task.id) ?? false} project={project} onClaimed={() => { void invalidateProjectData(queryClient, project) }} />)}
+              {tasks.map(task => <EpicTaskRow key={task.id} task={task} paused={paused.has(task.id)} project={project} onClaimed={() => { void invalidateProjectData(queryClient, project) }} />)}
             </div>
           </section>
         ))
@@ -138,16 +149,6 @@ export function EpicDashboard({ change, epicId }: { change: string; epicId: stri
   )
 }
 
-function groupChildren(tasks: Task[], readyIds: string[]) {
-  const ready = new Set(readyIds)
-  return {
-    Ready: tasks.filter(t => ready.has(t.id)),
-    'In progress': tasks.filter(t => t.status === 'in_progress'),
-    Blocked: tasks.filter(t => t.status === 'blocked'),
-    'Open (not ready)': tasks.filter(t => t.status === 'open' && !ready.has(t.id)),
-    Closed: tasks.filter(t => t.status === 'closed'),
-  }
-}
 
 function EpicTaskRow({ task, paused, project, onClaimed }: { task: Task; paused: boolean; project: string; onClaimed: () => void }) {
   const { openTask } = useOpenTask()

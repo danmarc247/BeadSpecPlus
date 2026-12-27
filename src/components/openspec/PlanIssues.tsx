@@ -2,6 +2,8 @@ import { useMemo, useState } from 'react'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { usePlanIssues } from '../../hooks/usePlanIssues'
 import { errorMessage } from '../../lib/errorMessage'
+import { planIssueGroups } from '../../lib/planIssueGroups'
+import { resolveStatus } from '../../lib/palettes'
 import { planLabel } from '../../lib/planLabels'
 import { IssueDescription } from '../shared/IssueDescription'
 import { Button } from '../ui/Button'
@@ -27,13 +29,15 @@ function IssueList({ project, slug, close }: Props & { close: () => void }) {
   const { data, error, refetch } = usePlanIssues(project, slug)
   const { openTask } = useOpenTask()
   const [search, setSearch] = useState('')
-  const [hideClosed, setHideClosed] = useState(false)
+  const [filter, setFilter] = useState('all')
+  const groups = useMemo(() => planIssueGroups(data?.tasks ?? []), [data])
+  const status = filter.startsWith('status:') ? filter.slice(7) : null
   const [expanded, setExpanded] = useState<string>()
   const term = search.trim().toLowerCase()
-  const rows = useMemo(() => (data?.tasks ?? []).filter(issue =>
-    (!hideClosed || issue.status !== 'closed') &&
+  const rows = useMemo(() => (status === null ? data?.tasks ?? [] : groups.get(status) ?? []).filter(issue =>
+    (filter !== 'unfinished' || issue.status !== 'closed') &&
     (!term || [issue.id, issue.title, issue.assignee].some(value => value?.toLowerCase().includes(term)))
-  ), [data, hideClosed, term])
+  ), [data, groups, filter, status, term])
 
   return (
     <>
@@ -44,15 +48,27 @@ function IssueList({ project, slug, close }: Props & { close: () => void }) {
       <div className="shrink-0 space-y-2 border-b border-(--color-border) px-4 pb-2">
         <p className="truncate font-mono text-xs text-(--color-fg-muted)" title={planLabel(slug)}>{planLabel(slug)}</p>
         {!!data?.tasks.length && <>
-          <input type="search" aria-label="Search linked issues" placeholder="Title, ID or assignee" value={search}
-            onChange={event => setSearch(event.target.value)}
-            className="min-h-11 w-full rounded-md border border-(--color-border-control) bg-(--color-bg) px-3 text-base" />
-          <div className="flex items-center justify-between gap-2 text-sm">
-            <span role="status">{rows.length} of {data.tasks.length}</span>
-            <label className="flex min-h-11 items-center gap-2">
-              <input type="checkbox" checked={hideClosed} onChange={event => setHideClosed(event.target.checked)} />
-              Hide closed
-            </label>
+          <div className="flex items-center gap-2">
+            <input type="search" aria-label="Search linked issues" placeholder="Title, ID or assignee" value={search}
+              onChange={event => setSearch(event.target.value)}
+              className="min-h-11 min-w-0 flex-1 rounded-md border border-(--color-border-control) bg-(--color-bg) px-3 text-base" />
+            <Button className="min-h-11" disabled={!search && filter === 'all'}
+              onClick={() => { setSearch(''); setFilter('all') }}>Reset</Button>
+          </div>
+          <div className="flex items-center gap-2">
+            <select aria-label="Linked issue status" value={filter} onChange={event => setFilter(event.target.value)}
+              className="min-h-11 min-w-0 flex-1 truncate rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-base">
+              <option value="all">All statuses</option>
+              <option value="unfinished">Hide closed</option>
+              {[...groups].map(([key, issues]) => typeof key === 'string' && issues.length > 0 &&
+                <option key={key} value={'status:' + key}>{resolveStatus(key).label} ({issues.length})</option>)}
+              {status !== null && !groups.get(status)?.length &&
+                <option value={filter}>{resolveStatus(status).label} (0)</option>}
+            </select>
+            <div className="text-right text-xs tabular-nums">
+              <span role="status">{rows.length} of {data.tasks.length}</span>
+              <div className="text-(--color-fg-muted)">{groups.get('closed')?.length ?? 0} closed</div>
+            </div>
           </div>
         </>}
       </div>
@@ -64,7 +80,7 @@ function IssueList({ project, slug, close }: Props & { close: () => void }) {
       ) : !data || !rows.length ? (
         <p className="p-4">{!data ? 'Loading issues…' : data.tasks.length ? 'No matching issues.' : 'No issues have this label.'}</p>
       ) : (
-        <VirtualList key={JSON.stringify([term, hideClosed])} label="Plan issues" className="min-h-0 flex-1"
+        <VirtualList key={JSON.stringify([term, filter])} label="Plan issues" className="min-h-0 flex-1"
           count={rows.length} estimate={() => 84} itemKey={i => rows[i].id}
           itemClassName="border-b border-(--color-border) px-4 text-sm wrap-anywhere"
           render={i => {
