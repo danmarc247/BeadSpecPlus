@@ -54,3 +54,15 @@ On AILAB with bd 1.4.2, two release server runs reused one fixture of 100,000 ge
 | Standalone bd show | 4.626 s | 4.148 s |
 
 The earlier measurement stopped when the detail changed. The new benchmark verifies the list independently. During two concurrent build runs the list first appeared after 13.068 and 20.456 seconds and reflected the edit after 23.329 and 25.075 seconds. Search still needs an initial snapshot. BEADSPEC-kw61v remains open for cold loading and refresh.
+
+### Portrait refresh with an empty detail pane
+
+On AILAB, Chromium at 390 × 844 opened All filtered to one ID. Each run used a fresh release server, the same embedded database with 100,000 generated issues, 3,000 changes and 3,000 main specifications, and the same project grant. Other builds ran on the host. The benchmark warms the server cache before opening the browser.
+
+| Measurement | Before, run 1 | Before, run 2 | After, run 1 | After, run 2 |
+| --- | ---: | ---: | ---: | ---: |
+| Cold list request | 19.591 s | 17.412 s | 14.575 s | 12.648 s |
+| Refresh through permission response | 29.328 s | 35.682 s | 10.975 s | 9.967 s |
+| End of external update to new title visible | 14.037 s | 21.966 s | 20.080 s | 18.749 s |
+
+Each unchanged refresh returned a 24-byte revision response and skipped a 38.6 MB list. The request trace showed that hiding the empty start pane removed both the Ready and Git summary requests. The Ready command had competed with the revision check for the embedded database. Timing varies with host load. The cold request runs before the UI opens, and the results show no consistent improvement after edits. First load and changed lists still need attention.

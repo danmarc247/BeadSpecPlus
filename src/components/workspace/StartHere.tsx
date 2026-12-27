@@ -15,7 +15,7 @@ import { openAddProject } from '../../stores/addProject'
 import { openNewIssue } from '../../stores/newIssue'
 import { openSetup } from '../../stores/onboarding'
 import { openSampleProject } from '../../stores/sampleProject'
-import { useWorkspaceStore } from '../../stores/workspace'
+import { areTabsAlone, useWorkspaceStore } from '../../stores/workspace'
 import { Button } from '../ui/Button'
 import { Icon, type IconName } from '../ui/Icon'
 import { Kbd } from '../ui/Kbd'
@@ -34,6 +34,11 @@ export function StartHere({ paneId, isRoot }: { paneId: string; isRoot: boolean 
   const project = useActiveProject()
   const connecting = useProjectStore(s => s.connecting !== null)
   const hasBeads = useHasBeads()
+  const listOnly = useWorkspaceStore(s => s.isNarrow && !areTabsAlone(s))
+
+  // WorkArea keeps tabs mounted for drafts and scroll position. This empty
+  // pane has neither, and its Ready query can lock a large embedded database.
+  if (hasBeads && listOnly) return null
 
   return (
     <div className="@container h-full overflow-y-auto" data-tour="start-here">

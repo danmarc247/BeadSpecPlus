@@ -53,6 +53,8 @@ In the 0.7 preview, **Refresh** checks the active Beads project before asking fo
 
 A matching revision lets the app keep a valid issue list in memory. An unknown revision, a failed check or an outdated list triggers a reload. Open views still check time-sensitive data, plans and permissions. Reconnecting to a browser server also reloads the list. The first load and the first refresh after an edit can still transfer the entire list.
 
+In a narrow window, **All** skips the Ready query and Git summary for the hidden start pane. Open **Ready** for the full list of available work. Widen the window with no issue open to see suggested work beside the list.
+
 ## Live Mode and refresh intervals
 
 **Live Mode** refreshes active project data every 5, 15, or 30 seconds (default: 5 seconds).

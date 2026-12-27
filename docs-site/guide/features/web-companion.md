@@ -75,6 +75,8 @@ Every API request needs a valid token. The browser sends it in the `Authorizatio
 
 In portrait, tap the project name at the top to change folders. The navigation bar stays at the bottom. In the 0.7 preview, tap **More → Search issues and actions** to search by title or ID.
 
+In the 0.7 preview, **All** skips the hidden start pane on a phone. To see work you can start now, tap **Ready** above the list.
+
 Open an issue from **All**. In the 0.7 preview, your browser’s **Back** button returns you to the same place in the filtered list. **Forward** reopens the last issue you viewed in that project. To stay on the list after reloading, tap **Back to the list** before you reload.
 
 The issue tabs are **Details**, **Dependencies** and **Activity**. Use the desktop for **Code changes** and **Impact**. With an editor link, tap **+** in **All** to create an issue. Check similar titles and choose a parent before tapping **Create issue**.

@@ -304,6 +304,8 @@ test.describe('portrait Web View', () => {
       run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: null,
       created_at: since, updated_at: since, labels: [], dependencies: [], dependents: [], links: [], description: 'Check the dock',
     }))
+    let readyRequests = 0
+    let gitRequests = 0
     let pauseReconnect = false
     let lists = 0
     let finishCheck!: () => void
@@ -319,6 +321,8 @@ test.describe('portrait Web View', () => {
         case 'connect_project': return ok(project)
         case 'detect_project_capabilities': return ok({ has_beads: true })
         case 'web_project_permission': return ok('view_only')
+        case 'list_ready_issues': readyRequests++; return ok([])
+        case 'web_git_summary': gitRequests++; return ok(null)
         case 'get_issue_revision': await check; return ok(1)
         case 'list_tasks': lists++; return ok({ tasks, total_count: tasks.length, revision: 1 })
         case 'get_task': return ok(tasks.find(t => t.id === request.postDataJSON().issueId))
@@ -347,7 +351,16 @@ test.describe('portrait Web View', () => {
     await permission
     await expect(refresh).toBeEnabled()
     expect(lists).toBe(before)
+    expect(readyRequests).toBe(0)
+    expect(gitRequests).toBe(0)
     pauseReconnect = false
+    // Resize before opening any issue. A restored tab would replace the start pane.
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await expect(page.locator('[data-tour="start-here"]')).toBeVisible()
+    await expect.poll(() => readyRequests).toBe(1)
+    await expect.poll(() => gitRequests).toBe(1)
+    await page.setViewportSize({ width: 390, height: 844 })
+    await expect(page.locator('[data-tour="start-here"]')).toHaveCount(0)
     const list = rows.first().locator('xpath=ancestor::div[contains(@class,"overflow-y-auto")][1]')
     await list.evaluate(el => { el.scrollTop = 850 })
     const id = await list.evaluate(async el => {

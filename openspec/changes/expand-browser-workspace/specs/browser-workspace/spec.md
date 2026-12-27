@@ -118,3 +118,10 @@ A granted editor SHALL be able to resume blocked or deferred issues, bring defer
 #### Scenario: Another person reschedules deferred work
 - **WHEN** a person tries to resume work in Needs you after its deferral date changed
 - **THEN** the server preserves the new date and reports a conflict
+
+### Requirement: Hidden start pane
+When a narrow window shows the issue list alone, the empty start pane SHALL NOT request Ready suggestions or its Git summary. Existing tabs and unsaved edits SHALL stay mounted.
+
+#### Scenario: A narrow window becomes wide
+- **WHEN** a person expands a list-only window enough to see the empty detail pane
+- **THEN** the start pane requests suggestions and shows them alongside the issue list
