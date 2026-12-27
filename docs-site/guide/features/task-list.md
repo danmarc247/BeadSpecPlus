@@ -42,7 +42,7 @@ Use the **Group** selector in the toolbar to choose the grouping:
 
 On a phone, tap **Filters** beside search. A dot on the button means a filter or list grouping is active. Tap **×** inside search to clear only the text. Tap **Filters** again to hide the controls and keep your choices.
 
-- **Search** finds issues by their ID or title.
+- **Search** matches words in any order across the issue ID and title. For example, `booking H-1` finds H-1 if its title contains “booking”. If other filters hide all matches, choose **Show it** or **Show them** to clear those filters and keep your search.
 - **Status** and **Priority** have their own menus. Choose **Labels** on a phone or **Filters** on desktop to filter by label. Each value shows its number of issues, and filters can be combined.
 - **Assignee** lets you select one or more names, including **Unassigned**. **Type** uses the issue type. These menus read the issue fields even if a label such as `assignee:Sam` says something different.
 - **Due** appears when an open issue has a due date. It has the groups **Overdue**, **Next 7 days**, **Later** and **No due date**. Closed issues are in none of them.
