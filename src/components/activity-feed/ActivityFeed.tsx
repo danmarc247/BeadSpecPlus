@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { useActiveProject } from '../../hooks/useProject'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { RecentIssues } from './RecentIssues'
+import { useActiveProject, useHasBeads } from '../../hooks/useProject'
 import { useViewFilters } from '../../hooks/useViewFilters'
 import { useGitViews } from '../../stores/moduleSettings'
 import type { ActivityEvent } from '../../bindings'
@@ -22,6 +24,17 @@ import { TaskRowSkeleton } from '../ui/Skeleton'
 const NO_EVENTS: ActivityEvent[] = []
 
 export function ActivityFeed() {
+  const browser = isWebCompanionBrowser()
+  const project = useActiveProject()
+  const hasBeads = useHasBeads()
+  const [recent, setRecent] = useState(false)
+  if (browser || (recent && hasBeads && project)) {
+    return <RecentIssues key={project} project={project} onEvents={browser ? undefined : () => setRecent(false)} />
+  }
+  return <WorkflowFeed onRecent={hasBeads ? () => setRecent(true) : undefined} />
+}
+
+function WorkflowFeed({ onRecent }: { onRecent?: () => void }) {
   const project = useActiveProject()
   const [autoFollow, setAutoFollow] = useState(true)
   const scrollRef = useRef<HTMLDivElement>(null)
@@ -59,7 +72,8 @@ export function ActivityFeed() {
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
-      <PanelHeader title="Activity Feed" description="Recent workflow events" help="beadspec.activity" />
+      <PanelHeader title="Activity Feed" description="Recent workflow events" help="beadspec.activity"
+        actions={onRecent && <Button size="sm" onClick={onRecent}>Recent issues</Button>} />
       <ViewFilterBar view={view} />
       <p className="border-b border-(--color-border) bg-(--color-surface)/40 px-5 py-1.5 text-xs text-(--color-fg-subtle)">
         {(query.data?.length ?? 0) >= ACTIVITY_LIMIT && `Only the newest ${countText(ACTIVITY_LIMIT, activityFilters.noun)} are listed. `}

@@ -16,7 +16,7 @@ export const ISSUE_QUERY_FAMILIES: ReadonlySet<string> = new Set([
   'openspec-change-summaries', 'openspec-beads-progress',
   'openspec-progress', 'openspec-changes', 'openspec-artifact', 'openspec-doc',
   'spec-change', 'spec-review', 'spec-plan', 'spec-differences', 'spec-list',
-  'worker-findings', 'activity-feed', 'gitnexus-process-issues', 'needs-you', 'needs-you-replies', 'needs-you-waiting', 'tracker-beads',
+  'worker-findings', 'activity-feed', 'recent-issues', 'gitnexus-process-issues', 'needs-you', 'needs-you-replies', 'needs-you-waiting', 'tracker-beads',
   'unseen-issues', 'unseen-plans',
 ])
 

@@ -217,6 +217,14 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'recent-issues',
+    prepare: async page => {
+      await openView(page, 'Activity')
+      await page.getByRole('button', { name: 'Recent issues', exact: true }).click()
+      await expect(page.getByRole('region', { name: 'Recent issues' }).getByRole('listitem').first()).toBeVisible()
+    },
+  },
+  {
     name: 'activity-feed',
     prepare: async page => {
       await openView(page, 'Activity')

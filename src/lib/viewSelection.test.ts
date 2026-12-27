@@ -55,9 +55,11 @@ const ids = (views: ReadonlyArray<{ id: string }>) => views.map(view => view.id)
 
 describe('the views on offer', () => {
   it('limits browser navigation and falls back from desktop links', () => {
-    const browser = choose({ browser: true, advancedMode: true }, 'activity')
+    const browser = choose({ browser: true, advancedMode: true }, 'health')
     expect(browser.activeView).toBe('all')
-    expect(ids(browser.reachable).sort()).toEqual(['all', 'board', 'changes', 'costs', 'focus', 'gascity', 'needs-you', 'progress', 'ready'])
+    expect(choose({ browser: true }, 'activity').activeView).toBe('activity')
+    expect(ids(choose({ browser: true, capabilities: OPENSPEC_ONLY }).reachable)).not.toContain('activity')
+    expect(ids(browser.reachable).sort()).toEqual(['activity', 'all', 'board', 'changes', 'costs', 'focus', 'gascity', 'needs-you', 'progress', 'ready'])
     expect(choose({ advancedMode: true }, 'activity').activeView).toBe('activity')
   })
 

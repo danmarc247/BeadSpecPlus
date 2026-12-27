@@ -22,11 +22,11 @@ describe('hash state', () => {
 })
 
 describe('Web View project switches', () => {
-  const available = { has_gas_city: true, has_openspec: true }
+  const available = { has_beads: true, has_gas_city: true, has_openspec: true }
   const dirty = { filters: { search: 'berth' }, groupBy: 'field:status', gasCity: '/old', gasCityPack: 'old', gasCityTab: 'mail' }
 
   it('keeps only the independent view, never the selected spec, city, search or grouping', () => {
-    for (const view of ['gascity', 'needs-you', 'costs', 'progress'] as const) {
+    for (const view of ['activity', 'gascity', 'needs-you', 'costs', 'progress'] as const) {
       expect(browserProjectState({ ...dirty, view }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view })
     }
     expect(browserProjectState({ ...dirty, view: 'changes' }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes' })
@@ -43,6 +43,7 @@ describe('Web View project switches', () => {
   it('falls back to Needs you when the destination lacks the tool or detection fails', () => {
     for (const caps of [null, { has_gas_city: false, has_openspec: false }]) {
       expect(browserProjectState({ view: 'changes' }, caps).view).toBe('needs-you')
+      expect(browserProjectState({ view: 'activity' }, caps).view).toBe('needs-you')
       expect(browserProjectState({ view: 'gascity' }, caps).view).toBe('needs-you')
       expect(browserProjectState({ view: 'changes', openspec: { tab: 'specs' } }, caps).view).toBe('needs-you')
     }

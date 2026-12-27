@@ -195,7 +195,7 @@ Doctor needs a project that uses a Dolt server. For a project with an embedded d
       id: 'beadspec.activity',
       kind: 'explain',
       title: 'Activity: what happened lately',
-      text: 'Activity shows events of the project as they happen: new and changed issues, plans and agents. It keeps the last seven days, and at most 5,000 events. For the whole history of one issue, open the issue and its Activity tab.',
+      text: 'In a Beads project, **Recent issues** shows the last update for each of the 1,000 most recently updated issues. Search or filter the list and open an issue’s Activity tab for its history. Desktop also offers **Workflow events** with up to 1,000 events from the past seven days.',
       keywords: ['feed', 'timeline', 'events', 'history', 'recent'],
       related: ['beadspec.live', 'beadspec.not-updating'],
     },

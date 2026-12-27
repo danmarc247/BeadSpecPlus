@@ -139,3 +139,19 @@ for (const { view, tab, noun } of SAME_BAR) {
     await expect(search).toBeFocused()
   })
 }
+
+test('Activity switches between the workflow feed and recent project issues', async ({ page, openDemo }) => {
+  await openDemo()
+  await openView(page, 'Activity')
+  await page.getByRole('button', { name: 'Recent issues', exact: true }).click()
+  const recent = page.getByRole('region', { name: 'Recent issues' })
+  const rows = recent.getByRole('listitem')
+  await expect(rows).toHaveCount(20)
+  await recent.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(rows.first()).toBeVisible()
+  await recent.getByRole('textbox', { name: 'Search issues' }).fill('harbor-9k2.2')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText('Reject overlapping reservations')
+  await recent.getByRole('button', { name: 'Workflow events' }).click()
+  await expect(page.getByRole('textbox', { name: 'Search events' })).toBeVisible()
+})

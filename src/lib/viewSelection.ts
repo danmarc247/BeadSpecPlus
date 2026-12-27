@@ -69,7 +69,7 @@ export const ALL_VIEWS: ViewItem[] = [
 ]
 
 /** Views the server of the Web View has the data for. The others would look empty there, or not set up. */
-const WEB_VIEWS: ReadonlySet<TopLevelView> = new Set<TopLevelView>(['needs-you', 'all', 'focus', 'ready', 'board', 'progress', 'changes', 'costs', 'gascity'])
+const WEB_VIEWS: ReadonlySet<TopLevelView> = new Set<TopLevelView>(['needs-you', 'all', 'focus', 'ready', 'board', 'progress', 'changes', 'costs', 'gascity', 'activity'])
 
 export interface ViewContext {
   browser?: boolean
@@ -115,6 +115,9 @@ export function getAvailableViews(ctx: ViewContext): AvailableView[] {
 
   return ALL_VIEWS.flatMap((view): AvailableView[] => {
     if (ctx.browser && !WEB_VIEWS.has(view.id)) return []
+    if (ctx.browser && view.id === 'activity') {
+      return hasProject && !withoutBeads ? [withAdvanced({ ...view, description: 'Recently updated issues' })] : []
+    }
     if (ctx.browser && view.id === 'gascity' && !capabilities?.has_gas_city) return []
     if (view.id === 'processes') return hasProject && gitnexusEnabled ? [withAdvanced(view)] : []
     if (view.feature && !isOn[view.feature]) return []

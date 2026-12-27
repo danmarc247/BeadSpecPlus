@@ -11,7 +11,7 @@ describe('project reconciliation', () => {
       'dep-graph', 'epicSnapshot', 'progress', 'reviews',
       'openspec-change-summaries', 'openspec-beads-progress', 'openspec-progress',
       'openspec-changes', 'openspec-artifact', 'openspec-doc',
-      'worker-findings', 'activity-feed', 'gitnexus-process-issues', 'search', 'breadcrumb-titles', 'needs-you', 'needs-you-replies', 'needs-you-waiting',
+      'worker-findings', 'activity-feed', 'recent-issues', 'gitnexus-process-issues', 'search', 'breadcrumb-titles', 'needs-you', 'needs-you-replies', 'needs-you-waiting',
     ]
     for (const family of families) {
       client.setQueryData([family, '/one', 'issue'], 'cached')

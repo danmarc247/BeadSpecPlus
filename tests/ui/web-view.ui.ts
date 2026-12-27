@@ -1843,6 +1843,103 @@ for (const view of ['needs-you', 'gascity', 'changes', 'costs'] as const) {
   })
 }
 
+test('Activity pages recent issues locally and follows the selected project', { tag: '@phone' }, async ({ page, context, baseURL }) => {
+  const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
+  const projects = ['Harbor', 'Island'].map(name => ({
+    project_path: '/work/' + name.toLowerCase(), project_id: name, name, prefix: '', compatible: true, schema_message: '',
+  }))
+  const now = Date.now()
+  const harbor = [
+    'Hold a berth during booking', 'Release cancelled reservations', 'Show available berths',
+    'Check the arrival date', 'Prevent duplicate bookings', 'Send the skipper a confirmation',
+    'Update the guest dock map', 'Add a tide warning to arrivals', 'Record the boat length',
+    'Explain the deposit policy', 'Verify overnight mooring fees', 'Fix the pier number on receipts',
+    'Notify staff of late arrivals', 'Check shore power at the east quay', 'Print the dock assignment',
+    'Show maintenance closures', 'Mark occupied slips on the map', 'Correct the marina address',
+    'List bookings by departure time', 'Confirm the winter rate', 'Publish the new launch schedule',
+    'Reserve a visitor slip', 'Include the lighthouse in the approach guide',
+  ].map((title, i) => ({
+    id: 'H-' + (124 - i), title, status: ['in_progress', 'closed', 'open', 'blocked'][i % 4],
+    task_type: ['feature', 'bug', 'task'][i % 3], priority: i % 3 + 1,
+    updated_at: new Date(now - (3 + 13 * i) * 60_000).toISOString(),
+  }))
+  const island = { ...harbor[0], id: 'I-12', title: 'Update the ferry timetable' }
+  const reads: string[] = []
+  const other: string[] = []
+  let offline = false
+  await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+  await page.route('**/api/**', route => {
+    const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+    const command = new URL(route.request().url()).pathname.split('/').pop()!
+    if (command === 'events') return route.continue()
+    const args = route.request().postDataJSON()
+    const project = projects.find(p => p.project_path === args?.projectPath)
+    switch (command) {
+      case 'list_projects': return ok(projects)
+      case 'connect_project': return ok(project)
+      case 'detect_project_capabilities': return ok({ has_beads: true })
+      case 'web_project_permission': return ok('view_only')
+      case 'get_needs_you': return ok({ items: [], put_off: [], waiting_total: 0 })
+      case 'list_replies': return ok({ items: [], unchecked: 0 })
+      case 'web_recent_issues':
+        reads.push(args.projectPath)
+        if (offline) return route.fulfill({ json: { status: 'error', error: 'Offline' } })
+        return ok(project === projects[0] ? harbor : [island])
+      case 'list_tasks':
+      case 'get_task': {
+        other.push(command)
+        const detail = {
+          ...island, issue_type: island.task_type, created_at: island.updated_at, description: 'Check the first sailing.',
+          is_system: false, labels: [], dependencies: [], dependents: [], links: [],
+        }
+        return command === 'list_tasks' ? ok({ tasks: [detail], total_count: 1, revision: 1 }) : ok(detail)
+      }
+      default:
+        if (/history|recent_events|ruflo|workflow|hooks|agent_runs/.test(command)) other.push(command)
+        return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+    }
+  })
+  const choose = async (name: string) => {
+    await page.getByRole('button', { name: /^(No project|Project: )/ }).first().click()
+    await page.getByRole('dialog', { name: 'Projects' }).getByRole('button', { name, exact: true }).click()
+  }
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'activity' })))
+  await choose('Harbor')
+  const recent = page.getByRole('region', { name: 'Recent issues' })
+  const rows = recent.getByRole('listitem')
+  await expect(rows).toHaveCount(20)
+  await expect(rows.first()).toContainText(harbor[0].title)
+  expect(await recent.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+  await recent.getByRole('button', { name: 'Next', exact: true }).click()
+  await expect(rows).toHaveCount(3)
+  await expect(rows.last()).toContainText(harbor[22].title)
+  await recent.getByRole('button', { name: 'Previous', exact: true }).click()
+  const search = page.getByRole('textbox', { name: 'Search issues' })
+  await search.fill('LIGHTHOUSE')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText(harbor[22].title)
+  await search.fill('')
+  await expect(rows).toHaveCount(20)
+  expect(reads).toEqual([PROJECT])
+  offline = true
+  await page.getByRole('button', { name: 'Refresh issues' }).click()
+  await expect(page.getByText('Refresh failed. Showing the last successful results.')).toBeVisible()
+  await expect(rows).toHaveCount(20)
+  offline = false
+  await page.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(rows).toHaveCount(20)
+  await choose('Island')
+  await expect(rows).toHaveCount(1)
+  await expect(rows.first()).toContainText(island.title)
+  await expect(recent.getByText(harbor[0].title)).toHaveCount(0)
+  expect(reads).toEqual([PROJECT, PROJECT, PROJECT, projects[1].project_path])
+  expect(other).toEqual([])
+  await recent.getByRole('button', { name: 'Open ' + island.id + ' ' + island.title }).click()
+  await expect(page.getByText('Check the first sailing.')).toBeVisible()
+  expect(unexpected).toEqual([])
+})
+
 test('portrait project switches preserve Specs, Changes and Gas City only where available', { tag: '@phone' }, async ({ page, context, baseURL }) => {
   const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
   const projects = ['harbor', 'island', 'pier', 'quay'].map(name => ({
