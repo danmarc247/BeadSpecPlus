@@ -6,6 +6,12 @@ The editing and undo instructions below describe the desktop app. In the [0.7 We
 
 ![Task detail panel showing fields and description editor](../../public/screenshots/task-detail.webp)
 
+## Read the linked plan
+
+In the 0.7 preview, expand **OpenSpec** below the description of an issue with an `openspec:<slug>` label. The section waits until you open it. In [Web View](./web-companion.md#read-a-plan), choose a document to read it. If several archives share the label and there is no active plan, check the date above each set of files. On a phone, browser Back returns to the issue.
+
+<img src="../../public/screenshots/mobile-issue-plan.webp" alt="OpenSpec expanded on a booking issue, showing one of five tasks complete and four document links" width="390" />
+
 ## Details tab
 
 Fields are edited in place and sent to `bd` right away. Texts are saved when you leave them. Every change can be undone with the message that appears, or with `Ctrl+Z` / `⌘Z`.

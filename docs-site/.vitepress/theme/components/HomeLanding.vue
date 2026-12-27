@@ -507,7 +507,7 @@ onBeforeUnmount(() => {
               </button>
               <figcaption>
                 <strong>Read a plan</strong>
-                <span>Read the proposal and preview linked issues without leaving it.</span>
+                <span>Preview issues from a plan or open the plan from an issue.</span>
               </figcaption>
             </figure>
           </div>

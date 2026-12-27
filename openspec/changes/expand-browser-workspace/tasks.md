@@ -35,3 +35,4 @@
 - [x] 2.29 Check the landing page gallery and installation commands at phone widths.
 - [x] 2.30 Open issue fields after the menu finishes closing and verify editor focus and dismissal.
 - [x] 2.31 Share on-demand linked issues, search and previews between desktop and browser plan readers.
+- [x] 2.32 Defer collapsed issue plan reads and open active or archived documents from issue details in Web View.

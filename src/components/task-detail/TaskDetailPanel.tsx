@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { claimTask, commands, unwrap } from "../../ipc";
 import type { TaskDetail, GitRefs } from "../../bindings";
 import { useIssueChanges } from "../../hooks/useIssueChanges";
-import { useActiveProject } from "../../hooks/useProject";
+import { useActiveProject, useProjectCapabilities } from "../../hooks/useProject";
 import { useOpenIssueNews } from "../../hooks/useUnseen";
 import { issueNewsSentence } from "../../lib/unseen";
 import { NewsNote } from "../unseen/News";
@@ -421,15 +421,15 @@ function DetailsTab({
   paneId: string;
   scopeChangeChild: { id: string; title: string } | null;
 }) {
-  const openspecEnabled = useFeatureFlag("openspec");
+  const hasPlans = useProjectCapabilities()?.has_openspec;
+  const openspecEnabled = useFeatureFlag("openspec") && (!isWebCompanionBrowser() || hasPlans !== false);
   const setInnerSubTab = useWorkspaceStore(s => s.setInnerSubTab);
   const setState = useSetAppState();
 
   // Extract openspec:<change-name> label (case-insensitive prefix check)
   const openspecChangeName: string | null = (() => {
-    const label = (task.labels ?? []).find((l) =>
-      l.toLowerCase().startsWith("openspec:"),
-    );
+    const labels = (task.labels ?? []).filter(l => /^openspec:.+/i.test(l));
+    const label = labels.find(l => l.toLowerCase() !== "openspec:paused") ?? labels[0];
     if (!label) return null;
     const idx = label.indexOf(":");
     return label.slice(idx + 1) || null;

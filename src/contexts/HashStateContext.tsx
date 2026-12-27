@@ -20,9 +20,9 @@ export function HashStateProvider({ children }: { children: ReactNode }) {
     return {
       store,
       setState: patch => {
-        // Who asks for a view or a filter wants to see its list, also where a narrow window shows an issue.
-        if (patch.view || patch.filters) useWorkspaceStore.getState().showList()
+        // Let history distinguish navigation to a new view from dismissing an issue in place.
         store.setState(patch)
+        if (patch.view || patch.filters) useWorkspaceStore.getState().showList()
       },
     }
   })

@@ -209,3 +209,10 @@ Desktop and Web View SHALL offer linked issues in projects with Beads. The reade
 #### Scenario: Preview an archived plan's issue
 - **WHEN** a reader chooses Linked issues in a dated archive and expands a result
 - **THEN** the query uses the original slug, the description loads for that issue and closing the preview keeps the document open without downloading the project issue list
+
+### Requirement: Read a plan from an issue
+A collapsed issue OpenSpec section SHALL defer its requests. In Web View, expanding it SHALL use the project's change summaries, display available documents and task counts, and avoid validation, history and file probes. An active plan takes precedence over archives with the same slug. If only archives match, the reader SHALL identify each by its dated name.
+
+#### Scenario: Follow an archived plan from an issue
+- **WHEN** a reader expands OpenSpec on a linked issue and selects a listed document
+- **THEN** the browser reads only the selected document by its listed name and Back restores the issue

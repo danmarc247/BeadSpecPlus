@@ -1,4 +1,8 @@
-import { useState, useRef, useEffect } from 'react'
+import { useState } from 'react'
+import { useChangeSummaries } from '../../hooks/useChangeSummaries'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { buildOpenSpecDocReferences } from '../workspace/openSpecDocReferences'
+import { OpenSpecDocReferenceNav } from '../workspace/OpenSpecDocReferenceNav'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { useShallow } from 'zustand/react/shallow'
@@ -360,7 +364,42 @@ function DriftWarning() {
 // ---------------------------------------------------------------------------
 // Main panel body
 // ---------------------------------------------------------------------------
-function OpenSpecPanelBody({
+function LinkedDocuments({ project, change }: { project: string; change: string }) {
+  const { openDoc } = useOpenTask()
+  const { data, error, refetch } = useChangeSummaries(project)
+  if (error) return (
+    <div role="alert">Could not load plans. <Button className="min-h-11" onClick={() => void refetch()}>Retry</Button></div>
+  )
+  if (!data) return <p role="status">Loading plans…</p>
+  const exact = data.changes.find(({ info }) => info.name === change)
+  const plans = exact ? [exact] : data.changes.filter(({ info }) => info.slug === change)
+  if (!plans.length) return <p>No matching plan in this project.</p>
+
+  return plans.map(({ info, tasks }) => {
+    const files = buildOpenSpecDocReferences(info, '').filter(doc => doc.present)
+    return (
+      <div key={info.name} className="space-y-3">
+        {info.is_archived && <p className="wrap-anywhere">Archived · {info.name}</p>}
+        {tasks.state === 'counted' && <ProgressBar done={tasks.done} total={tasks.total} />}
+        {files.length ? (
+          <OpenSpecDocReferenceNav references={files} onOpen={file => openDoc(info.name, file)} />
+        ) : <p>No documents available.</p>}
+      </div>
+    )
+  })
+}
+
+function OpenSpecPanelBody(props: OpenSpecPanelProps) {
+  if (!isWebCompanionBrowser()) return <DesktopPlan {...props} />
+  return (
+    <div className="@container space-y-3 pt-2 text-sm">
+      <PausedBanner taskId={props.taskId} labels={props.taskLabels ?? []} notes={props.taskNotes} scopeChangeChild={props.scopeChangeChild} />
+      {props.changeName !== 'paused' && <LinkedDocuments project={props.projectRoot} change={props.changeName} />}
+    </div>
+  )
+}
+
+function DesktopPlan({
   changeName,
   projectRoot,
   taskTitle,
@@ -369,16 +408,7 @@ function OpenSpecPanelBody({
   taskNotes,
   scopeChangeChild,
   taskId,
-}: {
-  taskId?: string
-  changeName: string
-  projectRoot: string
-  taskTitle: string
-  taskStatus: string
-  taskLabels?: string[]
-  taskNotes?: string | null
-  scopeChangeChild?: { id: string; title: string } | null
-}) {
+}: OpenSpecPanelProps) {
   const openDocTab = useWorkspaceStore((s) => s.openDocTab)
 
   // Fetch the change info to know if it is archived
@@ -478,78 +508,38 @@ function OpenSpecPanelBody({
 // ---------------------------------------------------------------------------
 // Exported component
 // ---------------------------------------------------------------------------
-export function OpenSpecPanel({
-  changeName,
-  containerMode = 'section',
-  projectRoot,
-  taskTitle,
-  taskStatus,
-  taskLabels,
-  taskNotes,
-  scopeChangeChild,
-  paneId,
-  taskId,
-}: OpenSpecPanelProps) {
+export function OpenSpecPanel(props: OpenSpecPanelProps) {
+  const { paneId, taskId, changeName, containerMode } = props
   const { openspecExpanded, setOpenspecExpanded } = useWorkspaceStore(
     useShallow(s => ({ openspecExpanded: s.openspecExpanded, setOpenspecExpanded: s.setOpenspecExpanded }))
   )
-
-  const storeKey = paneId && taskId ? `${paneId}:${taskId}` : null
-  const isExpanded = storeKey != null ? (openspecExpanded[storeKey] ?? false) : false
-  const detailsRef = useRef<HTMLDetailsElement>(null)
-
-  // Sync DOM open state from store (handles remounts and external resets)
-  useEffect(() => {
-    if (detailsRef.current && storeKey != null) {
-      detailsRef.current.open = isExpanded
-    }
-  }, [isExpanded, storeKey])
-
+  const [localOpen, setLocalOpen] = useState(false)
+  const expanded = paneId && taskId ? openspecExpanded[`${paneId}:${taskId}`] ?? false : localOpen
   if (containerMode === 'tab') {
-    return (
-      <div className="h-full overflow-y-auto p-4">
-        <OpenSpecPanelBody
-          changeName={changeName}
-          projectRoot={projectRoot}
-          taskTitle={taskTitle}
-          taskStatus={taskStatus}
-          taskLabels={taskLabels}
-          taskNotes={taskNotes}
-          scopeChangeChild={scopeChangeChild}
-          taskId={taskId}
-        />
-      </div>
-    )
+    return <div className="h-full overflow-y-auto p-4"><OpenSpecPanelBody {...props} /></div>
   }
 
-  // Default: collapsible section. Use ref+onToggle to persist open state across tab switches.
   return (
     <details
-      ref={detailsRef}
-      onToggle={(e) => {
-        if (storeKey) setOpenspecExpanded(paneId!, taskId!, e.currentTarget.open)
+      open={expanded}
+      onToggle={e => {
+        const open = e.currentTarget.open
+        if (open === expanded) return
+        if (paneId && taskId) setOpenspecExpanded(paneId, taskId, open)
+        else setLocalOpen(open)
       }}
       className="group"
     >
-      <summary className="flex items-center gap-2 px-4 py-3 cursor-pointer select-none list-none">
+      <summary className="flex min-h-11 items-center gap-2 px-4 py-3 cursor-pointer select-none list-none">
         <span className="text-xs text-(--color-fg-subtle) group-open:rotate-90 transition-transform inline-block">
           <Icon name="ChevronRight" size="sm" />
         </span>
         <span className="text-xs font-medium text-(--color-fg-muted)">OpenSpec</span>
-        <span className="text-xs text-(--color-fg-subtle) font-mono ml-1">{changeName}</span>
+        <span className="min-w-0 wrap-anywhere text-xs text-(--color-fg-subtle) font-mono ml-1">{changeName}</span>
       </summary>
-      <div className="px-4 pb-4 pt-1 border-t border-(--color-border)/40">
-        <OpenSpecPanelBody
-          changeName={changeName}
-          projectRoot={projectRoot}
-          taskTitle={taskTitle}
-          taskStatus={taskStatus}
-          taskLabels={taskLabels}
-          taskNotes={taskNotes}
-          scopeChangeChild={scopeChangeChild}
-          taskId={taskId}
-        />
-      </div>
+      {expanded && <div className="px-4 pb-4 pt-1 border-t border-(--color-border)/40">
+        <OpenSpecPanelBody {...props} />
+      </div>}
     </details>
   )
 }

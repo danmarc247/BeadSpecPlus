@@ -66,6 +66,8 @@ In the 0.7 preview, open **OpenSpec → Changes**. On a phone, find **OpenSpec**
 
 Use the document buttons to switch between the proposal, design, tasks and proposed changes to individual specs. **Changes** takes you back to the list. Bookmark a file after connecting and select the same project when you return. The bookmark does not grant access.
 
+You can also [start from an issue](./task-detail.md#read-the-linked-plan). In **Details**, expand **OpenSpec** below the description. Choose a file to read it. If the label matches both an active plan and an archive, the active plan wins. If only archives match, choose by date. On a phone, browser Back returns to the issue.
+
 If the project uses Beads, choose **Linked issues**. The list includes every issue with the plan’s `openspec:<slug>` label, including the epic if it carries that label. Archived plans use the name without the archive date. Search by title, ID or assignee, or select **Hide closed** to see unfinished work.
 
 Tap a title to read its description. **Done** returns to the document. **Open issue** takes you to the issue workspace, where the full list can load. Your link and the project’s permissions still determine what you can edit.

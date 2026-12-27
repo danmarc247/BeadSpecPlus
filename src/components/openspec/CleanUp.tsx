@@ -1,3 +1,4 @@
+import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useMemo, useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import type { ValidationItem } from '../../bindings'
@@ -6,7 +7,7 @@ import { useIssueChanges } from '../../hooks/useIssueChanges'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { useHasBeads } from '../../hooks/useProject'
 import { useTasks } from '../../hooks/useTasks'
-import { commands, listChangeSummaries, unwrap } from '../../ipc'
+import { commands, unwrap } from '../../ipc'
 import { statusChange } from '../../lib/actions/issueActions'
 import { errorMessage } from '../../lib/errorMessage'
 import { formatRelative } from '../../lib/format/date'
@@ -31,9 +32,7 @@ interface CleanUpProps { project: string; onNavigate: (state: OpenSpecState) => 
 export function CleanUp({ project, onNavigate }: CleanUpProps) {
   const hasBeads = useHasBeads()
   const { allTasks, hasData, error: issuesError } = useTasks()
-  const { data, error, refetch } = useQuery({
-    queryKey: ['openspec-change-summaries', project], queryFn: () => listChangeSummaries(project), staleTime: 30_000, retry: false,
-  })
+  const { data, error, refetch } = useChangeSummaries(project)
   const changes = data?.changes
   const { finished, nearly } = useMemo(() => finishedChanges(changes ?? [], allTasks), [changes, allTasks])
   const infos = useMemo(() => changes?.map(change => change.info) ?? [], [changes])

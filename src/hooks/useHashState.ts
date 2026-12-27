@@ -102,7 +102,9 @@ export function useHashSync(store: HashStore) {
         const { state, taskId } = decodeHash(window.location.hash)
         const id = visibleTab()
         const entry = historyEntry(id)
-        if (!taskId && entry?.detailProject && encodeHash(store.getState()) === encodeHash(state)) {
+        // The view effect will push the next address. Keep the existing issue for Back.
+        if (encodeHash(store.getState()) !== encodeHash(state)) return
+        if (!taskId && entry?.detailProject) {
           window.history.pushState(entry, '', '#' + encodeHash(state, id))
           return
         }

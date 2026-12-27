@@ -1,12 +1,13 @@
+import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useQuery } from '@tanstack/react-query'
-import { listChangeSummaries, listChanges, readChangeArtifact } from '../../ipc'
+import { listChanges, readChangeArtifact } from '../../ipc'
 import { PlanIssues } from '../openspec/PlanIssues'
 import { useActiveProject, useHasBeads } from '../../hooks/useProject'
 import { useWorkspaceStore } from '../../stores/workspace'
 import { MarkdownView } from '../markdown/MarkdownView'
 import { buildOpenSpecDocReferences } from './openSpecDocReferences'
 import type { ChangeInfo } from '../../bindings'
-import type { OpenSpecDocReference } from './openSpecDocReferences'
+import { OpenSpecDocReferenceNav } from './OpenSpecDocReferenceNav'
 import { OpenInEditor } from '../editor/OpenInEditor'
 import type { OpenSpecState } from '../../lib/hashState'
 import { Icon } from '../ui/Icon'
@@ -42,12 +43,7 @@ export function BrowserPlan({ project, change, selected, preferSpec, onNavigate 
   preferSpec: boolean
   onNavigate: (state: OpenSpecState) => void
 }) {
-  const { data, isPending, isError, refetch } = useQuery({
-    queryKey: ['openspec-change-summaries', project],
-    queryFn: () => listChangeSummaries(project),
-    staleTime: 30_000,
-    retry: false,
-  })
+  const { data, isPending, isError, refetch } = useChangeSummaries(project)
   const info = data?.changes.find(row => row.info.name === change)?.info
   const files = info ? buildOpenSpecDocReferences(info, '').filter(doc => doc.present) : []
   const initial = preferSpec ? files.find(doc => doc.artifact.startsWith('specs/')) : undefined
@@ -99,58 +95,6 @@ function PlanDocument({ projectPath, change, artifact, info, onOpen, browser }: 
           <div role="alert">Could not load this document. <Button onClick={() => void refetch()}>Retry</Button></div>
         ) : content ? <MarkdownView source={content} project={projectPath} /> : <p>This document is empty.</p>}
       </div>
-    </div>
-  )
-}
-
-function OpenSpecDocReferenceNav({
-  children,
-  references,
-  onOpen,
-}: {
-  children: React.ReactNode
-  references: OpenSpecDocReference[]
-  onOpen: (artifact: string) => void
-}) {
-  return (
-    <div className="mb-5 flex flex-wrap items-center gap-1.5 border-b border-(--color-border)/70 pb-3">
-      <span className="mr-1 text-xs text-(--color-fg-subtle)">Docs</span>
-      {references.map((reference) => {
-        const baseClass = [
-          'inline-flex max-w-full items-center rounded border px-2 py-1 text-xs transition-colors @max-2xl:min-h-11 @max-2xl:whitespace-normal @max-2xl:wrap-anywhere',
-          reference.current
-            ? 'border-(--color-accent) bg-(--color-surface-hi) text-(--color-accent)'
-            : reference.present
-              ? 'border-(--color-border-strong) text-(--color-fg-muted) hover:border-(--color-fg-subtle) hover:bg-(--color-surface-hi)/60 hover:text-(--color-fg)'
-              : 'cursor-not-allowed border-(--color-border) text-(--color-fg-subtle) opacity-60',
-        ].join(' ')
-
-        if (reference.current || !reference.present) {
-          return (
-            <span
-              key={reference.artifact}
-              aria-current={reference.current ? 'page' : undefined}
-              className={baseClass}
-            >
-              {reference.label}
-            </span>
-          )
-        }
-
-        return (
-          <Button
-            key={reference.artifact}
-            variant="ghost"
-            size="xs"
-            type="button"
-            onClick={() => onOpen(reference.artifact)}
-            className={baseClass}
-          >
-            {reference.label}
-          </Button>
-        )
-      })}
-      {children}
     </div>
   )
 }

@@ -318,6 +318,74 @@ const planChanges = ['reserve-a-berth', 'send-arrival-reminders', 'track-tide-wi
 test.describe('portrait Web View', { tag: '@phone' }, () => {
   test.use({ isMobile: true, hasTouch: true })
 
+  test('open a linked plan from an issue without probing files or running desktop commands', async ({ page }) => {
+    const project = { project_path: PROJECT, project_id: 'p1', name: 'quay', prefix: '', compatible: true, schema_message: '' }
+    const since = '2026-01-02T03:04:05Z'
+    const issue = {
+      id: 'H-1', title: 'Hold a berth during booking', issue_type: 'task', task_type: 'task', status: 'open', priority: 2,
+      run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: 'Alex', created_at: since, updated_at: since, labels: ['openspec:reserve-a-berth'],
+      dependencies: [], dependents: [], links: [], description: 'Keep the berth on hold until the clerk confirms the arrival date.',
+    }
+    const plan = planChanges[0]
+    const archives = ['2025-03-10', '2025-09-10'].map(date => ({
+      ...plan, info: { ...plan.info, name: date + '-' + plan.info.slug, is_archived: true, has_design: false },
+    }))
+    let active = true
+    const reads: string[] = []
+    const unsupported: string[] = []
+    await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+    await page.route('**/api/**', route => {
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      const command = new URL(route.request().url()).pathname.split('/').pop()!
+      switch (command) {
+        case 'events': return route.continue()
+        case 'list_projects': return ok([project])
+        case 'connect_project': return ok(project)
+        case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
+        case 'web_project_permission': return ok('view_only')
+        case 'list_tasks': return ok({ tasks: [issue], total_count: 1, revision: 1 })
+        case 'get_task': return ok(issue)
+        case 'get_task_history': return ok([])
+        case 'list_change_summaries':
+          reads.push('summaries')
+          return ok({ changes: active ? [...archives, plan] : archives, beads_error: null })
+        case 'read_change_artifact': {
+          const { projectPath, change, artifact } = route.request().postDataJSON()
+          reads.push([projectPath, change, artifact].join('/'))
+          return ok('# Booking tasks')
+        }
+        default:
+          if (/openspec|change_progress|list_changes/.test(command)) unsupported.push(command)
+          return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.locator('[data-issue-row="H-1"]').tap()
+    const section = page.locator('details').filter({ has: page.locator('summary').filter({ hasText: 'reserve-a-berth' }) })
+    await expect(section).toBeVisible()
+    // Mobile navigation may already have the summary for the Needs you count.
+    expect(reads.filter(read => read !== 'summaries')).toEqual([])
+    await section.locator('summary').tap()
+    await expect(section.getByRole('button', { name: 'design.md' })).toBeVisible()
+    await expect(section.getByText(/Archived/)).toHaveCount(0)
+    expect(reads).toEqual(['summaries'])
+    active = false
+    await page.reload()
+    await expect(section).toBeVisible()
+    if (!await section.evaluate(el => el.hasAttribute('open'))) await section.locator('summary').tap()
+    await expect(section.getByText(/Archived/)).toHaveCount(2)
+    await expect(section.getByRole('button', { name: 'design.md' })).toHaveCount(0)
+    const tasks = section.getByRole('button', { name: 'tasks.md' }).last()
+    expect(await tasks.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+    await tasks.tap()
+    await expect(page.getByRole('heading', { name: 'Booking tasks' })).toBeVisible()
+    expect(reads).toEqual(['summaries', 'summaries', PROJECT + '/2025-09-10-reserve-a-berth/tasks.md'])
+    await page.goBack()
+    await expect(section).toBeVisible()
+    await expect(page.getByRole('button', { name: 'Back to the list' })).toBeVisible()
+    expect(unsupported).toEqual([])
+  })
+
   test('read a plan and reopen a document without loading the issue list', async ({ page, context, baseURL }) => {
     const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }

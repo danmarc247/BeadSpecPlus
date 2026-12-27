@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- In Web View, expand OpenSpec on an issue to see task progress and open a plan document. On a phone, browser Back restores the issue. Collapsed sections no longer request plan files on desktop or in the browser.
 - Desktop and Web View can show the issues linked to a plan. Search by title, ID or assignee, hide closed issues and read descriptions without leaving the document.
 - Web View opens local OpenSpec proposals, designs, tasks and spec changes in the shared Markdown reader. Switch documents or return to Changes without downloading every issue.
 - On the Web View sign-in screen, copy the reader or editor command to run on your Linux host. The copy buttons only copy the commands. If clipboard access is unavailable, you can select the text.

@@ -1,7 +1,7 @@
+import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useMemo, useRef, useState } from 'react'
-import { useIsFetching, useQuery } from '@tanstack/react-query'
+import { useIsFetching } from '@tanstack/react-query'
 import { useVirtualizer } from '@tanstack/react-virtual'
-import { listChangeSummaries } from '../../ipc'
 import { useActiveProject } from '../../hooks/useProject'
 import { useChangeCosts } from '../../hooks/useWorkCosts'
 import { useMarkAllSeen, useUnseenPlans } from '../../hooks/useUnseen'
@@ -66,13 +66,7 @@ export function ChangesBrowser() {
     isLoading,
     error,
     refetch,
-  } = useQuery({
-    queryKey: ['openspec-change-summaries', project],
-    queryFn: () => listChangeSummaries(project!),
-    enabled: !!project,
-    staleTime: 30_000,
-    retry: false,
-  })
+  } = useChangeSummaries(project)
 
   const allSummaries = useMemo(() => data?.changes ?? NO_CHANGES, [data?.changes])
   const beadsError = data?.beads_error ?? null

@@ -58,6 +58,22 @@ describe('useHashSync search history handling', () => {
     expect(decodeURIComponent(location.hash)).not.toContain('h-2')
   })
 
+  it('preserves the phone issue entry when navigating to a plan', async () => {
+    vi.mocked(transport.isWebCompanionBrowser).mockReturnValue(true)
+    const workspace = useWorkspaceStore.getState()
+    workspace.setNarrow(true)
+    useProjectStore.setState({ activeProjectId: 'harbor' })
+    await render(<HashStateProvider><Probe /></HashStateProvider>, { parts: false })
+    await act(async () => workspace.openPreview('h-1'))
+    const replace = vi.spyOn(history, 'replaceState')
+    const push = vi.spyOn(history, 'pushState')
+    await act(async () => setAppState({ view: 'changes', openspec: { change: 'berths', artifact: 'tasks.md' } }))
+    expect(replace).not.toHaveBeenCalled()
+    expect(push).toHaveBeenCalledTimes(1)
+    expect(decodeURIComponent(location.hash)).toContain('tasks.md')
+    expect(decodeURIComponent(location.hash)).not.toContain('h-1')
+  })
+
   it('ignores a wide-window history entry with another project’s filters and spec', async () => {
     vi.mocked(transport.isWebCompanionBrowser).mockReturnValue(true)
     useProjectStore.setState({ activeProjectId: 'harbor' })
