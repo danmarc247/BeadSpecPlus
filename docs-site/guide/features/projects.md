@@ -27,6 +27,10 @@ With four or more projects, **Filter projects** searches the whole list. Type pa
 
 **Previous** and **Next** show up to eight projects at a time. The range tells you which matches you’re viewing and how many there are. In the search field, press ↑ or ↓ to move across pages. Moving past the last match takes you back to the first. **Enter** opens the highlighted project. **Escape** closes the picker and returns focus to the project button.
 
+In Web View, you can switch projects while reading a plan. Tap the project name and choose another folder to see its **Changes** list. If the folder doesn’t use OpenSpec, Web View opens **Needs you**. [Which views stay open when you switch](./web-companion.md#switch-projects)
+
+![Project picker over an open proposal in portrait Web View](../../public/screenshots/mobile-plan-switch.webp)
+
 ## Add a project
 
 Open the project menu at the top left and choose **Add project**. BeadSpec+ looks into the folder before it opens it, shows what it found, and changes nothing.

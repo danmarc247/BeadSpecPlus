@@ -36,7 +36,7 @@ The client receives the whole report and displays up to eight scenarios at a tim
 
 ## What is loaded
 
-In the 0.7 preview, the [project picker](./features/projects.md#switch-projects) loads the full list of known folders and renders up to eight at a time. Searching and changing pages use that list locally. Neither action opens a project or downloads its issues.
+In the 0.7 preview, the [project picker](./features/projects.md#switch-projects) loads the full list of known folders and renders up to eight at a time. Searching and changing pages use that list locally. Neither action opens a project or downloads its issues. In Web View, switching from an open plan to another project skips the full issue list and leaves the previous document behind.
 
 For each open project, the Rust backend maintains one in-memory snapshot of the project's issues. All views (**All**, **Focus**, **Ready**, **Board**, **Progress**, **Needs you**, and OpenSpec change progress) read from that shared snapshot instead of querying `bd` separately per view or per change.
 

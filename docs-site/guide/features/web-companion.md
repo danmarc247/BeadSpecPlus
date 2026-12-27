@@ -167,6 +167,8 @@ With four or more projects, **Filter projects** searches every page by name, fol
 
 To compare projects, start in **Needs you**, **Activity**, **Progress**, **Costs**, **Gas City**, **OpenSpec → Changes**, **Specs** or **Clean up**. Web View keeps that view open without requesting the complete issue list. If the destination lacks the city or specs, it opens **Needs you**. Other views use the destination’s usual start page.
 
+If you switch while reading an active or archived plan, Web View opens **Changes** in the new project. Even when both projects have a plan with the same name, you choose which document to open. Without OpenSpec, you land in **Needs you**.
+
 Check the **Editor** or **View only** badge after switching. The new project starts with its own permissions and default issue filters. It does not inherit the selected issue, spec or city pack. Browser **Back** and **Forward** ignore entries from other projects.
 
 ![Phone project picker showing the paths of two Harbor folders](../../public/screenshots/mobile-switch.webp)
