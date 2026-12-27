@@ -79,7 +79,8 @@ const EVERY_TOOL: &str =
     "src/tools/probe.rs::every_tool_is_found_missing_too_old_and_broken_in_the_same_way_everywhere";
 const NO_ANSWER: &str =
     "src/tools/probe.rs::a_tool_that_gives_no_answer_is_told_from_one_that_fails";
-const NEEDED_FIRST: &str = "src/tools/plan.rs::what_other_tools_need_is_installed_or_explained";
+const NEEDED_FIRST: &str =
+    "src/tools/plan/tests.rs::what_other_tools_need_is_installed_or_explained";
 const SET_UP_ALL: &str =
     "tests/ui/tools.ui.ts::Set up all shows every command first, then runs them in order";
 const TIMEOUT: [&str; 2] = [
@@ -91,7 +92,7 @@ const SHIM: &str = "src/tools/probe.rs::the_program_behind_a_windows_start_file_
 const WSL_PROBE: &str =
     "src/tools/probe.rs::the_probe_script_reads_real_folders_and_ignores_windows_programs_in_wsl";
 const WSL_ARGUMENTS: &str =
-    "src/wsl.rs::wsl_shell_script_preserves_nasty_arguments_and_detects_missing_dir";
+    "src/wsl/tests.rs::wsl_shell_script_preserves_nasty_arguments_and_detects_missing_dir";
 const MODULES_MCP: &str = "tests/mcp/projects.rs::switched_off_modules_offer_no_tools";
 
 /// How any tool is installed, updated and removed.
@@ -100,8 +101,8 @@ fn managed() -> Vec<(&'static [Case], Proof)> {
         (
             &[Install],
             Proof::Tests(&[
-                "src/tools/plan.rs::installs_use_the_documented_package_names",
-                "src/tools/plan.rs::a_missing_package_manager_is_explained",
+                "src/tools/plan/tests.rs::installs_use_the_documented_package_names",
+                "src/tools/plan/tests.rs::a_missing_package_manager_is_explained",
                 "src/tools/mod.rs::runs_only_the_confirmed_command",
                 "src/tools/mod.rs::success_needs_proof_on_the_target",
             ]),
@@ -109,7 +110,7 @@ fn managed() -> Vec<(&'static [Case], Proof)> {
         (
             &[Update],
             Proof::Tests(&[
-                "src/tools/plan.rs::update_and_uninstall_use_the_way_a_copy_was_installed",
+                "src/tools/plan/tests.rs::update_and_uninstall_use_the_way_a_copy_was_installed",
                 "src/tools/mod.rs::an_update_is_proven_and_can_be_taken_back",
                 "src/tools/mod.rs::an_update_that_can_interrupt_or_surprise_has_a_warning",
             ]),
@@ -117,8 +118,8 @@ fn managed() -> Vec<(&'static [Case], Proof)> {
         (
             &[Remove],
             Proof::Tests(&[
-                "src/tools/plan.rs::update_and_uninstall_use_the_way_a_copy_was_installed",
-                "src/tools/plan.rs::never_deletes_or_replaces_a_copy_it_does_not_understand",
+                "src/tools/plan/tests.rs::update_and_uninstall_use_the_way_a_copy_was_installed",
+                "src/tools/plan/tests.rs::never_deletes_or_replaces_a_copy_it_does_not_understand",
             ]),
         ),
     ]
@@ -199,7 +200,7 @@ fn contracts() -> Vec<Contract> {
                     Proof::Tests(&[
                         WSL_PROBE,
                         "src/bd/api.rs::verifies_wsl_linux_beads_dir_without_local_canonicalize",
-                        "src/wsl.rs::tethered_serve_script_stops_child_cleanly_on_stdin_eof",
+                        "src/wsl/tests.rs::tethered_serve_script_stops_child_cleanly_on_stdin_eof",
                     ]),
                 ),
             ],
@@ -252,7 +253,7 @@ fn contracts() -> Vec<Contract> {
                     &[Windows],
                     Proof::Tests(&[SHIM, "src/openspec_tasks/tests.rs::replace_if_unchanged_replaces_atomically_and_leaves_no_temp_files"]),
                 ),
-                (&[Wsl], Proof::Tests(&[WSL_PROBE, WSL_ARGUMENTS, "src/wsl.rs::a_file_is_replaced_only_while_it_has_the_old_text"])),
+                (&[Wsl], Proof::Tests(&[WSL_PROBE, WSL_ARGUMENTS, "src/wsl/tests.rs::a_file_is_replaced_only_while_it_has_the_old_text"])),
             ],
         ),
         managed_contract(
@@ -500,9 +501,9 @@ fn contracts() -> Vec<Contract> {
                     ]),
                 ),
                 (&[Broken], Proof::Tests(&[EVERY_TOOL])),
-                (&[Works], Proof::Tests(&[EVERY_TOOL, "src/tools/plan.rs::npm_changes_only_folders_that_it_may_write_to"])),
+                (&[Works], Proof::Tests(&[EVERY_TOOL, "src/tools/plan/tests.rs::npm_changes_only_folders_that_it_may_write_to"])),
                 (&[Off], Proof::None("BeadSpec+ never starts it by itself. It is only looked for with the other tools.")),
-                (&[Failure], Proof::Tests(&["src/tools/plan.rs::nodejs_is_unpacked_only_when_the_checksum_is_right"])),
+                (&[Failure], Proof::Tests(&["src/tools/plan/tests.rs::nodejs_is_unpacked_only_when_the_checksum_is_right"])),
                 (&[Timeout], Proof::Tests(&[NO_ANSWER])),
                 (&[Interface], Proof::Tests(&[SET_UP_ALL])),
                 (&[Windows], Proof::Tests(&[SHIM, NEEDED_FIRST])),
@@ -653,11 +654,11 @@ fn contracts() -> Vec<Contract> {
             vec![
                 (&[Missing, Broken, Failure, Timeout], Proof::Tests(&["src/locations_tests.rs::each_recorded_ssh_message_has_its_own_problem"])),
                 (&[TooOld], Proof::None("Only options that every OpenSSH and WSL 2 have are used.")),
-                (&[Works], Proof::Tests(&["src/ssh.rs::remote_shell_preserves_literal_arguments", "src/wsl.rs::parses_wsl_list_verbose_and_filters_docker_distros"])),
+                (&[Works], Proof::Tests(&["src/ssh.rs::remote_shell_preserves_literal_arguments", "src/wsl/tests.rs::parses_wsl_list_verbose_and_filters_docker_distros"])),
                 (&[Off], Proof::None("They are used only for projects that were added from there.")),
                 (&[Install, Update, Remove], Proof::None("They belong to the system.")),
                 (&[Interface], Proof::Tests(&["src/components/projects/addProject.test.tsx::tests the connection and offers what it finds"])),
-                (&[Windows, Wsl], Proof::Tests(&["src/wsl.rs::decodes_utf16le_and_utf8_wsl_output", "src/wsl.rs::builds_safe_wsl_exec_argv_and_shell_script"])),
+                (&[Windows, Wsl], Proof::Tests(&["src/wsl/tests.rs::decodes_utf16le_and_utf8_wsl_output", "src/wsl/tests.rs::builds_safe_wsl_exec_argv_and_shell_script"])),
             ],
         ),
         contract(
