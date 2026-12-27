@@ -10,6 +10,7 @@ import {
 } from '../lib/ipcTransport'
 import type { StreamState } from '../lib/webTransport'
 import { forgetRefresh, refreshWorkspace } from '../hooks/refreshWorkspace'
+import { useChangeDialog } from '../stores/changeDialog'
 import { useCheckWebEditor } from '../hooks/useWebEditor'
 import { CopyCommand } from './gas-city/shared/CopyCommand'
 import { Button } from './ui/Button'
@@ -57,6 +58,7 @@ export function WebCompanionBridge({ children }: { children?: (bar: ReactNode) =
   const [state, setState] = useState<keyof typeof LABELS>('connecting')
   const [checking, setChecking] = useState(false)
   const disconnect = useCallback(() => {
+    useChangeDialog.getState().close()
     clearWebCompanionToken()
     setToken('')
     setVerified(false)

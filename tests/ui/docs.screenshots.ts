@@ -53,6 +53,14 @@ const SHOTS: Shot[] = [
   },
   { name: 'mobile-work', viewport: PHONE, query: ON_PHONE, prepare: page => expect(page.getByText(ISSUE.title).first()).toBeVisible() },
   {
+    name: 'close-review',
+    prepare: async page => {
+      await openIssue(page)
+      await page.locator('[data-tour="issue-close"]').click()
+      await expect(page.getByRole('dialog', { name: 'Close anyway?' })).toBeVisible()
+    },
+  },
+  {
     name: 'exact-issue',
     prepare: async page => {
       const search = page.getByRole('textbox', { name: 'Search issues' })

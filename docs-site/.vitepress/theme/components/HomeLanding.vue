@@ -93,6 +93,14 @@ const STAGES: Stage[] = [
 
 const GALLERY = [
   {
+    tag: 'BEADS · 0.7 PREVIEW',
+    title: 'See why an issue is still open',
+    desc: 'Check who is working on the issue and follow links to unfinished work. Web View lets editors retry after a blocker clears. Only desktop can override the checks.',
+    shot: '/screenshots/close-review.webp',
+    alt: 'Desktop warns that Maya is working on the issue before offering to override the check',
+    link: '/guide/features/web-companion#retry-a-refused-close',
+  },
+  {
     tag: 'WEB · 0.7 PREVIEW',
     title: 'Create a Beads issue',
     desc: 'Check for similar issues, pick a parent by title and assign the work from your browser.',

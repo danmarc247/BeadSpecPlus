@@ -445,3 +445,16 @@ Desktop and Web View SHALL show a separate result when a full issue ID identifie
 - **WHEN** a reader or editor searches for an excluded issue in All, Focus, Ready or Board
 - **THEN** the exact result remains available alongside any partial matches and opening it preserves search and filters on return
 - **AND** matching requires no additional server request and never exposes hidden system records or another project's issues
+
+### Requirement: Recover from an ordinary refused close
+The shared issue review SHALL explain a refused single close in desktop and Web View. A browser retry SHALL require an active project editor grant and SHALL always use the existing ordinary close checks.
+
+#### Scenario: An issue is blocked
+- **WHEN** Beads returns a structured close refusal
+- **THEN** the review identifies reported blockers, open children and the holder, with linked issue navigation and local search and paging for long lists
+- **AND** an empty explanation falls back to the original error
+
+#### Scenario: Retry after resolving a blocker
+- **WHEN** an editor retries the refused close
+- **THEN** the same project, single issue, seen values and reason are used without force
+- **AND** the review does not carry over to another project or browser session

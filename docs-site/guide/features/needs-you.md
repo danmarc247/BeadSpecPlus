@@ -13,7 +13,7 @@ In the **0.7 preview**, [open Needs you directly](./web-companion.md#open-a-view
 | An issue is marked blocked but has no open blockers in Beads | **Let work go on** | Sets the status to Open. Check for blockers outside Beads first. |
 | A deferred issue appears after its waiting period | **Take it up again** | Returns the issue to Open. |
 | Work can resume early | Expand **Put off** and choose **Bring back now** | Clears the deferral and opens the issue. |
-| A parent is still open after its children are closed | **Close issue** | Requests a normal close. Beads can refuse it. |
+| A parent is still open after its children are closed | **Close issue** | Requests a normal close. [Review a refusal and retry](./web-companion.md#retry-a-refused-close) if Beads reports a problem. |
 
 If someone reschedules the issue before you act, refresh and check the new date. The server keeps their change.
 
@@ -59,7 +59,7 @@ If the question has a line that says only "Options" with a list below it, the en
 
 If something cannot be saved, you see the error and your text stays.
 
-Closing, opening and putting off are the same changes as in the [issue list](./task-list.md#undo): the message has an **Undo** button, and `⌘Z` / `Ctrl+Z` takes back the last one. If Beads refuses to close an issue, you see what stands in the way first. An answer stays in the issue, so a closed question offers **Reopen** instead.
+On desktop, closing, opening and putting off work follow the same rules as in the [issue list](./task-list.md#undo). The message has an **Undo** button, and `⌘Z` / `Ctrl+Z` takes back the last one. If Beads refuses to close an issue, you see what stands in the way first. An answer stays in the issue, so a closed question offers **Reopen** instead.
 
 ## Overdue issues
 

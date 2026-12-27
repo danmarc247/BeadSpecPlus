@@ -8,7 +8,8 @@ export interface ChangeRequestToReview {
   project: ProjectRef
   issues: IssueInfo[]
   change: IssueChange
-  /** What bd refused, by issue, when this is about closing them anyway. */
+  /** What bd refused, by issue, for review before another attempt. */
+  refusalError?: string
   refusals?: ReadonlyMap<string, CloseRefusal>
 }
 

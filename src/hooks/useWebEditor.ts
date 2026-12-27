@@ -8,6 +8,9 @@ import { useActiveProject } from './useProject'
 // project commands remain locked, even when the operator has an editor link.
 const useGrant = create<{ project: string | null }>(() => ({ project: null }))
 
+// A late refusal must not open a dialog under a subsequent grant, even for the same folder.
+export const currentWebGrant = () => useGrant.getState()
+
 export function useWebEditor(project: string | null) {
   return useGrant(grant => project !== null && grant.project === project)
 }

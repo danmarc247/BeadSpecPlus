@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import type { CloseRefusal, IssueChange } from '../../bindings'
 import { useIssueChanges } from '../../hooks/useIssueChanges'
+import { useWebEditor } from '../../hooks/useWebEditor'
+import { CloseObstacles } from './CloseObstacles'
 import { useActiveProject } from '../../hooks/useProject'
 import { runChange, type ChangeRun, type IssueResult } from '../../lib/changeRunner'
 import {
@@ -56,19 +58,29 @@ function OpenChangeDialog({ request }: { request: ChangeRequestToReview }) {
   const affected = issues.filter(issue => willChange(issue, change))
   const noUndo = noUndoReason(affected, change)
   const isRisky = noUndo !== null || refusals !== undefined
+  const web = isWebCompanionBrowser()
+  const editor = useWebEditor(project.path)
   const isHere = active === project.path
+  const allowed = isHere && (!web || (editor && issues.length === 1 && !(change.kind === 'close' && change.force)))
+  const obstacle = issues.length === 1 ? refusals?.get(issues[0].id) : undefined
+  const retryClose = obstacle && change.kind === 'close' && !change.force
 
   // What was not confirmed yet must not follow the user into another project.
   const waiting = phase.step === 'review'
-  useEffect(() => { if (waiting && !isHere) close() }, [waiting, isHere, close])
+  useEffect(() => { if ((waiting || web) && !allowed) close() }, [waiting, web, allowed, close])
 
   const start = async () => {
-    if (phase.step !== 'review') return
+    if (phase.step !== 'review' || !allowed) return
     setPhase({ step: 'running', done: 0, stopping: false })
     const run = await runChange(client, {
       project, issues: affected, change, signal: abort.current.signal,
       onProgress: done => setPhase(current => (current.step === 'running' ? { ...current, done } : current)),
     })
+    if (web && useChangeDialog.getState().request !== request) return
+    const outcome = run.results[0]?.outcome
+    if (web && change.kind === 'close' && outcome?.kind === 'failed' && outcome.refusal) {
+      return review({ project, issues, change, refusalError: outcome.error, refusals: new Map([[issues[0].id, outcome.refusal]]) })
+    }
     const settled = run.results.filter(({ outcome }) => outcome.kind === 'changed' || outcome.kind === 'unchanged').map(({ issue }) => issue.id)
     // Only what still needs attention stays ticked.
     const same = issues.filter(issue => !willChange(issue, change)).map(issue => issue.id)
@@ -80,7 +92,14 @@ function OpenChangeDialog({ request }: { request: ChangeRequestToReview }) {
     toast(changedText(change, what), entry ? { undoFn: () => void undo(entry), undoes: entry.id, duration: 10_000 } : undefined)
   }
 
-  const verb = affected.length === 0 ? 'Change' : change.kind === 'close' ? (refusals ? 'Close anyway' : `Close ${countIssues(affected.length)}`) : `Change ${countIssues(affected.length)}`
+  if (web && !allowed) return null
+  const closing = change.kind === 'close'
+  const title = retryClose ? `Could not close ${issues[0].id}`
+    : refusals ? 'Close anyway?'
+      : closing ? `Close ${issues.length === 1 ? issues[0].id : 'issues'}` : describeChange(change)
+  const verb = retryClose ? 'Retry close'
+    : refusals ? 'Close anyway'
+      : `${closing ? 'Close' : 'Change'} ${countIssues(affected.length)}`
 
   return (
     <Dialog.Root open onOpenChange={open => { if (!open && phase.step !== 'running') close() }}>
@@ -92,17 +111,18 @@ function OpenChangeDialog({ request }: { request: ChangeRequestToReview }) {
           ;(isRisky ? cancelButton : change.kind === 'close' ? reasonField : applyButton).current?.focus()
         }}
       >
-        <Dialog.Header>{refusals ? 'Close anyway?' : change.kind === 'close' ? `Close ${issues.length === 1 ? issues[0].id : 'issues'}` : describeChange(change)}</Dialog.Header>
+        <Dialog.Header className="[overflow-wrap:anywhere]">{title}</Dialog.Header>
         <div className="min-h-0 flex-1 overflow-y-auto px-5 py-4 text-sm text-(--color-fg-muted)">
-          <p className="mb-3 text-xs text-(--color-fg-subtle)">
+          <p className="mb-3 text-xs text-(--color-fg-subtle) [overflow-wrap:anywhere]">
             Project {project.name}{projectOriginTag(project.path) && ` (${projectOriginTag(project.path)})`}
           </p>
           {phase.step === 'review' && (
-            <Review issues={issues} affected={affected} change={change} refusals={refusals} noUndo={noUndo}>
+            <Review issues={issues} affected={affected} change={change} refusals={refusals} noUndo={noUndo}
+              obstacle={obstacle} refusalError={request.refusalError}>
               {change.kind === 'close' && (
                 <form onSubmit={event => { event.preventDefault(); if (!isRisky && affected.length > 0) void start() }}>
                   <Field id="close-reason" label="Reason" helper="Optional. Shown with the closed issue." className="mt-4">
-                    <TextInput ref={reasonField} id="close-reason" aria-describedby="close-reason-helper" value={reason} onChange={event => setReason(event.target.value)} />
+                    <TextInput className="max-sm:min-h-(--target-touch)" ref={reasonField} id="close-reason" aria-describedby="close-reason-helper" value={reason} onChange={event => setReason(event.target.value)} />
                   </Field>
                 </form>
               )}
@@ -112,11 +132,11 @@ function OpenChangeDialog({ request }: { request: ChangeRequestToReview }) {
           {phase.step === 'done' && <Results results={phase.run.results} />}
         </div>
 
-        <Dialog.Footer>
+        <Dialog.Footer className="flex-wrap max-sm:[&_button]:min-h-(--target-touch)">
           {phase.step === 'review' && (
             <>
               <Button ref={cancelButton} onClick={close}>Cancel</Button>
-              <Button ref={applyButton} variant={isRisky ? 'danger' : 'primary'} disabled={affected.length === 0} onClick={() => void start()}>{verb}</Button>
+              <Button ref={applyButton} variant={isRisky && !retryClose ? 'danger' : 'primary'} disabled={affected.length === 0} onClick={() => void start()}>{verb}</Button>
             </>
           )}
           {phase.step === 'running' && (
@@ -148,11 +168,26 @@ interface ReviewProps {
   affected: readonly IssueInfo[]
   change: IssueChange
   refusals?: ReadonlyMap<string, CloseRefusal>
+  obstacle?: CloseRefusal
+  refusalError?: string
   noUndo: string | null
   children: React.ReactNode
 }
 
-function Review({ issues, affected, change, refusals, noUndo, children }: ReviewProps) {
+function Review({ issues, affected, change, refusals, obstacle, refusalError, noUndo, children }: ReviewProps) {
+  if (obstacle) {
+    return (
+      <>
+        <p className="mb-2 text-(--color-fg) [overflow-wrap:anywhere]">{change.kind === 'close' && change.force && <span className="font-mono">{issues[0].id} · </span>}{issues[0].title}</p>
+        <CloseObstacles id={issues[0].id} refusal={obstacle} error={refusalError} />
+        {change.kind === 'close' && change.force
+          ? <p className="mt-3">Closing anyway overrides these checks. Work waiting on this issue can start immediately.</p>
+          : <p className="mt-3">Resolve the problem before retrying. Beads checks again each time.</p>}
+        {children}
+        {(noUndo || isWebCompanionBrowser()) && <p className="mt-3 text-xs">{noUndo ?? 'Undo is unavailable in the browser.'}</p>}
+      </>
+    )
+  }
   const same = issues.length - affected.length
   return (
     <>

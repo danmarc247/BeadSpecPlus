@@ -191,10 +191,10 @@ Working solo on one machine requires no sync — edits save locally right away. 
       kind: 'error',
       title: 'An issue cannot be closed',
       text: {
-        manager: `The message says “blocked by open issues” and names them. Beads refuses to close an issue while another one that it waits for is still open.
+        manager: `Beads can refuse to close an issue if other work is unfinished or someone else is working on it. Select a listed ID to open that issue.
 
-Close the named issues first. If the link is wrong, ask a developer to remove it.`,
-        developer: `The message is “cannot close blocked issue” or “blocked by open issues” with their ids. An issue that depends on an open one cannot be closed.
+Check the listed issues before trying again. In Web View, **Retry close** repeats the usual checks.`,
+        developer: `Review open blockers, unfinished child issues and the current holder. Select an ID to open it. Long lists support search by ID.
 
 Close the blockers first, or remove the link if it is wrong. \`--force\` closes it anyway.`,
       },

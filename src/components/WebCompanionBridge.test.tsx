@@ -4,6 +4,7 @@ import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import * as transport from '../lib/ipcTransport'
 import type { CompanionEvent, StreamState } from '../lib/webTransport'
 import { cleanupApps, renderApp } from '../test/renderApp'
+import { useChangeDialog } from '../stores/changeDialog'
 import { WebCompanionBridge } from './WebCompanionBridge'
 
 vi.mock('../lib/ipcTransport', { spy: true })
@@ -56,7 +57,12 @@ it('mounts the workspace only after authentication and clears cached data on ref
   await act(async () => onState('live'))
   expect(host.querySelector('main')).not.toBeNull()
   client.setQueryData(['tasks'], ['private'])
+  useChangeDialog.getState().review({
+    project: { path: '/private', name: 'Private' }, issues: [],
+    change: { kind: 'close', force: false, reason: 'Private reason' },
+  })
   await act(async () => onState('refused'))
   expect(host.querySelector('main')).toBeNull()
   expect(client.getQueryData(['tasks'])).toBeUndefined()
+  expect(useChangeDialog.getState().request).toBeNull()
 })

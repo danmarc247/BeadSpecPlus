@@ -15,6 +15,7 @@ import { statusLabel } from '../lib/status'
 import { useChangeDialog } from '../stores/changeDialog'
 import { projectRef, useChangeHistory, type ChangeEntry, type ImportEntry } from '../stores/changeHistory'
 import { keepAsDraft } from '../stores/fieldDrafts'
+import { currentWebGrant } from './useWebEditor'
 import { useProjectStore } from './useProject'
 
 export { projectRef }
@@ -88,6 +89,7 @@ export function useIssueChanges() {
 
     const project = projectRef(path)
     // Shown at once: the round trip takes a second or two when bd works on the files itself.
+    const grant = currentWebGrant()
     const run = runChange(client, { project, issues, change })
     await showValues(client, path, [withChange(issue, change)])
     const { results: [{ outcome }], entry } = await run
@@ -112,9 +114,12 @@ export function useIssueChanges() {
           : `${issue.id} no longer exists.`, { duration: UNDO_MS })
         return false
       case 'failed':
-        if (outcome.refusal && change.kind === 'close' && !isWebCompanionBrowser()) {
+        if (outcome.refusal && change.kind === 'close') {
+          const web = isWebCompanionBrowser()
+          if (web && (grant !== currentWebGrant() || grant.project !== path)) return false
           useChangeDialog.getState().review({
-            project, issues: [issue], change: { ...change, force: true }, refusals: new Map([[issue.id, outcome.refusal]]),
+            project, issues: [issue], change: { ...change, force: !web },
+            refusalError: outcome.error, refusals: new Map([[issue.id, outcome.refusal]]),
           })
         } else {
           toast(`Could not change ${issue.id}: ${outcome.error}`, { duration: UNDO_MS })

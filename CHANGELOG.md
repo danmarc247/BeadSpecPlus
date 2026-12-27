@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Review a refused close on desktop or in Web View. Follow links to blockers and open child issues, or search longer lists by ID. Browser editors can retry a normal close with the same reason.
 - Search for a full issue ID in All, Focus, Ready or Board. Desktop and Web View explain why a match is hidden and let you open it without changing your filters.
 - Filter the dependency list by open blockers, issues ready after closure or issues still waiting. On desktop and in Web View, these filters use the same data as the summary above the list.
 - The Linux installer checks that a replacement server starts without shell library overrides before it restarts a managed service.

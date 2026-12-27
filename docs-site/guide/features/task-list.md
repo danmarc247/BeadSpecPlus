@@ -118,9 +118,11 @@ The menu of an issue (right click, or `.`) also has these actions:
 
 BeadSpec+ asks first when you delete several issues, when a gate would release other work, and when an undo is not possible or has not been tested. The last case includes projects in WSL and over SSH.
 
+If Beads refuses to close a single issue, [review what is in the way](./task-detail.md#when-beads-refuses-to-close-an-issue) before deciding whether to continue.
+
 ## Undo
 
-Every message about a change has an **Undo** button, and `⌘Z` / `Ctrl+Z` takes back the last change. Undo skips issues that were changed again since then, and works until you close BeadSpec+.
+Web View has no undo. On desktop, use **Undo** in the confirmation message for supported changes. `⌘Z` / `Ctrl+Z` takes back the last supported change. Undo skips issues that were changed again since then, and works until you close BeadSpec+.
 
 The actions under [Notes, links and deleting](#notes-links-and-deleting) can also be undone after a restart. The issues are saved in the data folder of BeadSpec+ first: for up to 30 days, with at most 50 actions per project and 200 MB in total. An undo restores the ID, texts, times, comments and links. After a deletion, the entries of the audit log in Beads do not come back.
 

@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { act } from 'react'
+import { useProjectStore } from '../../hooks/useProject'
+import { useChangeDialog } from '../../stores/changeDialog'
 import { afterEach, expect, it, vi } from 'vitest'
 import type { NeedsYouItem } from '../../bindings'
 import { HARBOR, PROJECT, click, closeApp, find, renderApp, text, type Handlers } from '../../test/app'
@@ -129,8 +132,34 @@ it('reports a refused close without offering a forced close in the browser', asy
   const { issues, changes } = await openBrowser(finished, 'normal')
   issues.refuse.set(finished.id, refusal({ blockers: ['h-7'] }))
   await click(find('article footer button', 'Close issue'))
-  expect(text()).toContain('cannot close')
-  expect(document.querySelector('[role=dialog]')).toBeNull()
+  const dialog = find('[role=dialog]', /Could not close/)
+  expect(dialog.textContent).toContain('Blocked by h-7')
+  expect(dialog.textContent).not.toContain('anyway')
+  expect(find('button', 'Retry close', dialog)).toBeTruthy()
   expect(changes()).toMatchObject([{ change: { kind: 'close', force: false } }])
   expect(issues.get(finished.id).status).toBe('open')
+})
+
+it('falls back to the original error and retries only after explicit confirmation', async () => {
+  const { issues, changes } = await openBrowser(finished, 'normal')
+  issues.refuse.set(finished.id, refusal({}))
+  await click(find('article footer button', 'Close issue'))
+  const dialog = find('[role=dialog]', /Could not close/)
+  expect(dialog.textContent).toContain('cannot close')
+  expect(changes()).toHaveLength(1)
+  issues.refuse.delete(finished.id)
+  await click(find('button', 'Retry close', dialog))
+  expect(changes()).toMatchObject(Array(2).fill({ change: { kind: 'close', force: false } }))
+  expect(issues.get(finished.id).status).toBe('closed')
+  expect(document.querySelector('[role=dialog]')).toBeNull()
+})
+
+it('dismisses the close review when the active project changes', async () => {
+  const { issues, changes } = await openBrowser(finished, 'normal')
+  issues.refuse.set(finished.id, refusal({ blockers: ['h-7'] }))
+  await click(find('article footer button', 'Close issue'))
+  expect(find('[role=dialog]', /Could not close/)).toBeTruthy()
+  await act(async () => { useProjectStore.setState({ activeProject: null, activeProjectId: null }) })
+  expect(useChangeDialog.getState().request).toBeNull()
+  expect(changes()).toHaveLength(1)
 })

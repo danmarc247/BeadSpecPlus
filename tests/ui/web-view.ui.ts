@@ -371,6 +371,48 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     return writes
   }
 
+  test('Review a refused close, retry normally and follow a child issue', async ({ page }) => {
+    await mockTouchIssues(page, true)
+    await page.setViewportSize({ width: 320, height: 568 })
+    const writes: unknown[] = []
+    const blockers = Array.from({ length: 17 }, (_, i) => 'H-' + (100 + i))
+    await page.route('**/api/invoke/change_issues', route => {
+      const args = route.request().postDataJSON()
+      writes.push(args)
+      const refusal = { blockers: writes.length === 1 ? blockers : ['H-2'], open_children: ['H-3'], held_by: 'Sam Reed' }
+      return route.fulfill({ json: { status: 'ok', data: [{ id: 'H-1', outcome: { kind: 'failed', error: 'Blocked', refusal } }] } })
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.locator('[data-issue-row="H-1"]').tap()
+    await page.locator('[data-tour="issue-close"]').tap()
+    const dialog = page.getByRole('dialog', { name: 'Could not close H-1' })
+    await expect(dialog).toContainText('Sam Reed')
+    await expect(dialog).not.toContainText('anyway')
+    const rows = dialog.getByRole('listitem')
+    await expect(rows).toHaveCount(8)
+    await dialog.getByRole('button', { name: 'Next' }).tap()
+    await expect(dialog).toContainText('9–16 of 18')
+    await dialog.getByRole('searchbox').fill('h-3')
+    await expect(rows).toHaveCount(1)
+    await expect(rows.first()).toContainText('Open child')
+    expect(writes).toHaveLength(1)
+    const retry = dialog.getByRole('button', { name: 'Retry close' })
+    await expect(retry).toBeInViewport()
+    expect(await retry.evaluate(el => el.getBoundingClientRect().height)).toBeGreaterThanOrEqual(44)
+    await dialog.getByLabel('Reason', { exact: true }).fill('Booking confirmed')
+    await retry.tap()
+    await expect(rows).toHaveCount(2)
+    await expect(dialog.getByLabel('Reason', { exact: true })).toHaveValue('Booking confirmed')
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await dialog.getByRole('button', { name: 'Open issue H-3' }).tap()
+    await expect(dialog).toHaveCount(0)
+    await expect(page.locator('[data-issue-detail="H-3"]')).toBeVisible()
+    expect(writes).toEqual([null, 'Booking confirmed'].map(reason => expect.objectContaining({
+      projectPath: PROJECT, issues: [expect.objectContaining({ id: 'H-1', status: 'open' })],
+      change: { kind: 'close', reason, force: false },
+    })))
+  })
+
   for (const editor of [false, true]) {
     test(`Open a filtered exact ID and return to search as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
       const writes = await mockTouchIssues(page, editor, [], [], 'H-3')

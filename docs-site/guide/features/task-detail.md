@@ -69,6 +69,14 @@ Changes of other fields do not matter.
 
 **Ask a person to decide** in the menu of an issue adds the `human` label. The issue then shows **Needs decision** and appears in [Needs you](./needs-you.md). Click **Needs decision** to remove the label.
 
+## When Beads refuses to close an issue
+
+In the 0.7 preview, check who is working on the issue and follow the IDs of any reported blockers or open children. For more than eight links, search by ID or page through them.
+
+On desktop, **Cancel** leaves the issue open. **Close anyway** overrides the checks and can release work that depends on the issue. In [Web View](./web-companion.md#retry-a-refused-close), **Retry close** repeats the normal checks.
+
+![Desktop asks for confirmation because Maya is working on the issue](../../public/screenshots/close-review.webp)
+
 ## Dependencies tab
 
 Shows what has to be done before this issue and what waits for it, as a [graph or a list](./dependency-graph.md). From here you can:
