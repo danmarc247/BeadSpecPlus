@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, type Query } from '@tanstack/react-query'
 import { commands, unwrap } from '../ipc'
 import type { ReadyIssue, Task } from '../bindings'
 import { useAppStateValue } from '../contexts/HashStateContext'
@@ -28,13 +28,18 @@ const withoutGitFilters = oncePer((filters: ActiveFilters): ActiveFilters =>
 function useTasksQuery(enabled = true) {
   const project = useActiveProject()
   const hasBeads = useHasBeads()
+  const browser = isWebCompanionBrowser()
   return {
     queryKey: issueListKey(project),
     queryFn: () => unwrap(commands.listTasks(project!, null, null, null, null, null)),
     enabled: enabled && !!project && hasBeads,
     subscribed: enabled,
     // useTauriSync checks the revision first when a browser tab becomes visible.
-    refetchOnWindowFocus: !isWebCompanionBrowser(),
+    refetchOnWindowFocus: !browser,
+    // A lazy detail panel can subscribe long after the list mounted. The new
+    // observer is already counted here. Keep normal stale checks on return.
+    refetchOnMount: !browser || ((query: Pick<Query, 'getObserversCount' | 'state'>) =>
+      query.getObserversCount() <= 1 || query.state.isInvalidated || query.state.status === 'error'),
     staleTime: 30_000,
   }
 }
