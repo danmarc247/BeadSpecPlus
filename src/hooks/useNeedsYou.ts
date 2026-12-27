@@ -53,6 +53,19 @@ const NO_ITEMS: PutOffItem[] = []
 /** Questions that agents put to people come from here too, so look again after a while. */
 const whileItWorks = (query: { state: { error: Error | null } }) => query.state.error ? false as const : MINUTE
 
+export const cityNeedsKey = (cityPath: string | undefined) => [GAS_CITY_KEY, 'needs', cityPath] as const
+
+export function useCityNeeds(cityPath: string | undefined) {
+  return useQuery({
+    queryKey: cityNeedsKey(cityPath),
+    queryFn: () => unwrap(commands.getCityNeeds(cityPath!)),
+    enabled: cityPath !== undefined,
+    // Every request adds a line to gc's own log, so only ask a city that runs.
+    refetchInterval: query => query.state.data?.info.state === 'running' ? MINUTE : false,
+    retry: false,
+  })
+}
+
 /**
  * Everything in the open project that waits for a person, from the modules that are present and
  * switched on. No other module is asked anything. The navigation and the view share the answers.
@@ -113,14 +126,7 @@ export function useNeedsYou(): NeedsYouList {
   // In several cities at once, the first one is the project's own.
   const match = mayHaveCity ? context.data?.matches[0] : undefined
   const cityPath = webCity || match?.city_path
-  const city = useQuery({
-    queryKey: [GAS_CITY_KEY, 'needs', cityPath],
-    queryFn: () => unwrap(commands.getCityNeeds(cityPath!)),
-    enabled: cityPath !== undefined,
-    // Every request adds a line to gc's own log, so only ask a city that runs.
-    refetchInterval: query => query.state.data?.info.state === 'running' ? MINUTE : false,
-    retry: false,
-  })
+  const city = useCityNeeds(cityPath)
 
   const rig = match?.rig_name ?? null
   const found = useMemo(() => {
@@ -198,7 +204,7 @@ export function dropIssue(client: QueryClient, project: string, id: string) {
 
 /** The same for a session. Not hidden for good: its next question has the same key. */
 export function dropSession(client: QueryClient, cityPath: string, id: string) {
-  client.setQueryData<CityNeeds>([GAS_CITY_KEY, 'needs', cityPath], needs => needs && {
+  client.setQueryData<CityNeeds>(cityNeedsKey(cityPath), needs => needs && {
     ...needs, questions: needs.questions.filter(session => session.id !== id),
   })
 }

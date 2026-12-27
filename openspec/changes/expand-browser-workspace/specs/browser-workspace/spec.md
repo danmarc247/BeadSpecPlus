@@ -540,3 +540,13 @@ Desktop and Web View SHALL share a searchable task finder in plan documents. Sel
 - **WHEN** a task is outside the rendered window of a large checklist
 - **THEN** the reader reveals that task without mounting the entire checklist
 - **AND** missing or invalid lines cannot select an unrelated row by index, execute markup or request another file
+
+### Requirement: Explain Gas City and summarize questions in Web View
+Web View SHALL share the desktop task walkthrough and tool guide. Only project editors with Gas City enabled and detected SHALL see the question summary from the Needs you query.
+
+#### Scenario: Check a city from a phone
+- **WHEN** a reader opens Gas City
+- **THEN** the guide is available without a question request
+- **WHEN** an authorized editor opens the city
+- **THEN** the view shows known questions and flags incomplete results
+- **AND** a failed check replaces the count with a retry without clearing the inventory search

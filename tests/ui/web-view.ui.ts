@@ -831,6 +831,17 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       })
       await page.route('**/api/invoke/detect_project_capabilities', route =>
         route.fulfill({ json: { status: 'ok', data: { has_beads: true, has_gas_city: true } } }))
+      const checks: unknown[] = []
+      await page.route('**/api/invoke/get_city_needs', route => {
+        checks.push(route.request().postDataJSON())
+        if (checks.length === 2) return route.abort()
+        const truncated = checks.length === 3
+        return route.fulfill({ json: { status: 'ok', data: {
+          info: { city_path: PROJECT, city_name: 'Harbor', state: 'running', partial: false }, truncated,
+          questions: truncated ? [] : [{ id: 's1', title: 'Review checks', waiting_for: 'approval', rig: null }],
+          failed: [], stuck: [], mail: [],
+        } } })
+      })
       const agents = Array.from({ length: 10_000 }, (_, i) => 'reviewer-' + i)
       await page.route('**/api/invoke/web_city_overview', route => {
         reads.push(route.request().postDataJSON())
@@ -844,6 +855,14 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       const roles = page.getByRole('region', { name: 'Agents', exact: true })
       const rows = roles.getByRole('listitem')
       await expect(rows).toHaveCount(8)
+      const pending = page.getByText('1 agent question pending')
+      if (editor) await expect(pending).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'What happens with a task' })).toBeVisible()
+      await expect(page.getByRole('heading', { name: 'Gas City, Beads and OpenSpec' })).toBeVisible()
+      expect(await roles.evaluate(el => {
+        const view = el.closest('.overflow-y-auto')!
+        return view.scrollWidth <= view.clientWidth
+      })).toBe(true)
       await roles.getByRole('button', { name: 'Next' }).tap()
       await expect(rows.first()).toHaveText('reviewer-8')
       const search = page.getByRole('searchbox', { name: 'Find a rig, agent or provider' })
@@ -865,6 +884,13 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await header.getByRole('button', { name: 'Refresh' }).tap()
       await expect(page.getByText(/Showing the last configuration/)).toBeVisible()
       await expect(rows.first()).toHaveText('reviewer-9999')
+      if (editor) {
+        await expect(page.getByText('Could not check agent questions.')).toBeVisible()
+        await expect(pending).toHaveCount(0)
+        await page.getByRole('button', { name: 'Retry questions' }).tap()
+        await expect(page.getByText(/Partial results/)).toBeVisible()
+        await expect(search).toHaveValue('REVIEWER-9999')
+      }
       await header.getByRole('button', { name: 'Try again' }).tap()
       await expect(page.getByText(/Showing the last configuration/)).toHaveCount(0)
       await search.clear()
@@ -872,9 +898,12 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       expect(reads).toHaveLength(3)
       const review = page.getByRole('button', { name: 'Review requests in Needs you' })
       if (editor) {
+        await expect(pending).toBeVisible()
+        expect(checks).toEqual(Array(4).fill({ cityPath: PROJECT }))
         await review.tap()
         await expect(page.getByRole('heading', { name: 'Needs you', exact: true })).toBeVisible()
       } else {
+        expect(checks).toEqual([])
         await expect(review).toHaveCount(0)
       }
       expect(unexpected).toEqual([])

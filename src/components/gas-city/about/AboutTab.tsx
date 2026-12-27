@@ -1,10 +1,10 @@
 import { Glossary } from './Glossary'
 import { openUrl } from '@tauri-apps/plugin-opener'
-import { FactList, IconSteps } from '../../explainer/parts'
+import { CityGuide } from './CityGuide'
 import { useChatSettings } from '../../../stores/chatSettings'
 import { openSettingsPage } from '../../settings/SettingsDialog'
 import { Button } from '../../ui/Button'
-import { Icon, type IconName } from '../../ui/Icon'
+import { Icon } from '../../ui/Icon'
 import { CitySkyline, type SkylineBuilding } from '../shared/CitySkyline'
 import { CityDiagram } from './CityDiagram'
 
@@ -16,20 +16,6 @@ const SAMPLE: SkylineBuilding[] = [
   { name: 'mobile-app', agents: ['working', 'idle', 'stopped'] },
   { name: 'website', agents: ['idle', 'working', 'stopped', 'idle', 'idle', 'stopped', 'working', 'stopped', 'idle'] },
   { name: 'HQ', agents: ['working'] },
-]
-
-const STEPS: { icon: IconName; title: string; text: string }[] = [
-  { icon: 'ListPlus', title: 'You write the work down', text: 'As beads, by hand or from an OpenSpec change.' },
-  { icon: 'Send', title: 'You hand it out', text: 'Sling a bead to an agent, or let an order do it for you.' },
-  { icon: 'Bot', title: 'Agents do it', text: 'Gas City starts a session. It claims the bead and works on the code.' },
-  { icon: 'MailQuestion', title: 'You hear back', text: 'The bead closes, or an agent sends you mail when it needs a decision.' },
-]
-
-const TOOLS: { name: string; does: string; text: string }[] = [
-  { name: 'OpenSpec', does: 'says what to build', text: 'Specs and planned changes, as text files in your project.' },
-  { name: 'Beads', does: 'keeps track of the work', text: 'Every task, its state and what blocks it.' },
-  { name: 'Gas City', does: 'gets the work done', text: 'Agents take tasks from Beads and work on them.' },
-  { name: 'BeadSpec+', does: 'shows you all three', text: 'This app. It turns changes into beads, and shows who works on them.' },
 ]
 
 export function AboutTab() {
@@ -53,16 +39,7 @@ export function AboutTab() {
         <CityDiagram />
       </section>
 
-      <section>
-        <h3 className="mb-3 text-sm font-semibold">What happens with a task</h3>
-        <IconSteps steps={STEPS} />
-      </section>
-
-      <section>
-        <h3 className="mb-2 text-sm font-semibold">Gas City, Beads and OpenSpec</h3>
-        <FactList facts={TOOLS} />
-        <p className="mt-2 text-xs text-(--color-fg-muted)">Beads and OpenSpec also work without Gas City. Gas City needs Beads and has no link to OpenSpec.</p>
-      </section>
+      <CityGuide />
 
       <ChatHint />
 
