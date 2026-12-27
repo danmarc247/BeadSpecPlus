@@ -10,7 +10,7 @@ interface SelectBoxProps {
 export function SelectBox({ mobile, label, checked, isMixed = false, onToggle }: SelectBoxProps) {
   return (
     <label className={mobile
-      ? 'absolute top-1/2 left-0 grid place-items-center h-11 w-11 -translate-y-1/2 cursor-pointer'
+      ? 'absolute top-1/2 left-0 grid place-items-center size-(--target-touch) -translate-y-1/2 cursor-pointer'
       : 'absolute top-1/2 left-2.5 flex -translate-y-1/2'}>
       <input
         type="checkbox"

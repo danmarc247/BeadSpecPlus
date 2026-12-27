@@ -10,7 +10,7 @@ export function IssueActionsButton({ id, onOpen }: IssueActionsButtonProps) {
   return (
     <Button
       variant="ghost" aria-label={`Actions for ${id}`} aria-haspopup="menu"
-      className="absolute right-0 top-0 h-11 w-11 px-0"
+      className="absolute right-0 top-0 size-(--target-touch) px-0"
       onContextMenu={event => {
         event.preventDefault()
         event.stopPropagation()

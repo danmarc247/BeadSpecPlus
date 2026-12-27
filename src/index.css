@@ -248,6 +248,7 @@
   /* Sizes. --control-h above is the usual height of a control. */
   --control-h-sm: 1.5rem;       /* controls inside a row */
   --control-h-lg: 2.5rem;       /* setup, main action of a page */
+  --target-touch: 2.75rem;     /* reserve space for a phone control even with a mouse */
   --target-min: 1.5rem;         /* smallest area that can be pressed */
   --icon-sm: 0.75rem;
   --icon-md: 1rem;
@@ -335,7 +336,7 @@
     --control-h: 2.75rem;
     --control-h-sm: 2.75rem;
     --control-h-lg: 2.75rem;
-    --target-min: 2.75rem;
+    --target-min: var(--target-touch);
     --nav-h: 2.75rem;
   }
 

@@ -76,7 +76,7 @@ export const TaskListItem = memo(function TaskListItem({ mobile, task, provenanc
       aria-current={isActive || undefined}
       className={[
         'relative flex w-full h-full justify-start rounded-none border-0 border-b border-(--color-border) text-left font-normal transition-colors overflow-hidden',
-        mobile ? 'px-11' : 'pl-8 pr-3',
+        mobile ? 'px-(--target-touch)' : 'pl-8 pr-3',
         isActive
           ? 'bg-(--color-accent-subtle) text-(--color-fg) hover:bg-(--color-accent-subtle)'
           : isSelected
