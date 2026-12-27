@@ -1054,6 +1054,91 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(unsupported).toEqual([])
   })
 
+  test('inspect plan test coverage on demand and search every page', async ({ page, context, baseURL }) => {
+    const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
+    const project = { project_path: PROJECT, project_id: 'p1', name: 'Harbor', prefix: '', compatible: true, schema_message: '' }
+    const change = planChanges[0].info.slug
+    const scans: unknown[] = []
+    const otherReads: string[] = []
+    const rows = Array.from({ length: 1002 }, (_, index) => {
+      const missing = index === 1
+      const uncertain = index === 1001
+      const scenario = uncertain ? 'Reject a duplicate booking' : [
+        'Reserve an available berth', 'Release a cancelled hold', 'Keep the hold until check-in', 'Confirm the arrival date',
+      ][index] ?? 'Check berth ' + (index + 1)
+      const testName = uncertain ? 'rejects a second booking for the same berth' : scenario
+      return {
+        id: 'scenario-' + index, spec_path: 'openspec/changes/reserve-a-berth/specs/reservations/spec.md',
+        requirement: 'Berth reservations', scenario, verdict: missing ? 'fail' : uncertain ? 'uncertain' : 'pass_selector',
+        selector: missing || uncertain ? null : testName, matched_test: missing ? null : testName,
+        matched_file: missing ? null : uncertain ? 'src/' + 'reservations'.repeat(10) + '.test.ts' : 'src/booking.test.ts',
+        matched_line: missing ? null : 12 + index, score_pct: missing ? 0 : uncertain ? 38 : 100,
+        baselined: false, non_testable_reason: null, detail: missing ? 'No matching test found' : uncertain ? 'Possible match' : 'Linked by selector',
+      }
+    })
+    await page.addInitScript(token => {
+      sessionStorage.setItem('beadspec:companion-token', token)
+      Object.defineProperty(navigator, 'clipboard', { value: undefined })
+    }, TOKEN)
+    await page.route('**/api/**', route => {
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      const command = new URL(route.request().url()).pathname.split('/').pop()!
+      switch (command) {
+        case 'events': return route.continue()
+        case 'list_projects': return ok([project])
+        case 'connect_project': return ok(project)
+        case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
+        case 'web_project_permission': return ok('view_only')
+        case 'list_change_summaries': return ok({ changes: planChanges, beads_error: null })
+        case 'read_change_artifact': otherReads.push(command); return ok('# Reserve a berth')
+        case 'check_spec_coverage':
+          scans.push(route.request().postDataJSON())
+          if (scans.length === 1) return route.fulfill({ json: { status: 'error', error: 'Could not read tests' } })
+          return ok({
+            rows, total: rows.length, pass_selector: 1000, pass_similarity: 0, fail: 1, uncertain: 1, skip: 0,
+            baselined_failures: 0, scanned_test_files: 42, indexed_tests: 1200, has_baseline: false,
+          })
+        default:
+          if (/list_tasks|get_task|validate|change_issues|build_task_context_pack/.test(command)) otherReads.push(command)
+          return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    await page.setViewportSize({ width: 320, height: 568 })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { change } })))
+    const plan = page.getByRole('region', { name: 'Change documents' })
+    await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    expect(scans).toEqual([])
+    await plan.getByRole('button', { name: 'Test coverage' }).tap()
+    const dialog = page.getByRole('dialog', { name: 'Test coverage' })
+    await dialog.getByRole('button', { name: 'Try again' }).tap()
+    const scenarios = dialog.getByRole('list', { name: 'Scenarios' }).getByRole('listitem')
+    await expect(scenarios).toHaveCount(8)
+    await expect(scenarios.first()).toContainText('Reserve an available berth')
+    await dialog.getByRole('button', { name: 'Next', exact: true }).tap()
+    await expect(scenarios.first()).toContainText('Check berth 9')
+    await dialog.getByRole('button', { name: 'Previous', exact: true }).tap()
+    await expect(scenarios.first()).toContainText('Reserve an available berth')
+    await dialog.getByRole('button', { name: 'Next', exact: true }).tap()
+    await dialog.getByRole('button', { name: 'Needs attention (2)' }).tap()
+    await expect(scenarios).toHaveCount(2)
+    const search = dialog.getByRole('searchbox', { name: 'Search scenarios' })
+    await search.fill('DUPLICATE')
+    await search.blur()
+    await expect(scenarios).toHaveCount(1)
+    await expect(scenarios.first()).toContainText('Reject a duplicate booking')
+    await dialog.getByRole('button', { name: 'Copy selector' }).tap()
+    await expect(dialog.getByLabel('Text to copy')).toHaveValue('<!-- openspec-guard:test="rejects a second booking for the same berth" -->')
+    expect(await dialog.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    expect(await scenarios.first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+    await dialog.getByRole('button', { name: 'Done' }).tap()
+    await expect(dialog).toHaveCount(0)
+    await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    const scope = { projectPath: PROJECT, changeSlug: change }
+    expect(scans).toEqual([scope, scope])
+    expect(otherReads).toEqual(['read_change_artifact'])
+    expect(unexpected).toEqual([])
+  })
+
   test('read a plan and reopen a document without loading the issue list', async ({ page, context, baseURL }) => {
     const unexpected = await guardOrigin(context, new URL(baseURL!).origin)
     const project = { project_path: PROJECT, project_id: 'p1', name: 'harbor', prefix: '', compatible: true, schema_message: '' }
@@ -1149,6 +1234,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
     await plan.getByRole('button', { name: 'Changes', exact: true }).tap()
     await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'changes', openspec: { change: archive } })))
+    await expect(plan.getByRole('heading', { name: 'Reserve a berth' })).toBeVisible()
+    await expect(plan.getByRole('button', { name: 'Test coverage' })).toHaveCount(0)
     await plan.getByRole('button', { name: 'Linked issues' }).tap()
     await expect(dialog.getByText('No issues have this label.')).toBeVisible()
     expect(lists).toEqual([[PROJECT, ['openspec:reserve-a-berth']], [PROJECT, ['openspec:check-moorings']]])

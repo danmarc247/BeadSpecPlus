@@ -1,12 +1,12 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it } from 'vitest'
 import { cleanupApps, click, mockCommands, renderApp, settle } from '../../test/renderApp'
-import { SpecCoveragePanel } from './SpecCoveragePanel'
+import { PlanCoverage, SpecCoveragePanel } from './SpecCoveragePanel'
 
 afterEach(cleanupApps)
 
 describe('SpecCoveragePanel', () => {
-  it('renders deterministic spec-guard coverage summary and expands scenario table', async () => {
+  it('renders deterministic spec-guard coverage summary and opens the scenario list', async () => {
     mockCommands({
       check_spec_coverage: () => ({
         total: 2,
@@ -62,7 +62,7 @@ describe('SpecCoveragePanel', () => {
     expect(document.body.textContent).toContain('1 uncertain')
 
     const inspectBtn = Array.from(document.querySelectorAll<HTMLButtonElement>('button')).find(
-      b => b.textContent?.includes('Inspect scenarios'),
+      b => b.textContent === 'Test coverage',
     )
     expect(inspectBtn).toBeDefined()
     await click(inspectBtn!)
@@ -70,5 +70,30 @@ describe('SpecCoveragePanel', () => {
 
     expect(document.body.textContent).toContain('Rejects empty email')
     expect(document.body.textContent).toContain('Copy selector')
+  })
+
+  it('scans only on demand and lets a reader retry an empty report', async () => {
+    let calls = 0
+    mockCommands({
+      check_spec_coverage: () => {
+        calls++
+        return { total: 0, rows: [] }
+      },
+    })
+    await renderApp(<PlanCoverage project="/repo/harbor" changeSlug="reserve-a-berth" />)
+    await settle()
+    expect(calls).toBe(0)
+    const button = (text: string) => Array.from(document.querySelectorAll('button')).find(b => b.textContent === text)!
+    await click(button('Test coverage'))
+    await settle()
+    expect(document.body.textContent).toContain('No scenarios found')
+    await click(button('Try again'))
+    await settle()
+    expect(calls).toBe(2)
+  })
+
+  it('omits coverage on SSH projects', async () => {
+    await renderApp(<PlanCoverage project="ssh://host/project" changeSlug="reserve-a-berth" />)
+    expect(document.body.textContent).not.toContain('Test coverage')
   })
 })

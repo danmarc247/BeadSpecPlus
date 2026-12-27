@@ -1,12 +1,13 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import type { CoverageVerdict } from '../../bindings'
+import type { CoverageVerdict, ScenarioCoverageRow, SpecCoverageReport } from '../../bindings'
 import { checkSpecCoverage } from '../../ipc'
 import { isSshProject } from '../../lib/projectPath'
 import { useCopyFeedback } from '../../lib/usability/useCopyFeedback'
+import { ManualCopy } from '../shared/ManualCopy'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
-import { Icon } from '../ui/Icon'
+import { Dialog } from '../ui/Dialog'
 
 interface SpecCoveragePanelProps {
   project: string
@@ -21,132 +22,153 @@ const VERDICT_BADGE: Record<CoverageVerdict, { label: string; variant: 'success'
   skip: { label: 'Non-testable', variant: 'muted' },
 }
 
-/**
- * Deterministic OpenSpec scenario-to-test coverage panel (`spec-guard` convention).
- * Never runs tests and never calls an LLM.
- */
-export function SpecCoveragePanel({ project, changeSlug }: SpecCoveragePanelProps) {
-  const [expanded, setExpanded] = useState(false)
-  const [filter, setFilter] = useState<'all' | 'issues'>('all')
-  const { copiedKey, copy } = useCopyFeedback()
-  const ssh = isSshProject(project)
+const PAGE_SIZE = 8
 
-  const query = useQuery({
-    queryKey: ['spec-coverage', project, changeSlug ?? '__main__'],
+function useCoverage({ project, changeSlug }: SpecCoveragePanelProps) {
+  return useQuery({
+    queryKey: ['spec-coverage', project, changeSlug ?? null],
     queryFn: () => checkSpecCoverage(project, changeSlug ?? null),
-    enabled: !ssh && Boolean(project),
+    enabled: !!project && !isSshProject(project),
     staleTime: 60_000,
     retry: false,
   })
+}
 
-  if (ssh) return null
-  const report = query.data
-  if (!report || report.total === 0) return null
+/** Keep the compact summary in advanced views. Documents defer the scan until the dialog opens. */
+export function SpecCoveragePanel(props: SpecCoveragePanelProps) {
+  const { data, isError } = useCoverage(props)
+  if (isSshProject(props.project) || (!data && !isError)) return null
+  return (
+    <section data-testid="spec-coverage-panel" className="flex flex-wrap items-center gap-2 rounded-lg border border-(--color-border) bg-(--color-surface) p-3 text-xs">
+      <span className="font-semibold">Spec Test Coverage</span>
+      {isError ? 'Scan unavailable' : data && <Summary report={data} />}
+      <PlanCoverage {...props} />
+    </section>
+  )
+}
 
-  const covered = report.pass_selector + report.pass_similarity
-  const visibleRows =
-    filter === 'issues'
-      ? report.rows.filter(r => r.verdict === 'fail' || r.verdict === 'uncertain')
-      : report.rows
+function Summary({ report }: { report: SpecCoverageReport }) {
+  if (!report.total) return <span>No scenarios found</span>
+  return (
+    <>
+      <Badge variant={report.fail || report.uncertain ? 'warning' : 'success'}>
+        {report.pass_selector + report.pass_similarity}/{report.total} matched
+      </Badge>
+      {report.pass_selector > 0 && <Badge variant="success">{report.pass_selector} linked</Badge>}
+      {report.uncertain > 0 && <Badge variant="warning">{report.uncertain} uncertain</Badge>}
+      {report.fail > 0 && <Badge variant="danger">{report.fail} unlinked</Badge>}
+      {report.skip > 0 && <Badge variant="muted">{report.skip} non-testable</Badge>}
+    </>
+  )
+}
+
+export function PlanCoverage(props: SpecCoveragePanelProps) {
+  if (isSshProject(props.project)) return null
+  return (
+    <Dialog.Root>
+      <Dialog.Trigger asChild>
+        <Button size="xs" className="min-h-11">Test coverage</Button>
+      </Dialog.Trigger>
+      <Dialog.Content size="wide" className="h-[85dvh]" aria-describedby={undefined}>
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-(--color-border) px-4 py-1">
+          <Dialog.Header className="border-0 p-0">Test coverage</Dialog.Header>
+          <Dialog.Close asChild><Button variant="ghost" className="min-h-11">Done</Button></Dialog.Close>
+        </div>
+        <CoverageResults key={JSON.stringify([props.project, props.changeSlug])} {...props} />
+      </Dialog.Content>
+    </Dialog.Root>
+  )
+}
+
+function CoverageResults(props: SpecCoveragePanelProps) {
+  const { data, isError, isFetching, refetch } = useCoverage(props)
+  if (isFetching && !data) return <p role="status" className="p-4">Looking for matching tests…</p>
+  if (isError || !data?.total) {
+    return (
+      <div className="space-y-3 overflow-y-auto p-4 text-sm">
+        {isError ? <p role="alert">Could not check test coverage.</p> : <p role="status">No scenarios found in these specs.</p>}
+        <Button className="min-h-11" loading={isFetching} onClick={() => void refetch()}>Try again</Button>
+      </div>
+    )
+  }
+  return <Scenarios report={data} scanning={isFetching} refresh={() => void refetch()} />
+}
+
+function Scenarios({ report, scanning, refresh }: { report: SpecCoverageReport; scanning: boolean; refresh: () => void }) {
+  const [attention, setAttention] = useState(false)
+  const [search, setSearch] = useState('')
+  const [offset, setOffset] = useState(0)
+  const term = search.trim().toLowerCase()
+  const rows = useMemo(() => report.rows.filter(row =>
+    (!attention || row.verdict === 'fail' || row.verdict === 'uncertain') &&
+    (!term || [row.scenario, row.requirement, row.spec_path, row.matched_test, row.matched_file, row.selector]
+      .some(value => value?.toLowerCase().includes(term)))
+  ), [attention, term, report.rows])
+  const start = offset < rows.length ? offset : 0
+  const page = rows.slice(start, start + PAGE_SIZE)
 
   return (
-    <section
-      data-testid="spec-coverage-panel"
-      className="flex flex-col gap-2 rounded-lg border border-(--color-border) bg-(--color-surface) p-3.5 text-xs"
-    >
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2">
-          <Icon name="ShieldCheck" size="sm" className="text-(--color-accent-text)" />
-          <span className="font-semibold text-(--color-fg)">Spec Test Coverage</span>
-          <Badge variant={report.fail === 0 ? 'success' : 'warning'}>
-            {covered}/{report.total} matched
-          </Badge>
-          {report.pass_selector > 0 && <Badge variant="success">{report.pass_selector} selector</Badge>}
-          {report.uncertain > 0 && <Badge variant="warning">{report.uncertain} uncertain</Badge>}
-          {report.fail > 0 && <Badge variant="danger">{report.fail} unlinked</Badge>}
-          {report.skip > 0 && <Badge variant="muted">{report.skip} non-testable</Badge>}
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="text-2xs text-(--color-fg-subtle)">
-            {report.indexed_tests} tests in {report.scanned_test_files} files
-          </span>
-          <Button size="xs" variant="ghost" onClick={() => setExpanded(v => !v)}>
-            {expanded ? 'Hide scenarios' : 'Inspect scenarios'}
-          </Button>
-        </div>
+    <div className="@container min-h-0 overflow-y-auto overscroll-contain px-3 text-sm @sm:px-5">
+      <div className="flex flex-wrap items-center gap-1.5 pt-3"><Summary report={report} /></div>
+      <p className="mt-2 text-xs text-(--color-fg-muted)">
+        Checked names against {report.indexed_tests} tests in {report.scanned_test_files} files. No tests ran.
+      </p>
+      <input type="search" aria-label="Search scenarios" placeholder="Scenario, requirement, test or file"
+        value={search} onChange={event => { setSearch(event.target.value); setOffset(0) }}
+        className="mt-3 min-h-11 w-full rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-base" />
+      <div className="mt-2 flex flex-wrap gap-1">
+        <Button size="sm" className="min-h-11" aria-pressed={!attention} onClick={() => { setAttention(false); setOffset(0) }}>
+          All ({report.rows.length})
+        </Button>
+        <Button size="sm" className="min-h-11" aria-pressed={attention} onClick={() => { setAttention(true); setOffset(0) }}>
+          Needs attention ({report.fail + report.uncertain})
+        </Button>
       </div>
+      <div className="flex flex-wrap items-center justify-between gap-1 py-1 text-xs tabular-nums">
+        <span role="status">{page.length ? `${start + 1}–${start + page.length} of ${rows.length}` : 'No matches'}</span>
+        {rows.length > PAGE_SIZE && (
+          <div className="flex">
+            <Button size="sm" variant="ghost" className="min-h-11" disabled={!start} onClick={() => setOffset(start - PAGE_SIZE)}>Previous</Button>
+            <Button size="sm" variant="ghost" className="min-h-11" disabled={start + PAGE_SIZE >= rows.length} onClick={() => setOffset(start + PAGE_SIZE)}>Next</Button>
+          </div>
+        )}
+      </div>
+      <ul aria-label="Scenarios" className="divide-y divide-(--color-border) border-t border-(--color-border)">
+        {page.map(row => <Scenario key={JSON.stringify([row.id, row.matched_test])} row={row} />)}
+      </ul>
+      <Button className="my-2 min-h-11" loading={scanning} onClick={refresh}>Scan again</Button>
+    </div>
+  )
+}
 
-      {expanded && (
-        <div className="flex flex-col gap-2 border-t border-(--color-border) pt-2">
-          <div className="flex items-center gap-2">
-            <Button
-              size="xs"
-              variant={filter === 'all' ? 'primary' : 'secondary'}
-              onClick={() => setFilter('all')}
-            >
-              All ({report.rows.length})
-            </Button>
-            <Button
-              size="xs"
-              variant={filter === 'issues' ? 'primary' : 'secondary'}
-              onClick={() => setFilter('issues')}
-            >
-              Needs attention ({report.fail + report.uncertain})
-            </Button>
-          </div>
-          <div className="max-h-72 overflow-y-auto rounded border border-(--color-border)">
-            <table className="w-full border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-(--color-border) bg-(--color-surface-hi) text-2xs text-(--color-fg-subtle)">
-                  <th className="px-2 py-1 font-medium">Scenario</th>
-                  <th className="px-2 py-1 font-medium">Verdict</th>
-                  <th className="px-2 py-1 font-medium">Test / Detail</th>
-                </tr>
-              </thead>
-              <tbody>
-                {visibleRows.map(row => {
-                  const badge = VERDICT_BADGE[row.verdict]
-                  const directive = row.matched_test
-                    ? `<!-- openspec-guard:test="${row.matched_test}" -->`
-                    : null
-                  return (
-                    <tr key={row.id} className="border-b border-(--color-border) last:border-b-0">
-                      <td className="px-2 py-1.5">
-                        <div className="font-medium text-(--color-fg)">{row.scenario}</div>
-                        <div className="text-2xs text-(--color-fg-subtle)">{row.requirement}</div>
-                      </td>
-                      <td className="px-2 py-1.5 align-top">
-                        <Badge variant={badge.variant}>{badge.label}</Badge>
-                      </td>
-                      <td className="px-2 py-1.5 align-top">
-                        {row.matched_test ? (
-                          <div className="flex flex-wrap items-center gap-1.5">
-                            <code className="font-mono text-2xs text-(--color-fg)">
-                              {row.matched_file}:{row.matched_line}
-                            </code>
-                            <span className="text-2xs text-(--color-fg-muted)">{row.matched_test}</span>
-                            {row.verdict !== 'pass_selector' && directive && (
-                              <Button
-                                size="xs"
-                                variant="ghost"
-                                onClick={() => void copy(row.id, directive)}
-                              >
-                                {copiedKey === row.id ? 'Copied directive' : 'Copy selector'}
-                              </Button>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-2xs text-(--color-fg-subtle)">{row.detail}</span>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
-            </table>
-          </div>
+function Scenario({ row }: { row: ScenarioCoverageRow }) {
+  const badge = VERDICT_BADGE[row.verdict]
+  const { copiedKey, copy } = useCopyFeedback()
+  const [manual, setManual] = useState('')
+  const title = row.matched_test
+  const directive = title && row.verdict !== 'pass_selector' && !/["\r\n]|-->/.test(title)
+    ? `<!-- openspec-guard:test="${title}" -->` : null
+  return (
+    <li className="grid gap-1.5 py-3 wrap-anywhere @lg:grid-cols-2 @lg:gap-4">
+      <div>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="font-medium">{row.scenario}</span>
+          <Badge variant={badge.variant}>{badge.label}</Badge>
         </div>
-      )}
-    </section>
+        <p className="mt-1 text-xs text-(--color-fg-muted)">{row.requirement}</p>
+        <p className="text-xs text-(--color-fg-subtle)">{row.spec_path.split('/specs/').pop()}</p>
+      </div>
+      <div className="space-y-1 text-xs text-(--color-fg-muted)">
+        {title && title !== row.scenario && <p>{title}</p>}
+        {row.matched_file && <code>{row.matched_file}:{row.matched_line}</code>}
+        {(!title || row.verdict === 'uncertain') && <p>{row.non_testable_reason || row.detail}</p>}
+        {directive && (
+          <Button size="sm" className="block min-h-11" onClick={async () => setManual(await copy(row.id, directive) ? '' : directive)}>
+            {copiedKey ? 'Copied directive' : 'Copy selector'}
+          </Button>
+        )}
+        {manual && <ManualCopy text={manual} />}
+      </div>
+    </li>
   )
 }

@@ -1,8 +1,9 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useActiveProject } from '../../hooks/useProject'
 import { formatIssueReference } from '../../lib/usability/helpers'
 import { useCopyFeedback } from '../../lib/usability/useCopyFeedback'
 import { showIssueCopy, useIssueCopy } from '../../stores/issueCopy'
+import { ManualCopy } from '../shared/ManualCopy'
 import { Button } from '../ui/Button'
 import { Dialog } from '../ui/Dialog'
 import { Icon } from '../ui/Icon'
@@ -55,21 +56,5 @@ function Formats({ id, title }: { id: string; title: string }) {
       <span role="status" className="sr-only">{copiedKey && 'Copied ' + copiedKey}</span>
       {manual && <ManualCopy key={manual} text={manual} />}
     </div>
-  )
-}
-
-function ManualCopy({ text }: { text: string }) {
-  const field = useRef<HTMLTextAreaElement>(null)
-  useEffect(() => {
-    field.current?.focus()
-    field.current?.select()
-  }, [text])
-  return (
-    <label className="block">
-      Clipboard unavailable. Select the text and choose Copy.
-      <textarea ref={field} readOnly aria-label="Text to copy" rows={3} value={text}
-        onFocus={event => event.currentTarget.select()}
-        className="mt-2 block w-full rounded-md border border-(--color-border-control) bg-(--color-bg) p-2 text-base text-(--color-fg)" />
-    </label>
   )
 }
