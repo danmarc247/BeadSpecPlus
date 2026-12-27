@@ -232,10 +232,10 @@ Neither OpenSpec nor BeadSpec+ runs actions. Dialogs that create or archive a ch
       kind: 'task',
       title: 'Delete old archived changes',
       text: {
-        manager: `Finished plans stay in the archive. **Clean up** in the OpenSpec view lists them, the oldest first, and can show only those older than 30 days, 90 days or a year. Select plans and choose **Delete**. A dialog names them before anything is deleted.
+        manager: `Finished plans stay in the archive. **Clean up** in the OpenSpec view lists them, the oldest first, and can show only those older than 30 days, 90 days or a year. Search by name, then select plans and choose **Delete**. **Select all matches** includes every page. Changing the search or age clears your selection. Check the names in the dialog before deleting.
 
 The specs and the issues stay. The reasons, designs and tasks of the deleted plans are gone, and BeadSpec+ cannot undo it.`,
-        developer: `**Clean up** in the OpenSpec view lists the folders in \`openspec/changes/archive/\`, the oldest first. The age is taken from the date in the name. Select folders and choose **Delete**; a dialog names them first.
+        developer: `**Clean up** in the OpenSpec view lists the folders in \`openspec/changes/archive/\`, the oldest first. The age is taken from the date in the name. Search folder names across pages of 20. **Select all matches** includes all matching pages. Changing either filter clears the selection. Choose **Delete** to review the folder names.
 
 The requirements are in \`openspec/specs/\` already and stay there. BeadSpec+ cannot undo the deletion, but a folder that was committed can be restored from Git. OpenSpec has no command for this.`,
       },

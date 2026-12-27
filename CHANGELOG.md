@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search archived OpenSpec plans across pages on desktop and in Web View. Clean up shows 20 matches at a time and offers issue review before the archive. Desktop clears checked plans when the search or age changes.
 - Jump to a numbered row in long issue lists on desktop and phones. Sorting returns to the top and keeps checked issues. Searches with no matches now retain the chosen sort.
 - Sort issues by last update on desktop and in Web View. Phone users can tap full-size controls for Title, Updated, Status and Priority. The list skips a redundant copy and sort when priority order already matches.
 - Search and page saved views on desktop and phones. Web View now merges edits from different tabs so one tab no longer overwrites another tab’s list. Use **Retry saving** after a local storage error.

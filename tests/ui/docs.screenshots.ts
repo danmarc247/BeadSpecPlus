@@ -102,6 +102,16 @@ const SHOTS: Shot[] = [
       await expect(nav).toContainText('4520–')
     },
   },
+  {
+    name: 'archive-review', query: { leftovers: 'on' },
+    prepare: async page => {
+      await openView(page, 'OpenSpec')
+      await openTab(page, 'Clean up')
+      const search = page.getByRole('searchbox', { name: 'Search archived changes' })
+      await search.scrollIntoViewIfNeeded()
+      await expect(search).toBeInViewport()
+    },
+  },
   { name: 'task-list', prepare: page => expect(issueRow(page, ISSUE.title)).toBeVisible() },
   {
     name: 'start-here',

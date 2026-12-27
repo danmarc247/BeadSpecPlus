@@ -6,6 +6,10 @@ BeadSpec+ handles repositories with thousands of Beads issues and hundreds of Op
 
 The issue list renders the rows in view and a small buffer on either side. Above 100 rows, [jump to a row](./features/task-list.md#jump-to-a-row) without scrolling through the intervening issues. The range counts only rows in the viewport. Web View still downloads all matching issues when it loads the list. Jumping uses that copy and sends no extra request.
 
+## Archived plans
+
+In [OpenSpec → Clean up](./features/openspec-browser.md#cleaning-up-finished-plans), desktop and Web View search the loaded archive names before displaying up to 20 results. Searching and changing pages do not request plan documents or issues. In Web View, **Load issues for review** fetches the project’s issues separately.
+
 ## Dependency lists
 
 The [dependency list](./features/dependency-graph.md#the-list) renders only nearby rows when more than 100 match. Search and filters run on loaded summaries. Expanding a branch can fetch more summaries. Web View requests up to 512 IDs at a time and checks that every response belongs to the same project revision.

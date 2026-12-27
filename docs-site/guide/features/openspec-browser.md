@@ -186,7 +186,7 @@ If OpenSpec refuses to archive a change, the dialog names the reason. It offers 
 
 ## Cleaning up finished plans
 
-In [Web View](./web-companion.md#review-finished-work), use **Clean up** to review finished and nearly finished plans, filter archives by age and check for stalled issues. The browser asks before loading the full issue list for review. Both links offer the same review controls.
+In [Web View](./web-companion.md#review-finished-work), use **Clean up** to review finished and nearly finished plans, search archives by name and age and check for stalled issues. The browser asks before loading the full issue list for review. Both links offer the same review controls.
 
 The following actions are available in the desktop app.
 
@@ -203,7 +203,11 @@ If the epic of an archived change is still open, BeadSpec+ offers to close it.
 
 Deferred issues and the steps of workflow runs are not listed. Paused issues are only listed if their change is archived or missing. Select issues and choose **Close** or **Still needed**. Closing can be undone. An issue that is still needed is listed again only when there is a new reason. BeadSpec+ stores this on your computer, not in Beads.
 
-**Archived changes** lists the folders in the archive, the oldest first. You can limit the list to those older than 30 days, 90 days or a year, and delete the selected ones. A dialog names them first. The main specs and the issues stay. BeadSpec+ cannot undo the deletion; committed folders can be restored from Git.
+**Archived changes** lists the folders in the archive, the oldest first. Search names across all pages and limit results to plans older than 30 days, 90 days or a year. Each page shows up to 20 matches. Search ignores case and accents and matches every word in any order.
+
+![Desktop Clean up with two archived plans and the selection controls](../../public/screenshots/archive-review.webp)
+
+On desktop, **Select all matches** checks every matching plan across all pages. Changing the search or age clears the selection. Choose **Delete** to review the names. Deleting folders leaves the main specs and issues intact. BeadSpec+ cannot undo deletion. You can restore committed folders from Git.
 
 ## Validating a change
 

@@ -167,9 +167,9 @@ Readers, archived plans and projects without Beads don’t offer these actions.
 
 In the 0.7 preview, open **OpenSpec → Clean up** with either link. **Finished changes** shows completed plans. **Nearly finished changes** explains whether tasks or issues remain. These counts come from plan summaries. They do not mean the plan passed validation.
 
-Under **Archived changes**, filter by age and use **Next** or **Previous** to browse 20 plans at a time. Open a plan, then choose **Clean up** above the document to return to the same page and age filter.
+Under **Archived changes**, search folder names across all pages. For example, enter `dock 2020` to find names containing both terms. The age filter narrows the same results. Use **Next** or **Previous** to browse 20 plans at a time. Open a plan, then choose **Clean up** above the document to return to the same search, age and page.
 
-<img src="../../public/screenshots/mobile-clean-up.webp" alt="Clean up on a phone showing finished work, three outstanding issues and the first of 50 archive pages" width="390" />
+<img src="../../public/screenshots/mobile-clean-up.webp" alt="Issue review above an archive search for dock with 997 matches on 50 pages" width="390" />
 
 In a Beads project, **Load issues for review** loads the full project list. Each flagged issue includes [the reason it appears](./openspec-browser.md#cleaning-up-finished-plans). Tap its ID to open it. Editors can update individual issues in granted projects. Use the desktop app for validation, agent prompts, archiving, deletion, bulk closing and marking work **Still needed**.
 
