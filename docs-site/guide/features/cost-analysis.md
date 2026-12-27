@@ -6,6 +6,12 @@ Open **Costs** to compare estimated spending and token usage across plans. Check
 
 On desktop, look under **Overview**. In [Web View](./web-companion.md#inspect-saved-runs), open **Costs**. Search by plan or driver to compare estimates, tokens and turns for each group of runs. The list shows 20 groups per page. Select a linked plan to open it. **Refresh runs** checks the saved counters again.
 
+Choose **By plan** to combine drivers. **Most tokens** puts the largest input and output totals first. You can search for one driver and still see what the whole plan used. Switch back to **Plan and driver** to isolate one driver’s share.
+
+For active plans with a counted checklist, the row shows completed tasks. The estimate per completed task divides all saved spend for the plan, including work in progress, by the number checked off. It appears once you complete a task. Dated archives stay separate.
+
+The built-in launcher currently supports only the test driver. Costs excludes its runs, so a new installation can have an empty list. The [phone example](./web-companion.md#inspect-saved-runs) uses sample counters.
+
 ## Desktop analysis
 
 ![Cost Analysis view showing spend, cache efficiency, pricey stalled specs, and quick wins](../../public/screenshots/costs.webp)

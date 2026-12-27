@@ -220,11 +220,15 @@ In the 0.7 preview, expand **Missing a project?** on the start page if a folder 
 
 In the 0.7 preview, turn on advanced views and open **Costs**. On a phone, look under **More**. Readers and editors see the same counters. The totals cover BeadSpec+ runs saved for this project on the server. They exclude test runs, Gas City usage and personal coding-agent logs.
 
-Switch projects to compare totals. Costs stays open and clears the previous search. Search for a plan name or a driver such as `codex`. Each row combines runs for one plan and driver. Results show the highest estimates first, 20 rows per page. Search leaves the project totals unchanged. Tap a linked plan name to read its documents. Dated archives and names without a matching active plan appear as plain text.
+Switch projects to compare totals. Costs stays open and clears the previous search. Search for a plan name or a driver such as `codex`. The default **Plan and driver** view shows the highest estimates first, 20 rows per page. Choose **Most tokens** to rank groups by input and output tokens. Search leaves project totals unchanged.
 
-Choose **Refresh runs** to check for new data. If a refresh fails, a warning marks the previous results. Choose **Retry** to try again without losing your search. An empty view means the server returned no recorded usage.
+Choose **By plan** to combine drivers. Searching for a driver keeps the entire plan total visible. Changing the grouping or sort order returns to page one and keeps the search. For example, a plan with $2.00 in saved usage and two completed checklist tasks shows $1.00 per completed task. This average includes spending on unfinished work.
 
-<img src="../../public/screenshots/mobile-costs.webp" alt="Web View showing 44 turns across the project and two Codex runs for reserve-a-berth" width="390" />
+Only an exact match to an active plan with a counted checklist shows progress. With no completed tasks, the average stays hidden. Tap a linked plan name to read its documents. Dated archives and names without a matching active plan appear as plain text.
+
+Choose **Refresh runs** to check for new data. If a refresh fails, a warning marks the previous results. Choose **Retry** to try again without losing your search. The built-in launcher currently supports only the test driver. Its runs never appear here. If no other saved usage exists, this view is empty. The example below uses sample counters.
+
+<img src="../../public/screenshots/mobile-costs.webp" alt="Web View combining Claude and Codex runs for reserve-a-berth with two of five tasks complete" width="390" />
 
 See [desktop cost analysis](./cost-analysis.md) for issue-level spending, cache reuse and Gas City budgets.
 

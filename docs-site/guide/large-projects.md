@@ -20,7 +20,7 @@ The overview includes every plan. Each plan list renders 14 rows at a time and p
 
 ## Saved run costs
 
-Opening [Costs](./features/web-companion.md#inspect-saved-runs) directly in Web View skips the full issue list. The browser receives the project’s saved counters and uses OpenSpec summaries to link active plans. It groups the counters locally and renders up to 20 groups per page. Paging limits the rows on screen, while the initial transfer still includes all saved counters.
+Opening [Costs](./features/web-companion.md#inspect-saved-runs) directly in Web View skips the full issue list. The browser receives the project’s saved counters and uses OpenSpec summaries to link active plans. It groups the counters locally and renders up to 20 groups per page. Switching to **By plan**, sorting by tokens and searching reuse the same counters and checklist summaries. Paging limits the rows on screen, while the initial transfer still includes all saved counters.
 
 ## Selecting a plan for a new issue
 

@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- In **Costs → Saved runs**, combine drivers by plan, compare estimates with completed checklist tasks and sort by token count on desktop and in Web View.
 - Web View shares the desktop Gas City walkthrough. City editors can check pending agent questions, spot partial results and retry without losing their search.
 - Jump to the highlighted task from a desktop plan difference or a Web View issue comparison. In either app, choose **Find task** in a checklist document to search by number or text.
 - Check an issue against an active or archived OpenSpec checklist in Web View. Search the selected file by number or text. Desktop and Web View now avoid reporting a mismatch from a partial title or duplicate task number.
