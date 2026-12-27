@@ -45,7 +45,7 @@ The development build adds the features below. An editor link includes reader ac
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close, [review a refusal](#retry-a-refused-close) or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
 | Respond in **Needs you** | Read questions and issue comments | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
 | Work with OpenSpec | Read plans, specifications and coverage. [Compare an issue with a checklist](./task-detail.md#compare-an-issue-with-a-checklist). [Review finished work](#review-finished-work) | Also [draft a linked issue](#create-an-issue-from-a-plan) | Also import and change plans |
-| Inspect a project | See Git, Gas City and saved costs as described below | Also check pending questions at a granted city root | Also inspect code changes, GitNexus code flows and live agent sessions |
+| Inspect a project | See Git and Gas City, compare saved costs and open plans below 35% complete | Also check pending questions at a granted city root | Also inspect code changes, GitNexus code flows and live agent sessions |
 
 A standalone server has no personal Beads actor. Read comments on the issue itself. [Personal replies](./needs-you.md#where-to-find-replies) require a named actor on the project connection.
 
@@ -231,6 +231,10 @@ In the 0.7 preview, expand **Missing a project?** on the start page if a folder 
 ### Inspect saved runs
 
 In the 0.7 preview, turn on advanced views and open **Costs**. On a phone, look under **More**. Readers and editors see the same counters. The totals cover BeadSpec+ runs saved for this project on the server. They exclude test runs, Gas City usage and personal coding-agent logs.
+
+**Plans below 35% complete** shows up to five active plans with estimated spend, highest first. Tap a row to read the plan. The bar shows the share of checklist items completed. If no plans qualify, the list stays hidden. Searching **Saved runs** leaves this list unchanged.
+
+<img src="../../public/screenshots/mobile-plan-spend.webp" alt="Sample Costs view on a phone. Reserve a berth has one of five items complete and $2.50 in estimated spend." width="390" />
 
 Switch projects to compare totals. Costs stays open and clears the previous search. Search for a plan name or a driver such as `codex`. The default **Plan and driver** view shows the highest estimates first, 20 rows per page. Choose **Most tokens** to rank groups by input and output tokens. Search leaves project totals unchanged.
 

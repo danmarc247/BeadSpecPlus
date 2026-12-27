@@ -38,7 +38,7 @@ Open a repository that uses [Beads](https://github.com/gastownhall/beads), or tr
 - **Needs you** collects questions and approval requests from coding agents.
 - **OpenSpec** shows proposed changes beside the current requirements. Import a plan’s tasks into Beads to track them.
 - **Gas City** coordinates agents across repositories. A *rig* represents a project. A *session* is one agent working on it.
-- [**Progress**](docs-site/guide/features/web-companion.md#compare-progress) shows how much of each plan is complete. Compare projects on your phone, browse 14 plans at a time and print all pages. [**Costs**](docs-site/guide/features/web-companion.md#inspect-saved-runs) groups saved usage by plan or driver. Compare tokens, estimated spend and completed tasks on desktop or phone. The built-in launcher currently supports only test runs, which Costs excludes.
+- [**Progress**](docs-site/guide/features/web-companion.md#compare-progress) shows how much of each plan is complete. Compare projects on your phone, browse 14 plans at a time and print all pages. [**Costs**](docs-site/guide/features/web-companion.md#inspect-saved-runs) groups saved usage by plan or driver. Compare tokens, estimated spend and completed tasks on desktop or phone. In Web View, tap a plan below 35% complete to review its checklist. Costs lists up to five, highest spend first. The built-in launcher currently supports only test runs, which Costs excludes.
 
 [Try the demo](https://danmarc247.github.io/BeadSpecPlus/demo) or [see how these tools work together](https://danmarc247.github.io/BeadSpecPlus/guide/software-factories).
 

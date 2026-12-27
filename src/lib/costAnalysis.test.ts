@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { ChangeSummary, RunCost, Task } from '../bindings'
 import { aggregateWorkCosts } from './workCosts'
-import { analyzeWorkCosts } from './costAnalysis'
+import { analyzeWorkCosts, lowProgressPlans } from './costAnalysis'
 
 const run = (run_id: string, cost_usd: number, input_tokens: number, output_tokens: number, cache_tokens = 0): RunCost => ({
   run_id,
@@ -25,6 +25,23 @@ const change = (slug: string, done: number, total: number, is_archived = false):
 })
 
 describe('costAnalysis', () => {
+  it('ranks spend against active checklists only, independent of linked issue progress', () => {
+    const plans = Array.from({ length: 6 }, (_, index) => change('plan-' + index, 1, 5))
+    const changes = [
+      ...plans, change('empty', 0, 0), change('threshold', 7, 20), change('old', 0, 5, true),
+      change('free', 0, 5), change('missing', 0, 5),
+    ]
+    changes[changes.length - 1].tasks = { state: 'missing' }
+    plans[5].beads = change('other', 5, 5).beads
+    const runs = [...changes.map(plan => plan.info.slug), 'unknown', '2026-10-10-plan-0'].map((change_name, i) => ({
+      change_name, driver: 'codex' as const, turns: 2, input_tokens: 80, output_tokens: 20,
+      cost_usd_estimate: change_name === 'free' ? 0 : i + 1,
+    }))
+    expect(lowProgressPlans(runs, changes).map(plan => plan.slug))
+      .toEqual(['plan-5', 'plan-4', 'plan-3', 'plan-2', 'plan-1'])
+    expect(lowProgressPlans(runs, [])).toEqual([])
+  })
+
   it('flags pricey abandoned/stalled specs, ranks token-efficient quick wins, and surfaces stuck spend', () => {
     const tasks: Pick<Task, 'id' | 'title' | 'status' | 'task_type' | 'labels'>[] = [
       { id: 't-win-1', title: 'Small pagination fix', status: 'closed', task_type: 'bug', labels: [] },

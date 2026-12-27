@@ -1,5 +1,5 @@
 import type { ChangeSummary, Task } from '../bindings'
-import { changeSlugs, hasWorkCostData, totalTokens, type AggregatedWorkCosts, type WorkCost } from './workCosts'
+import { groupSavedRuns, type AgentCostCounters, changeSlugs, hasWorkCostData, totalTokens, type AggregatedWorkCosts, type WorkCost } from './workCosts'
 
 export interface SpecCostFinding {
   slug: string
@@ -64,6 +64,35 @@ function humanizeSlug(slug: string): string {
 const isNewer = (a: ChangeSummary['info'], b: ChangeSummary['info']) =>
   (a.is_archived === b.is_archived ? a.name > b.name : !a.is_archived)
 
+function planFinding(
+  slug: string, folder: string, cost: WorkCost, doneTasks: number, totalTasks: number,
+  status: SpecCostFinding['status'], reason: string,
+): SpecCostFinding {
+  return {
+    slug, folder, title: humanizeSlug(slug), status, cost, doneTasks, totalTasks,
+    completionPct: totalTasks > 0 ? Math.round((doneTasks / totalTasks) * 100) : 0,
+    costPerDoneTask: doneTasks > 0 ? cost.costUsd / doneTasks : null,
+    reason,
+  }
+}
+
+/** Match saved runs by exact folder so dated archives never inflate an active plan. */
+export function lowProgressPlans(runs: readonly AgentCostCounters[], changes: readonly ChangeSummary[]) {
+  const findings: SpecCostFinding[] = []
+  if (!runs.length || !changes.length) return findings
+  const active = new Map(changes.filter(c => !c.info.is_archived).map(c => [c.info.name, c]))
+  for (const { plan, cost } of groupSavedRuns(runs, { byPlan: true })) {
+    const change = active.get(plan)
+    if (!change || change.tasks.state !== 'counted' || cost.costUsd <= 0) continue
+    const { done, total } = change.tasks
+    if (total <= 0 || done / total >= 0.35) continue
+    findings.push(planFinding(change.info.slug, plan, cost, done, total, 'stalled',
+      `${done} of ${total} checklist items complete`))
+    if (findings.length === 5) break
+  }
+  return findings
+}
+
 export function analyzeWorkCosts(
   costs: AggregatedWorkCosts,
   tasks: readonly Pick<Task, 'id' | 'title' | 'status' | 'task_type' | 'labels'>[],
@@ -119,18 +148,7 @@ export function analyzeWorkCosts(
       reason = totalTasks === 0 ? 'Spend recorded with no tracked tasks' : `Only ${completionPct}% complete (${doneTasks}/${totalTasks})`
     }
 
-    allSpecFindings.push({
-      slug,
-      folder: summary?.info.name ?? slug,
-      title: humanizeSlug(summary?.info.slug ?? slug),
-      status,
-      cost,
-      doneTasks,
-      totalTasks,
-      completionPct,
-      costPerDoneTask: doneTasks > 0 ? cost.costUsd / doneTasks : null,
-      reason,
-    })
+    allSpecFindings.push(planFinding(slug, summary?.info.name ?? slug, cost, doneTasks, totalTasks, status, reason))
   }
   allSpecFindings.sort((a, b) => (b.cost.costUsd - a.cost.costUsd) || (totalTokens(b.cost) - totalTokens(a.cost)))
 

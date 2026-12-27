@@ -12,6 +12,12 @@ For active plans with a counted checklist, the row shows completed tasks. The es
 
 The built-in launcher currently supports only the test driver. Costs excludes its runs, so a new installation can have an empty list. The [phone example](./web-companion.md#inspect-saved-runs) uses sample counters.
 
+## Review spending early in a plan
+
+In Web View, **Plans below 35% complete** shows up to five active plans with the highest estimated spend across all drivers. Tap a row to open the plan. The bar shows checklist progress. A low percentage can simply mean work just started.
+
+This list requires a positive estimate and a counted checklist with at least one item. It excludes archived runs, even if a new plan reuses the same name. The ranking uses the whole project and stays the same when you filter **Saved runs**. Web View uses the plan summaries without downloading the issue list.
+
 ## Desktop analysis
 
 ![Cost Analysis view showing spend, cache efficiency, pricey stalled specs, and quick wins](../../public/screenshots/costs.webp)

@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Web View Costs highlights up to five active plans below 35% checklist completion, ranked by estimated spend. Open a plan directly from the list.
 - Search flagged issues by ID, title, assignee or plan in OpenSpec Clean up. Filter by reason and browse 20 issues at a time. Desktop bulk actions apply only to checked issues on the current page.
 - Return from a flagged issue to OpenSpec Clean up on desktop and in Web View. The review remembers your pages, archive search and age filter. Desktop clears bulk selections.
 - Search archived OpenSpec plans across pages on desktop and in Web View. Clean up shows 20 matches at a time and offers issue review before the archive. Desktop clears checked plans when the search or age changes.

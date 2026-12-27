@@ -11,7 +11,7 @@ import { listChangeSummaries } from '../../ipc'
 import type { ChangeSummary } from '../../bindings'
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
 import { cn } from '../../lib/cn'
-import { analyzeWorkCosts, type CostBreakdownRow, type IssueCostFinding, type SpecCostFinding } from '../../lib/costAnalysis'
+import { analyzeWorkCosts, lowProgressPlans, type CostBreakdownRow, type IssueCostFinding, type SpecCostFinding } from '../../lib/costAnalysis'
 import { formatCostShort, formatTokensShort, formatWorkCostDetail, totalTokens } from '../../lib/workCosts'
 import { compact, money } from '../gas-city/overview/usageText'
 import { PanelHeader } from '../shared/PanelHeader'
@@ -67,6 +67,11 @@ export function CostAnalysisView() {
   const report = useMemo(
     () => browser ? null : analyzeWorkCosts(costs, allTasks, changes),
     [browser, costs, allTasks, changes],
+  )
+
+  const review = useMemo(
+    () => browser && openSpecEnabled ? lowProgressPlans(agentRuns, changes) : [],
+    [browser, openSpecEnabled, agentRuns, changes],
   )
 
   const openChange = (folder: string) => setState({ view: 'changes', openspec: { change: folder } })
@@ -182,6 +187,15 @@ export function CostAnalysisView() {
               </>}
             </div>
 
+            {review.length > 0 && (
+              <SpecSection
+                title="Plans below 35% complete"
+                subtitle="Up to five active plans, highest estimated spend first."
+                specs={review}
+                onOpenChange={openChange}
+                checklistOnly
+              />
+            )}
             {(browser || lens === 'overview') && (
               <SavedRuns key={project} runs={agentRuns} changes={changes} openChange={openChange} />
             )}
@@ -272,12 +286,14 @@ function SpecSection({
   subtitle,
   specs,
   emptyText,
+  checklistOnly,
   onOpenChange,
 }: {
   title: string
   subtitle: string
   specs: readonly SpecCostFinding[]
-  emptyText: string
+  emptyText?: string
+  checklistOnly?: boolean
   onOpenChange: (folder: string) => void
 }) {
   const [showsAll, setShowsAll] = useState(false)
@@ -295,7 +311,7 @@ function SpecSection({
         <ul className="divide-y divide-(--color-border) border-t border-(--color-border)">
           {shown.map(spec => {
             const badge = SPEC_BADGE[spec.status]
-            const pct = Math.max(8, Math.round((spec.cost.costUsd / maxUsd) * 100))
+            const pct = checklistOnly ? spec.completionPct : Math.max(8, Math.round((spec.cost.costUsd / maxUsd) * 100))
             return (
               <li key={spec.slug} className="py-2.5">
                 <Button
@@ -303,17 +319,19 @@ function SpecSection({
                   size="sm"
                   onClick={() => onOpenChange(spec.folder)}
                   title={formatWorkCostDetail(spec.cost)}
-                  className="group flex h-auto w-full items-start justify-between gap-4 border-0 px-0 py-0 text-left font-normal hover:bg-transparent active:bg-transparent"
+                  className="group flex h-auto w-full whitespace-normal items-start justify-between gap-4 border-0 px-0 py-0 text-left font-normal hover:bg-transparent active:bg-transparent"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="flex flex-wrap items-center gap-2">
                       <span className="truncate text-sm font-medium text-(--color-fg) group-hover:underline">{spec.title}</span>
-                      <Badge variant={badge.variant}>{badge.label}</Badge>
-                      <span className="font-mono text-2xs text-(--color-fg-subtle)">{spec.slug}</span>
+                      {!checklistOnly && <>
+                        <Badge variant={badge.variant}>{badge.label}</Badge>
+                        <span className="font-mono text-2xs text-(--color-fg-subtle)">{spec.slug}</span>
+                      </>}
                     </span>
                     <span className="mt-0.5 block text-xs text-(--color-fg-muted)">
                       {spec.reason}
-                      {spec.costPerDoneTask !== null && ` · ${formatCostShort(spec.costPerDoneTask)} / done task`}
+                      {!checklistOnly && spec.costPerDoneTask !== null && ` · ${formatCostShort(spec.costPerDoneTask)} / done task`}
                     </span>
                     <span aria-hidden className="mt-1.5 block h-1 w-full overflow-hidden rounded-full bg-(--color-surface-hi)">
                       <span className="block h-full rounded-full bg-(--color-warning)/80" style={{ width: `${pct}%` }} />

@@ -664,3 +664,11 @@ Desktop and Web View SHALL search flagged issues across the loaded review by ID,
 - **THEN** only matching rows on that page are eligible for Close or Still needed
 - **AND** changing the page or filters clears the selection
 - **AND** the browser offers neither bulk action
+
+### Requirement: Review plan spend alongside checklist progress
+Browser Costs SHALL show up to five active plans with positive estimated spend and known checklist progress below 35%, ordered by descending spend, without requesting issues.
+
+#### Scenario: Open a plan from Costs on a phone
+- **WHEN** a reader or editor views saved runs with matching active plans
+- **THEN** each qualifying row shows estimated spend and checklist progress and opens the matching plan
+- **AND** missing, empty or unavailable checklists and archived plans are excluded

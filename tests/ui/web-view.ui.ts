@@ -1952,6 +1952,37 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     })
   }
 
+  for (const editor of [false, true]) {
+    test(`review plan spend by touch as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      await mockTouchIssues(page, editor)
+      let issueReads = 0
+      page.on('request', request => { if (request.url().endsWith('/list_tasks')) issueReads++ })
+      const ok = (data: unknown) => ({ json: { status: 'ok', data } })
+      await page.route('**/api/invoke/detect_project_capabilities', route =>
+        route.fulfill(ok({ has_beads: true, has_openspec: true })))
+      await page.route('**/api/invoke/list_change_summaries', route =>
+        route.fulfill(ok({ changes: planChanges.slice(0, 2), beads_error: null })))
+      await page.route('**/api/invoke/web_run_costs', route =>
+        route.fulfill(ok(planChanges.map(({ info }, i) => ({
+          change_name: info.slug, driver: 'codex', input_tokens: 16000, output_tokens: 4000,
+          turns: 4, cost_usd_estimate: 2.5 + i,
+        })))))
+      await page.route('**/api/invoke/read_change_artifact', route => {
+        const { change, artifact } = route.request().postDataJSON()
+        return route.fulfill(ok('# ' + change + '/' + artifact))
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'costs' })))
+      const review = page.getByRole('region', { name: 'Plans below 35% complete' })
+      await expect(review.getByRole('button')).toHaveCount(1)
+      await expect(review).toContainText('1 of 5 checklist items complete')
+      await expect(review).toContainText('$2.50')
+      expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      expect(issueReads).toBe(0)
+      await review.getByRole('button').tap()
+      await expect(page.getByRole('heading', { name: 'reserve-a-berth/proposal.md' })).toBeVisible()
+    })
+  }
+
   test('saved runs recover, page, search and open plans', async ({ page }) => {
     await mockTouchIssues(page, false)
     let issueReads = 0
