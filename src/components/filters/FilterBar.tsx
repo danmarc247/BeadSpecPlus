@@ -33,6 +33,7 @@ import type { useTaskView } from '../../hooks/useTasks'
 import { FilterPill } from './FilterPill'
 import { GroupByDropdown } from './GroupByDropdown'
 
+const IssueViews = onDemand(async () => (await import('./IssueViews')).IssueViews)
 const FiltersPopover = onDemand(async () => (await import('./FiltersPopover')).FiltersPopover)
 
 type TaskView = ReturnType<typeof useTaskView>
@@ -327,6 +328,8 @@ export function FilterBar({ view, columnsMenu }: FilterBarProps) {
         )}
 
         {columnsMenu ?? <GroupByDropdown allTasks={projectTasks} visibleTasks={visible} />}
+
+        {showControls && project && <IssueViews key={project} project={project} />}
 
         {(hasActiveFilters(activeFilters) || isGrouped || state.changedOnly === 'on') && (() => {
           const filterSummary = summarizeActiveFilters(activeFilters)

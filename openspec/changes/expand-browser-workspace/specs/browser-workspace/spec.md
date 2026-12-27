@@ -574,3 +574,13 @@ Desktop and Web View SHALL filter all work modes by issue assignee and type inde
 - **AND** active choices with no matches remain removable
 - **AND** long choice lists support local search and bounded pages
 - **AND** Clear resets these filters without changing issues
+
+### Requirement: Reuse issue searches and filters
+Desktop and Web View SHALL allow readers and editors to explicitly save, restore, update and delete named issue filters per project. These local preferences SHALL be shared across All, Focus, Ready and Board within one client.
+
+#### Scenario: Reopen a named search on a phone
+- **WHEN** a user saves a query and filters, clears them and opens the saved view in another work mode
+- **THEN** the query and filter values, including unassigned work, return without changing the work mode, grouping or permissions
+- **AND** reusing the name irrespective of case replaces the previous selection
+- **AND** switching projects keeps saved views separate and no server write is made
+- **AND** the browser explains that saved filters remain in the profile after disconnect

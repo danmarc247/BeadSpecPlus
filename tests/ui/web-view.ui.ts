@@ -911,6 +911,34 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     })
   }
 
+  test('Saved views warn when browser storage is full and recover on update', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    await page.addInitScript(() => {
+      const set = Storage.prototype.setItem
+      let fail = true
+      Storage.prototype.setItem = function (key, value) {
+        if (fail && key === 'beadspec:store:layout.json' && value.includes('viewFilterPresets')) {
+          fail = false
+          throw new DOMException('Storage full', 'QuotaExceededError')
+        }
+        set.call(this, key, value)
+      }
+    })
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+    await page.getByRole('button', { name: /^Filters/ }).tap()
+    const saved = page.getByRole('button', { name: 'Saved views' })
+    const warning = page.getByText('Saved view changes may be lost on reload.')
+    await saved.tap()
+    await page.getByLabel('Filter view name').fill('My work')
+    await page.getByRole('button', { name: 'Save', exact: true }).tap()
+    await expect(warning).toBeVisible()
+    await saved.tap()
+    await page.getByLabel('Filter view name').fill('My work')
+    await page.getByRole('button', { name: 'Update', exact: true }).tap()
+    await expect(warning).toHaveCount(0)
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('beadspec:store:layout.json'))).toContain('My work')
+  })
+
   test('Phone label filters keep long lists searchable and rows separate', async ({ page }) => {
     await mockTouchIssues(page, false, Array.from({ length: 60 }, (_, i) => `area:dock-${i}`))
     await page.setViewportSize({ width: 320, height: 568 })
@@ -1037,6 +1065,57 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await expect(detail.getByText('No activity yet')).toBeInViewport()
       await detail.getByRole('tab', { name: 'Details' }).tap()
       await expect(show).toBeVisible()
+    })
+
+    test(`Reuse saved issue filters as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor)
+      await page.setViewportSize({ width: 320, height: 568 })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      const filters = page.getByRole('button', { name: /^Filters(, active)?$/ })
+      const search = page.getByRole('textbox', { name: 'Search issues' })
+      const saved = page.getByRole('button', { name: /^Saved views/ })
+      const menu = page.getByRole('dialog', { name: 'Saved views' })
+      const name = menu.getByLabel('Filter view name')
+      await filters.tap()
+      await page.getByRole('button', { name: 'Assignee', exact: true }).tap()
+      await page.getByRole('checkbox', { name: /^Sam/ }).tap()
+      await page.keyboard.press('Escape')
+      await search.fill('berth')
+      await expect(page.locator('[data-issue-row]')).toHaveCount(1)
+      await saved.tap()
+      await expect(menu).toContainText('this browser profile')
+      await name.fill('Free berths')
+      await menu.getByRole('button', { name: 'Save', exact: true }).tap()
+      await page.getByRole('button', { name: 'Clear', exact: true }).tap()
+      await page.getByRole('group', { name: 'Work mode' }).getByRole('button', { name: 'Board' }).tap()
+      await expect(page.locator('[data-mobile-board]')).toBeVisible()
+      if (await filters.getAttribute('aria-expanded') === 'false') await filters.tap()
+      await saved.tap()
+      await menu.getByRole('button', { name: 'Free berths', exact: true }).tap()
+      await expect(search).toHaveValue('berth')
+      await expect(page.locator('[data-mobile-board]')).toBeVisible()
+      await expect(page.getByRole('button', { name: 'Assignee 1', exact: true })).toBeVisible()
+      await search.fill('arrival')
+      await expect(page.locator('[data-board-card="H-30"]')).toBeVisible()
+      await saved.tap()
+      await name.fill('FREE BERTHS')
+      await menu.getByRole('button', { name: 'Update' }).tap()
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'all' })))
+      await page.reload()
+      await filters.tap()
+      await saved.tap()
+      await expect(menu.getByRole('listitem')).toHaveCount(1)
+      await menu.getByRole('button', { name: 'FREE BERTHS', exact: true }).tap()
+      await expect(search).toHaveValue('arrival')
+      await expect(page.locator('[data-issue-row]')).toHaveAttribute('data-issue-row', 'H-30')
+      await saved.tap()
+      const remove = menu.getByRole('button', { name: 'Delete saved view FREE BERTHS' })
+      expect(await remove.evaluate(el => el.clientHeight >= 42 && el.clientWidth >= 42)).toBe(true)
+      await remove.tap()
+      await expect(menu).toContainText('No saved views yet.')
+      await page.keyboard.press('Escape')
+      await expect(search).toHaveValue('arrival')
+      expect(writes).toEqual([])
     })
 
     test(`Filter issue owners and types as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {

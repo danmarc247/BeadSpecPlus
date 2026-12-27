@@ -25,7 +25,8 @@ type SavedViewLists = Record<string, Record<string, SavedFilterView[]>>
 export const useViewFilterStore = create<{
   projects: SavedProjects
   savedViews: SavedViewLists
-}>(() => ({ projects: {}, savedViews: {} }))
+  presetsUnsaved: boolean
+}>(() => ({ projects: {}, savedViews: {}, presetsUnsaved: false }))
 
 const openFile = () => getStore(STORE_FILE)
 
@@ -106,8 +107,10 @@ export async function loadViewFilters() {
 export async function loadSavedFilterViews() {
   try {
     await loadPresetsOnce()
+    return true
   } catch (error) {
     console.warn('[viewFilterStore] load presets failed:', error)
+    return false
   }
 }
 
@@ -133,9 +136,11 @@ async function savePresets() {
     await loadPresetsOnce()
     const store = await openFile()
     await store.set(SAVED_VIEWS_KEY, useViewFilterStore.getState().savedViews)
-    if (saveTimer !== null) clearTimeout(saveTimer)
-    saveTimer = setTimeout(() => { store.save().catch(warnSaveFailed) }, SAVE_DELAY_MS)
+    // Named views are explicit changes. Report storage failures before the user leaves.
+    await store.save()
+    useViewFilterStore.setState({ presetsUnsaved: false })
   } catch (error) {
+    useViewFilterStore.setState({ presetsUnsaved: true })
     warnSaveFailed(error)
   }
 }
