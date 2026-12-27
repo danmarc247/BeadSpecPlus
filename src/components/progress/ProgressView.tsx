@@ -3,7 +3,8 @@ import { useIsFetching } from '@tanstack/react-query'
 import { useSetAppState } from '../../contexts/HashStateContext'
 import { useOpenTask } from '../../hooks/useOpenTask'
 import { useProgress } from '../../hooks/useProgress'
-import { useTasksValue } from '../../hooks/useTasks'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { useTasks } from '../../hooks/useTasks'
 import { useWorkCosts } from '../../hooks/useWorkCosts'
 import { useProjectIntegrations } from '../../hooks/useProjectIntegrations'
 import { useViewFilters } from '../../hooks/useViewFilters'
@@ -17,6 +18,7 @@ import { Icon } from '../ui/Icon'
 import { Skeleton } from '../ui/Skeleton'
 import { ActiveWorkSpotlight } from './ActiveWorkSpotlight'
 import { Attention } from './Attention'
+import { ProgressList } from './ProgressList'
 import { PieceList } from './PieceList'
 import { onDemand } from '../onDemand'
 import { ProgressDetails } from './ProgressDetails'
@@ -86,7 +88,8 @@ export function ProgressView() {
   const hasBeads = useHasBeads()
   const openspecEnabled = useFeatureFlag('openspec')
   const { gascity: gasCityEnabled } = useProjectIntegrations(projectPath)
-  const allTasks = useTasksValue(tasks => tasks)
+  const browser = isWebCompanionBrowser()
+  const { allTasks } = useTasks(!browser)
   const taskTitles = useMemo(() => new Map(allTasks.map(task => [task.id, task.title])), [allTasks])
   const workCosts = useWorkCosts(projectPath, allTasks)
   const { data: overview, isLoading, error, lastGoodAt, now, refetch } =
@@ -155,7 +158,7 @@ export function ProgressView() {
     (fig: PieceFigures) => {
       const { piece } = fig
       if (piece.kind === 'plan' && piece.slug) {
-        if (piece.epic_id) {
+        if (!browser && piece.epic_id) {
           openEpic(piece.slug, piece.epic_id)
         } else {
           openDoc(piece.slug, piece.task_file ?? 'proposal.md')
@@ -164,7 +167,7 @@ export function ProgressView() {
         openTask(piece.epic_id)
       }
     },
-    [openDoc, openEpic, openTask],
+    [browser, openDoc, openEpic, openTask],
   )
 
   /** The folder of a change that was archived has a date in front of its name. */
@@ -401,9 +404,10 @@ export function ProgressView() {
           <ProgressFilters view={view} period={period} onPeriod={choosePeriod} />
         )}
 
-        {/* Live Active-Work spotlight strip */}
+        {/* Active work */}
         {!noBeads && !summary.allDone && (
           <ActiveWorkSpotlight
+            key={JSON.stringify([projectPath, period, view.state])}
             projectPath={projectPath}
             activePlans={summary.activePlans}
             activeItems={summary.activeItems}
@@ -449,6 +453,7 @@ export function ProgressView() {
             {/* Two-column body: Plan list + Attention agenda */}
             <div className="mt-2 grid gap-8 @wide:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)] @wide:gap-10">
               <PieceList
+                key={JSON.stringify([projectPath, period, view.state])}
                 pieces={matchedFigures}
                 window={time}
                 isJustPlanned={summary.isJustPlanned}
@@ -485,7 +490,7 @@ export function ProgressView() {
           />
         )}
 
-        {hasBeads && <TrackerWidget />}
+        {hasBeads && !browser && <TrackerWidget />}
 
         {/* Trend & Forecast */}
         {!summary.isJustPlanned && !noBeads && summary.datedTotal > 0 && (
@@ -513,8 +518,8 @@ export function ProgressView() {
                   No plans closed in this period.
                 </p>
               ) : (
-                <ul className="divide-y divide-(--color-border) border-t border-(--color-border)">
-                  {summary.closedInPeriod.map((plan) => (
+                <ProgressList key={JSON.stringify([projectPath, period])} rows={summary.closedInPeriod}>
+                  {plan => (
                     <li
                       key={plan.folder}
                       className="flex items-baseline justify-between gap-3 py-2 text-sm"
@@ -523,7 +528,7 @@ export function ProgressView() {
                         variant="ghost"
                         size="sm"
                         onClick={() => openDoc(plan.folder, 'proposal.md')}
-                        className="h-auto whitespace-normal border-0 p-0 text-left font-normal text-(--color-fg) hover:bg-transparent hover:underline active:bg-transparent"
+                        className="h-auto min-h-11 min-w-0 shrink flex-wrap justify-start whitespace-normal wrap-anywhere border-0 p-0 text-left font-normal text-(--color-fg) hover:bg-transparent hover:underline active:bg-transparent"
                       >
                         <span>{plan.name}</span>
                         {plan.left_open > 0 && (
@@ -536,8 +541,8 @@ export function ProgressView() {
                         {formatClosedDate(plan.closed_on)}
                       </span>
                     </li>
-                  ))}
-                </ul>
+                  )}
+                </ProgressList>
               )}
             </section>
 

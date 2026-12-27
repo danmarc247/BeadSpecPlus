@@ -1,4 +1,5 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
+import type { ProgressOverview } from '../../src/bindings'
 
 // Keep credentials out of failure traces and route every network request through Playwright.
 test.use({ trace: 'off', serviceWorkers: 'block' })
@@ -1052,6 +1053,102 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     await expect(section).toBeVisible()
     await expect(page.getByRole('button', { name: 'Back to the list' })).toBeVisible()
     expect(unsupported).toEqual([])
+  })
+
+  test('Progress pages plans and clears the previous project while switching', async ({ page }) => {
+    const projects = ['Harbor', 'Island'].map(name => ({
+      project_path: '/work/' + name.toLowerCase(), project_id: name, name, prefix: '', compatible: true, schema_message: '',
+    }))
+    const harbor = [
+      'Berth reservations', 'Arrival reminders', 'Tide windows', 'Guest check-in', 'Dock assignments',
+      'Seasonal rates', 'Fuel deliveries', 'Overnight moorings', 'Crew schedules', 'Departure notices',
+      'Visitor parking', 'Shore power', 'Weather warnings', 'Maintenance requests', 'Waitlist updates',
+      'Refunds for cancelled bookings', 'Boat registration', 'Launch permits', 'Pump-out appointments',
+    ]
+    function overview(titles: string[], slotStarts: number[]): ProgressOverview {
+      const empty = { done: 0, active: 0, ready: 0, waiting: 0, stuck: 0, postponed: 0 }
+      const before = { slot: 0, added: 0, added_later: 0, finished: 0, took_minutes: [] }
+      return {
+        pieces: titles.map((title, i) => {
+          const slug = title.toLowerCase().replace(/ /g, '-')
+          const counts = { ...empty, done: 8 - i % 7, ready: 2 + i % 7 }
+          const slot = slotStarts.length - 2 - i * 5
+          return {
+            key: 'plan:' + slug, kind: 'plan', title, slug, epic_id: null, has_proposal: true, task_file: 'tasks.md',
+            counts, checklist: null, checklist_error: false, areas: [], next: [], quiet: [], active_items: [],
+            series: {
+              counts, before: { ...before, added: 10, finished: counts.done - 1 },
+              slots: [{ ...before, slot, finished: 1, took_minutes: [45 + i] }],
+            },
+          }
+        }),
+        shared: [],
+        closed_plans: titles.map((name, i) => {
+          const day = new Date().toISOString().slice(0, 10)
+          return { name, folder: day + '-dock-' + i, slug: 'dock-' + i, closed_on: day, items: 5, left_open: 1 }
+        }),
+        outside: { counts: empty, before, slots: [] },
+        causes: [], causes_total: 0, due: [], active_items: [], next_return_ms: null,
+        notes: { dropped: [], dropped_total: 0, unknown_labels: [], custom_statuses: [], system_count: 0, shared_count: 0 },
+        items_error: null, plans_error: null, revision: 1, elapsed_ms: 5, transport: 'http',
+      }
+    }
+    const lists: string[] = []
+    let finishSwitch!: () => void
+    const switching = new Promise<void>(resolve => { finishSwitch = resolve })
+    await page.addInitScript(token => sessionStorage.setItem('beadspec:companion-token', token), TOKEN)
+    await page.route('**/api/**', async route => {
+      const ok = (data: unknown) => route.fulfill({ json: { status: 'ok', data } })
+      const command = new URL(route.request().url()).pathname.split('/').pop()
+      if (command === 'events') return route.continue()
+      const args = route.request().postDataJSON()
+      switch (command) {
+        case 'list_projects': return ok(projects)
+        case 'connect_project': return ok(projects.find(project => project.project_path === args.projectPath))
+        case 'detect_project_capabilities': return ok({ has_beads: true, has_openspec: true })
+        case 'web_project_permission': return ok('view_only')
+        case 'web_run_costs': return ok([])
+        case 'get_progress_overview':
+          if (args.projectPath === PROJECT) return ok(overview(harbor, args.slotStarts))
+          await switching
+          return ok(overview(['Ferry timetable'], args.slotStarts))
+        case 'list_tasks': lists.push(args.projectPath); return ok({ tasks: [], total_count: 0, revision: 1 })
+        default: return route.fulfill({ status: 400, json: { status: 'error', error: 'Unavailable' } })
+      }
+    })
+    const choose = async (name: string) => {
+      await page.getByRole('button', { name: /^(No project|Project: )/ }).first().tap()
+      await page.getByRole('dialog', { name: 'Projects' }).getByRole('button', { name, exact: true }).tap()
+      await expect(page.getByRole('button', { name: 'Project: ' + name })).toBeVisible()
+    }
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'progress' })))
+    await choose('Harbor')
+    const plans = page.getByRole('region', { name: 'Plans and groups of work' })
+    const rows = plans.getByRole('listitem')
+    await expect(rows).toHaveCount(14)
+    await expect(page.getByRole('button', { name: 'Turn on live updates' })).toHaveCount(0)
+    const firstPage = await rows.allTextContents()
+    await page.setViewportSize({ width: 320, height: 568 })
+    for (const section of [page.locator('[data-tour="progress-main"]'), plans]) {
+      expect(await section.evaluate(el => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1)
+    }
+    await plans.getByRole('button', { name: 'Next' }).tap()
+    await expect(rows).toHaveCount(5)
+    expect(new Set([...firstPage, ...await rows.allTextContents()]).size).toBe(harbor.length)
+    await plans.getByRole('button', { name: 'Previous' }).tap()
+    await expect(rows).toHaveText(firstPage)
+    const closed = page.locator('[data-tour="progress-closed"]')
+    await expect(closed.getByRole('listitem')).toHaveCount(14)
+    await closed.getByRole('button', { name: 'Next' }).tap()
+    await expect(closed.getByRole('listitem')).toHaveCount(5)
+    await expect(rows).toHaveText(firstPage)
+    await choose('Island')
+    await expect(page.getByRole('heading', { name: 'Progress', exact: true })).toBeVisible()
+    await expect(plans).toHaveCount(0)
+    finishSwitch()
+    await expect(rows).toHaveCount(1)
+    await expect(rows).toContainText('Ferry timetable')
+    expect(lists).toEqual([])
   })
 
   test('saved runs recover, page, search and open plans', async ({ page }) => {

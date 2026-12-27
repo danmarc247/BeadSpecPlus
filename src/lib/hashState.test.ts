@@ -26,7 +26,7 @@ describe('Web View project switches', () => {
   const dirty = { filters: { search: 'berth' }, groupBy: 'field:status', gasCity: '/old', gasCityPack: 'old', gasCityTab: 'mail' }
 
   it('keeps only the independent view, never the selected spec, city, search or grouping', () => {
-    for (const view of ['gascity', 'needs-you', 'costs'] as const) {
+    for (const view of ['gascity', 'needs-you', 'costs', 'progress'] as const) {
       expect(browserProjectState({ ...dirty, view }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view })
     }
     expect(browserProjectState({ ...dirty, view: 'changes' }, available)).toStrictEqual({ ...NEW_PROJECT_STATE, view: 'changes' })

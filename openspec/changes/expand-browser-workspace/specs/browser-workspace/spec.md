@@ -392,3 +392,14 @@ Costs SHALL distinguish pending, unavailable, stale and empty saved run data. Bo
 #### Scenario: Compare projects from Costs
 - **WHEN** a browser user chooses another project in Costs
 - **THEN** Costs stays open with the new project counters and a cleared search, without requesting the issue list
+
+### Requirement: Compare progress across large projects
+Progress SHALL page plans, groups and closed plans in both clients, leave report figures independent of paging and show readable rows in portrait. Web View SHALL load the overview without a separate full issue list and keep Progress open on project switches.
+
+#### Scenario: Choose another project
+- **WHEN** a user switches projects from Progress
+- **THEN** the previous project figures are unavailable while the requested overview loads
+
+#### Scenario: Print a large overview
+- **WHEN** a user prints from any page of results
+- **THEN** the printout includes all pages of the displayed lists and returns to the selected page afterward

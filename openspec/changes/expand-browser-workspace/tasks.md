@@ -54,3 +54,4 @@
 - [x] 2.48 Draft a single linked issue from active plan documents and scenario gaps, protect saved drafts and search large plan lists.
 - [x] 2.49 Share searchable, paged saved run costs with active plan links and explicit loading, refresh and failure states. Limit browser metrics to available counters.
 - [x] 2.50 Keep Costs across browser project switches without carrying search or loading issues.
+- [x] 2.51 Share bounded Progress lists, portrait rows and full print output. Keep Progress on browser switches without stale project data or an issue list request.

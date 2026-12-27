@@ -15,7 +15,7 @@ interface ProgressFiltersProps {
 export function ProgressFilters({ view, period, onPeriod }: ProgressFiltersProps) {
   return (
     <div className="flex flex-col gap-2 progress-print-hide" data-tour="progress-filters" role="search" aria-label="Filter progress">
-      <div role="group" aria-label="Movement period" className="inline-flex self-start rounded-md border border-(--color-border-control) bg-(--color-bg) p-0.5">
+      <div role="group" aria-label="Movement period" className="inline-flex max-w-full flex-wrap self-start rounded-md border border-(--color-border-control) bg-(--color-bg) p-0.5">
         {PERIOD_IDS.map(id => (
           <Button
             key={id}
@@ -24,7 +24,7 @@ export function ProgressFilters({ view, period, onPeriod }: ProgressFiltersProps
             aria-pressed={period === id}
             onClick={() => onPeriod(id)}
             className={cn(
-              'h-auto rounded-sm border-0 px-2.5 py-1 text-xs font-medium',
+              'h-auto min-h-11 flex-1 rounded-sm border-0 px-1.5 py-1 @compact:min-h-0 @compact:px-2.5 text-xs font-medium',
               period === id ? 'bg-(--color-surface-hi) text-(--color-fg)' : 'text-(--color-fg-muted) hover:text-(--color-fg)',
             )}
           >

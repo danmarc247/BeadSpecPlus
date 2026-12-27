@@ -161,10 +161,10 @@ By plan, a move replaces the label \`openspec:…\` of the issue.`,
 
 Check **Stuck** first. Those items need a decision or a fix. **Waiting for its turn** means an earlier task still needs to finish.
 
-Choose a period from one hour to 30 days to see recent work. Open **How this is counted** for the calculation.`,
+Choose a period from one hour to 30 days. Browse 14 plans per page. Printing includes every page. Open **How this is counted** for the calculation.`,
         developer: `**Progress** compares closed Beads issues with checked tasks in \`tasks.md\`. When the two disagree, it uses the lower figure and rounds percentages down.
 
-Choose a period from one hour to 30 days. Estimates count active hours, meaning hours in which at least one item finished.
+The plan list shows 14 rows per page. Paging leaves totals and reports unchanged. Estimates count active hours, meaning hours in which at least one item finished.
 
 **Waiting for its turn** means an unfinished dependency. **Stuck** needs attention. Open **How this is counted** for details.`,
       },

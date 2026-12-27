@@ -216,10 +216,19 @@ test.describe('Progress Dashboard states', () => {
     )
     await expect(page.locator('[data-tour="progress-trend"]')).toHaveCount(0)
 
-    // Big project (200 plans) -> "Show all 200" button
+    // Printing includes the whole selection and restores the current page.
     await openDemo({ progress: 'big' })
     await openView(page, 'Progress')
-    await expect(page.getByRole('button', { name: 'Show all 200' })).toBeVisible()
+    const plans = page.locator('[data-tour="progress-plans"]')
+    const rows = plans.getByRole('listitem')
+    await expect(rows).toHaveCount(14)
+    await plans.getByRole('button', { name: 'Next' }).click()
+    await expect(plans.getByRole('status')).toHaveText('15–28 of 200')
+    await page.evaluate(() => window.dispatchEvent(new Event('beforeprint')))
+    await expect(rows).toHaveCount(200)
+    await page.evaluate(() => window.dispatchEvent(new Event('afterprint')))
+    await expect(rows).toHaveCount(14)
+    await expect(plans.getByRole('status')).toHaveText('15–28 of 200')
 
     // Empty project -> "Nothing to track yet"
     await openDemo({ scenario: 'empty' })

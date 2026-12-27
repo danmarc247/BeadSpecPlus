@@ -1,6 +1,7 @@
-import { memo, useState, type RefObject } from 'react'
+import { memo, type RefObject } from 'react'
 import { Button } from '../ui/Button'
 import { Icon } from '../ui/Icon'
+import { ProgressList } from './ProgressList'
 import { TrendLine } from './TrendLine'
 import { formatPct, type PieceFigures } from '../../lib/progress/measures'
 import { PERIODS, quietFor, type ProgressWindow } from '../../lib/progress/time'
@@ -19,8 +20,6 @@ interface PieceListProps {
   onOpenPiece: (fig: PieceFigures) => void
   onOpenOpenSpecChange: (slug: string) => void
 }
-
-const INITIAL_LIMIT = 14
 
 function buildRowStatusParts(
   fig: PieceFigures,
@@ -103,9 +102,6 @@ export const PieceList = memo(function PieceList({
   onOpenPiece,
   onOpenOpenSpecChange,
 }: PieceListProps) {
-  const [showAll, setShowAll] = useState(false)
-  const visible = showAll ? pieces : pieces.slice(0, INITIAL_LIMIT)
-
   return (
     <section data-tour="progress-plans" aria-labelledby="progress-plans-heading">
       <div className="mb-2 flex items-baseline justify-between gap-2">
@@ -124,8 +120,8 @@ export const PieceList = memo(function PieceList({
         )}
       </div>
 
-      <ul className="divide-y divide-(--color-border) border-t border-(--color-border)">
-        {visible.map((fig) => {
+      <ProgressList rows={pieces}>
+        {fig => {
           const note = buildRowStatusParts(fig, period, beadsFailed)
           const pctLabel = fig.basis !== null ? formatPct(fig.unit.done, fig.unit.total) : ''
           const pieceCost = (fig.piece.slug ? costsByChange?.get(fig.piece.slug) : undefined)
@@ -145,10 +141,10 @@ export const PieceList = memo(function PieceList({
                 variant="ghost"
                 size="sm"
                 onClick={() => onOpenPiece(fig)}
-                className="group grid h-auto min-w-0 flex-1 grid-cols-[minmax(0,1fr)_5.5rem_3.25rem] items-center gap-x-3 gap-y-0.5 whitespace-normal border-0 p-0 text-left font-normal hover:bg-transparent active:bg-transparent @regular:grid-cols-[minmax(0,1fr)_8rem_3.5rem] @regular:gap-x-4"
+                className="group grid h-auto min-w-0 flex-1 grid-cols-[minmax(0,1fr)_3.25rem] @compact:grid-cols-[minmax(0,1fr)_5.5rem_3.25rem] items-center gap-x-3 gap-y-0.5 whitespace-normal border-0 p-0 text-left font-normal hover:bg-transparent active:bg-transparent @regular:grid-cols-[minmax(0,1fr)_8rem_3.5rem] @regular:gap-x-4"
               >
-                <span className="col-start-1 flex min-w-0 flex-wrap items-center gap-1.5">
-                  <span className="truncate text-sm font-medium text-(--color-fg) group-hover:underline">
+                <span className="col-span-2 @compact:col-span-1 col-start-1 flex min-w-0 flex-wrap items-center gap-1.5">
+                  <span className="wrap-anywhere text-sm font-medium text-(--color-fg) group-hover:underline">
                     {fig.piece.title}
                   </span>
                   {fig.hasActiveWork && (
@@ -167,7 +163,7 @@ export const PieceList = memo(function PieceList({
                   )}
                 </span>
 
-                <span className="col-start-1 text-xs leading-snug text-(--color-fg-muted)">
+                <span className="col-span-2 @compact:col-span-1 col-start-1 text-xs leading-snug text-(--color-fg-muted)">
                   {note.warn && (
                     <span className="mr-1 font-medium text-(--color-warning-fg)">{note.warn}</span>
                   )}
@@ -180,7 +176,7 @@ export const PieceList = memo(function PieceList({
                   )}
                 </span>
 
-                <span className="col-start-2 row-span-2 row-start-1">
+                <span className="min-w-0 @compact:col-start-2 @compact:row-span-2 @compact:row-start-1">
                   <TrendLine
                     series={fig.piece.series}
                     window={period}
@@ -190,7 +186,7 @@ export const PieceList = memo(function PieceList({
                   />
                 </span>
 
-                <span className="col-start-3 row-span-2 row-start-1 text-right text-base font-semibold text-(--color-fg) tabular-nums">
+                <span className="@compact:col-start-3 @compact:row-span-2 @compact:row-start-1 text-right text-base font-semibold text-(--color-fg) tabular-nums">
                   {pctLabel}
                 </span>
               </Button>
@@ -201,26 +197,18 @@ export const PieceList = memo(function PieceList({
                   size="xs"
                   aria-label={`Open plan ${fig.piece.title} in OpenSpec`}
                   onClick={() => onOpenOpenSpecChange(fig.piece.slug!)}
-                  className="shrink-0 text-(--color-accent-text) progress-print-hide"
+                  className="min-h-11 min-w-11 shrink-0 text-(--color-accent-text) progress-print-hide"
                 >
                   <Icon name="FileText" size="sm" />
                 </Button>
               ) : (
                 // Keeps the percentages of plans and groups in one column.
-                !noOpenSpec && <span aria-hidden className="w-8 shrink-0 progress-print-hide" />
+                !noOpenSpec && <span aria-hidden className="w-11 shrink-0 progress-print-hide" />
               )}
             </li>
           )
-        })}
-      </ul>
-
-      {!showAll && pieces.length > INITIAL_LIMIT && (
-        <div className="mt-3 progress-print-hide">
-          <Button variant="secondary" size="sm" onClick={() => setShowAll(true)}>
-            Show all {pieces.length.toLocaleString('en-GB')}
-          </Button>
-        </div>
-      )}
+        }}
+      </ProgressList>
     </section>
   )
 })

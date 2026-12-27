@@ -2,6 +2,8 @@ import { memo, useEffect, useState } from 'react'
 import { useIsFetching } from '@tanstack/react-query'
 import type { ActiveItem } from '../../bindings'
 import { formatSyncAge, useLiveModeStore } from '../../stores/liveModeStore'
+import { isWebCompanionBrowser } from '../../lib/ipcTransport'
+import { ProgressList } from './ProgressList'
 import { Icon } from '../ui/Icon'
 import { Button } from '../ui/Button'
 import { formatPct, type PieceFigures } from '../../lib/progress/measures'
@@ -29,7 +31,7 @@ function LiveSyncStatus({ projectPath, intervalMs, lastSyncedAt, syncLabel }: {
     <span
       role="status"
       aria-live="polite"
-      className="inline-flex items-center gap-1.5 rounded-full bg-(--color-surface-hi) px-2.5 py-0.5 text-xs text-(--color-fg)"
+      className="progress-print-hide inline-flex items-center gap-1.5 rounded-full bg-(--color-surface-hi) px-2.5 py-0.5 text-xs text-(--color-fg)"
     >
       <span
         aria-hidden="true"
@@ -96,8 +98,8 @@ export const ActiveWorkSpotlight = memo(function ActiveWorkSpotlight({
           </div>
         </div>
 
-        <div className="flex items-center gap-2 progress-print-hide">
-          {liveEnabled ? (
+        {!isWebCompanionBrowser() && (
+          liveEnabled ? (
             <LiveSyncStatus
               projectPath={projectPath}
               intervalMs={intervalMs}
@@ -108,13 +110,14 @@ export const ActiveWorkSpotlight = memo(function ActiveWorkSpotlight({
             <Button
               variant="secondary"
               size="xs"
+              className="progress-print-hide"
               onClick={() => setLiveEnabled(true)}
               leadingIcon={<Icon name="Radio" size="sm" />}
             >
               Turn on live updates
             </Button>
-          )}
-        </div>
+          )
+        )}
       </div>
 
       {totalActive > 0 && (
@@ -122,8 +125,8 @@ export const ActiveWorkSpotlight = memo(function ActiveWorkSpotlight({
           {totalActivePlans > 0 && (
             <div className="min-w-0">
               <h3 className="text-xs text-(--color-fg-muted)">Plans</h3>
-              <ul className="mt-1">
-                {activePlans.map((fig) => (
+              <ProgressList rows={activePlans}>
+                {fig => (
                   <li key={fig.piece.key}>
                     <Button
                       variant="ghost"
@@ -139,8 +142,8 @@ export const ActiveWorkSpotlight = memo(function ActiveWorkSpotlight({
                       </span>
                     </Button>
                   </li>
-                ))}
-              </ul>
+                )}
+              </ProgressList>
             </div>
           )}
 

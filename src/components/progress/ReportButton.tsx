@@ -64,7 +64,7 @@ export function ReportButton({ input }: ReportButtonProps) {
               <Icon name="Copy" size="sm" />
             )
           }
-          className="rounded-r-none border-r-0"
+          className="min-h-11 rounded-r-none border-r-0 @compact:min-h-0"
         >
           {copiedFormat ? 'Copied' : 'Copy status report'}
         </Button>
@@ -75,7 +75,7 @@ export function ReportButton({ input }: ReportButtonProps) {
               variant="secondary"
               size="sm"
               aria-label="Choose report format"
-              className="rounded-l-none px-1.5"
+              className="min-h-11 min-w-11 rounded-l-none px-1.5 @compact:min-h-0 @compact:min-w-0"
             >
               <Icon name="ChevronDown" size="sm" />
             </Button>
@@ -85,7 +85,7 @@ export function ReportButton({ input }: ReportButtonProps) {
               variant="ghost"
               size="sm"
               onClick={() => void copyReport('plain')}
-              className="h-auto w-full justify-between px-2.5 py-1.5 text-left text-xs text-(--color-fg)"
+              className="h-auto min-h-11 w-full justify-between px-2.5 py-1.5 text-left text-xs text-(--color-fg)"
             >
               <span>Plain text</span>
               <span className="text-2xs text-(--color-fg-subtle)">Chat</span>
@@ -94,7 +94,7 @@ export function ReportButton({ input }: ReportButtonProps) {
               variant="ghost"
               size="sm"
               onClick={() => void copyReport('markdown')}
-              className="h-auto w-full justify-between px-2.5 py-1.5 text-left text-xs text-(--color-fg)"
+              className="h-auto min-h-11 w-full justify-between px-2.5 py-1.5 text-left text-xs text-(--color-fg)"
             >
               <span>Markdown</span>
               <span className="text-2xs text-(--color-fg-subtle)">Docs</span>
@@ -106,6 +106,7 @@ export function ReportButton({ input }: ReportButtonProps) {
       <Button
         variant="ghost"
         size="sm"
+        className="min-h-11 @compact:min-h-0"
         onClick={() => window.print()}
         leadingIcon={<Icon name="Printer" size="sm" />}
       >

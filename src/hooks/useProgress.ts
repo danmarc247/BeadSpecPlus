@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
-import { keepPreviousData, replaceEqualDeep, useQuery } from '@tanstack/react-query'
+import { replaceEqualDeep, useQuery } from '@tanstack/react-query'
 import { commands, unwrap } from '../ipc'
 import type { ProgressOverview } from '../bindings'
 import { useFeatureFlag } from '../contexts/SettingsContext'
@@ -61,7 +61,6 @@ export function useProgress(projectPath: string | null | undefined): UseProgress
     },
     enabled: Boolean(projectPath),
     staleTime: 10_000,
-    placeholderData: keepPreviousData,
     structuralSharing: shareProgressData,
   })
 
