@@ -49,6 +49,7 @@ describe('production build', () => {
 
     // Help prose and toolFacts must stay out of the startup bundle (loaded on demand with HelpSheet).
     const firstModules = [...first].flatMap(chunk => chunk.moduleIds)
+    expect(firstModules.some(id => id.endsWith('/src/components/filters/FilterChoices.tsx'))).toBe(false)
     expect(firstModules.some(id => id.endsWith('/src/components/board/ColumnsMenu.tsx'))).toBe(false)
     expect(firstModules.some(id => id.endsWith('/src/components/layout/ProjectPicker.tsx'))).toBe(false)
     expect(firstModules.filter(id => /\/src\/lib\/(help\/content|toolFacts)\//.test(id))).toEqual([])
