@@ -43,7 +43,7 @@ The development build adds the features below. An editor link includes reader ac
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
 | Update an issue | Read details, history and comments | Edit title, description, priority, assignee, labels or status. Comment, close or reopen | Also edit other fields, change several issues, undo supported edits or force a close |
 | Respond in **Needs you** | Read questions and issue comments | Answer questions, [resume work or close a finished parent](./needs-you.md#web-view) and approve or decline supported Gas City requests | Also review commit mentions and manage reminders |
-| Work with OpenSpec | Read plans, specifications and coverage. [Review finished work](#review-finished-work) | Same as reader | Also import and change plans |
+| Work with OpenSpec | Read plans, specifications and coverage. [Review finished work](#review-finished-work) | Also [draft a linked issue](#create-an-issue-from-a-plan) | Also import and change plans |
 | Inspect a project | See Git, Gas City and saved costs as described below | Same as reader | Also inspect code changes, GitNexus code flows and live agent sessions |
 
 A standalone server has no personal Beads actor. Read comments on the issue itself. [Personal replies](./needs-you.md#where-to-find-replies) require a named actor on the project connection.
@@ -91,6 +91,20 @@ Choose **Needs attention** to see uncertain and unlinked scenarios. Search by sc
 A match tells you where to look. It doesn’t tell you whether the test passes. Check the file and line before using **Copy selector** to [link the test to the scenario](./openspec-browser.md#check-scenario-coverage). If the clipboard is unavailable, select **Text to copy** and use your device’s Copy command. Copying leaves the plan unchanged.
 
 Opening a document doesn’t start a scan. The server checks the registered project when you request coverage. Use **Scan again** after a test changes or **Try again** if the scan fails or finds no scenarios. [See which files count](../large-projects.md#scenario-coverage).
+
+### Create an issue from a plan
+
+In the 0.7 preview, open an active plan in a Beads project with editor access. Choose **New issue** to start with the plan selected. To follow up on a gap, open **Test coverage** and choose **Draft issue** beside an uncertain or unlinked scenario. The draft includes the scenario, requirement and spec path. If there’s a possible test match, the description names it.
+
+| Find a gap | Review the draft |
+|---|---|
+| ![An unlinked scenario with a Draft issue button](../../public/screenshots/mobile-coverage-editor.webp) | ![New issue with the test title, plan and description filled in](../../public/screenshots/mobile-scenario-issue.webp) |
+
+If you already have a draft in this project, **Continue draft** keeps its original fields and plan. **Cancel** leaves it saved. **Discard and start** replaces it with the new draft.
+
+Check **Part of plan** before choosing **Create issue**. [Search plans](./task-list.md#new-issue) to change the selection. BeadSpec+ adds the label `openspec:<plan-name>` when you save. Choose **Done** to return to the document, then **Linked issues** to find the new issue. The plan files stay unchanged.
+
+Readers, archived plans and projects without Beads don’t offer these actions.
 
 ### Review finished work
 

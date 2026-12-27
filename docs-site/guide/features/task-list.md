@@ -60,6 +60,12 @@ Press `N`, or click **+** next to the search. You can set the title, description
 
 What you wrote is kept as a draft per project when you close the form or when saving fails. After creating, open the new issue or create another one with the same settings.
 
+In the 0.7 preview, **Part of plan** lists active OpenSpec changes. With more than eight, tap the current value or **None** to search all active plan names. Use **Previous** and **Next** to browse eight at a time. Select a plan or choose **Remove plan** to clear the link. **Cancel** keeps your previous choice.
+
+<img src="../../public/screenshots/mobile-plan-picker.webp" alt="Searching 3,000 active plans from the New issue form" width="390" />
+
+You can also [start an issue from the plan](./web-companion.md#create-an-issue-from-a-plan). Check the plan below the title before saving.
+
 ## Import from a code scan
 
 **Import from a code scan** creates issues from problems that were found in the code. It is in the form for a new issue and in the command palette.

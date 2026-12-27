@@ -211,6 +211,12 @@ The overview of a change runs `openspec validate` and lists what it found. **Che
 
 Each change card includes a **Task mapping** disclosure showing every numbered item in `tasks.md` alongside its linked Beads issue and status. BeadSpec+ resolves links first by explicit `task:<N.M>` label and then by `N.M ` title prefix. When tasks in `tasks.md` have no corresponding Beads issue yet, **Sync missing tasks** creates the missing Beads issues in one confirmed action (respecting view-only mode) and flags legacy unmapped orphans when present. Each task row also includes a one-click **Context** button that copies a budgeted (~8,000-character) task-scoped context pack (`spec-ctx` convention) with explicit omission notes so coding agents read only the requirements and design relevant to that task.
 
+## File a linked issue
+
+In the 0.7 preview, open a document in an active change and choose **New issue**. For an uncertain or unlinked scenario, choose **Draft issue** in **Test coverage**. Both open the [same issue form](./task-list.md#new-issue) with the plan selected. You need a Beads project and write access. [See the phone workflow](./web-companion.md#create-an-issue-from-a-plan).
+
+**Create issue** saves one Beads issue. It does not import the task list, mark a task complete or edit the spec.
+
 ## Check scenario coverage
 
 In the 0.7 preview, open an active plan document and choose **Test coverage**. On desktop, the advanced change overview also shows a summary. In **Specs**, the advanced summary covers the project’s current requirements. The [Web View guide](./web-companion.md#check-test-coverage) shows the report on a phone.

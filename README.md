@@ -101,6 +101,8 @@ In the 0.7 preview, choose **OpenSpec → Changes → Read plan** to [read a pro
 
 In an active plan, choose [**Test coverage**](./docs-site/guide/features/web-companion.md#check-test-coverage) to find scenarios without a clear test match. Desktop and Web View compare names and explicit links. Run the tests separately to check behavior.
 
+To [file one issue for a plan](./docs-site/guide/features/web-companion.md#create-an-issue-from-a-plan), choose **New issue** in an active document. In **Test coverage**, choose **Draft issue** beside an uncertain or unlinked scenario. Check the title, description and plan before saving. Both actions need write access to the Beads project.
+
 In **OpenSpec → [Clean up](./docs-site/guide/features/web-companion.md#review-finished-work)**, check finished plans, see what remains and browse archives by age. Choose **Load issues for review** to check for stalled work. Archiving and bulk actions stay on desktop.
 
 In the 0.7 preview, tap the project name to [switch folders](./docs-site/guide/features/projects.md#switch-projects). Desktop and Web View show eight projects per page and display paths under identical names. With four or more projects, search by name, path or source.

@@ -2,6 +2,10 @@
 
 BeadSpec+ handles repositories with thousands of Beads issues and hundreds of OpenSpec changes. This page documents what is loaded into memory, which lists are virtualized, the enforced limits, how to tune Live Mode and optional features, and how to compact a large Beads database safely.
 
+## Selecting a plan for a new issue
+
+The [new issue form](./features/task-list.md#new-issue) reuses loaded change summaries when available. Otherwise it requests the change list. With more than eight active plans, the picker searches that list locally and shows eight results per page. Creating one linked issue from a document does not require the full project issue list.
+
 ## Scenario coverage
 
 In the 0.7 preview, [Test coverage](./features/openspec-browser.md#check-scenario-coverage) reads Markdown under the change’s `specs/` folder or the project’s `openspec/specs/`. It considers up to 600 Markdown files and 600 test candidates. Files larger than 8 MiB for specs or 512 KiB for tests and the baseline are skipped.
