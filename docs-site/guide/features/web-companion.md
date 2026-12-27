@@ -288,6 +288,10 @@ In **All**, **Focus** or **Ready**, tap **Updated** above the rows for the lates
 
 <img src="../../public/screenshots/mobile-issue-sort.webp" alt="Web View showing three issues matching Review, with Updated selected and a down arrow for newest first" width="300" />
 
+With more than 100 rows, tap **First** or **Last** to reach either end. To [jump to a row](./task-list.md#jump-to-a-row), tap **Row**, enter its position and tap **Go**. The range updates as you scroll. Choosing another sort takes you back to the top and keeps checked issues selected.
+
+<img src="../../public/screenshots/mobile-issue-rows.webp" alt="Web View at row 5701 of 10000 with First, Last and a row number field" width="300" />
+
 Tap **Filters → Saved views** to [save a search and its filters](./task-list.md#save-an-issue-search). Enter a name and tap **Save**. Tap that name in another work mode to restore the filters. Reuse the name to update it, or tap the trash icon to delete it.
 
 <img src="../../public/screenshots/mobile-saved-views.webp" alt="A reader searching 401 saved views with eight names per page" width="300" />

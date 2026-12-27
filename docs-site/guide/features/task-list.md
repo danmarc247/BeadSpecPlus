@@ -22,6 +22,16 @@ In **All**, **Focus** or **Ready**, choose **Updated** to put the most recently 
 
 **Title** and **Status** start in alphabetical order. **Priority** starts with P0. The arrow shows the current direction. Sorting changes the order inside each group and keeps your filters. Saved views leave the sort order out.
 
+Changing the order takes you to the top. Checked issues stay selected. Keyboard navigation and Shift-click start fresh. If a search temporarily has no matches, the order returns with the results.
+
+## Jump to a row
+
+When the list has more than 100 rows, the strip below the sort buttons shows your position. Choose **First** or **Last** to jump to either end. To go straight to row 4520, enter `4520` in **Row** and press **Enter** or choose **Go**. The destination is highlighted. **Go** stays disabled until you enter a whole number in range.
+
+![The desktop list at row 4520 of 6021 matching rows](../../public/screenshots/issue-rows.webp)
+
+Row numbers follow the current filters and sort order. Group headings and hidden rows are skipped. A workflow run counts as one row, and expanding it adds a row for each visible step. To find an issue again after the order changes, search for its ID.
+
 ## Grouping
 
 Use the **Group** selector in the toolbar to choose the grouping:

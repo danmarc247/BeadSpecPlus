@@ -2,6 +2,10 @@
 
 BeadSpec+ handles repositories with thousands of Beads issues and hundreds of OpenSpec changes. This page documents what is loaded into memory, which lists are virtualized, the enforced limits, how to tune Live Mode and optional features, and how to compact a large Beads database safely.
 
+## Issue list navigation
+
+The issue list renders the rows in view and a small buffer on either side. Above 100 rows, [jump to a row](./features/task-list.md#jump-to-a-row) without scrolling through the intervening issues. The range counts only rows in the viewport. Web View still downloads all matching issues when it loads the list. Jumping uses that copy and sends no extra request.
+
 ## Dependency lists
 
 The [dependency list](./features/dependency-graph.md#the-list) renders only nearby rows when more than 100 match. Search and filters run on loaded summaries. Expanding a branch can fetch more summaries. Web View requests up to 512 IDs at a time and checks that every response belongs to the same project revision.

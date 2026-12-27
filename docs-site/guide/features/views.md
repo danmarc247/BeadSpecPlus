@@ -56,6 +56,8 @@ Shows every issue in the project. The filter bar narrows the list by status, ass
 
 In All, Focus and Ready, [sort the list](./task-list.md#sort-issues) by **Title**, **Updated**, **Status** or **Priority**. Choose **Updated** to start with recent changes.
 
+Above 100 rows, [jump by row number](./task-list.md#jump-to-a-row) or choose **First** or **Last**.
+
 ## Focus
 
 Shows the issues assigned to you. The name is set in **Settings → Your view → Your name**.

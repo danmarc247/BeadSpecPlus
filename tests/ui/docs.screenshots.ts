@@ -33,7 +33,7 @@ const openMapping = async (page: Page) => {
 }
 
 const PHONE = { width: 390, height: 844 }
-/** The Web View has no Gas City. */
+/** Keep the standard phone examples independent of Gas City. */
 const ON_PHONE: DemoQuery = { gascity: 'none' }
 
 const SHOTS: Shot[] = [
@@ -91,6 +91,15 @@ const SHOTS: Shot[] = [
       const settings = page.getByRole('dialog')
       await settings.getByRole('button', { name: 'Environments & Web View', exact: true }).click()
       await settings.getByRole('switch', { name: /Web View/ }).click()
+    },
+  },
+  {
+    name: 'issue-rows', query: { issues: 10_000 },
+    prepare: async page => {
+      const nav = page.getByRole('form', { name: 'Issue rows' })
+      await nav.getByRole('textbox').fill('4520')
+      await nav.getByRole('button', { name: 'Go' }).click()
+      await expect(nav).toContainText('4520–')
     },
   },
   { name: 'task-list', prepare: page => expect(issueRow(page, ISSUE.title)).toBeVisible() },
