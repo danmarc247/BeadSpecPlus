@@ -131,7 +131,7 @@ Results that the scanner marks as passed, fixed or suppressed are not shown. A f
 
 ## Review a selection
 
-On desktop or in Web View, choose the underlined count above the rows or Board cards. **Review selection** shows eight issues per page. Search by ID, title or assignee across all pages. Choose **Hidden only** to see checked issues outside the current list, even if the list has no matches.
+On desktop or in Web View, choose the underlined count in the selection toolbar. On a phone, the toolbar appears below the rows or Board cards. **Review selection** shows eight issues per page. Search by ID, title or assignee across all pages. Choose **Hidden only** to see checked issues outside the current list, even if the list has no matches.
 
 Uncheck the issues you want to leave out. The button shows how many checks you’ll remove across all pages. Choose **Deselect** to confirm or **Cancel** to keep the original selection. This changes only the checkmarks. If filters hide every row, desktop bulk edits stay unavailable until the list has matches.
 

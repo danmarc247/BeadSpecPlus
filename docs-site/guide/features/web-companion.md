@@ -348,7 +348,7 @@ The issue tabs are **Details**, **Dependencies** and **Activity**. Use the deskt
 
 In **All**, **Focus**, **Ready** or **Board**, check the issues you want to share. Readers and editors can choose **Copy IDs** for a list of IDs or **Copy references** for IDs with titles in brackets. Both put one issue per line on the clipboard. If the browser blocks copying, select the text in **Copy manually**.
 
-Search and filters keep your checkmarks. The toolbar counts selected issues outside the current list. Choose **Deselect hidden** to leave them out before copying. This also works when the search has no matches. On the Board, switching columns keeps matching cards in the selection. Use **×** to clear the whole selection.
+Search and filters keep your checkmarks. On a phone, look below the rows or cards for the selection toolbar. It counts selected issues outside the current list. Choose **Deselect hidden** to leave them out before copying. This also works when the search has no matches. On the Board, switching columns keeps matching cards in the selection. Use **×** to clear the whole selection.
 
 | Two issues checked | After filtering by title |
 |---|---|

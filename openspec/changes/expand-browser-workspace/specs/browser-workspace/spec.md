@@ -696,6 +696,7 @@ Desktop and Web View SHALL let users inspect checked issues across lists and Boa
 
 #### Scenario: Refine a selection across filtered lists
 - **WHEN** a user opens the selected count
-- **THEN** the review shows up to eight rows at once and searches the entire selection by ID, title or assignee
+- **THEN** the phone selection toolbar sits below the list so opening it does not shift the first rows
+- **AND** the review shows up to eight rows at once and searches the entire selection by ID, title or assignee
 - **AND** the user can isolate issues outside the current list even when the list is empty
 - **AND** unchecked rows stay pending across pages and searches until confirmed, while cancel preserves all checks

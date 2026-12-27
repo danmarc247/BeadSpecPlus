@@ -108,7 +108,7 @@ In **All**, **Focus** or **Ready**, choose [**Updated**](./docs-site/guide/featu
 
 With more than 100 rows, [jump to a position](./docs-site/guide/features/task-list.md#jump-to-a-row) using **First**, **Last** or a row number and **Go**. Sorting returns to the top and keeps checked issues selected.
 
-On desktop or in Web View, check issues in a list or on the Board. Choose the [selected count](./docs-site/guide/features/task-list.md#review-a-selection) to search your selection, inspect hidden issues and uncheck individual rows before copying or making a change.
+On desktop or in Web View, check issues in a list or on the Board. On a phone, look below the list. Choose the [selected count](./docs-site/guide/features/task-list.md#review-a-selection) to search your selection, inspect hidden issues and uncheck individual rows before copying or making a change.
 
 In Web View, [**Copy IDs** or **Copy references**](./docs-site/guide/features/web-companion.md#copy-checked-issues) puts one issue per line on the clipboard. If a filter hides some checked issues, choose **Deselect hidden** to leave them out.
 

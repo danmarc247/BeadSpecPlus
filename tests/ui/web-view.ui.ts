@@ -1449,11 +1449,16 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       page.on('request', request => { if (request.url().endsWith('/list_tasks')) reads++ })
       await page.setViewportSize({ width: 320, height: 568 })
       await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: editor ? 'board' : 'all' })))
-      for (const id of ['H-1', 'H-2', 'H-3']) {
-        await page.getByRole('checkbox', { name: 'Select ' + id, exact: true }).check()
-      }
-      const baseline = reads
       const bar = page.getByRole('toolbar', { name: 'Actions for the selected issues' })
+      const box = (id: string) => page.getByRole('checkbox', { name: 'Select ' + id, exact: true })
+      await expect(box('H-2')).toBeVisible()
+      const top = await box('H-2').evaluate(el => el.getBoundingClientRect().top)
+      await box('H-1').check()
+      await expect(bar).toBeVisible()
+      expect(await box('H-2').evaluate(el => el.getBoundingClientRect().top)).toBeCloseTo(top, 0)
+      await box('H-2').check()
+      await box('H-3').check()
+      const baseline = reads
       const review = bar.getByRole('button', { name: /^Review selection/ })
       const dialog = page.getByRole('dialog', { name: 'Review selection' })
       const search = page.getByRole('textbox', { name: 'Search issues' })
@@ -1519,6 +1524,11 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         expect(await button.evaluate(el => Math.min(el.getBoundingClientRect().height, el.getBoundingClientRect().width))).toBeGreaterThanOrEqual(44)
       }
       await ids.tap()
+      await expect(page.getByText('Copied 2 issue IDs')).toBeVisible()
+      expect(await refs.evaluate(el => {
+        const rect = el.getBoundingClientRect()
+        return el.contains(document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2))
+      })).toBe(true)
       await refs.tap()
       const references = '[H-1: Hold a berth during booking]\n[H-2: Show available berths]'
       await expect.poll(() => copied).toEqual(['H-1\nH-2', references])

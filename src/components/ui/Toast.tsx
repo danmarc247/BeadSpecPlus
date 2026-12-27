@@ -13,6 +13,7 @@ export function ToastContainer() {
       role="status"
       aria-live="polite"
       aria-atomic="false"
+      data-notifications
       className="pointer-events-none fixed bottom-4 right-4 z-50 flex w-88 max-w-[calc(100vw-2rem)] flex-col gap-2"
     >
       {toasts.map(t => <ToastItem key={t.id} toast={t} />)}

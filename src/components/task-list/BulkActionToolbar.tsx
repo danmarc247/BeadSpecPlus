@@ -45,7 +45,7 @@ export function BulkActionToolbar({ visible }: { visible: readonly Task[] }) {
       role="toolbar"
       aria-label="Actions for the selected issues"
       data-tour="bulk-actions"
-      className="flex flex-shrink-0 items-center gap-1 border-b border-(--color-accent-border) bg-(--color-accent-subtle) px-2 py-1"
+      className="flex flex-shrink-0 items-center gap-1 border-b max-sm:order-last max-sm:mt-auto max-sm:border-b-0 max-sm:border-t border-(--color-accent-border) bg-(--color-accent-subtle) px-2 py-1"
     >
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
         <SelectionReview key={project.path} project={project.path} issues={issues} outside={outside} browser={browser} />

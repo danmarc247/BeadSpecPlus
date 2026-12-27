@@ -647,3 +647,11 @@ section[data-learn-mark] {
 .out-of-sight * {
   visibility: hidden !important;
 }
+
+/* Keep copy confirmations clear of the phone selection toolbar and navigation. */
+@media (width < 40rem) {
+  body:has([data-tour="bulk-actions"]) [data-notifications] {
+    top: max(1rem, env(safe-area-inset-top));
+    bottom: auto;
+  }
+}
