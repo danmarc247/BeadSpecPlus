@@ -203,6 +203,10 @@ If the epic of an archived change is still open, BeadSpec+ offers to close it.
 
 Deferred issues and the steps of workflow runs are not listed. Paused issues are only listed if their change is archived or missing. Select issues and choose **Close** or **Still needed**. Closing can be undone. An issue that is still needed is listed again only when there is a new reason. BeadSpec+ stores this on your computer, not in Beads.
 
+Open a flagged issue by its ID. Choose **Back to Clean up** above the issue tabs to return to the review. The archive search, age and page are restored. Desktop clears checked items, so you can review the new selection before a bulk action.
+
+![Back to Clean up above a flagged issue in the desktop workspace](../../public/screenshots/review-return.webp)
+
 **Archived changes** lists the folders in the archive, the oldest first. Search names across all pages and limit results to plans older than 30 days, 90 days or a year. Each page shows up to 20 matches. Search ignores case and accents and matches every word in any order.
 
 ![Desktop Clean up with two archived plans and the selection controls](../../public/screenshots/archive-review.webp)

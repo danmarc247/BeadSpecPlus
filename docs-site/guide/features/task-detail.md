@@ -2,6 +2,8 @@
 
 Open an issue to see **Details**, **Dependencies** and **Activity**. On desktop, enabling Git and GitNexus adds **Code changes** and **Impact**.
 
+When you open an issue from [OpenSpec Clean up](./openspec-browser.md#cleaning-up-finished-plans), choose **Back to Clean up** above its tab to resume the review.
+
 The editing and undo instructions below describe the desktop app. In the [0.7 Web View preview](./web-companion.md#what-it-shows), an editor link lets you change the title, description, status, priority, assignee and labels in selected projects. Use the desktop for other fields and undo.
 
 On a phone, tap [**Labels**](./web-companion.md#manage-labels-on-a-phone) in **Details** to search or edit labels. **Dependencies** and **Activity** hide the header until you return to **Details**. In the 0.7 Web View preview, tap a web address in **Reference** to open it in a new tab.

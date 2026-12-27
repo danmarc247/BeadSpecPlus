@@ -173,6 +173,12 @@ Under **Archived changes**, search folder names across all pages. For example, e
 
 In a Beads project, **Load issues for review** loads the full project list. Each flagged issue includes [the reason it appears](./openspec-browser.md#cleaning-up-finished-plans). Tap its ID to open it. Editors can update individual issues in granted projects. Use the desktop app for validation, agent prompts, archiving, deletion, bulk closing and marking work **Still needed**.
 
+After opening a flagged issue, choose **Back to Clean up** above the tabs. On a phone, browser **Back** also works. The review restores the archive search, age filter and pages. If the issue is still flagged, the review focuses its ID, even if a refresh moved it to another page.
+
+<img src="../../public/screenshots/mobile-review-return.webp" alt="Back to Clean up above a flagged issue on a phone" width="300" />
+
+The return is kept in memory for the current project. Opening an unrelated issue, switching projects, disconnecting or reloading clears it. A fresh visit asks you to load issues again.
+
 ### Switch projects
 
 In the 0.7 preview, tap the project name at the top. If two names match, check the path under each one. Use **Previous** and **Next** to browse eight projects at a time.

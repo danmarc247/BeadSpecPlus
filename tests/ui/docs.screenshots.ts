@@ -103,6 +103,16 @@ const SHOTS: Shot[] = [
     },
   },
   {
+    name: 'review-return', query: { leftovers: 'on' },
+    prepare: async page => {
+      await openView(page, 'OpenSpec')
+      await openTab(page, 'Clean up')
+      await page.getByRole('button', { name: 'harbor-qc6', exact: true }).click()
+      await expect(page.getByRole('button', { name: 'Back to Clean up' })).toBeVisible()
+      await expect(page.locator('[data-issue-detail="harbor-qc6"]')).toBeVisible()
+    },
+  },
+  {
     name: 'archive-review', query: { leftovers: 'on' },
     prepare: async page => {
       await openView(page, 'OpenSpec')
