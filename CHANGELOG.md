@@ -62,6 +62,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 - Dates and times are handled by `jiff`. It replaces `chrono`, which is no longer maintained.
 
 ### Fixed
+- Opening an issue list on a phone no longer starts a Git checkout request for the hidden desktop pane.
 - Leaving an issue no longer submits an unfinished merge or an untouched restored draft. Readers see the stored fields. On phones, scroll past the header to compare versions and use the title buttons to save, retry or cancel.
 - On phones, browser Back restores the last search even when you open an issue immediately after typing.
 - If a project changes between dependency reads, the graph keeps the previous results and offers a retry.

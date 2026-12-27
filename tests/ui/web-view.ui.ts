@@ -769,6 +769,14 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
   })
 
   test('Inspect Git checkout by touch and compare only known issue branches', async ({ page }) => {
+    // Make the first paint independent of when the browser delivers layout observations.
+    await page.addInitScript(() => {
+      window.ResizeObserver = class extends ResizeObserver {
+        override observe(target: Element, options?: ResizeObserverOptions) {
+          if (target !== document.documentElement) super.observe(target, options)
+        }
+      }
+    })
     const writes = await mockTouchIssues(page, false, ['branch:release', 'branch:main'])
     const reads: unknown[] = []
     const branch = 'topic/' + 'long-name-'.repeat(10)

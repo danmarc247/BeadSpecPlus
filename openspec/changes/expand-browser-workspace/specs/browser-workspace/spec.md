@@ -326,6 +326,10 @@ Desktop and Web View SHALL offer the ID, plain text, Markdown and a BeadSpec+ re
 ### Requirement: Inspect the active Git checkout from Web View
 When Git is enabled, Web View SHALL let readers and editors inspect the active project's branch and short commit from the project picker on demand. The picker, issue panel and start pane SHALL share project-scoped summary reads. The picker SHALL distinguish detached HEAD, unavailable information and failed requests and allow refresh or retry. This feature SHALL NOT request desktop Git commands or read the other projects in the picker.
 
+#### Scenario: Open a list before the first resize callback
+- **WHEN** a phone opens All and selects an issue without branch labels
+- **THEN** the hidden desktop start pane does not fetch a checkout before the user requests it
+
 #### Scenario: Check a branch on a phone
 - **WHEN** a reader opens the project picker and requests Git checkout
 - **THEN** the active project, branch and available short commit are readable in portrait and a failed refresh can be retried

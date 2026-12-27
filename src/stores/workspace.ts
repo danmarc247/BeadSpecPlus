@@ -94,6 +94,8 @@ function makeLeaf(): LeafPane {
 
 export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set, _get) => {
   const initialLeaf = makeLeaf()
+  // The first ResizeObserver callback can follow the first render and its data requests.
+  const width = typeof window === 'undefined' ? SIDE_BY_SIDE : window.innerWidth
 
   return {
     // State
@@ -102,8 +104,8 @@ export const useWorkspaceStore = create<WorkspaceState & WorkspaceActions>((set,
     recentlyClosed: [],
     innerSubTab: {},
     openspecExpanded: {},
-    isNarrow: false,
-    isMobile: false,
+    isNarrow: isNarrowWidth(width),
+    isMobile: isMobileWidth(width),
     side: 'list',
 
     // ── Open ────────────────────────────────────────────────────────────────

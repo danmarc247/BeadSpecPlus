@@ -191,6 +191,8 @@ Check the **Editor** or **View only** badge after switching. The new project sta
 
 In the 0.7 preview, tap the project name and expand **Git checkout**. Choose **Clear filter** first if you’ve typed a search. Readers and editors can check the current project without leaving an issue or switching folders.
 
+Opening the list on a phone skips the desktop start pane’s checkout request. Expanding **Git checkout** or opening an issue with a branch label can request the current branch.
+
 **Refresh checkout** reads the branch and short commit ID again. If the read fails, choose **Try again**. A detached HEAD means the checkout points directly to a commit. If the server can only identify a branch, it shows **Commit ID unavailable**.
 
 In **Details**, a warning shows the issue’s branch labels and the current branch when none matches. The comparison is case-sensitive. There’s no warning for an unknown or detached branch, or for an issue without a branch label.

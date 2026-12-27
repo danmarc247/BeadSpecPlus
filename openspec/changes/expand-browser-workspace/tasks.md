@@ -75,3 +75,4 @@
 - [x] 2.69 Share named issue filter views across work modes with local storage guidance, both-role tests and project isolation.
 - [x] 2.70 Merge browser saved view edits across tabs, retry storage failures, and bound searchable named views on desktop and phones.
 - [x] 2.71 Expose chronological Updated sorting, fit touch controls at 320px and reuse priority-ordered lists.
+- [x] 2.72 Set the phone layout before initial rendering and check on-demand Git reads with a delayed resize callback.
