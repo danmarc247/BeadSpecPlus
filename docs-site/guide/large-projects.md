@@ -18,6 +18,10 @@ Desktop uses its existing issue cache for **Recent issues**. The separate workfl
 
 The overview includes every plan. Each plan list renders 14 rows at a time and pages locally. Printing temporarily renders all pages, so it can take longer on large projects.
 
+## Saved searches
+
+[Saved views](./features/task-list.md#save-an-issue-search) shows eight names per page. **Find saved views** searches the complete local collection. Paging and searching names do not request the issue list.
+
 ## Saved run costs
 
 Opening [Costs](./features/web-companion.md#inspect-saved-runs) directly in Web View skips the full issue list. The browser receives the project’s saved counters and uses OpenSpec summaries to link active plans. It groups the counters locally and renders up to 20 groups per page. Switching to **By plan**, sorting by tokens and searching reuse the same counters and checklist summaries. Paging limits the rows on screen, while the initial transfer still includes all saved counters.

@@ -11,6 +11,8 @@ Both toolbars use `SavedViewsMenu` and the named presets in `viewFilterStore.ts`
 | Search, menus, chips, number of matches | `src/components/filters/ViewFilterBar.tsx` |
 | "Nothing matches these filters" | `src/components/filters/NoMatches.tsx` |
 
+Named changes are queued as individual edits. Before saving, the store reads the latest presets and applies pending changes. Web View uses the Web Locks API where available to serialize writes across tabs. Without it, simultaneous writes can still race. Storage events refresh the menu and replay pending edits without writing them back. A failed save keeps the edits in memory for **Retry saving**.
+
 ## Example
 
 A test runs this example and checks that it is the same as `src/test/viewFiltersExample.tsx`.

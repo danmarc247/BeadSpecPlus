@@ -284,9 +284,11 @@ The menus show counts for the current search and other filters. Search names or 
 
 Tap **Filters → Saved views** to [save a search and its filters](./task-list.md#save-an-issue-search). Enter a name and tap **Save**. Tap that name in another work mode to restore the filters. Reuse the name to update it, or tap the trash icon to delete it.
 
-<img src="../../public/screenshots/mobile-saved-views.webp" alt="A reader opening the Saved views menu with a saved search named Free berths" width="300" />
+<img src="../../public/screenshots/mobile-saved-views.webp" alt="A reader searching 401 saved views with eight names per page" width="300" />
 
-Readers and editors share saved searches for the same project in this browser profile. The names, search text and filters stay here after **Disconnect**. Use separate browser profiles on a shared device.
+When you have more than eight saved views, **Find saved views** searches names across all pages. Use **Previous** and **Next** to browse. If storage fills up, free some space and choose **Retry saving** before reloading.
+
+Readers and editors share saved searches for the same project in this browser profile. Tabs open at the same server address pick up additions, updates and deletions. Updating the same name replaces its filters. Your current issue list stays as it was until you apply a saved view. The names, search text and filters stay here after **Disconnect**. Use separate browser profiles on a shared device.
 
 To try a different search with the same filters, tap **×** inside search. To reset the search, filters and list grouping together, tap **Filters → Clear**.
 

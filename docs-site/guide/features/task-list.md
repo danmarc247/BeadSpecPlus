@@ -40,9 +40,11 @@ In the 0.7 preview, set a search or filters, open **Saved views**, enter a name 
 
 Choose that name in **All**, **Focus**, **Ready** or **Board** to replace the current search and filter choices. The work mode, list grouping, Board columns and workspace scope stay as they are. Each mode still limits which issues appear. **Clear** leaves saved views intact.
 
+With more than eight saved views, use **Find saved views** to search names across all pages. **Previous** and **Next** move eight names at a time. Scroll inside the menu to see the rest of a page on a small screen.
+
 To replace a saved view, change your filters and enter the same name again. Capitalization makes no difference. Choose **Update**. The trash button deletes the saved view and leaves the current results in place.
 
-Desktop saves these preferences locally for each project. [Web View](./web-companion.md#using-beadspec-from-your-phone) keeps its own copy in the browser profile. If a storage warning appears, free up space and save again before reloading.
+Desktop saves these preferences locally for each project. [Web View](./web-companion.md#using-beadspec-from-your-phone) keeps its own copy in the browser profile. If a storage warning appears, free up space and choose **Retry saving** before reloading. Closing the tab can discard unsaved changes.
 
 ### Find work without an owner
 

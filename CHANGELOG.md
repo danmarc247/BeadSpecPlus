@@ -5,6 +5,7 @@ All notable changes to BeadSpec+ are documented here. Format follows [Keep a Cha
 ## [Unreleased]
 
 ### Added
+- Search and page saved views on desktop and phones. Web View now merges edits from different tabs so one tab no longer overwrites another tab’s list. Use **Retry saving** after a local storage error.
 - Save a named issue search and its filters for one project. Reopen, update or delete it from All, Focus, Ready or Board on desktop and in Web View.
 - Filter lists and the Board by assignee, unassigned work and issue type on desktop and in Web View. Search long menus or browse 12 choices at a time.
 - In **Costs → Saved runs**, combine drivers by plan, compare estimates with completed checklist tasks and sort by token count on desktop and in Web View.
