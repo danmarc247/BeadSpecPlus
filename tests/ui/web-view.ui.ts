@@ -768,6 +768,80 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
     expect(writes).toEqual([])
   })
 
+  for (const editor of [false, true]) {
+    test(`inspect project issue counts on demand as ${editor ? 'editor' : 'reader'}`, async ({ page }) => {
+      const writes = await mockTouchIssues(page, editor, ['openspec:paused'], [], 'H-2')
+      let lists = 0
+      let fail = editor
+      await page.route('**/api/invoke/web_run_costs', route => route.fulfill({ json: { status: 'ok', data: [] } }))
+      await page.route('**/api/invoke/list_tasks', route => {
+        lists++
+        if (fail) return route.fulfill({ json: { status: 'error', error: 'Offline' } })
+        return route.fallback()
+      })
+      await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({
+        view: 'costs', filters: { search: 'unmatched' }, changedOnly: 'on',
+      })))
+      await expect(page.getByText('No cost or token usage recorded yet')).toBeVisible()
+      const project = page.getByRole('button', { name: 'Project: Harbor' })
+      const picker = page.getByRole('dialog', { name: 'Projects' })
+      const counts = picker.getByRole('button', { name: 'Issue counts', exact: true })
+      const panel = picker.getByRole('region', { name: 'Project issue counts' })
+      await project.tap()
+      await expect(counts).toHaveAttribute('aria-expanded', 'false')
+      expect(lists).toBe(0)
+      await counts.tap()
+      if (fail) {
+        const retry = panel.getByRole('button', { name: 'Retry issue counts' })
+        await expect(retry).toBeVisible()
+        fail = false
+        await retry.tap()
+      }
+      const total = panel.getByRole('button', { name: 'All issues 4' })
+      await expect(total).toBeVisible()
+      await expect(panel.getByRole('button', { name: 'Open 3' })).toBeVisible()
+      const requests = lists
+      expect(await panel.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
+      await panel.getByRole('button', { name: 'Closed 1' }).tap()
+      await expect(picker).toHaveCount(0)
+      await expect(page.locator('[data-issue-row="H-2"]')).toBeVisible()
+      await expect(page.locator('[data-issue-row]')).toHaveCount(1)
+      await project.tap()
+      await counts.tap()
+      await panel.getByRole('button', { name: 'OpenSpec paused 1' }).tap()
+      await expect(page.locator('[data-issue-row="H-1"]')).toBeVisible()
+      await expect(page.locator('[data-issue-row]')).toHaveCount(1)
+      await project.tap()
+      await counts.tap()
+      await total.tap()
+      await expect(page.locator('[data-issue-row]')).toHaveCount(4)
+      expect(lists).toBe(requests)
+      expect(writes).toEqual([])
+    })
+  }
+
+  test('narrow tablet shows project counts only for Beads issues', async ({ page }) => {
+    await mockTouchIssues(page, false)
+    await page.setViewportSize({ width: 768, height: 1024 })
+    await page.route('**/api/invoke/list_tasks', route => route.fulfill({ json: {
+      status: 'ok', data: { total_count: 2, revision: 1, tasks: [true, false].map(is_system => ({
+        id: is_system ? 'H-2' : 'H-1', title: 'Review berth', labels: [], run_id: null,
+        status: is_system ? 'closed' : 'waiting_for_review', priority: 2, task_type: 'task', is_system,
+      })) },
+    } }))
+    await page.route('**/api/invoke/web_run_costs', route => route.fulfill({ json: { status: 'ok', data: [] } }))
+    await page.goto('/index.html#' + encodeURIComponent(JSON.stringify({ view: 'costs' })))
+    await page.getByRole('button', { name: 'Project: Harbor' }).first().tap()
+    const counts = page.getByRole('button', { name: 'Issue counts', exact: true })
+    await counts.tap()
+    const panel = page.getByRole('region', { name: 'Project issue counts' })
+    await expect(panel.getByRole('button', { name: 'Waiting For Review 1' })).toBeVisible()
+    await expect(panel.getByRole('button', { name: 'All issues 1' })).toBeVisible()
+    await expect(panel.getByRole('button', { name: /Closed/ })).toHaveCount(0)
+    await counts.tap()
+    await expect(panel).toHaveCount(0)
+  })
+
   test('Inspect Git checkout by touch and compare only known issue branches', async ({ page }) => {
     // Make the first paint independent of when the browser delivers layout observations.
     await page.addInitScript(() => {

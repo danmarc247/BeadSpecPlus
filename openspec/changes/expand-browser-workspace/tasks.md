@@ -81,3 +81,4 @@
 - [x] 2.75 Return to Clean up from a flagged issue with project-scoped review state and keyboard focus, excluding checked items.
 - [x] 2.76 Share search, reason filters and bounded flagged issue pages with scoped desktop actions and filtered focus restoration.
 - [x] 2.77 Rank up to five active plans with spend and low checklist progress in browser Costs without loading issues.
+- [x] 2.78 Offer on-demand project totals, statuses and paused issue links in narrow browser project pickers.

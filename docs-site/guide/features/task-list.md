@@ -12,7 +12,7 @@ On a phone, **…** opens the menu for one issue in **All**, **Focus** or **Read
 
 Issues can be grouped by a field or a label. Each group shows a count and can be collapsed.
 
-The bar above the list counts the issues by status. Click a status to filter by it.
+The bar above the list counts the issues by status. Click a status to filter by it. In narrow Web View windows, open the project picker and choose [Issue counts](./web-companion.md#check-project-issue-counts). Tapping a count opens **All** with the chosen filter across the project.
 
 An open issue with a due date shows it next to its ID. Once the date has passed, the row says by how many days, in amber. Work that is due on a day is overdue from the next day.
 

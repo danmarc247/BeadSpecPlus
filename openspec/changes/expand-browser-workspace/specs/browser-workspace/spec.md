@@ -672,3 +672,12 @@ Browser Costs SHALL show up to five active plans with positive estimated spend a
 - **WHEN** a reader or editor views saved runs with matching active plans
 - **THEN** each qualifying row shows estimated spend and checklist progress and opens the matching plan
 - **AND** missing, empty or unavailable checklists and archived plans are excluded
+
+### Requirement: Inspect issue counts on narrow screens
+Where the header has no room for issue counts, Web View SHALL offer readers and editors an on-demand breakdown for the active Beads project in the project picker.
+
+#### Scenario: Check issues from an independent view
+- **WHEN** a user opens the project picker
+- **THEN** the picker requests no issue list until the user expands Issue counts
+- **AND** the breakdown respects system item visibility, ignores list filters and offers retry on failure
+- **AND** tapping the total, a status or OpenSpec paused opens All with just the chosen filter across the project

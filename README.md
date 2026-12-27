@@ -100,6 +100,8 @@ In [Gas City](./docs-site/guide/features/web-companion.md#explore-a-gas-city), s
 
 **All** starts with open and in-progress issues. In the 0.7 preview, paste a [full issue ID](./docs-site/guide/features/task-list.md#find-a-hidden-issue) to open a closed or filtered issue without changing your filters.
 
+On a phone, tap the project name and open [**Issue counts**](./docs-site/guide/features/web-companion.md#check-project-issue-counts). Tap **Closed** to see every closed issue in the project, or **All issues** to clear the list filters.
+
 In **All**, **Focus**, **Ready** or **Board**, filter issues by assignee and type. For example, choose **Assignee → Unassigned** and **Type → bug** to find bugs that need an owner. On a phone, open [**Filters**](./docs-site/guide/features/task-list.md#filtering) beside search. Use [**Saved views**](./docs-site/guide/features/task-list.md#save-an-issue-search) to name a search and reuse its filters across these four views. Search saved names or browse eight at a time. Web View keeps the list up to date across tabs in the same browser profile. It stays there after disconnect.
 
 In **All**, **Focus** or **Ready**, choose [**Updated**](./docs-site/guide/features/task-list.md#sort-issues) to see recent changes first. Tap it again for the oldest updates. Sorting keeps the current filters and uses the issues already loaded.

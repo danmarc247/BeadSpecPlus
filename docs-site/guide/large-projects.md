@@ -24,7 +24,7 @@ Desktop uses its existing issue cache for **Recent issues**. The separate workfl
 
 ## Progress on large projects
 
-[Progress](./features/web-companion.md#compare-progress) requests a project overview. The host still reads issue data to calculate it. Opening Progress directly in Web View skips a separate download of every issue. On wide screens, **Show issue counts** requests that list.
+[Progress](./features/web-companion.md#compare-progress) requests a project overview. The host still reads issue data to calculate it. Opening Progress directly in Web View skips a separate download of every issue. Choose **Show issue counts** on wide screens or expand [Issue counts](./features/web-companion.md#check-project-issue-counts) in the phone project picker to request that list.
 
 The overview includes every plan. Each plan list renders 14 rows at a time and pages locally. Printing temporarily renders all pages, so it can take longer on large projects.
 

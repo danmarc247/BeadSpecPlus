@@ -14,7 +14,7 @@ import { IconButton } from '../ui/IconButton'
 
 const PAGE_SIZE = 8
 
-const CheckoutDisclosure = onDemand(async () => (await import('../WebGitSummary')).CheckoutDisclosure)
+const ProjectDetails = onDemand(async () => (await import('./ProjectDetails')).ProjectDetails)
 
 interface ProjectPickerProps {
   projects: ProjectMeta[]
@@ -188,8 +188,8 @@ export function ProjectPicker({ projects, activeProject, activeName, compact, cl
           )
         })}
 
-        {browser && git && activeProject && !projectQuery && (
-          <CheckoutDisclosure key={activeProject} projectPath={activeProject} name={activeName} />
+        {browser && activeProject && !projectQuery && (
+          <ProjectDetails key={activeProject} projectPath={activeProject} name={activeName} git={git} closeMenu={closeMenu} />
         )}
         {gasCity && !browser && (
           <LocalCityProjects

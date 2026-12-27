@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { useProjectIntegrations } from '../hooks/useProjectIntegrations'
 import { getWebCompanionToken, webSession } from '../lib/ipcTransport'
@@ -33,22 +33,7 @@ export function WebGitSummary({ projectPath }: { projectPath: string }) {
   )
 }
 
-export function CheckoutDisclosure({ projectPath, name }: { projectPath: string; name: string }) {
-  const [open, setOpen] = useState(false)
-  return (
-    <div className="border-t border-(--color-border)">
-      <Button variant="ghost" size="sm" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="h-auto w-full justify-start gap-2 rounded-none px-3 py-2 max-sm:min-h-(--target-touch)">
-        <Icon name="GitBranch" size="sm" />
-        Git checkout
-        <Icon name={open ? 'ChevronUp' : 'ChevronDown'} size="sm" className="ml-auto" />
-      </Button>
-      {open && <CheckoutDetails projectPath={projectPath} name={name} />}
-    </div>
-  )
-}
-
-function CheckoutDetails({ projectPath, name }: { projectPath: string; name: string }) {
+export function CheckoutDetails({ projectPath, name }: { projectPath: string; name: string }) {
   const { data, isFetching, isError, refetch } = useWebGitSummary(projectPath)
   const section = useRef<HTMLElement>(null)
   // The list of projects may have pushed the checkout below the picker’s edge.

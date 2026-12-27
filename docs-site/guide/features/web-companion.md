@@ -39,6 +39,7 @@ The development build adds the features below. An editor link includes reader ac
 | Task | Reader | Editor in a granted project | Desktop |
 | --- | --- | --- | --- |
 | Find an issue | Search by title or ID in the command palette or [open a filtered issue](#open-a-filtered-issue) by ID | Same as reader | Same search |
+| Check [issue counts](#check-project-issue-counts) | Open counts on demand and jump to a status on a phone | Same as reader | Filter by status in the wide header |
 | Check [recent issues](#find-recent-issues) | Search recent issues and compare history | Same as reader | Also read workflow events |
 | Trace dependencies | Follow links, filter blockers and see what can start next | Same as reader | Also change dependency links |
 | Create an issue | View existing issues | Choose a parent, check similar titles and set type, priority, assignee and labels | Also import from a code scan |
@@ -67,7 +68,17 @@ In the 0.7 preview, open **Needs you**, **Activity**, **Progress**, **Costs**, *
 
 In **Changes**, compare progress in the plan with progress in Beads. If the host has saved run costs, the card shows the estimate and token count. Choose [Read plan](#read-a-plan) to open the documents without loading all the issues. Opening the linked epic takes you to the issue workspace.
 
-In a wide window, choose **Show issue counts** to load the issue list and see totals by status. If the request fails, choose **Retry issue counts**. Switching projects resets the choice. Narrow screens omit the counts. The Needs you badge still checks for questions and finished plans.
+The Needs you badge still checks for questions and finished plans.
+
+### Check project issue counts
+
+On phones and narrow tablets, tap the project name. Clear any project search and scroll past the folders to **Issue counts**. Opening the picker leaves the issue list unloaded. Expanding **Issue counts** uses the cached list or requests it for the current Beads project.
+
+Tap a status to see matching issues in **All**, or **All issues** to see the entire project. Either choice replaces the current filters and turns off **Changed only** and workspace scoping. The counts respect your system item setting. **OpenSpec paused** counts issues labeled `openspec:paused`. These issues also count toward their usual status.
+
+<img src="../../public/screenshots/mobile-issue-counts.webp" alt="Harbor has four issues. Three are open, one is closed and one has a paused plan label." width="390" />
+
+In a wide window, choose **Show issue counts** in the header when the current view has yet to load the list. If the request fails, choose **Retry issue counts**. Switching projects resets the choice.
 
 When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Views such as **All** still receive the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
 
