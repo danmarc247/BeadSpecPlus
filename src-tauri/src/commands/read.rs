@@ -251,6 +251,31 @@ pub(crate) fn filter_tasks<'a>(
     sort_col: Option<String>,
     sort_dir: Option<String>,
 ) -> TasksResponse {
+    let selected = select_tasks(
+        tasks,
+        filters,
+        status_filter,
+        label_filter,
+        sort_col,
+        sort_dir,
+    );
+    TasksResponse {
+        total_count: selected.len() as u32,
+        tasks: selected.into_iter().cloned().collect(),
+        revision: 0,
+    }
+}
+
+/// Web View can serialize these references while the snapshot is still alive.
+/// Only the desktop command needs to return owned tasks across the IPC boundary.
+pub(crate) fn select_tasks<'a>(
+    tasks: impl Iterator<Item = &'a Task>,
+    filters: Option<TaskFilters>,
+    status_filter: Option<Vec<String>>,
+    label_filter: Option<Vec<String>>,
+    sort_col: Option<String>,
+    sort_dir: Option<String>,
+) -> Vec<&'a Task> {
     let statuses = merge_filters(status_filter, filters.as_ref().map(|f| &f.status));
     let labels = merge_filters(label_filter, filters.as_ref().map(|f| &f.labels));
     let search = filters
@@ -291,11 +316,7 @@ pub(crate) fn filter_tasks<'a>(
             .then_with(|| compare_timestamps(&b.created_at, &a.created_at))
             .then_with(|| a.id.cmp(&b.id))
     });
-    TasksResponse {
-        total_count: tasks.len() as u32,
-        tasks: tasks.into_iter().cloned().collect(),
-        revision: 0,
-    }
+    tasks
 }
 
 pub(crate) fn summaries_from_snapshot(

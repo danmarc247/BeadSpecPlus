@@ -79,3 +79,18 @@ The next comparison ran the previous AILAB binary (e5c8a5bb), the candidate twic
 | End of external update to new title visible | 13.324 s | 10.633 s | 10.127 s | 10.069 s |
 
 Both builds retained the 38.6 MB list on unchanged refresh, sent no hidden start pane requests and rechecked the reader grant. The 24-byte revision response alone does not measure total refresh traffic. The new server avoids personal comment scans without an actor and opens pure embedded reads in read-only mode. Waiting revision requests can share a completed database check. A journal-only patch still requires verification. The results support an improvement on unchanged refreshes. The full list remains expensive on first load and after edits.
+
+## Four concurrent readers on AILAB
+
+Compared 24718106 with borrowed list serialization and two response slots, in reverse order for the second pair. Each process used the same generated database with 100,000 issues, 3,000 changes and 3,000 main specifications. The browser test changed one title between runs. Builds were running on the host. The subsequent idle timeout refinement does not change how lists are encoded.
+
+| Measurement | Previous | Borrowed | Borrowed | Previous |
+| --- | ---: | ---: | ---: | ---: |
+| Cold list including client decoding and digest | 14.194 s | 14.128 s | 13.424 s | 14.142 s |
+| Warm list | 413 ms | 370 ms | 325 ms | 426 ms |
+| Four concurrent warm lists, total | 502 ms | 408 ms | 364 ms | 512 ms |
+| Peak server RSS through four readers | 646 MiB | 317 MiB | 318 MiB | 628 MiB |
+| Portrait refresh through button availability | 4.228 s | 4.333 s | 4.001 s | 3.974 s |
+| External update completion to visible title | 14.221 s | 13.973 s | 13.596 s | 13.692 s |
+
+All four responses in each run matched the warm list byte for byte by digest. Peak RSS is Linux VmHWM for the server process only, including the cold read. The change roughly halved peak memory here. The 38.6 MB initial transfer and delay after edits remain open problems. Unchanged refresh skipped the list and rechecked permissions in every run.

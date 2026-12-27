@@ -182,6 +182,8 @@ BEADSPEC_SCALE_BROWSER=1 node scripts/test-data/scale.ts /path/to/beadspec-serve
 
 The test creates 100,000 generated issues, 3,000 changes and 3,000 main specs. It checks that an unchanged refresh skips the issue list, then edits one issue with `bd` and waits for the new title in the visible row at 390 × 844. It checks the reader permission, rejects hidden Ready and Git requests, and reports transfer sizes. The timings distinguish the permission response, the end of refresh and the delay from command completion to the visible change. Run without `BEADSPEC_SCALE_BROWSER` to measure the API and command line separately.
 
+Add `BEADSPEC_SCALE_PARALLEL=1` to the same command to request four copies of the warm issue list at once. The client compares each streamed response with the warm list and reports elapsed time and peak server memory. Use the same fixture size and release profile for comparisons. The peak includes the initial Beads import into server memory.
+
 ## Refresh the Web View screenshots
 
 Use a Linux host with Beads, Chromium for Playwright and a built headless server. The smoke test uses a temporary Harbor project and a 390 × 844 viewport. Run it from the repository root after changing issue navigation, Needs you or the creation form.

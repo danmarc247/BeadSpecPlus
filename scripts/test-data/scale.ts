@@ -1,5 +1,6 @@
 // Linux benchmark. Run with node scripts/test-data/scale.ts /path/to/beadspec-server [runs]
 import { execFileSync, spawn } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { once } from 'node:events'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
@@ -95,24 +96,41 @@ async function benchmark(program: string, { project, home, env }: TestData, run:
       if (line.startsWith('Session token:')) { token = line.slice(14).trim(); break }
     }
     if (!/^http:\/\/127\.0\.0\.1:\d+$/.test(url) || !token) throw new Error('Server did not start')
+    const peak = () => readFileSync(`/proc/${server.pid}/status`, 'utf8').match(/^VmHWM:\s*(.*)$/m)?.[1]
+    const request = (command: string, args = {}) => fetch(`${url}/api/invoke/${command}`, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(120_000),
+      headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ projectPath: project, ...args }),
+    })
+    let listDigest = ''
     async function read(command: string, args = {}) {
       const start = performance.now()
-      const response = await fetch(`${url}/api/invoke/${command}`, {
-        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(120_000),
-        headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ projectPath: project, ...args }),
-      })
+      const response = await request(command, args)
       const body = await response.text()
       const { status, error, data } = JSON.parse(body)
       if (!response.ok || status !== 'ok') throw new Error(error ?? command)
-      const peak = readFileSync(`/proc/${server.pid}/status`, 'utf8').match(/^VmHWM:\s*(.*)$/m)?.[1]
-      console.log(command, Math.round(performance.now() - start), 'ms,', Buffer.byteLength(body), 'bytes, server peak', peak)
+      if (command === 'list_tasks' && process.env.BEADSPEC_SCALE_PARALLEL === '1') {
+        listDigest = createHash('sha256').update(body).digest('hex')
+      }
+      console.log(command, Math.round(performance.now() - start), 'ms,', Buffer.byteLength(body), 'decoded bytes, server peak', peak())
       return data
     }
     for (const phase of ['cold', 'warm']) {
       console.log(phase)
       if ((await read('list_tasks')).tasks.length < 100_000) throw new Error('Missing issues')
       if ((await read('read_main_specs')).length < 3000) throw new Error('Missing specifications')
+    }
+    if (process.env.BEADSPEC_SCALE_PARALLEL === '1') {
+      // Stream the responses so four extra copies do not accumulate in the benchmark client.
+      const start = performance.now()
+      await Promise.all(Array.from({ length: 4 }, async () => {
+        const response = await request('list_tasks')
+        if (!response.ok || !response.body) throw new Error('Concurrent list request failed')
+        const digest = createHash('sha256')
+        for await (const chunk of response.body) digest.update(chunk)
+        if (digest.digest('hex') !== listDigest) throw new Error('Concurrent list differs from the warm snapshot')
+      }))
+      console.log('Four concurrent lists', Math.round(performance.now() - start), 'ms, server peak', peak())
     }
     const matches = await read('search_tasks', { query: issueId })
     if (matches[0]?.id !== issueId || matches.length > 20) throw new Error('Missing or unbounded search results')

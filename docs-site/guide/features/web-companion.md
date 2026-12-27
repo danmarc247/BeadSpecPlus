@@ -48,6 +48,8 @@ A standalone server has no personal Beads actor. Read comments on the issue itse
 
 Use the desktop for tool installation, shell commands, agent controls, local agent logs and searches across earlier sessions. The browser hides views that require desktop access.
 
+When multiple tabs open a large project, the server [limits how many issue lists it prepares at once](../large-projects.md#several-browsers-on-one-host). Each tab still gets the complete list. The server closes a stalled response after two minutes without write progress. Slow downloads can continue as long as data keeps moving.
+
 ### Find and link issues
 
 1. Open a host-authorized Beads project. Press **Ctrl+K** or **⌘K** and type an issue ID or part of its title. The server returns up to 20 matches. When you change the search text, old matches disappear while the next results load.

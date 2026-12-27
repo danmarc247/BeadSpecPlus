@@ -12,6 +12,7 @@ use super::{api, observer, ServerContext};
 
 const MAX_HEADER_BYTES: usize = 16 * 1024;
 const MAX_BODY_BYTES: usize = 1024 * 1024;
+const WRITE_IDLE_TIMEOUT: Duration = Duration::from_secs(120);
 const READ_TIMEOUT: Duration = Duration::from_secs(10);
 const KEEP_ALIVE_TIMEOUT: Duration = Duration::from_secs(15);
 const MAX_KEEP_ALIVE_REQUESTS: usize = 100;
@@ -596,10 +597,43 @@ Connection: {conn}\r\n\r\n",
         let mut combined = Vec::with_capacity(header.len() + body.len());
         combined.extend_from_slice(header.as_bytes());
         combined.extend_from_slice(body);
-        stream.write_all(&combined).await?;
+        write_with_progress(stream, &combined, WRITE_IDLE_TIMEOUT).await?;
     } else {
-        stream.write_all(header.as_bytes()).await?;
-        stream.write_all(body).await?;
+        write_with_progress(stream, header.as_bytes(), WRITE_IDLE_TIMEOUT).await?;
+        write_with_progress(stream, body, WRITE_IDLE_TIMEOUT).await?;
     }
     stream.flush().await
+}
+
+// A slow reader can keep making progress without holding a stalled list slot forever.
+async fn write_with_progress(
+    stream: &mut (impl tokio::io::AsyncWrite + Unpin),
+    mut bytes: &[u8],
+    idle: Duration,
+) -> std::io::Result<()> {
+    while !bytes.is_empty() {
+        let written = tokio::time::timeout(idle, stream.write(bytes)).await??;
+        if written == 0 {
+            return Err(std::io::ErrorKind::WriteZero.into());
+        }
+        bytes = &bytes[written..];
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn response_writes_handle_partial_progress_and_stop_on_stalls() {
+    let (mut writer, mut reader) = tokio::io::duplex(1);
+    let mut received = [0; 5];
+    let (sent, read) = tokio::join!(
+        write_with_progress(&mut writer, b"hello", Duration::from_secs(2)),
+        reader.read_exact(&mut received)
+    );
+    sent.unwrap();
+    read.unwrap();
+    assert_eq!(&received, b"hello");
+    let error = write_with_progress(&mut writer, b"ab", Duration::from_millis(10))
+        .await
+        .unwrap_err();
+    assert_eq!(error.kind(), std::io::ErrorKind::TimedOut);
 }

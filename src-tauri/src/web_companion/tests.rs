@@ -664,3 +664,48 @@ async fn metadata_requires_a_host_project_even_after_http_observer_addition() {
         .contains("Project metadata is not available"));
     companion.stop().await;
 }
+
+#[cfg(unix)]
+#[tokio::test]
+async fn issue_lists_match_the_desktop_and_demo_cases_over_http() {
+    use serde_json::{json, Value};
+    let fixture: Value =
+        serde_json::from_str(include_str!("../../../test-data/list-tasks-cases.json")).unwrap();
+    let fake = crate::bd::fake::FakeBd::new();
+    fake.answer("list", &fixture["issues"]);
+    let path = crate::db::pool::canonical_path(&fake.path()).unwrap();
+    let registry = Arc::new(ProjectRegistry::new());
+    let binary = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/fake-bd.sh");
+    let source = registry
+        .get_or_connect(&path, binary, "tester")
+        .await
+        .unwrap();
+    let snapshot = source.snapshot().await.unwrap();
+    let companion = WebCompanion::with_registry(registry);
+    let started = companion.start(None, Some(0), None).await.unwrap();
+    let addr = started.bind_addr.unwrap().parse().unwrap();
+    let token = started.token.unwrap();
+    for case in fixture["cases"].as_array().unwrap() {
+        let mut args = case.clone();
+        args["projectPath"] = json!(path);
+        let response = invoke(addr, &token, "list_tasks", &args.to_string()).await;
+        let (headers, body) = response.split_once("\r\n\r\n").unwrap();
+        assert!(headers.starts_with("HTTP/1.1 200"));
+        assert!(headers.contains("Cache-Control: no-store"));
+        assert!(headers.contains(&format!("Content-Length: {}", body.len())));
+        let tasks: Vec<_> = case["expected"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|id| &snapshot.get(id.as_str().unwrap()).unwrap().task)
+            .collect();
+        let expected = json!({"status":"ok","data":{"tasks":tasks,"total_count":tasks.len(),"revision":snapshot.revision}});
+        assert_eq!(
+            serde_json::from_str::<Value>(body).unwrap(),
+            expected,
+            "{}",
+            case["name"]
+        );
+    }
+    companion.stop().await;
+}

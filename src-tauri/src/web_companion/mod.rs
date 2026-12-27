@@ -237,6 +237,7 @@ pub(crate) struct ServerContext {
     pub(crate) events_tx: broadcast::Sender<String>,
     pub(crate) registry: Arc<ProjectRegistry>,
     pub(crate) observed_projects: Arc<RwLock<Vec<String>>>,
+    list_slots: Arc<Semaphore>,
     pub(crate) replies: Arc<crate::commands::needs_you::ReplyCache>,
     pub(crate) last_use: LastUse,
 }
@@ -421,6 +422,8 @@ impl WebCompanion {
             registry: self.registry.clone(),
             observed_projects: self.observed_projects.clone(),
             host_projects: self.host_projects.clone(),
+            // Bound large buffers independently of the connection limit.
+            list_slots: Arc::new(Semaphore::new(2)),
             replies: Arc::default(),
             last_use: self.last_use.clone(),
         };

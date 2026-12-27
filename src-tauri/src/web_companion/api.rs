@@ -3,7 +3,7 @@
 use serde::Deserialize;
 use tokio::net::TcpStream;
 
-use crate::commands::read::{TaskFilters, TasksResponse};
+use crate::commands::read::{select_tasks, Task, TaskFilters};
 
 use super::http::write_json_response;
 use super::{observer, ServerContext, WebCompanionStatus};
@@ -92,7 +92,21 @@ pub(crate) async fn handle_invoke(
     // Encode the large task list directly. Building a JSON value first would
     // allocate another object and string keys for every row in the snapshot.
     if command == "list_tasks" {
-        return write_result(stream, list_tasks(ctx, args).await, keep_alive).await;
+        return match list_tasks(ctx, args).await {
+            Ok((body, _slot)) => {
+                super::http::write_response(
+                    stream,
+                    200,
+                    "OK",
+                    "application/json; charset=utf-8",
+                    &body,
+                    None,
+                    keep_alive,
+                )
+                .await
+            }
+            Err(error) => write_result::<()>(stream, Err(error), keep_alive).await,
+        };
     }
 
     let result = match command {
@@ -111,27 +125,55 @@ pub(crate) async fn handle_invoke(
     write_result(stream, result, keep_alive).await
 }
 
-async fn list_tasks(ctx: &ServerContext, args: serde_json::Value) -> Result<TasksResponse, String> {
+#[derive(serde::Serialize)]
+struct Success<T> {
+    status: &'static str,
+    data: T,
+}
+
+#[derive(serde::Serialize)]
+struct TaskList<'a> {
+    tasks: Vec<&'a Task>,
+    total_count: u32,
+    revision: u32,
+}
+
+async fn list_tasks(
+    ctx: &ServerContext,
+    args: serde_json::Value,
+) -> Result<(Vec<u8>, tokio::sync::OwnedSemaphorePermit), String> {
     let parsed: InvokeProjectArgs = serde_json::from_value(args).unwrap_or_default();
     let path = parsed.project_path.unwrap_or_default();
-    let Some(source) = resolve_source(ctx, &path).await? else {
-        return Ok(TasksResponse {
-            tasks: Vec::new(),
-            total_count: 0,
-            revision: 0,
-        });
+    let snapshot = match resolve_source(ctx, &path).await? {
+        Some(source) => Some(source.snapshot().await?),
+        None => None,
     };
-    let snapshot = source.snapshot().await?;
-    let mut response = crate::commands::read::filter_tasks(
-        snapshot.rows().map(|row| &row.task),
-        parsed.filters,
-        parsed.status_filter,
-        parsed.label_filter,
-        parsed.sort_col,
-        parsed.sort_dir,
-    );
-    response.revision = snapshot.revision;
-    Ok(response)
+    let slot = ctx
+        .list_slots
+        .clone()
+        .acquire_owned()
+        .await
+        .map_err(|e| e.to_string())?;
+    tokio::task::spawn_blocking(move || {
+        let tasks = select_tasks(
+            snapshot.iter().flat_map(|s| s.rows().map(|row| &row.task)),
+            parsed.filters,
+            parsed.status_filter,
+            parsed.label_filter,
+            parsed.sort_col,
+            parsed.sort_dir,
+        );
+        let data = TaskList {
+            total_count: tasks.len() as u32,
+            tasks,
+            revision: snapshot.as_ref().map_or(0, |s| s.revision),
+        };
+        let body =
+            serde_json::to_vec(&Success { status: "ok", data }).map_err(|e| e.to_string())?;
+        Ok((body, slot))
+    })
+    .await
+    .map_err(|_| "Cannot prepare issue list".to_owned())?
 }
 
 async fn write_result<T: serde::Serialize + Sync>(
@@ -139,11 +181,6 @@ async fn write_result<T: serde::Serialize + Sync>(
     result: Result<T, String>,
     keep_alive: bool,
 ) -> std::io::Result<()> {
-    #[derive(serde::Serialize)]
-    struct Success<T> {
-        status: &'static str,
-        data: T,
-    }
     match result {
         Ok(data) => {
             write_json_response(

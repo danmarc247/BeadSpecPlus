@@ -59,6 +59,14 @@ Desktop and Web View share a database check when you refresh during a full read 
 
 In two AILAB runs with 100,000 generated issues and 3,000 specifications, an unchanged refresh finished in 3.4–3.7 seconds in a phone-sized Chromium window. First load still took 10.7–12.4 seconds. An external edit took about 10 seconds to appear after the Beads command finished. These timings depend on the machine and other work running on it.
 
+### Several browsers on one host
+
+When several tabs open a project, Web View sorts and filters references to the same issue snapshot. The server prepares and sends up to two list responses at a time. Additional list requests wait for a slot. Other requests, such as a search by issue ID, use a separate path.
+
+On AILAB with 100,000 generated issues and 3,000 specifications, four simultaneous requests for the same cached list peaked at 317–318 MiB of server memory across two runs. The previous build used 628–646 MiB. These numbers exclude browser and database memory.
+
+Each browser still receives a complete list on first load (38.6 MB in this test). If the connection is slow, avoid opening the same large project in several new tabs at once.
+
 ## Live Mode and refresh intervals
 
 **Live Mode** refreshes active project data every 5, 15, or 30 seconds (default: 5 seconds).

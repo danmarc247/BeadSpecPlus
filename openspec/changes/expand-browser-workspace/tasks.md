@@ -22,3 +22,4 @@
 - [x] 2.16 Share safe single-issue Needs you actions and verify reader, editor and conflict behavior.
 - [x] 2.17 Avoid loading hidden start suggestions in list-only windows and verify resize.
 - [x] 2.18 Reduce embedded read contention, isolate reply identities and verify overlapping refreshes.
+- [x] 2.19 Bound Web View list encoding, share borrowed filters and compare wire compatibility and memory at scale.
