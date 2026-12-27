@@ -1,5 +1,5 @@
 import { isWebCompanionBrowser } from '../../lib/ipcTransport'
-import { ChangeLink, ReviewPage, reviewPageFor } from './ReviewPage'
+import { ChangeLink, ReviewPage, reviewPageFor, useReviewPage } from './ReviewPage'
 import { useChangeSummaries } from '../../hooks/useChangeSummaries'
 import { useStore } from 'zustand'
 import { useNavigationHistory } from '../../hooks/useNavigationHistory'
@@ -18,13 +18,14 @@ import { errorMessage } from '../../lib/errorMessage'
 import { formatRelative } from '../../lib/format/date'
 import { countIssues } from '../../lib/issueChanges'
 import {
-  explainForgotten, finishedChanges, forgottenIssues, STARTED_DAYS, WAITING_DAYS, type FinishedChange, type ForgottenIssue,
+  explainForgotten, indexForgotten, finishedChanges, forgottenIssues, type FinishedChange, type ForgottenIssue, type IssueReason,
 } from '../../lib/openspec/cleanup'
 import { explainItem } from '../../lib/openspec/validation'
 import { openProjectPrompt } from '../../stores/changePrompt'
 import { useStillNeeded } from '../../stores/stillNeeded'
 import { HelpLink } from '../help/HelpLink'
 import { Button } from '../ui/Button'
+import { TextInput } from '../ui/Field'
 import { Skeleton } from '../ui/Skeleton'
 import { StatusPill } from '../ui/StatusPill'
 import { ArchivedChanges } from './ArchivedChanges'
@@ -39,9 +40,6 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
   const browser = isWebCompanionBrowser()
   const [{ position, returning }] = useState(() => startReview(project))
   const [reviewIssues, setReviewIssues] = useState(Boolean(returning))
-  const container = useRef<HTMLDivElement>(null)
-  const pending = useRef(returning)
-  const issuePage = useStore(position, state => state.pages.issues)
   const { allTasks, hasData, error: issuesError, refetch: retryIssues } = useTasks(!browser || reviewIssues)
   const { data, error, refetch } = useChangeSummaries(project)
   const changes = data?.changes
@@ -51,28 +49,9 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
   const forgotten = useMemo(
     () => forgottenIssues(allTasks, changes ? infos : null, Date.now()), [allTasks, changes, infos])
 
-  useLayoutEffect(() => {
-    if (!pending.current || !changes || !hasData || !container.current) return
-    const saved = pending.current
-    // A live refresh may have moved the issue across a page boundary.
-    if (browser) {
-      const index = forgotten.findIndex(entry => entry.issue.id === saved.issue)
-      if (index >= 0 && reviewPageFor(index) !== issuePage) {
-        position.setState(({ pages }) => ({ pages: { ...pages, issues: reviewPageFor(index) } }))
-        return
-      }
-    }
-    pending.current = null
-    if (useNavigationHistory.getState().review === saved) useNavigationHistory.setState({ review: null })
-    const rows = container.current.querySelectorAll<HTMLButtonElement>('[data-review-issue]')
-    const target = Array.from(rows).find(button => button.dataset.reviewIssue === saved.issue)
-    target?.focus({ preventScroll: true })
-    target?.scrollIntoView?.({ block: 'center' })
-  }, [browser, changes, forgotten, hasData, issuePage, position])
-
   return (
     <ReviewContext.Provider value={position}>
-      <div ref={container} data-tour="openspec-clean-up" className="h-full overflow-y-auto">
+      <div data-tour="openspec-clean-up" className="h-full overflow-y-auto">
         <div className="mx-auto max-w-4xl space-y-8 px-4 py-5 text-sm @sm:px-6">
           {error ? (
             <Notice tone="danger" role="alert" action={<Button size="xs" onClick={() => void refetch()}>Try again</Button>}>Could not read the changes. {errorMessage(error)}</Notice>
@@ -105,12 +84,9 @@ export function CleanUp({ project, onNavigate }: CleanUpProps) {
             </Section>
           ) : issuesError && !hasData ? (
             <Notice tone="danger" role="alert" action={<Button onClick={() => void retryIssues()}>Retry</Button>}>Could not read the issues. {errorMessage(issuesError)}</Notice>
-          ) : !hasData ? <Skeleton className="h-24 w-full rounded-lg" /> : browser ? (
-            <Section title={`Issues that look forgotten (${forgotten.length})`}>
-              {forgotten.length === 0 && <p>No open issues match the review criteria.</p>}
-              <ReviewPage section="issues" items={forgotten} render={entry => <IssueRow key={entry.issue.id} entry={entry} />} />
-            </Section>
-          ) : <Forgotten project={project} issues={forgotten} />)}
+          ) : !hasData ? <Skeleton className="h-24 w-full rounded-lg" /> : (
+            <Forgotten project={project} issues={forgotten} ready={Boolean(changes)} returning={returning} />
+          ))}
           {changes && <ArchivedChanges project={project} changes={infos} onNavigate={openPlan} />}
         </div>
       </div>
@@ -165,7 +141,7 @@ function Finished({ project, changes, onNavigate }: { project: string; changes: 
           </p>
           {checks.error && <Notice tone="warning" role="alert" className="mb-3">Could not run the checks. {errorMessage(checks.error)}</Notice>}
           <div className="mb-2 flex min-h-8 flex-wrap items-center gap-3 px-3">
-            <SelectAll what="changes" ids={possible.map(({ info }) => info.name)} ticked={ticked} onChange={setTicked} />
+            <SelectAll label="Select all changes" ids={possible.map(({ info }) => info.name)} ticked={ticked} onChange={setTicked} />
             <Button size="sm" variant="primary" disabled={chosen.length === 0} onClick={() => setArchiving(chosen)}>
               {chosen.length === 0 ? 'Archive…' : `Archive ${chosen.length} ${chosen.length === 1 ? 'change' : 'changes'}…`}
             </Button>
@@ -235,12 +211,12 @@ function FinishedRow({ project, change: { info, tasks, issues, openEpic }, item,
   )
 }
 
-function SelectAll({ what, ids, ticked, onChange }: { what: string; ids: readonly string[]; ticked: ReadonlySet<string>; onChange: (ticked: ReadonlySet<string>) => void }) {
+function SelectAll({ label, ids, ticked, onChange }: { label: string; ids: readonly string[]; ticked: ReadonlySet<string>; onChange: (ticked: ReadonlySet<string>) => void }) {
   const count = ids.filter(id => ticked.has(id)).length
   const isAll = ids.length > 0 && count === ids.length
   return (
     <input
-      type="checkbox" aria-label={`Select all ${what}`} checked={isAll} disabled={ids.length === 0}
+      type="checkbox" aria-label={label} checked={isAll} disabled={ids.length === 0}
       ref={box => { if (box) box.indeterminate = count > 0 && !isAll }}
       onChange={event => onChange(toggled(ticked, ids, event.target.checked))} className="h-4 w-4 accent-(--color-accent)"
     />
@@ -249,65 +225,136 @@ function SelectAll({ what, ids, ticked, onChange }: { what: string; ids: readonl
 
 // ── Issues that look forgotten ───────────────────────────────────────────────
 
-/** Rows at first. A long list is worked off from the top. */
-const FEW = 50
+const REASONS: Record<IssueReason, string> = {
+  all: 'All reasons', archived: 'Archived plan', gone: 'Missing plan',
+  started: 'Stalled work', waiting: 'Unassigned and idle',
+}
 
-function Forgotten({ project, issues }: { project: string; issues: readonly ForgottenIssue[] }) {
-  const { review } = useIssueChanges()
-  const kept = useStillNeeded(state => state.projects[project])
-  const { keep, askAgain } = useStillNeeded.getState()
-  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
+interface ForgottenProps {
+  project: string
+  issues: readonly ForgottenIssue[]
+  ready: boolean
+  returning: ReturnType<typeof startReview>['returning']
+}
+
+function Forgotten({ project, issues, ready, returning }: ForgottenProps) {
+  const browser = isWebCompanionBrowser()
   const position = useReviewPosition()
-  const showsAll = useStore(position, state => state.showAll)
+  const search = useStore(position, state => state.issueSearch)
+  const reason = useStore(position, state => state.issueReason)
   const showKept = useStore(position, state => state.showKept)
-  const isKept = ({ issue, stamp }: ForgottenIssue) => kept?.[issue.id] === stamp
-  const asked = issues.filter(entry => !isKept(entry))
-  const needed = issues.filter(isKept)
-  const shown = showsAll ? asked : asked.slice(0, FEW)
-  const chosen = shown.filter(({ issue }) => ticked.has(issue.id))
+  const kept = useStillNeeded(state => browser ? undefined : state.projects[project])
+  const { asked, needed } = useMemo(() => {
+    const asked: ForgottenIssue[] = []
+    const needed: ForgottenIssue[] = []
+    for (const entry of issues) {
+      if (kept?.[entry.issue.id] === entry.stamp) needed.push(entry)
+      else asked.push(entry)
+    }
+    return { asked, needed }
+  }, [issues, kept])
+  const filterAsked = useMemo(() => indexForgotten(asked), [asked])
+  const filterKept = useMemo(() => indexForgotten(needed), [needed])
+  const matches = useMemo(() => filterAsked(search, reason), [filterAsked, search, reason])
+  const keptMatches = useMemo(() => filterKept(search, reason), [filterKept, search, reason])
+  const { controls, shown } = useReviewPage('issues', matches)
+  const container = useRef<HTMLDivElement>(null)
+  const pending = useRef(returning)
+  const pages = useStore(position, state => state.pages)
+
+  useLayoutEffect(() => {
+    if (!pending.current || !ready || !container.current) return
+    const saved = pending.current
+    // A refresh may move the issue. Find its page in the same results the user sees.
+    const section = keptMatches.some(entry => entry.issue.id === saved.issue) ? 'kept' : 'issues'
+    const index = (section === 'kept' ? keptMatches : matches).findIndex(entry => entry.issue.id === saved.issue)
+    if (index >= 0 && reviewPageFor(index) !== pages[section]) {
+      position.setState({ pages: { ...pages, [section]: reviewPageFor(index) } })
+      return
+    }
+    pending.current = null
+    if (useNavigationHistory.getState().review === saved) useNavigationHistory.setState({ review: null })
+    const rows = container.current.querySelectorAll<HTMLButtonElement>('[data-review-issue]')
+    const target = Array.from(rows).find(button => button.dataset.reviewIssue === saved.issue)
+    target?.focus({ preventScroll: true })
+    target?.scrollIntoView?.({ block: 'center' })
+  }, [ready, matches, keptMatches, pages, position])
+
+  function filter(patch: { issueSearch: string } | { issueReason: IssueReason }) {
+    position.setState(({ pages }) => ({ ...patch, pages: { ...pages, issues: 0, kept: 0 } }))
+  }
 
   return (
-    <Section title={`Issues that look forgotten (${asked.length})`} aside={<HelpLink topic="openspec.forgotten" />}>
-      <p className="mb-3 max-w-[70ch] leading-6 text-(--color-fg-muted)">
-        {asked.length === 0
-          ? `No open issue looks forgotten. Listed are issues of archived or missing changes, started work without a change for ${STARTED_DAYS} days, and issues without an assignee and without a change for ${WAITING_DAYS} days.`
-          : 'Decide for each issue whether it is still needed. BeadSpec+ closes none of them on its own.'}
-      </p>
-      {asked.length > 0 && (
-        <>
-          <div className="mb-2 flex min-h-8 flex-wrap items-center gap-3 px-3">
-            <SelectAll what="issues" ids={shown.map(({ issue }) => issue.id)} ticked={ticked} onChange={setTicked} />
-            <Button size="sm" disabled={chosen.length === 0} onClick={() => review(project, chosen.map(({ issue }) => issue), statusChange('closed'))}>
-              {chosen.length === 0 ? 'Close…' : `Close ${countIssues(chosen.length)}…`}
-            </Button>
-            <Button size="sm" variant="ghost" disabled={chosen.length === 0} onClick={() => { keep(project, chosen); setTicked(new Set()) }}>Still needed</Button>
-          </div>
-          <Rows>
-            {shown.map(entry => (
-              <IssueRow key={entry.issue.id} entry={entry} checkbox={(
-                <input
-                  type="checkbox" aria-label={`Select ${entry.issue.id}`} checked={ticked.has(entry.issue.id)}
-                  onChange={event => setTicked(toggled(ticked, [entry.issue.id], event.target.checked))} className="mt-1 h-4 w-4 shrink-0 accent-(--color-accent)"
-                />
-              )} />
-            ))}
-          </Rows>
-          {shown.length < asked.length && <Button variant="ghost" size="xs" className="mt-1" onClick={() => position.setState({ showAll: true })}>Show all {asked.length}</Button>}
-        </>
-      )}
-      {needed.length > 0 && (
-        <details className="mt-3" open={showKept} onToggle={event => position.setState({ showKept: event.currentTarget.open })}>
-          <summary className="cursor-pointer text-(--color-fg)">Still needed ({needed.length})</summary>
-          <div className="mt-2">
-            <Rows>
-              {needed.map(entry => (
-                <IssueRow key={entry.issue.id} entry={entry} action={<Button size="xs" variant="ghost" aria-label={`Ask about ${entry.issue.id} again`} onClick={() => askAgain(project, entry.issue.id)}>Ask again</Button>} />
-              ))}
-            </Rows>
-          </div>
-        </details>
-      )}
+    <Section title={`Issues that look forgotten (${asked.length})`} aside={!browser && <HelpLink topic="openspec.forgotten" />}>
+      <div ref={container}>
+        {issues.length === 0 ? (
+          <p className="text-(--color-fg-muted)">No open issues match the review criteria.</p>
+        ) : (
+          <>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <TextInput type="search" aria-label="Search flagged issues" placeholder="Search flagged issues"
+                value={search} onChange={event => filter({ issueSearch: event.target.value })}
+                className="min-w-0 flex-auto basis-52 @max-2xl:h-11 @max-2xl:text-base" />
+              <select aria-label="Reason for review" value={reason}
+                onChange={event => filter({ issueReason: event.target.value as IssueReason })}
+                className="h-7 max-w-full rounded-md border border-(--color-border-control) bg-(--color-bg) px-2 text-sm text-(--color-fg) @max-2xl:min-h-11 @max-2xl:text-base">
+                {Object.entries(REASONS).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+              </select>
+            </div>
+            <p aria-live="polite" className="mb-2 text-xs text-(--color-fg-muted)">
+              {matches.length} of {asked.length} flagged
+            </p>
+            {asked.length > 0 && !matches.length && <p>No flagged issues match these filters.</p>}
+            {controls}
+            {shown.length > 0 && (browser
+              ? <Rows>{shown.map(entry => <IssueRow key={entry.issue.id} entry={entry} />)}</Rows>
+              : <DesktopIssuePage key={JSON.stringify([search, reason, pages.issues, shown.map(entry => entry.issue.id)])} project={project} shown={shown} />)}
+            {needed.length > 0 && (
+              <details className="mt-3" open={showKept} onToggle={event => position.setState({ showKept: event.currentTarget.open })}>
+                <summary className="cursor-pointer text-(--color-fg)">Still needed ({keptMatches.length})</summary>
+                {showKept && <div className="mt-2">
+                  {!keptMatches.length && <p>No kept issues match these filters.</p>}
+                  <ReviewPage section="kept" items={keptMatches} render={entry => (
+                    <IssueRow key={entry.issue.id} entry={entry} action={<Button size="xs" variant="ghost" aria-label={`Ask about ${entry.issue.id} again`} onClick={() => useStillNeeded.getState().askAgain(project, entry.issue.id)}>Ask again</Button>} />
+                  )} />
+                </div>}
+              </details>
+            )}
+          </>
+        )}
+      </div>
     </Section>
+  )
+}
+
+/** A new set of visible rows gets a new selection, even after a live refresh. */
+function DesktopIssuePage({ project, shown }: { project: string; shown: readonly ForgottenIssue[] }) {
+  const { review } = useIssueChanges()
+  const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set())
+  const chosen = shown.filter(({ issue }) => ticked.has(issue.id))
+  return (
+    <>
+      <div className="mb-2 flex min-h-8 flex-wrap items-center gap-3 px-3">
+        <label className="flex items-center gap-2 text-xs">
+          <SelectAll label="Select page of flagged issues" ids={shown.map(({ issue }) => issue.id)} ticked={ticked} onChange={setTicked} />
+          Select page
+        </label>
+        <Button size="sm" disabled={chosen.length === 0} onClick={() => review(project, chosen.map(({ issue }) => issue), statusChange('closed'))}>
+          {chosen.length === 0 ? 'Close…' : `Close ${countIssues(chosen.length)}…`}
+        </Button>
+        <Button size="sm" variant="ghost" disabled={chosen.length === 0} onClick={() => useStillNeeded.getState().keep(project, chosen)}>Still needed</Button>
+      </div>
+      <Rows>
+        {shown.map(entry => (
+          <IssueRow key={entry.issue.id} entry={entry} checkbox={(
+            <input
+              type="checkbox" aria-label={`Select ${entry.issue.id}`} checked={ticked.has(entry.issue.id)}
+              onChange={event => setTicked(toggled(ticked, [entry.issue.id], event.target.checked))} className="mt-1 h-4 w-4 shrink-0 accent-(--color-accent)"
+            />
+          )} />
+        ))}
+      </Rows>
+    </>
   )
 }
 

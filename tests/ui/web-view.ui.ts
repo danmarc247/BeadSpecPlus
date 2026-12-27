@@ -1491,9 +1491,12 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         run_id: null, is_system: false, due_at: null, worker_provenance: null, assignee: 'Sam', created_at: since, updated_at: since,
         labels: ['openspec:repair-pier-lights'], dependencies: [], dependents: [], links: [], description: 'Check the south pier.',
       }
-      const tasks = [...Array.from({ length: 20 }, (_, i) => ({
-        ...issue, id: 'B-' + i, title: 'Review berth ' + i,
-      })), issue]
+      const tasks = [
+        ...Array.from({ length: 978 }, (_, i) => ({ ...issue, id: 'A-' + i, assignee: 'Alex' })),
+        ...Array.from({ length: 20 }, (_, i) => ({ ...issue, id: 'B-' + i, title: 'Review berth ' + i })),
+        issue,
+        { ...issue, id: 'M-1', labels: ['openspec:missing-jetty'] },
+      ]
       const unsupported: string[] = []
       let lists = 0
       let revision = 1
@@ -1560,6 +1563,23 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       await expect(load).toBeVisible()
       await load.tap()
       const flaggedSection = review.locator('section').filter({ hasText: 'Issues that look forgotten' })
+      const findIssue = flaggedSection.getByRole('searchbox', { name: 'Search flagged issues' })
+      const reason = flaggedSection.getByRole('combobox', { name: 'Reason for review' })
+      await expect(flaggedSection.getByRole('listitem')).toHaveCount(20)
+      await expect(flaggedSection.getByRole('checkbox')).toHaveCount(0)
+      await expect(flaggedSection.getByRole('button', { name: /Still needed|Close/ })).toHaveCount(0)
+      await flaggedSection.getByRole('button', { name: 'Next', exact: true }).tap()
+      await findIssue.fill('SAM')
+      await reason.selectOption('gone')
+      await expect(flaggedSection.getByText('1 of 1000 flagged')).toBeVisible()
+      await expect(flaggedSection.getByRole('button', { name: 'M-1' })).toBeVisible()
+      await findIssue.fill('Sam pier')
+      await expect(flaggedSection.getByText('No flagged issues match these filters.')).toBeVisible()
+      await reason.selectOption('archived')
+      await findIssue.blur()
+      await expect(flaggedSection.getByText('21 of 1000 flagged')).toBeVisible()
+      await expect(flaggedSection.getByRole('status')).toHaveText('1 of 2')
+      await expect(search).toHaveValue('dock')
       await flaggedSection.getByRole('button', { name: 'Next', exact: true }).tap()
       await expect(review.getByText('Its change repair-pier-lights is archived.')).toBeVisible()
       expect(await review.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
@@ -1574,7 +1594,7 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
         await page.goBack()
       } else {
         // Another issue left the review, moving the open issue to the previous page.
-        tasks.shift()
+        tasks.splice(978, 1)
         revision++
         const refresh = page.getByRole('button', { name: 'Refresh', exact: true })
         await refresh.tap()
@@ -1585,6 +1605,8 @@ test.describe('portrait Web View', { tag: '@phone' }, () => {
       const flagged = review.getByRole('button', { name: 'H-9' })
       if (permission === 'view_only') await expect(flaggedSection.getByRole('status')).toHaveText('2 of 2')
       else await expect(flaggedSection.getByRole('status')).toHaveCount(0)
+      await expect(findIssue).toHaveValue('Sam pier')
+      await expect(reason).toHaveValue('archived')
       await expect(flagged).toBeFocused()
       await expect(flagged).toBeInViewport()
       await expect(search).toHaveValue('dock')

@@ -1,5 +1,8 @@
 /** What can probably be tidied up: finished changes, and open issues that look forgotten. */
 import type { ChangeInfo, ChangeSummary, Task } from '../../bindings'
+import { createRowIndex } from '../view-filters/rowIndex'
+import { DEFAULT_STATE } from '../view-filters/state'
+import { defineFilters } from '../view-filters/definition'
 import { countIssues } from '../issueChanges'
 
 const DAY = 86_400_000
@@ -114,7 +117,25 @@ export function explainForgotten(reason: ForgottenReason): string {
   }
 }
 
-export type ReviewSection = 'finished' | 'nearly' | 'issues' | 'archive'
+export type IssueReason = ForgottenReason['kind'] | 'all'
+
+const reviewFilters = defineFilters<ForgottenIssue>({
+  noun: ['issue', 'issues'],
+  text: ({ issue }) => [issue.id, issue.title, issue.assignee, ...issue.labels.filter(label => label.startsWith(PREFIX))],
+  filters: [{ id: 'reason', label: 'Reason for review', kind: 'choice', single: true, value: entry => entry.reason.kind }],
+})
+
+/** The shared index only prepares text when someone starts typing. */
+export function indexForgotten(issues: readonly ForgottenIssue[]) {
+  const index = createRowIndex(issues, reviewFilters)
+  return (search: string, reason: IssueReason) => {
+    if (!search.trim() && reason === 'all') return issues
+    const choices = reason === 'all' ? DEFAULT_STATE.choices : { reason: [reason] }
+    return index.filter({ ...DEFAULT_STATE, search, choices }, 0)
+  }
+}
+
+export type ReviewSection = 'finished' | 'nearly' | 'issues' | 'kept' | 'archive'
 
 /** Only navigation belongs here. Bulk selections and pending confirmations stay in their components. */
 export interface ReviewPosition {
@@ -122,6 +143,7 @@ export interface ReviewPosition {
   age: number
   search: string
   pages: Record<ReviewSection, number>
-  showAll: boolean
+  issueSearch: string
+  issueReason: IssueReason
   showKept: boolean
 }

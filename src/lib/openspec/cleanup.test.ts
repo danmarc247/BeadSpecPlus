@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { ChangeInfo, ChangeSummary, Task } from '../../bindings'
-import { archivedBefore, explainForgotten, finishedChanges, forgottenIssues } from './cleanup'
+import { archivedBefore, explainForgotten, indexForgotten, finishedChanges, forgottenIssues } from './cleanup'
 
 const NOW = Date.parse('2026-12-24T12:00:00Z')
 const daysAgo = (days: number) => new Date(NOW - days * 86_400_000).toISOString()
@@ -114,4 +114,18 @@ describe('forgottenIssues', () => {
     expect(stamp(issue('a', { labels: ['openspec:tides'], updated_at: daysAgo(1) }))).toBe(stamp(issue('a', { labels: ['openspec:tides'], updated_at: daysAgo(9) })))
     expect(stamp(issue('w', { updated_at: daysAgo(100) }))).not.toBe(stamp(issue('w', { updated_at: daysAgo(200) })))
   })
+})
+
+it('searches across flagged issue fields, independent of case, accents and word order', () => {
+  const review = forgottenIssues([
+    issue('H-8', { title: 'Inspect piers', assignee: 'Zoë', labels: ['openspec:lights'] }),
+    issue('H-9', { status: 'in_progress', updated_at: daysAgo(30) }),
+    issue('H-10', { updated_at: daysAgo(120) }),
+  ], [], NOW)
+  const filter = indexForgotten(review)
+  expect(filter('lights ZOE h-8 pier', 'gone')).toEqual([review[0]])
+  expect(filter('lights', 'archived')).toEqual([])
+  expect(filter('', 'started')).toEqual([review[1]])
+  expect(filter('', 'waiting')).toEqual([review[2]])
+  expect(filter('', 'all')).toBe(review)
 })

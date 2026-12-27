@@ -650,3 +650,17 @@ Opening a flagged issue SHALL offer a direct return to the same project’s Clea
 - **WHEN** the user switches projects, disconnects or starts a new issue trail
 - **THEN** the prior return action and review state are discarded
 - **AND** a fresh browser session still requires explicit issue loading
+
+### Requirement: Narrow flagged issue reviews
+Desktop and Web View SHALL search flagged issues across the loaded review by ID, title, assignee and plan name, filter by reason, and display at most 20 rows per page per section.
+
+#### Scenario: Focus on one reason
+- **WHEN** a reader or editor combines issue search and reason filters
+- **THEN** the matches and count update locally without changing the archive search or loading issues again
+- **AND** returning from an issue restores the filters and focuses its matching page after a refresh
+
+#### Scenario: Act only on visible desktop rows
+- **WHEN** a desktop user selects a page of flagged issues
+- **THEN** only matching rows on that page are eligible for Close or Still needed
+- **AND** changing the page or filters clears the selection
+- **AND** the browser offers neither bulk action

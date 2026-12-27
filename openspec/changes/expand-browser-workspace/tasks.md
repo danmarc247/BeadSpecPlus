@@ -79,3 +79,4 @@
 - [x] 2.73 Show row ranges and jumps for long lists, reset scroll and action targets on sort, and keep order through empty results.
 - [x] 2.74 Share archive search and paging, scope desktop selections to matching plans, and verify on-demand issue review before archives on phones.
 - [x] 2.75 Return to Clean up from a flagged issue with project-scoped review state and keyboard focus, excluding checked items.
+- [x] 2.76 Share search, reason filters and bounded flagged issue pages with scoped desktop actions and filtered focus restoration.

@@ -138,10 +138,50 @@ describe('CleanUp', () => {
     expect(host.textContent).toContain('Its change lost is not in openspec/changes.')
     expect(host.textContent).toContain('Not changed for 200 days, and it has no assignee.')
 
-    await click(box('Select all issues'))
+    await click(box('Select page of flagged issues'))
     await click(button('Close 2 issues…'))
     expect(useChangeDialog.getState().request?.issues.map(({ id }) => id)).toEqual(['H-2', 'H-1'])
     expect(calls.some(call => call.command === 'change_issues')).toBe(false)
+  })
+
+  it('only offers the current page for closing and clears stale checks after paging or searching', async () => {
+    const issues = Array.from({ length: 42 }, (_, i) => issue('H-' + i, { labels: ['openspec:lost'], assignee: 'Sam' }))
+    const { host, calls } = await open({ issues: [...issues, issue('H-other', { labels: ['openspec:other'] })] })
+    const search = host.querySelector<HTMLInputElement>('[aria-label="Search flagged issues"]')!
+    const all = () => box('Select page of flagged issues')
+    await click(all())
+    await type(search, 'Sam')
+    expect(button('Close…').hasAttribute('disabled')).toBe(true)
+    await click(all())
+    await click(button('Next'))
+    expect(all().checked).toBe(false)
+    await click(button('Previous'))
+    expect(box('Select H-0').checked).toBe(false)
+    await click(button('Next'))
+    await click(button('Next'))
+    await click(all())
+    await click(button('Close 2 issues…'))
+    expect(useChangeDialog.getState().request?.issues.map(({ id }) => id)).toEqual(['H-40', 'H-41'])
+    expect(calls.some(call => call.command === 'change_issues')).toBe(false)
+  })
+
+  it('keeps large Still needed sections collapsed until opened and pages them separately', async () => {
+    const issues = Array.from({ length: 41 }, (_, i) => issue('H-' + i, { labels: ['openspec:lost'] }))
+    const { host } = await open({ issues })
+    for (let page = 0; page < 2; page++) {
+      await click(box('Select page of flagged issues'))
+      await click(button('Still needed'))
+    }
+    const kept = host.querySelector('details')!
+    expect(kept.textContent).toContain('Still needed (40)')
+    expect(kept.querySelectorAll('li')).toHaveLength(0)
+    await click(kept.querySelector('summary')!)
+    await settle()
+    expect(kept.querySelectorAll('li')).toHaveLength(20)
+    await click(button('Next'))
+    expect(kept.textContent).toContain('H-39')
+    expect(kept.querySelectorAll('li')).toHaveLength(20)
+    expect(box('Select H-40').checked).toBe(false)
   })
 
   it('remembers what is still needed, and asks again on request', async () => {
@@ -150,6 +190,8 @@ describe('CleanUp', () => {
     await click(button('Still needed'))
     expect(host.textContent).toContain('Issues that look forgotten (0)')
     expect(host.textContent).toContain('Still needed (1)')
+    await click(host.querySelector('summary')!)
+    await settle()
     await click(button('Ask about H-2 again'))
     expect(host.textContent).toContain('Issues that look forgotten (1)')
   })
